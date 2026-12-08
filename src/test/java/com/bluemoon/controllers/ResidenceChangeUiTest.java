@@ -37,6 +37,11 @@ class ResidenceChangeUiTest {
     private final List<ResidenceChangeForm> recorded = new CopyOnWriteArrayList<>();
     private final AtomicInteger historyFailures = new AtomicInteger();
     private final Set<Long> unverified = ConcurrentHashMap.newKeySet();
+    private final List<ResidenceCorrectionForm> corrections = new CopyOnWriteArrayList<>();
+    private final List<ResidenceNewResidentForm> registrations = new CopyOnWriteArrayList<>();
+    private final Map<Long, ResidenceVerificationStatus> verifications = new ConcurrentHashMap<>();
+    private Function<ResidenceNewResidentForm, ResidentResult<ResidenceChange>> registrar;
+    private volatile Function<Long, ResidentResult<ResidenceHistory>> historyRule;
     private final List<Resident> household = new CopyOnWriteArrayList<>(List.of(HEAD, WIFE, SON));
     private Function<ResidenceChangeForm, ResidentResult<ResidenceChange>> recorder;
     private ResidenceChangeController controller;
@@ -60,15 +65,30 @@ class ResidenceChangeUiTest {
         @Override public ResidentResult<ResidenceHistory> history(long id) {
             new RoleBasedAuthorizationService(null).requirePermission(Permission.RESIDENT_PROFILE_VIEW); // as the real Service
             if (historyFailures.getAndDecrement() > 0) { throw new IllegalStateException("db down"); }
+            if (historyRule != null) { return historyRule.apply(id); }
             if (unverified.contains(id)) {
                 return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Chưa có mốc BASELINE được BQT xác nhận.",
-                        Map.of("loai_su_kien", "Chưa có mốc BASELINE được BQT xác nhận."));
+                        Map.of("baseline", "Chưa có mốc BASELINE được BQT xác nhận."));
             }
             return ResidentResult.success("Đã tải lịch sử biến động.", histories.get(id));
         }
         @Override public ResidentResult<ResidenceChange> record(ResidenceChangeForm form) {
             recorded.add(form);
             return recorder.apply(form);
+        }
+        @Override public ResidentResult<ResidenceChange> correct(ResidenceCorrectionForm form) {
+            corrections.add(form);
+            return ResidentResult.success("Đã ghi đính chính.", new ResidenceChange(98, 1, form.correctedEventType(),
+                    LocalDate.parse(form.effectiveDate()), ResidenceStatus.THUONG_TRU, ResidenceStatus.TAM_VANG, form.sourceHousehold(),
+                    form.targetHousehold(), form.correctsEventId(), form.reason(), Instant.parse("2026-12-01T02:00:00Z"), "admin"));
+        }
+        @Override public ResidentResult<ResidenceChange> register(ResidenceNewResidentForm form) {
+            registrations.add(form);
+            return registrar.apply(form);
+        }
+        @Override public ResidentResult<ResidenceVerification> verification(long id) {
+            var status = verifications.getOrDefault(id, ResidenceVerificationStatus.VERIFIED_BQT);
+            return ResidentResult.success("ok", new ResidenceVerification(id, status, "BQT-REF-" + id, "a".repeat(64), "bqt"));
         }
     };
 
@@ -87,6 +107,7 @@ class ResidenceChangeUiTest {
         histories.put(2L, new ResidenceHistory(WIFE, ResidenceStatus.TAM_VANG, List.of(
                 event(21, 2, ResidenceEventType.TAM_VANG, "2026-11-02", ResidenceStatus.THUONG_TRU, ResidenceStatus.TAM_VANG))));
         histories.put(3L, new ResidenceHistory(SON, ResidenceStatus.THUONG_TRU, List.of()));
+        registrar = form -> ResidentResult.failure(ResidentResult.Status.SYSTEM_ERROR, "not scripted", Map.of());
         recorder = form -> ResidentResult.success("Đã ghi nhận biến động cư trú.",
                 event(99, form.maNhanKhau(), form.loaiSuKien(), "2026-12-01", ResidenceStatus.THUONG_TRU, ResidenceStatus.DA_CHUYEN_DI));
         fx(() -> {
@@ -202,16 +223,20 @@ class ResidenceChangeUiTest {
         fx(() -> {
             assertEquals("Ngày hiệu lực không được sau hôm nay.", text("residenceError_ngay_hieu_luc"));
             assertTrue(dialog().isEmpty());
-            eventBox().setValue(ResidenceEventType.DINH_CHINH); // a correction gets no date exception
+            eventBox().setValue(ResidenceEventType.DINH_CHINH); // a correction may move a past date, never past today
             table().getSelectionModel().select(1);
-            ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 1, 10));
+            ((DatePicker) node("residenceDate")).setValue(LocalDate.now(java.time.ZoneId.of("Asia/Bangkok")).plusDays(1));
             click("recordResidenceChange");
         });
         fx(() -> {
-            assertEquals("Ngày hiệu lực không được trước sự kiện cuối (01/03/2025).", text("residenceError_ngay_hieu_luc"));
+            assertEquals("Ngày hiệu lực không được sau hôm nay.", text("residenceError_ngay_hieu_luc"));
             assertTrue(dialog().isEmpty());
+            ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 1, 9));
+            click("recordResidenceChange");
         });
+        answer(ButtonType.CANCEL);
         assertTrue(recorded.isEmpty());
+        assertTrue(corrections.isEmpty());
     }
 
     @Test void headTransferSendsTargetAndReplacementThenReloadsWithoutTheMovedResident() throws Exception {
@@ -277,18 +302,110 @@ class ResidenceChangeUiTest {
         assertEquals(1, recorded.size());
     }
 
-    @Test void correctionReferencesTheSelectedHistoryRow() throws Exception {
+    @SuppressWarnings("unchecked")
+    @Test void correctionSendsOnlyTheAllowlistThroughCorrectPrefilledFromTheOriginal() throws Exception {
         select(HEAD);
         fx(() -> {
             eventBox().setValue(ResidenceEventType.DINH_CHINH);
             assertTrue(text("residenceCorrection").contains("Chọn dòng"));
-            table().getSelectionModel().select(1);
+            click("recordResidenceChange"); // no row yet: refused in the UI
+            assertEquals("Chọn dòng cần đính chính trong bảng lịch sử.", text("residenceError_dinh_chinh"));
+            assertFalse(node("residenceCorrectedType").isDisabled());
+            assertFalse(node("residenceSource").isDisabled());
+            assertTrue(node("residenceNewStatus").isDisabled());
+            table().getSelectionModel().select(1); // #11 TAM_VANG 10/01/2025
             assertTrue(text("residenceCorrection").startsWith("#11"));
+            var type = (ComboBox<ResidenceEventType>) node("residenceCorrectedType");
+            assertEquals(ResidenceEventType.TAM_VANG, type.getValue());
+            assertFalse(type.getItems().contains(ResidenceEventType.BASELINE));
+            assertFalse(type.getItems().contains(ResidenceEventType.DINH_CHINH));
+            assertEquals(LocalDate.of(2025, 1, 10), ((DatePicker) node("residenceDate")).getValue());
+            ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 1, 12));
+            ((TextField) node("residenceNote")).setText("Nhập nhầm ngày");
             click("recordResidenceChange");
         });
         answer(ButtonType.OK);
-        until(() -> !recorded.isEmpty());
-        assertEquals(11L, recorded.get(0).correctsEventId());
+        until(() -> !busy && !corrections.isEmpty());
+        assertTrue(recorded.isEmpty()); // never record(DINH_CHINH)
+        assertEquals(new ResidenceCorrectionForm(11, ResidenceEventType.TAM_VANG, "2025-01-12", "", "", "Nhập nhầm ngày", null), corrections.get(0));
+    }
+
+    @Test void eligibilityAndOtherUnplacedServiceErrorsAreShownInTheMessage() throws Exception {
+        recorder = form -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Không ghi được biến động.",
+                Map.of("eligibility", "Chưa có quyết định PO cho người thay đang tạm vắng."));
+        select(HEAD);
+        fx(() -> { eventBox().setValue(ResidenceEventType.MAT); replacementBox().setValue(WIFE); click("recordResidenceChange"); });
+        answer(ButtonType.OK);
+        until(() -> !busy && text("residenceFormMessage").contains("PO"));
+        fx(() -> assertEquals("Không ghi được biến động. Chưa có quyết định PO cho người thay đang tạm vắng.", text("residenceFormMessage")));
+    }
+
+    @Test void verificationBannerNeverCallsSyntheticDataABqtVerification() throws Exception {
+        verifications.put(1L, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY);
+        verifications.put(2L, ResidenceVerificationStatus.UNVERIFIED);
+        verifications.put(3L, ResidenceVerificationStatus.NOT_REQUIRED_NEW_RESIDENT);
+        select(HEAD);
+        fx(() -> assertEquals("Dữ liệu MÔ PHỎNG, chỉ dùng kiểm thử: KHÔNG phải xác minh BQT.", text("residenceVerification")));
+        select(WIFE);
+        fx(() -> assertTrue(text("residenceVerification").startsWith("Chưa xác minh")));
+        select(SON);
+        fx(() -> assertTrue(text("residenceVerification").startsWith("Cư dân mới")));
+        verifications.put(1L, ResidenceVerificationStatus.VERIFIED_BQT);
+        select(HEAD);
+        fx(() -> assertEquals("Đã xác minh: mốc BASELINE có chứng cứ BQT (BQT-REF-1).", text("residenceVerification")));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test void newPersonIsRegisteredInOneCallWithAStableRequestIdAndSelectedAfterwards() throws Exception {
+        var baby = new Resident(4, HOUSE, "Nguyễn Bé", LocalDate.of(2026, 12, 1), Gender.NU, null, RelationToHead.CON, LocalDate.of(2026, 12, 1));
+        registrar = form -> registrations.size() == 1
+                ? ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Dữ liệu không hợp lệ.", Map.of("ho_ten", "Vui lòng nhập họ tên."))
+                : ResidentResult.success("Đã đăng ký cư dân mới.", event(41, 4, ResidenceEventType.SINH, "2026-12-01", null, ResidenceStatus.THUONG_TRU));
+        histories.put(4L, new ResidenceHistory(baby, ResidenceStatus.THUONG_TRU,
+                List.of(event(41, 4, ResidenceEventType.SINH, "2026-12-01", null, ResidenceStatus.THUONG_TRU))));
+        verifications.put(4L, ResidenceVerificationStatus.NOT_REQUIRED_NEW_RESIDENT);
+        fx(() -> click("residenceRegister"));
+        until(() -> dialog().isPresent());
+        fx(() -> {
+            var pane = dialog().orElseThrow();
+            ((ComboBox<ResidenceEventType>) pane.lookup("#registerEvent")).setValue(ResidenceEventType.SINH);
+            ((DatePicker) pane.lookup("#registerDate")).setValue(LocalDate.of(2026, 12, 1));
+            ((TextField) pane.lookup("#registerBirth")).setText("2026-12-01");
+            ((ComboBox<Gender>) pane.lookup("#registerGender")).setValue(Gender.NU);
+            ((ComboBox<RelationToHead>) pane.lookup("#registerRelation")).setValue(RelationToHead.CON);
+            ((Button) pane.lookup("#registerSave")).fire();
+        });
+        until(() -> !busy && dialog().map(p -> !((Label) p.lookup("#registerError_ho_ten")).getText().isEmpty()).orElse(false));
+        household.add(baby);
+        fx(() -> {
+            var pane = dialog().orElseThrow();
+            ((TextField) pane.lookup("#registerName")).setText("Nguyễn Bé");
+            ((Button) pane.lookup("#registerSave")).fire();
+        });
+        until(() -> !busy && dialog().isEmpty() && text("residenceCurrentStatus").startsWith("Trạng thái hiện tại"));
+        assertEquals(2, registrations.size());
+        var sent = registrations.get(1);
+        assertEquals(registrations.get(0).requestId(), sent.requestId()); // same dialog = same idempotency key
+        assertEquals(UUID.fromString(sent.requestId()).toString(), sent.requestId());
+        assertEquals(new ResidentForm(HOUSE, "Nguyễn Bé", "2026-12-01", Gender.NU, "", RelationToHead.CON, "2026-12-01"), sent.resident());
+        assertEquals(ResidenceEventType.SINH, sent.eventType());
+        assertEquals("2026-12-01", sent.effectiveDate());
+        assertTrue(recorded.isEmpty());
+        fx(() -> {
+            assertEquals(4, members().getSelectionModel().getSelectedItem().maNhanKhau());
+            assertEquals("Đã đăng ký cư dân mới.", text("residenceStatus"));
+        });
+    }
+
+    @Test void otherHistoryValidationErrorsAreNotShownAsUnverified() throws Exception {
+        historyRule = id -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Mã nhân khẩu không hợp lệ.", Map.of("ma_nhan_khau", "x"));
+        fx(() -> members().getSelectionModel().select(HEAD));
+        until(() -> !busy && text("residenceStatus").contains("không hợp lệ"));
+        fx(() -> {
+            assertEquals("", text("residenceCurrentStatus"));
+            assertFalse(node("residenceRetry").isVisible());
+            assertTrue(node("recordResidenceChange").isDisabled());
+        });
     }
 
     @Test void loadErrorShowsRetryWhichReloadsTheHistory() throws Exception {
@@ -307,17 +424,20 @@ class ResidenceChangeUiTest {
             assertEquals(2, table().getItems().size());
             assertTrue(node("recordResidenceChange").isDisabled());
             assertTrue(text("residenceFormMessage").contains("Chỉ ADMIN"));
+            assertTrue(node("residenceRegister").isDisabled());
         });
         assertTrue(recorded.isEmpty());
     }
 
     @Test void residentWithoutBaselineIsShownAsUnverifiedAndCannotBeRecorded() throws Exception {
         unverified.add(3L);
+        verifications.put(3L, ResidenceVerificationStatus.UNVERIFIED);
         histories.put(1L, new ResidenceHistory(HEAD, ResidenceStatus.THUONG_TRU, List.of(
                 event(31, 1, ResidenceEventType.BASELINE, "2026-12-01", null, ResidenceStatus.THUONG_TRU))));
         fx(() -> members().getSelectionModel().select(SON));
         until(() -> !busy && text("residenceCurrentStatus").startsWith("Lịch sử chưa xác minh"));
         fx(() -> {
+            assertEquals("Chưa xác minh: chưa có chứng cứ BQT hợp lệ cho mốc BASELINE.", text("residenceVerification"));
             assertTrue(table().getItems().isEmpty());
             assertTrue(((Label) table().getPlaceholder()).getText().contains("BASELINE"));
             assertFalse(node("residenceRetry").isVisible()); // retrying cannot verify history
@@ -326,7 +446,8 @@ class ResidenceChangeUiTest {
         });
         select(HEAD);
         fx(() -> {
-            assertEquals("Trạng thái hiện tại: Thường trú · đã xác minh từ mốc BQT 01/12/2026", text("residenceCurrentStatus"));
+            assertEquals("Trạng thái hiện tại: Thường trú", text("residenceCurrentStatus"));
+            assertTrue(text("residenceVerification").startsWith("Đã xác minh"));
             assertEquals("Mốc xác nhận BQT", table().getColumns().get(1).getCellData(0));
             assertFalse(eventBox().getItems().contains(ResidenceEventType.BASELINE));
         });
