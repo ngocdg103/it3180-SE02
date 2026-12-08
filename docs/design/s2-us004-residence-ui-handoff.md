@@ -51,56 +51,65 @@ mvn test "-Dtest=ResidenceChangeUiTest#screenshot" "-Dbluemoon.evidence=docs/tes
 
 Ảnh dùng dữ liệu giả; dòng lỗi đỏ là ví dụ được gán trong test để thấy cách hiển thị lỗi Service.
 
-## 4. Đối chiếu US-004-S2-AC01..18 (contract #48 `cf883b1`; AC14–18 từ #50, main `98660ae`)
+## 4. Đối chiếu US-004-S2-AC01..18 (#48 `0ab5a44`, main `98660ae` có #50)
 
-**Bằng chứng tích hợp:** nhánh `integration/s2-us004-ui-final` (`706f60a`) = Dev-2 `ebc3714` (#48 `cf883b1` + adapter test) + UI này. Không sửa DAO/Service.
-- `ResidenceUiIntegratedMySqlIT`: 18 PASS. Gồm 13 test core, 2 test UI của Dev-2 và 3 test UI Dev-3 chạy qua Service thật:
-  - BASELINE chưa xác minh / MÔ PHỎNG + ACCOUNTANT chỉ xem;
-  - đính chính qua `correct()`, bản gốc giữ nguyên, đính chính lại bản đã bị thay thế thì bị từ chối;
-  - `register()` nguyên tử: lỗi validation US-002 không để lại hồ sơ, sự kiện, ledger hay audit.
-- `ResidenceCompletionMySqlIT` (Dev-2): 40 PASS.
-- `mvn test`: 748 run, 0 fail, 1 skip.
+**Bằng chứng tích hợp:** nhánh `integration/s2-us004-ui-final` (`f0b3a90`) = #48 `0ab5a44` + UI này. Không sửa DAO/Service.
+MySQL 8.4, mỗi bộ một CSDL `*_test` mới:
+
+| Bộ test | Kết quả |
+|---|---|
+| `ResidenceUiIntegratedMySqlIT` (UI → Service → DAO → MySQL) | 21 PASS, gồm 3 test mới cho AC14–17 |
+| `ResidenceHeadReconciliationMySqlIT` (Dev-2) | 25 PASS |
+| `ResidenceCompletionMySqlIT` (Dev-2) | 40 PASS |
+| `ResidentUpdateMySqlIT` (US-003) | 9 PASS (regression của `cf883b1` đã được Dev-2 sửa) |
+| `ResidenceChangeUiTest` (JavaFX, Service giả) | 23 PASS / 1 SKIPPED (test chụp ảnh) |
+| `mvn test` | 763 run, 0 fail, 1 skip |
+
+3 test E2E mới, dùng kịch bản của Dev-2: chủ hộ chuyển HK-1002 → HK-0101 rồi đính chính hộ đích thành HK-0508, ảnh hưởng 3 hộ.
+- **Version đổi sau preview** (cập nhật một hồ sơ HK-0508): Service từ chối, CSDL không đổi (`CHECKSUM TABLE` cư dân, sự kiện, audit, bằng chứng, hóa đơn). UI khóa hộp thoại và yêu cầu tải lại preview. Tải lại, chọn lại, xác nhận lại thì thành công: HK-1002/HK-0101/HK-0508 có đúng chủ hộ đã chọn hoặc giữ nguyên, bản gốc còn, hóa đơn đã phát hành không đổi.
+- **Không có ứng viên hợp lệ** (mọi người còn lại ở HK-0101 tạm vắng): hộp thoại báo, không cho xác nhận, CSDL không đổi.
+- **Audit lỗi ở lần ghi thứ 2**: UI báo "Không có thay đổi nào được ghi", CSDL không đổi (rollback toàn bộ các hộ).
+
+Mutation: bỏ điều kiện khóa nút "Xác nhận đính chính" thì 4 test JavaFX AC14–17 fail.
 
 Đây là trạng thái của dev, **chưa phải nghiệm thu QA**.
 
 | AC | UI | Trạng thái |
 |---|---|---|
 | AC01 | gửi sự kiện; sau khi lưu tải lại lịch sử và trạng thái | PASS |
-| AC02 | chủ hộ thay thế; lỗi `ma_chu_ho_moi` hoặc `eligibility` hiện ra | PASS. Điều kiện được làm người thay: **BLOCKED PO** |
+| AC02 | chọn chủ hộ thay thế khi chủ hộ rời đi; Service kiểm S2-HEAD-01, lỗi `ma_chu_ho_moi`/`eligibility` hiện ra | PASS (danh sách chọn xem AC14) |
 | AC03 | chặn ngày sau hôm nay; chặn sự kiện mới có ngày trước sự kiện cuối | PASS |
 | AC04 | chuyển hộ: gửi hộ đích; người đã chuyển rời khỏi danh sách | PASS |
-| AC05 | lỗi thì giữ input, không báo thành công | PASS (IT core) |
-| AC06 | không hiển thị trên màn này (cutoff 00:00 ngày 01, Asia/Bangkok, ở backend) | PASS backend |
+| AC05 | lỗi thì giữ input, không báo thành công | PASS |
+| AC06 | cutoff 00:00 ngày 01 (Asia/Bangkok) ở backend | PASS backend |
 | AC07 | chỉ liệt kê `allowedEvents`; không bao giờ có `BASELINE` | PASS |
-| AC08 | dòng "Đính chính #id: loại"; bản gốc giữ nguyên và ghi "(đã đính chính bởi #n)" | PARTIAL: luồng thường PASS; đảo chủ hộ trong quá khứ BLOCKED PO (#48) |
-| AC10 | form đính chính theo allowlist: loại đúng, ngày, hộ nguồn/đích, lý do, chủ hộ thay thế; điền sẵn từ dòng gốc; gửi `correct()`, không bao giờ `record(DINH_CHINH)`; Trước/Sau khi chọn dòng | PARTIAL: như AC08 |
+| AC08 | dòng "Đính chính #id: loại"; bản gốc giữ nguyên, ghi "(đã đính chính bởi #n)"; Trước/Sau | PASS |
 | AC09 | khóa form khi thiếu `RESIDENT_PROFILE_UPDATE` | PASS |
-| AC11 | hộp "Đăng ký cư dân mới" gọi `register()` một lần; mỗi hộp thoại giữ một UUID qua các lần thử lại | PASS (UI → Service → MySQL) |
-| AC12 | banner lấy từ `verification(id)`. MÔ PHỎNG và chưa xác minh hiện màu cảnh báo. Dòng BASELINE ghi "Mốc BASELINE (migration)", không gọi là BQT. Chỉ `fieldErrors[baseline]` mới được coi là chưa xác minh | PARTIAL: UI PASS; chưa có dữ liệu BQT thật (Lead xác nhận) |
-| AC13 | ACCOUNTANT chỉ xem, nút đăng ký bị khóa; caller không có quyền xem thấy thông báo từ chối | PASS |
-| AC14 eligibility (S2-HEAD-01) | UI liệt kê mọi thành viên khác; lỗi `eligibility` hiện trong thông báo | BLOCKED: backend `cf883b1` chưa áp quy tắc S2-HEAD-01; UI cần API danh sách ứng viên hợp lệ (đề xuất ở #38) |
-| AC15 replay theo chuỗi đính chính | không hiển thị trên UI ngoài lịch sử/Trước-Sau | PARTIAL: replay có từ #48, cần kiểm lại theo AC15 |
-| AC16 xác nhận chủ hộ từng hộ bị ảnh hưởng | chưa có: contract hiện chỉ có một `replacementHead` | BLOCKED: cần contract preview + xác nhận theo hộ, Lead review |
-| AC17 khóa/kiểm phiên bản nhiều hộ | không áp dụng UI (chỉ hiện lỗi xung đột) | BLOCKED: phụ thuộc contract AC16 |
-| AC18 synthetic ≠ VERIFIED_BQT | banner ghi "MÔ PHỎNG… KHÔNG phải xác minh BQT"; dòng BASELINE không gọi là BQT | PASS (dev) |
+| AC10 | form theo allowlist (loại đúng, ngày, hộ nguồn/đích, lý do), điền sẵn từ dòng gốc; chủ hộ chọn theo từng hộ ở bước preview; gửi `previewCorrection` rồi `correct`, không bao giờ `record(DINH_CHINH)` | PASS |
+| AC11 | "Đăng ký cư dân mới" gọi `register()` một lần, một UUID mỗi hộp thoại | PASS |
+| AC12 | banner từ `verification(id)`; MÔ PHỎNG/chưa xác minh màu cảnh báo; chỉ `fieldErrors[baseline]` là chưa xác minh | PARTIAL: UI PASS; chưa có dữ liệu BQT thật |
+| AC13 | ACCOUNTANT chỉ xem, nút đăng ký khóa; caller không có quyền thấy thông báo từ chối | PASS |
+| AC14 | **đính chính:** ô chọn chỉ chứa `eligibleReplacementHeads` của Service, không chọn sẵn; không có ứng viên thì báo và không cho gửi. **Ghi biến động thường:** ô chọn còn liệt kê mọi thành viên khác, Service từ chối người không hợp lệ | PARTIAL: đính chính PASS; biến động thường **BLOCKED** chờ Dev-2 `headCandidates` (Lead đã duyệt hướng, chưa có trong `0ab5a44`) |
+| AC15 | preview hiển thị trước/sau theo replay của Service | PASS (dev; replay và thứ tự cùng ngày do Dev-2 test) |
+| AC16 | mỗi hộ bị ảnh hưởng một khối: trước/sau, chủ hộ hiện tại, giữ nguyên hay phải chọn; ADMIN chọn và tick xác nhận từng hộ; gửi map đủ mọi hộ, `replacementHead=null`; chưa đủ thì nút xác nhận bị khóa | PASS (dev) |
+| AC17 | lỗi `reconciliation` (version/thành viên đổi) hoặc lỗi hệ thống: khóa hộp thoại, không gửi lại xác nhận cũ, yêu cầu "Tải lại preview" | PASS (dev) |
+| AC18 | banner "MÔ PHỎNG… KHÔNG phải xác minh BQT"; dòng BASELINE không gọi là BQT | PASS (dev) |
 
 **Ảnh** (Service thật, dữ liệu fixture `SYNTHETIC_TEST_ONLY`):
-- `docs/test/evidence/s2-us004-baseline-unverified.png`
-- `docs/test/evidence/s2-us004-baseline-synthetic.png`
-- `docs/test/evidence/s2-us004-correction.png`
+- `docs/test/evidence/s2-us004-reconcile-preview.png`: preview 3 hộ, chọn người thay ở HK-0101.
+- `docs/test/evidence/s2-us004-reconcile-stale.png`: version đổi, hộp thoại bị khóa, yêu cầu tải lại preview.
+- `docs/test/evidence/s2-us004-baseline-unverified.png`, `s2-us004-baseline-synthetic.png`, `s2-us004-correction.png`.
 
 ## 5. Đã chốt và còn mở
 
-**Đã chốt** (#38 ngày 08/12, `docs/design/s2-us004-completion-contract.md` ở #48):
-- `history`/`record` và `ResidenceChange` 12 field giữ nguyên.
-- `correct(ResidenceCorrectionForm)`: dòng đính chính mang loại đã sửa và `correctsEventId`.
-- `register(ResidenceNewResidentForm)`.
-- `verification(id)`.
-- `fieldErrors["baseline"]` dành riêng cho trường hợp chưa xác minh.
-- Từ chối quyền bằng `AccessDeniedException`.
+**Đã chốt** (#38, `docs/design/us004-pr48-head-reconciliation-contract.md` ở #48 `0ab5a44`):
+- `previewCorrection(ResidenceCorrectionForm)` → `ResidenceCorrectionPreview` (mỗi hộ: `beforeMembers`, `afterMembers`, `retainedHead`, `eligibleReplacementHeads`). Chỉ đọc, ADMIN.
+- `correct(ResidenceCorrectionForm)` với field thứ 8 `householdConfirmations: Map<maHo, ResidenceHeadConfirmation(expectedMembers, selectedHead, confirmed)>`; key phải đủ mọi hộ bị ảnh hưởng; `replacementHead=null`.
+- Lỗi: `reconciliation` (thiếu/chưa xác nhận/cũ/ngoài hộ/không hợp lệ), `dinh_chinh`, `baseline`; `SYSTEM_ERROR` khi SQL/audit lỗi, không ghi gì.
+- `history`, `record`, `register`, `verification` giữ nguyên chữ ký.
 
-**Còn mở**, không tự đặt Business Rule:
-1. ~~PO: eligibility và đối soát chủ hộ~~: đã chốt ở #50 (S2-HEAD-01/02, AC14–18). Còn chờ: Dev-2 áp quy tắc vào backend; Lead duyệt contract xác nhận theo hộ (AC16/17).
-2. **PO/BQT:** dữ liệu BASELINE thật.
-3. **Dev-2:** #48 `cf883b1` làm `ResidentUpdateMySqlIT` (US-003) fail 2/9; trên main `ef524f6` bộ này 9/9.
-4. **Chưa có:** ô hộ đích dạng danh sách chọn, và điều hướng production. Chưa bật khi AC10/11/12 còn mở.
+**Còn mở:**
+1. **Dev-2:** `headCandidates` cho luồng `record` (AC14 phần biến động thường). Lead đã duyệt hướng ở #38.
+2. **Dev-2:** thông báo `reconciliation`/preview đang bằng tiếng Anh ("Stale household members or versions; reload.", "Correction preview unavailable."); UI hiển thị nguyên văn.
+3. **PO/BQT:** dữ liệu BASELINE thật (AC12).
+4. **Chưa có:** ô hộ đích dạng danh sách chọn; điều hướng production (chưa bật).
