@@ -46,6 +46,7 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
     /** Dev-3 evidence: -Dbluemoon.evidence.dir=docs/test/evidence writes PNGs of the real-Service UI (synthetic fixture data). */
     static void snap(Stage stage,String file)throws Exception{
         var dir=System.getProperty("bluemoon.evidence.dir");if(dir==null)return;
+        Thread.sleep(300);fx(()->{}); // let TableFill and CSS settle, as the UI test evidence does
         fx(()->{var image=stage.getScene().snapshot(null);var out=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);
             for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));
             try{java.nio.file.Files.createDirectories(java.nio.file.Path.of(dir));javax.imageio.ImageIO.write(out,"png",java.nio.file.Path.of(dir,file).toFile());}catch(java.io.IOException e){throw new IllegalStateException(e);}});
@@ -56,7 +57,7 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
         fx(()->{var residents=new ResidentServiceImpl(new ResidentDAO(db,new SessionAuditTrail()),new HouseholdDAO(db),new RoleBasedAuthorizationService(null));
             controller[0]=new ResidenceChangeController(service,residents,"HK-1002",busy::set);stage[0]=new Stage();
             var scene=new Scene(controller[0].view(),1280,900);scene.getStylesheets().add(getClass().getResource("/com/bluemoon/views/bluemoon-theme.css").toExternalForm());
-            controller[0].view().getStyleClass().addAll("bm-ui","bm-module-host");stage[0].setScene(scene);stage[0].show();});idle(busy);
+            controller[0].view().getStyleClass().addAll("bm-ui","bm-module-host");stage[0].setScene(scene);stage[0].show();com.bluemoon.views.TableFill.watch(controller[0].view());});idle(busy);
         return controller[0];
     }
     @SuppressWarnings("unchecked") static void pick(ResidenceChangeController c,long id,AtomicBoolean busy)throws Exception{
