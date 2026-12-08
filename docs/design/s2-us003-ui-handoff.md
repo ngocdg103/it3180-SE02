@@ -1,8 +1,36 @@
 # US-003 UI — draft handoff
 
-> Historical UI preparation record. Current production wiring, MySQL evidence and
-> outstanding QA/merge gates are in [integration handoff](s2-us003-integration-handoff.md).
-> The dependency statements below describe the earlier UI-only SHA.
+## Final baseline reconciliation — 2026-12-09
+
+Merged `origin/main ef524f611603f23f2f879d6680f32651134bdad8` without
+rebase/force-push; original UI head `5723c60` remains an ancestor. DAO #46,
+AuditLog UI #47, Pagination #36 and AuditTrail #42 are already on main.
+`ResidentSnapshot` is now supplied by #46 and has no diff here. There is no
+DAO or migration diff in #39. Remaining UI diff: ResidentEditController,
+ResidentPanelController, ResidentEditForm, ResidentUpdateService, CONFLICT
+result, UI tests, screenshot and this handoff. Main has none of that UI yet.
+
+#39 remains a separate UI review/merge gate before #49. Production enablement
+and ResidentUpdateServiceImpl are confined to #49, whose history includes this
+UI branch. QA/PO must merge #39 first, then resync/review #49; no cherry-pick or
+second UI implementation is needed. Dev-1 does not merge either PR or declare DONE.
+
+The sections below are historical UI preparation evidence. Their old statements
+that DAO/ACK/audit are unavailable no longer describe the current baseline.
+
+Final-baseline verification: JDK 17.0.21/Maven 3.10.2, enforcer enabled:
+
+```powershell
+mvn -o test "-Dmaven.repo.local=C:\Users\NITRO\.m2\repository" "-Dsurefire.useManifestOnlyJar=false" "-Dtest=ResidentEditUiTest,ResidentPanelUiTest,TablePagerTest,PaginationScreenTest"
+```
+
+**20 PASS, 0 failures/errors/skips** (editor 9, US-002 panel 6, pager 3,
+pagination screens 2). Log: `C:\SE-web\.tools\us003-final39-ui-serial.log`.
+The initial run, concurrent with another desktop/UI workload, had two errors
+in PaginationScreenTest (JavaFX timeout and an assertion after a fixed 200 ms
+sleep). The complete unchanged selection passed when run alone; initial evidence
+remains in `us003-final39-ui.log`. No product/test assertion was altered to get PASS.
+Independent QA should check the UI and both pagination screens before merging #39.
 
 Nguyễn Quang Minh (Dev-1), WBS **2.1.1.2.2**. Current baseline main
 `f1a9ec2fbb7e6c9581695f17b5914c65f7ad6219`.
