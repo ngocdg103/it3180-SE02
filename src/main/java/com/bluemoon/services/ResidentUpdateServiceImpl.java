@@ -83,7 +83,8 @@ public final class ResidentUpdateServiceImpl implements ResidentUpdateService {
             }
             authorization.requirePermission(Permission.RESIDENT_PROFILE_UPDATE);
             if(!SessionContext.getCurrentUser().filter(actor::equals).isPresent()) throw new AccessDeniedException("Phiên đăng nhập đã thay đổi.");
-            var outcome=repository.apply(new ResidentUpdateRepository.UpdateRequest(expected,replacement,newHead,actor.userId()));
+            // The DAO's SessionAuditTrail obtains its own session actor; never pass caller identity.
+            var outcome=repository.apply(new ResidentUpdateRepository.UpdateRequest(expected,replacement,newHead));
             if(outcome instanceof ResidentUpdateRepository.Updated updated) return ResidentResult.success("Cập nhật nhân khẩu thành công.",updated.snapshot());
             if(outcome instanceof ResidentUpdateRepository.Missing) return missing();
             if(outcome instanceof ResidentUpdateRepository.Stale) return stale();

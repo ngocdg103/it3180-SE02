@@ -26,11 +26,11 @@ class ResidentUpdateServiceTest {
     }
     @AfterEach void cleanup() { FeeCategorySessionFixture.use(null); }
     private ResidentEditForm valid() { return new ResidentEditForm(1,3,"  Nguyễn   Văn Bình  ","1990-01-01",Gender.NAM,"028001000009",null,null,false); }
-    @Test void validUpdateNormalizesAndPreservesImmutableFieldsAndUsesSessionActor() {
+    @Test void validUpdateNormalizesAndPreservesImmutableFieldsAndSession() {
         var result=service.update(valid()); assertTrue(result.isSuccess()); var saved=result.data().orElseThrow().resident();
         assertEquals("Nguyễn Văn Bình",saved.hoTen()); assertEquals(old.maHo(),saved.maHo()); assertEquals(old.maNhanKhau(),saved.maNhanKhau());
         assertEquals(old.ngayChuyenDen(),saved.ngayChuyenDen()); assertEquals(old.quanHeChuHo(),saved.quanHeChuHo());
-        assertEquals(71,repository.request.actorId()); assertEquals(4,result.data().orElseThrow().version());
+        assertEquals(71,repository.actorAtWrite); assertEquals(4,result.data().orElseThrow().version());
     }
     @ParameterizedTest @NullAndEmptySource @ValueSource(strings={"A","Tên 1","<script>","A-B"})
     void invalidNamesNeverReachRepository(String name) {
@@ -70,16 +70,27 @@ class ResidentUpdateServiceTest {
     @Test void confirmedReplacementPassesBothVersionsToSingleAtomicWrite() {candidate();assertTrue(service.update(headForm(2,2,true)).isSuccess());assertEquals(1,repository.writes);assertEquals(3,repository.request.expected().version());assertEquals(2,repository.request.replacementHead().version());}
     @Test void staleReplacementSelfOrNonHeadCannotTransfer() {candidate();assertEquals(CONFLICT,service.update(headForm(2,1,true)).status());assertEquals(VALIDATION_ERROR,service.update(headForm(1,3,true)).status());repository.rows.put(1L,new ResidentSnapshot(new Resident(1,old.maHo(),old.hoTen(),old.ngaySinh(),old.gioiTinh(),old.soCccd(),RelationToHead.CON,old.ngayChuyenDen()),3));assertEquals(VALIDATION_ERROR,service.update(headForm(2,2,true)).status());assertEquals(0,repository.writes);}
     @Test void revokedSessionDuringReadStopsWrite() {repository.revoke=true;assertThrows(AccessDeniedException.class,() -> service.update(valid()));assertEquals(0,repository.writes);}
+    @Test void differentAdminSessionDuringReadStopsWrite() {
+        repository.switchAdmin=true;
+        assertThrows(AccessDeniedException.class,() -> service.update(valid()));
+        assertEquals(0,repository.writes);assertEquals(old,repository.rows.get(1L).resident());
+    }
     @Test void atomicRuleRefusalAndMissingReturnFailureWithoutMutation() {repository.outcome=new ResidentUpdateRepository.Rejected(Map.of("replacement_head","Chủ hộ đã thay đổi"));assertEquals(VALIDATION_ERROR,service.update(valid()).status());assertEquals(old,repository.rows.get(1L).resident());repository.outcome=new ResidentUpdateRepository.Missing();assertEquals(NOT_FOUND,service.update(valid()).status());}
     @Test void readFailureIsSanitized() {repository.failRead=true;assertEquals(SYSTEM_ERROR,service.get(1).status());assertEquals(SYSTEM_ERROR,service.update(valid()).status());assertEquals(0,repository.writes);}
 
     /** Scripted transaction boundary; does not claim SQL, audit, or head-transfer implementation. */
     private static final class Memory implements ResidentUpdateRepository {
-        final Map<Long,ResidentSnapshot> rows=new HashMap<>(); int reads,writes; boolean duplicate,fail,failRead,revoke;
+        final Map<Long,ResidentSnapshot> rows=new HashMap<>(); int reads,writes; long actorAtWrite;
+        boolean duplicate,fail,failRead,revoke,switchAdmin;
         UpdateRequest request; UpdateOutcome outcome;
-        public Optional<ResidentSnapshot> findById(long id) throws SQLException {reads++;if(revoke) FeeCategorySessionFixture.use(null);if(failRead)throw new SQLException("secret");return Optional.ofNullable(rows.get(id));}
+        public Optional<ResidentSnapshot> findById(long id) throws SQLException {
+            reads++;if(revoke) FeeCategorySessionFixture.use(null);
+            if(switchAdmin) SessionContext.setCurrentUser(new Account(72,"other-admin","Other admin",Role.ADMIN));
+            if(failRead)throw new SQLException("secret");return Optional.ofNullable(rows.get(id));
+        }
         public UpdateOutcome apply(UpdateRequest value) throws SQLException,ResidentDuplicateException {
-            writes++;request=value;if(duplicate)throw new ResidentDuplicateException(ResidentDuplicateException.Field.SO_CCCD,null);
+            writes++;request=value;actorAtWrite=SessionContext.getCurrentUser().orElseThrow().userId();
+            if(duplicate)throw new ResidentDuplicateException(ResidentDuplicateException.Field.SO_CCCD,null);
             if(fail)throw new SQLException("audit secret");if(outcome!=null)return outcome;
             var saved=new ResidentSnapshot(value.replacement(),value.expected().version()+1);rows.put(value.replacement().maNhanKhau(),saved);return new Updated(saved);
         }
