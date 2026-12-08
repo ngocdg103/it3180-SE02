@@ -25,3 +25,20 @@ Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. 
 - Gate US-003/004/019: PO đã phê duyệt ba gói; sẵn sàng Lead review. Dev-1/3 chưa bắt đầu nghiệp vụ trước approval cập nhật + merge. US-016 tiếp tục PENDING xung đột nguồn.
 
 Danh sách task/owner/dependency đầy đủ ở [WBS Ownership](sprint2-wbs-ownership.md); trạng thái và nguồn ở [Decision Log](sprint2-decision-log.md).
+
+## RTM bổ sung — PO duyệt 08/12/2026
+
+PR #35 đã merge trên main `f1a9ec2fbb7e6c9581695f17b5914c65f7ad6219`. Bảng gate phía trên ghi nhận vòng review trước; không dùng nó để mở lại AC cũ. US-003 không đổi. Phần bổ sung dưới đây **READY nghiệp vụ / BLOCKED implementation chờ Lead phê duyệt PR bổ sung + merge**.
+
+| Quyết định | AC bổ sung | Ảnh hưởng / dependency | Gate |
+|---|---|---|---|
+| S2-004-01 | US-004-S2-AC10 | US-002/003/004/007/018/019; migration/lịch sử/phân quyền | READY PO; BLOCKED chờ Lead/merge |
+| S2-004-02 | US-004-S2-AC11 | US-002/003/004/007/018/019; migration/lịch sử/phân quyền | READY PO; BLOCKED chờ Lead/merge |
+| S2-004-03 | US-004-S2-AC12 | US-002/003/004/007/018/019; migration/lịch sử/phân quyền | READY PO; BLOCKED chờ Lead/merge |
+| S2-004-04 | US-004-S2-AC13 | US-002/003/004/007/018/019; migration/lịch sử/phân quyền | READY PO; BLOCKED chờ Lead/merge |
+| S2-019-05 | US-019-S2-AC08 | US-011/018/019; export/audit/backup | READY PO; BLOCKED chờ Lead/merge |
+| S2-019-06 | US-019-S2-AC09 | US-011/018/019; export/audit/backup | READY PO; BLOCKED chờ Lead/merge |
+| S2-019-07 | US-019-S2-AC10 | US-011/018/019; export/audit/backup | READY PO; BLOCKED chờ Lead/merge |
+| S2-019-08 | US-019-S2-AC11 | US-011/018/019; export/audit/backup | READY PO; BLOCKED chờ Lead/merge |
+
+Không thay WBS ownership hoặc tạo task UI/CLI mới. US-016 vẫn PENDING xung đột nguồn; retention số ngày cụ thể vẫn PENDING, purge tùy ý bị cấm. Tổng AC sau bổ sung: US-003 6, US-004 13, US-019 11; AC cũ không bị xóa hoặc nới.
