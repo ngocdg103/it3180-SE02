@@ -254,7 +254,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         if (closed || busy || loaded == null || event.getValue() == null) return;
         if (!authorization.canAccess(Permission.RESIDENT_PROFILE_UPDATE)) { refreshForm(); return; }
         errors.values().forEach(l -> l.setText(""));
-        var dateError = dateError(date.getValue(), event.getValue());
+        var dateError = dateError(date.getValue());
         if (dateError != null) { errors.get("ngay_hieu_luc").setText(dateError); return; }
         var payload = readForm();
         var text = "Ghi nhận \"" + payload.loaiSuKien().label() + "\" cho " + loaded.resident().hoTen()
@@ -271,13 +271,13 @@ public final class ResidenceChangeController implements AutoCloseable {
     }
 
     /**
-     * US-004-S2-AC03 shown before sending: not after today (Asia/Bangkok), not before the latest event. Corrections
-     * skip the latest-event check until PO defines what a correction changes; the Service still decides.
+     * US-004-S2-AC03 shown before sending, for every event type including DINH_CHINH: not after today
+     * (Asia/Bangkok), not before the latest event. What a correction may change is not specified yet, so the UI
+     * grants it no exception; the Service still decides.
      */
-    private String dateError(LocalDate day, ResidenceEventType type) {
+    private String dateError(LocalDate day) {
         if (day == null) return null; // missing date: the Service reports it as a field error
         if (day.isAfter(LocalDate.now(ZoneId.of("Asia/Bangkok")))) return "Ngày hiệu lực không được sau hôm nay.";
-        if (type == ResidenceEventType.DINH_CHINH) return null;
         return loaded.events().stream().map(ResidenceChange::ngayHieuLuc).max(Comparator.naturalOrder())
                 .filter(day::isBefore)
                 .map(last -> "Ngày hiệu lực không được trước sự kiện cuối (" + DAY.format(last) + ").")

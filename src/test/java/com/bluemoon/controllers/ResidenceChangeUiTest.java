@@ -196,6 +196,14 @@ class ResidenceChangeUiTest {
         fx(() -> {
             assertEquals("Ngày hiệu lực không được sau hôm nay.", text("residenceError_ngay_hieu_luc"));
             assertTrue(dialog().isEmpty());
+            eventBox().setValue(ResidenceEventType.DINH_CHINH); // a correction gets no date exception
+            table().getSelectionModel().select(1);
+            ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 1, 10));
+            click("recordResidenceChange");
+        });
+        fx(() -> {
+            assertEquals("Ngày hiệu lực không được trước sự kiện cuối (01/03/2025).", text("residenceError_ngay_hieu_luc"));
+            assertTrue(dialog().isEmpty());
         });
         assertTrue(recorded.isEmpty());
     }
