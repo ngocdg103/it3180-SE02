@@ -51,6 +51,14 @@ public final class DatabaseConfig {
         return new DatabaseConfig(otherUrl, username, password);
     }
 
+    /** Same URL, another account: US-019 backup/restore must run with a least-privilege account. */
+    public DatabaseConfig withAccount(String otherUsername, String otherPassword) {
+        if (otherUsername == null || otherUsername.isBlank() || otherPassword == null || otherPassword.isBlank()) {
+            throw new IllegalArgumentException("Database account requires username and password");
+        }
+        return new DatabaseConfig(url, otherUsername, otherPassword);
+    }
+
     public String url() { return url; }
     public String username() { return username; }
     public String password() { return password; }

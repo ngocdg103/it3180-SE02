@@ -1,5 +1,6 @@
 package com.bluemoon.services;
 
+import com.bluemoon.config.BackupPolicy;
 import com.bluemoon.config.DatabaseConfig;
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.dao.BillingDAO;
@@ -18,6 +19,8 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.Properties;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -26,8 +29,9 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * US-019 AC04/AC05/AC07 (WBS 2.3.2.2.4): backup the *_test source, restore into a separate clean
- * bluemoon_restore_test database, compare. Never touches any database whose name does not end in _test.
+ * US-019 AC02/AC04/AC05/AC07 (WBS 2.3.2.2.4) and the Lead 08/12 environment guard: backup the marked *_test source,
+ * restore into a separate clean, marked bluemoon_restore_test, compare. The service runs with a SELECT/INSERT-only
+ * account; root is used for fixtures only. Never touches any database whose name does not end in _test.
  */
 @EnabledIfEnvironmentVariable(named = "BLUEMOON_MYSQL_TEST", matches = "1")
 @Timeout(120)
@@ -40,19 +44,41 @@ class BackupRestoreMySqlIT {
             "database/migrations/us005_fee_types.sql", "database/migrations/us006_fee_rates.sql",
             "database/migrations/us007_billing.sql", "database/migrations/us008_receipts.sql",
             "database/migrations/us019_audit_log.sql");
+    private static final String RESTORE_DB = "bluemoon_restore_test";
+    private static final String USER = "bm_backup_it";
+    private static final String PASSWORD = "It-" + UUID.randomUUID();
+    private static final String MARK_SAMPLE = "database/test-env/mark_sample.sql";
+    private static final String MARK_TARGET = "database/test-env/mark_restore_target.sql";
     private static DatabaseConfig config;
-    private static DatabaseConnection source;
-    private static DatabaseConnection target;
+    private static DatabaseConnection admin, adminTarget;   // root: fixtures and the over-privileged case only
+    private static DatabaseConnection source, target;       // least-privilege account used by the service
+    private static String sourceDb;
+    private static BackupPolicy policy;
     @TempDir Path temp;
     private BackupRestoreService service;
 
     @BeforeAll static void databases() throws Exception {
         config = DatabaseConfig.load();
-        source = new DatabaseConnection(config);
-        try (var c = source.getConnection()) { assertTrue(c.getCatalog().endsWith("_test")); }
-        target = new DatabaseConnection(config.withUrl(
-                config.url().replaceFirst("/[^/?]+(\\?|$)", "/bluemoon_restore_test$1")));
-        apply(source, MIGRATIONS);
+        admin = new DatabaseConnection(config);
+        try (var c = admin.getConnection()) { sourceDb = c.getCatalog(); }
+        assertTrue(sourceDb.endsWith("_test"));
+        adminTarget = new DatabaseConnection(config.withUrl(url(RESTORE_DB)));
+        var limited = config.withAccount(USER, PASSWORD);
+        source = new DatabaseConnection(limited);
+        target = new DatabaseConnection(limited.withUrl(url(RESTORE_DB)));
+        apply(admin, MIGRATIONS);
+        sql(admin, "DROP USER IF EXISTS '" + USER + "'@'%'");
+        sql(admin, "CREATE USER '" + USER + "'@'%' IDENTIFIED BY '" + PASSWORD + "'");
+        for (var db : List.of(sourceDb, RESTORE_DB)) {   // \\_ : a literal underscore, not a GRANT wildcard
+            sql(admin, "GRANT SELECT, INSERT ON `" + db.replace("_", "\\_") + "`.* TO '" + USER + "'@'%'");
+        }
+        policy = new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB));
+    }
+
+    static String url(String database) { return config.url().replaceFirst("/[^/?]+(\\?|$)", "/" + database + "$1"); }
+
+    static BackupRestoreService service(DatabaseConnection db, BackupPolicy p) {
+        return new BackupRestoreService(db, new RoleBasedAuthorizationService(null), new SessionAuditTrail(), Clock.systemUTC(), p);
     }
 
     static void apply(DatabaseConnection db, List<String> files) throws Exception {
@@ -77,42 +103,67 @@ class BackupRestoreMySqlIT {
     }
 
     @BeforeEach void sampleDataAndCleanTarget() throws Exception {
-        sql(source, "TRUNCATE TABLE audit_logs");
+        sql(admin, "TRUNCATE TABLE audit_logs");
         for (var table : List.of("phieu_thu", "apartment_credit", "invoice_lines", "invoices", "billing_periods",
                 "residents", "households", "apartments", "fee_rates", "fee_types", "users")) {
-            sql(source, "DELETE FROM " + table);
+            sql(admin, "DELETE FROM " + table);
         }
-        apply(source, List.of("database/seed.sql", "database/migrations/us001_seed.sql", "database/migrations/us002_seed.sql"));
-        sql(source, "INSERT INTO users(id,username,password_hash,ho_ten,role) VALUES"
+        apply(admin, List.of("database/seed.sql", "database/migrations/us001_seed.sql", "database/migrations/us002_seed.sql"));
+        sql(admin, "INSERT INTO users(id,username,password_hash,ho_ten,role) VALUES"
                 + "(91,'backup-admin','$2a$10$notARealHashButLooksLikeOne000000000000000000000000000','Backup Admin','ADMIN'),"
                 + "(92,'backup-acc','$2a$10$notARealHashButLooksLikeOne000000000000000000000000000','Backup Acc','ACCOUNTANT')");
-        sql(source, "INSERT INTO fee_types(ma_loai_thu,ten_loai_thu,loai_thu,phuong_thuc_tinh,trang_thai) "
+        sql(admin, "INSERT INTO fee_types(ma_loai_thu,ten_loai_thu,loai_thu,phuong_thuc_tinh,trang_thai) "
                 + "VALUES('BK_FEE','Phí quản lý','BAT_BUOC','THEO_CAN_HO','DANG_AP_DUNG')");
-        new FeeRateDAO(source).insert(new FeeRate(null, "BK_FEE", new BigDecimal("150000"), LocalDate.of(2026, 1, 1), null));
+        new FeeRateDAO(admin).insert(new FeeRate(null, "BK_FEE", new BigDecimal("150000"), LocalDate.of(2026, 1, 1), null));
         SessionContext.setCurrentUser(ACCOUNTANT);
-        assertTrue(new BillingServiceImpl(new BillingDAO(source), CLOCK).generatePeriod("2026-11").isSuccess());
-        var invoice = new BillingDAO(source).findPeriod("2026-11").isPresent();
+        assertTrue(new BillingServiceImpl(new BillingDAO(admin), CLOCK).generatePeriod("2026-11").isSuccess());
+        var invoice = new BillingDAO(admin).findPeriod("2026-11").isPresent();
         assertTrue(invoice);
-        var payments = new ReceiptServiceImpl(new ReceiptDAO(source, new SessionAuditTrail()), new RoleBasedAuthorizationService(null), CLOCK);
+        var payments = new ReceiptServiceImpl(new ReceiptDAO(admin, new SessionAuditTrail()), new RoleBasedAuthorizationService(null), CLOCK);
         var outstanding = payments.listOutstanding().data().orElseThrow().get(0);
         assertTrue(payments.recordPayment(new ReceiptForm(UUID.randomUUID().toString(), outstanding.maHoaDon(),
                 "Nguyễn Văn Nộp", "200000", LocalDate.of(2026, 11, 8), PaymentMethod.TIEN_MAT, null)).isSuccess());
         SessionContext.setCurrentUser(ADMIN);
-        new HouseholdDAO(source, new SessionAuditTrail()).insert(new HouseholdProfile(
+        new HouseholdDAO(admin, new SessionAuditTrail()).insert(new HouseholdProfile(
                 new Apartment("P2001", 20, new BigDecimal("66.00"), ApartmentStatus.DANG_O),
                 new Household("HK-2001", "P2001", LocalDate.of(2025, 1, 1))));
 
-        sql(source, "DROP DATABASE IF EXISTS bluemoon_restore_test");
-        sql(source, "CREATE DATABASE bluemoon_restore_test CHARACTER SET utf8mb4");
-        apply(target, MIGRATIONS);
-        service = new BackupRestoreService(source, new RoleBasedAuthorizationService(null));
+        sql(admin, "DROP TABLE IF EXISTS bluemoon_environment");
+        apply(admin, List.of(MARK_SAMPLE));
+
+        sql(admin, "DROP DATABASE IF EXISTS " + RESTORE_DB);
+        sql(admin, "CREATE DATABASE " + RESTORE_DB + " CHARACTER SET utf8mb4");
+        apply(adminTarget, MIGRATIONS);
+        apply(adminTarget, List.of(MARK_TARGET));
+        service = service(source, policy);
     }
 
     @AfterEach void logout() { SessionContext.clear(); }
 
     @AfterAll static void cleanup() throws Exception {
-        sql(source, "DROP DATABASE IF EXISTS bluemoon_restore_test");
-        for (var table : List.of("phieu_thu", "apartment_credit")) { sql(source, "DROP TABLE IF EXISTS " + table); }
+        sql(admin, "DROP DATABASE IF EXISTS " + RESTORE_DB);
+        for (var table : List.of("phieu_thu", "apartment_credit", "bluemoon_environment")) { sql(admin, "DROP TABLE IF EXISTS " + table); }
+        sql(admin, "DROP USER IF EXISTS '" + USER + "'@'%'");
+    }
+
+    private long audits(String action) throws SQLException {
+        return count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = '" + action + "'");
+    }
+
+    /** Refused before reading or writing anything: no backup folder, no audit row. */
+    private void assertBackupRefused(BackupRestoreService s, String reason) throws SQLException {
+        var dir = temp.resolve("refused-" + UUID.randomUUID());
+        var refused = assertThrows(BackupRestoreService.Refused.class, () -> s.backup(dir));
+        assertTrue(refused.getMessage().contains(reason), refused.getMessage());
+        assertFalse(Files.exists(dir));
+        assertEquals(0, audits("DATA_BACKUP"));
+    }
+
+    private void assertRestoreRefused(BackupRestoreService s, Path dir, DatabaseConnection into, String reason) throws SQLException {
+        var refused = assertThrows(BackupRestoreService.Refused.class, () -> s.restore(dir, into));
+        assertTrue(refused.getMessage().contains(reason), refused.getMessage());
+        assertEquals(0, targetRows());
+        assertEquals(0, audits("DATA_RESTORE"));
     }
 
     private long targetRows() throws SQLException {
@@ -176,7 +227,7 @@ class BackupRestoreMySqlIT {
     @Test void ac07IncompatibleTargetSchemaIsRefused() throws Exception {
         var dir = temp.resolve("bk");
         service.backup(dir);
-        sql(target, "ALTER TABLE residents ADD COLUMN extra_col INT NULL");
+        sql(adminTarget, "ALTER TABLE residents ADD COLUMN extra_col INT NULL");
         var refused = assertThrows(BackupRestoreService.Refused.class, () -> service.restore(dir, target));
         assertTrue(refused.getMessage().contains("Schema"), refused.getMessage());
         assertEquals(0, targetRows());
@@ -208,10 +259,107 @@ class BackupRestoreMySqlIT {
         var dir = temp.resolve("bk");
         service.backup(dir);
         var noAudit = new BackupRestoreService(source, new RoleBasedAuthorizationService(null),
-                new SessionAuditTrail(Optional::empty, CLOCK), CLOCK);
+                new SessionAuditTrail(Optional::empty, CLOCK), CLOCK, policy);
         assertThrows(BackupRestoreService.Refused.class, () -> noAudit.backup(temp.resolve("second")));
         assertFalse(Files.exists(temp.resolve("second")));
         assertThrows(BackupRestoreService.Refused.class, () -> noAudit.restore(dir, target));
         assertEquals(0, targetRows());
+    }
+
+    // ---- Lead 08/12 environment guard: refused before any business table is read or any row is written ----
+
+    @Test void guard1SourceWithoutMarkerIsRefused() throws Exception {
+        sql(admin, "DROP TABLE bluemoon_environment");
+        assertBackupRefused(service, "chưa có marker");
+    }
+
+    @Test void guard2WrongMarkerRoleOrDatabaseIsRefused() throws Exception {
+        sql(admin, "UPDATE bluemoon_environment SET kind = 'RESTORE_TARGET'");
+        assertBackupRefused(service, "không phải SAMPLE");
+        sql(admin, "UPDATE bluemoon_environment SET kind = 'SAMPLE', database_name = 'copied_from_test'");
+        assertBackupRefused(service, "không phải SAMPLE");
+    }
+
+    @Test void guard3And4SampleMarkedDemoOrProductionDatabaseIsStillRefused() throws Exception {
+        var dir = temp.resolve("bk");
+        service.backup(dir);
+        sql(admin, "TRUNCATE TABLE audit_logs");
+        // Even when misconfigured as trusted and marked, demo/prod names are refused; an unlisted DB is refused too.
+        for (var name : List.of("bm_it_demo_test", "bm_it_production_test", "bm_it_unlisted_test")) {
+            var trusted = name.contains("unlisted") ? policy
+                    : new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB, name));
+            sql(admin, "DROP DATABASE IF EXISTS " + name);
+            sql(admin, "CREATE DATABASE " + name + " CHARACTER SET utf8mb4");
+            try {
+                // root connection: the scope check comes before the account check, so the refusal is for the name.
+                var db = new DatabaseConnection(config.withUrl(url(name)));
+                apply(db, List.of(MARK_SAMPLE));
+                assertBackupRefused(service(db, trusted), "không thuộc phạm vi test");
+                sql(db, "DROP TABLE bluemoon_environment");
+                apply(db, List.of(MARK_TARGET));
+                assertRestoreRefused(service(source, trusted), dir, db, "không thuộc phạm vi test");
+                assertEquals(0, count(db, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() "
+                        + "AND TABLE_NAME <> 'bluemoon_environment'"));
+            } finally {
+                sql(admin, "DROP DATABASE IF EXISTS " + name);
+            }
+        }
+    }
+
+    @Test void guard5NonTestApplicationEnvironmentIsRefused() throws Exception {
+        var dir = temp.resolve("bk");
+        service.backup(dir);
+        sql(admin, "TRUNCATE TABLE audit_logs");
+        for (var env : List.of("DEMO", "PRODUCTION", "", "test")) {
+            var outside = service(source, new BackupPolicy(env, policy.testDatabases()));
+            assertBackupRefused(outside, "môi trường TEST");
+            assertRestoreRefused(outside, dir, target, "môi trường TEST");
+        }
+    }
+
+    @Test void guard7RestoreTargetWithoutRestoreTargetMarkerIsRefused() throws Exception {
+        var dir = temp.resolve("bk");
+        service.backup(dir);
+        sql(admin, "TRUNCATE TABLE audit_logs");
+        sql(adminTarget, "DROP TABLE bluemoon_environment");
+        assertRestoreRefused(service, dir, target, "chưa có marker");
+        apply(adminTarget, List.of(MARK_SAMPLE));
+        assertRestoreRefused(service, dir, target, "không phải RESTORE_TARGET");
+    }
+
+    @Test void guardAccountWithMoreThanSelectInsertIsRefused() throws Exception {
+        assertBackupRefused(service(admin, policy), "quyền vượt mức");
+        var dir = temp.resolve("bk");
+        service.backup(dir);
+        sql(admin, "TRUNCATE TABLE audit_logs");
+        assertRestoreRefused(service, dir, adminTarget, "quyền vượt mức");
+    }
+
+    @Test void guard8VerificationMismatchInsideTheTransactionRollsBack() throws Exception {
+        var dir = temp.resolve("bk");
+        service.backup(dir);
+        // Passes checksum/row checks, inserts fine, but DECIMAL(19,2) re-reads as 150000.00: the post-insert
+        // comparison with the manifest must fail and roll every table back.
+        var manifest = new Properties();
+        try (var in = Files.newBufferedReader(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.load(in); }
+        int price = List.of(manifest.getProperty("fee_rates.columns").split(",")).indexOf("don_gia");
+        var file = dir.resolve("fee_rates.tsv");
+        var lines = new java.util.ArrayList<String>();
+        for (var line : Files.readString(file, StandardCharsets.UTF_8).split("\n")) {
+            var cells = line.split("\t", -1);
+            cells[price] = cells[price].replace(".00", "");
+            lines.add(String.join("\t", cells));
+        }
+        var bytes = (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8);
+        Files.write(file, bytes);
+        manifest.setProperty("fee_rates.sha256", BackupRestoreService.sha256(bytes));
+        try (var out = Files.newBufferedWriter(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.store(out, null); }
+
+        var refused = assertThrows(BackupRestoreService.Refused.class, () -> service.restore(dir, target));
+        assertTrue(refused.getMessage().contains("không khớp manifest"), refused.getMessage());
+        assertEquals(0, targetRows());
+        assertEquals(1, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'STARTED'"));
+        assertEquals(1, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'FAILED'"));
+        assertEquals(0, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'SUCCESS'"));
     }
 }

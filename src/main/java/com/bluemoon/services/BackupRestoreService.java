@@ -1,5 +1,6 @@
 package com.bluemoon.services;
 
+import com.bluemoon.config.BackupPolicy;
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.dao.AuditLogDAO;
 import com.bluemoon.models.AuditAction;
@@ -28,16 +29,24 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * US-019 backup/restore of the sample dataset (WBS 2.3.2.2.4). ADMIN only.
  *
  * Backup = one TSV file per table + manifest.properties (columns, row count, SHA-256 per table), read in one
  * REPEATABLE READ snapshot. users.password_hash is replaced by a placeholder: no credential leaves the DB.
- * Restore only into a clean database whose name ends in _test and is not the application's own database;
- * manifest, checksums, schema and emptiness are all checked before the first write, the rows go in through
- * one transaction, and the restored data is re-read and compared with the manifest before commit.
- * Intent (STARTED) and result (SUCCESS/FAILED) are audited in the application database.
+ * Restore only into a clean database; manifest, checksums, schema and emptiness are all checked before the first
+ * write, the rows go in through one transaction, and the restored data is re-read and compared with the manifest
+ * before commit. Intent (STARTED) and result (SUCCESS/FAILED) are audited in the application database.
+ *
+ * Environment guard (Lead 08/12/2026), checked before any business table is read or any row is written, with no
+ * override: application environment TEST; the database actually connected to (not the URL string) is in the
+ * configured trusted test list, ends in _test and does not look like prod/demo; it carries exactly one
+ * bluemoon_environment marker of the expected role (source SAMPLE, target RESTORE_TARGET) naming that database;
+ * the account holds only SELECT/INSERT on trusted test databases. The marker is an operational barrier added to
+ * the other checks, not tamper-proof evidence. Refusals are not audited: a refused database is not trusted to
+ * receive a write.
  */
 public final class BackupRestoreService {
     public static final String FORMAT = "bluemoon-backup-1";
@@ -47,6 +56,9 @@ public final class BackupRestoreService {
             "apartment_credit", "audit_logs");
     static final String NO_CREDENTIAL = "!restored-without-credential";
     static final String MANIFEST = "manifest.properties";
+    static final String SAMPLE = "SAMPLE", RESTORE_TARGET = "RESTORE_TARGET";
+    private static final Pattern GRANT = Pattern.compile("^GRANT (.+) ON (\\S+) TO \\S+$");
+    private static final Pattern SCHEMA = Pattern.compile("^`([^`]+)`\\.(\\*|`[^`]+`)$");
     private static final DateTimeFormatter ID = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC);
 
     /** A refused or failed backup/restore; the message is safe to show to the ADMIN. */
@@ -65,23 +77,28 @@ public final class BackupRestoreService {
     private final SessionAuditTrail trail;
     private final AuditLogDAO auditLog;
     private final Clock clock;
+    private final BackupPolicy policy;
 
+    /** Guard settings come only from the process configuration ({@link BackupPolicy#load()}). */
     public BackupRestoreService(DatabaseConnection source, AuthorizationService authorization) {
-        this(source, authorization, new SessionAuditTrail(), Clock.systemUTC());
+        this(source, authorization, new SessionAuditTrail(), Clock.systemUTC(), BackupPolicy.load());
     }
 
-    // Test seam: controlled audit actor / clock.
-    BackupRestoreService(DatabaseConnection source, AuthorizationService authorization, SessionAuditTrail trail, Clock clock) {
+    // Test seam: controlled audit actor / clock / policy.
+    BackupRestoreService(DatabaseConnection source, AuthorizationService authorization, SessionAuditTrail trail,
+                         Clock clock, BackupPolicy policy) {
         this.source = Objects.requireNonNull(source);
         this.authorization = Objects.requireNonNull(authorization);
         this.trail = Objects.requireNonNull(trail);
         this.auditLog = new AuditLogDAO(source);
         this.clock = Objects.requireNonNull(clock);
+        this.policy = Objects.requireNonNull(policy);
     }
 
     public Report backup(Path directory) throws Refused {
         authorization.requirePermission(Permission.DATA_BACKUP);
         Objects.requireNonNull(directory);
+        requireTrustedSource();
         try {
             if (Files.exists(directory)) {
                 boolean empty;
@@ -141,6 +158,7 @@ public final class BackupRestoreService {
         authorization.requirePermission(Permission.DATA_RESTORE);
         Objects.requireNonNull(directory);
         Objects.requireNonNull(target);
+        var sourceId = requireTrustedSource();
         var manifest = readManifest(directory);
         var id = manifest.getProperty("backup_id", "");
         var data = new LinkedHashMap<String, List<String>>();
@@ -161,8 +179,9 @@ public final class BackupRestoreService {
         }
         String targetDb;
         try (var t = target.getConnection()) {
-            targetDb = t.getCatalog();
-            requireSafeTarget(targetDb);
+            var targetId = requireTrusted(t, RESTORE_TARGET);
+            if (targetId.equals(sourceId)) { throw new Refused("CSDL đích trùng CSDL ứng dụng."); }
+            targetDb = targetId.name();
             for (var table : TABLES) {
                 if (!Set.copyOf(columns(t, table)).equals(Set.copyOf(columns.get(table)))) {
                     throw new Refused("Schema CSDL đích không tương thích với bản sao lưu (bảng " + table + ").");
@@ -201,14 +220,57 @@ public final class BackupRestoreService {
         }
     }
 
-    /** AC07: name ends in _test, is not the app's own DB, and does not look like production/demo. */
-    private void requireSafeTarget(String targetDb) throws Refused, SQLException {
-        String sourceDb;
-        try (var c = source.getConnection()) { sourceDb = c.getCatalog(); }
-        var name = targetDb == null ? "" : targetDb.toLowerCase(Locale.ROOT);
-        if (!name.endsWith("_test") || name.equalsIgnoreCase(sourceDb) || name.contains("prod") || name.contains("demo")) {
-            throw new Refused("Chỉ được khôi phục vào CSDL kiểm thử riêng (tên kết thúc _test, khác CSDL ứng dụng).");
+    private record Identity(String server, String name) { }
+
+    private Identity requireTrustedSource() throws Refused {
+        try (var c = source.getConnection()) {
+            return requireTrusted(c, SAMPLE);
+        } catch (SQLException failure) {
+            throw new Refused("Không kiểm tra được CSDL ứng dụng; chưa thực hiện.", failure);
         }
+    }
+
+    /** Fail-closed environment guard; see class comment. Reads only the marker table and account metadata. */
+    private Identity requireTrusted(Connection c, String role) throws Refused, SQLException {
+        if (!policy.isTest()) { throw new Refused("Sao lưu/khôi phục chỉ được chạy trong môi trường TEST."); }
+        Identity id;
+        try (var s = c.createStatement(); var r = s.executeQuery("SELECT @@server_uuid, DATABASE()")) {
+            r.next();
+            id = new Identity(r.getString(1), r.getString(2));
+        }
+        var lower = id.name() == null ? "" : id.name().toLowerCase(Locale.ROOT);
+        if (!policy.testDatabases().contains(id.name()) || !lower.endsWith("_test")
+                || lower.contains("prod") || lower.contains("demo")) {
+            throw new Refused("CSDL " + id.name() + " không thuộc phạm vi test được cấu hình tin cậy.");
+        }
+        var markers = new ArrayList<String>();
+        try (var s = c.createStatement(); var r = s.executeQuery("SELECT kind, database_name FROM bluemoon_environment")) {
+            while (r.next()) { markers.add(r.getString(1) + "@" + r.getString(2)); }
+        } catch (SQLException missing) {
+            throw new Refused("CSDL " + id.name() + " chưa có marker môi trường.", missing);
+        }
+        if (!markers.equals(List.of(role + "@" + id.name()))) {
+            throw new Refused("Marker môi trường của CSDL " + id.name() + " không hợp lệ hoặc không phải " + role + ".");
+        }
+        try (var s = c.createStatement(); var r = s.executeQuery("SHOW GRANTS")) {
+            while (r.next()) {
+                if (!leastPrivilege(r.getString(1))) {
+                    throw new Refused("Tài khoản CSDL có quyền vượt mức tối thiểu (chỉ SELECT, INSERT trên CSDL test).");
+                }
+            }
+        }
+        return id;
+    }
+
+    /** USAGE on *.*, or SELECT/INSERT on a trusted test schema. Anything else (global, roles, GRANT OPTION) fails. */
+    private boolean leastPrivilege(String grant) {
+        var m = GRANT.matcher(grant);
+        if (!m.matches()) { return false; }
+        var privileges = Set.copyOf(List.of(m.group(1).split(",\\s*")));
+        if ("*.*".equals(m.group(2))) { return privileges.equals(Set.of("USAGE")); }
+        var schema = SCHEMA.matcher(m.group(2));
+        return schema.matches() && policy.testDatabases().contains(schema.group(1).replace("\\_", "_"))
+                && Set.of("SELECT", "INSERT").containsAll(privileges);
     }
 
     private static Properties readManifest(Path directory) throws Refused {
