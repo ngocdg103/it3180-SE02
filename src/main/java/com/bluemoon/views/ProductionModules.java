@@ -47,6 +47,7 @@ public final class ProductionModules {
             NoticeModule.registration(connections),
             new ModuleRegistration("receipts", "Ghi nhận thanh toán / Phiếu thu", Permission.PAYMENT_HISTORY_VIEW_ALL,
                 () -> ReceiptModule.open(connections)),
+            com.bluemoon.controllers.AuditLogModule.registration(connections),
             new ModuleRegistration("debt", "Báo cáo công nợ", Permission.DEBT_REPORT_VIEW,
                 () -> DebtModule.open(connections)));
     }
