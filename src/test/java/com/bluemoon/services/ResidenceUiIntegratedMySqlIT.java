@@ -42,4 +42,45 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
             assertEquals(1,scalar("SELECT COUNT(*) FROM audit_logs WHERE action='RESIDENCE_CHANGE'"));
         }finally{fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});}
     }
+
+    /** Dev-3: real Service states the UI must show apart from a plain load error (BASELINE, AC10 gate, AC13). */
+    @Test @SuppressWarnings("unchecked") void uiShowsVerifiedUnverifiedCorrectionRefusalAndAccountantReadOnly()throws Exception{
+        var ready=new CompletableFuture<Void>();try{Platform.startup(()->{Platform.setImplicitExit(false);ready.complete(null);});}catch(IllegalStateException started){ready.complete(null);}ready.get(10,TimeUnit.SECONDS);
+        var controller=new ResidenceChangeController[1];var stage=new Stage[1];var busy=new AtomicBoolean();
+        sql("TRUNCATE residence_changes"); // member has no BQT-confirmed BASELINE now; head gets one again
+        assertTrue(service(java.time.Instant.parse("2026-11-15T00:00:00Z"),new SessionAuditTrail()).confirmBaseline(head,ResidenceStatus.THUONG_TRU).isSuccess());
+        sql("TRUNCATE audit_logs");
+        try{
+            fx(()->{
+                var creation=new ResidentServiceImpl(new ResidentDAO(db,new SessionAuditTrail()),new HouseholdDAO(db),new RoleBasedAuthorizationService(null));
+                controller[0]=new ResidenceChangeController(service,creation,"HK-1002",busy::set);
+                stage[0]=new Stage();stage[0].setScene(new Scene(controller[0].view(),1200,850));stage[0].show();
+            });idle(busy);
+            var root=controller[0].view();var list=(ListView<Resident>)root.lookup("#residenceMembers");
+            var rows=(TableView<ResidenceChange>)root.lookup("#residenceHistory");
+            fx(()->list.getSelectionModel().select(list.getItems().stream().filter(r->r.maNhanKhau()==member).findFirst().orElseThrow()));idle(busy);
+            fx(()->{
+                assertTrue(((Label)root.lookup("#residenceCurrentStatus")).getText().startsWith("Lịch sử chưa xác minh"));
+                assertFalse(root.lookup("#residenceRetry").isVisible());assertTrue(root.lookup("#recordResidenceChange").isDisabled());
+            });
+            fx(()->list.getSelectionModel().select(list.getItems().stream().filter(r->r.maNhanKhau()==head).findFirst().orElseThrow()));idle(busy);
+            fx(()->{
+                assertEquals("Trạng thái hiện tại: Thường trú · đã xác minh từ mốc BQT 15/11/2026",((Label)root.lookup("#residenceCurrentStatus")).getText());
+                assertEquals(ResidenceEventType.BASELINE,rows.getItems().get(0).loaiSuKien());
+                ((ComboBox<ResidenceEventType>)root.lookup("#residenceEvent")).setValue(ResidenceEventType.DINH_CHINH);
+                rows.getSelectionModel().select(0);
+                ((DatePicker)root.lookup("#residenceDate")).setValue(LocalDate.of(2026,12,1));
+                ((Button)root.lookup("#recordResidenceChange")).fire();
+                var dialog=Window.getWindows().stream().filter(w->w.isShowing()&&w!=stage[0]&&w.getScene().getRoot() instanceof DialogPane).findFirst().orElseThrow();
+                ((Button)((DialogPane)dialog.getScene().getRoot()).lookupButton(ButtonType.OK)).fire();
+            });idle(busy);
+            fx(()->assertTrue(((Label)root.lookup("#residenceError_dinh_chinh")).getText().contains("AC10")));
+            assertEquals(1,scalar("SELECT COUNT(*) FROM residence_changes"));assertEquals(0,scalar("SELECT COUNT(*) FROM audit_logs"));
+            FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+            fx(()->((Button)root.lookup("#residenceReload")).fire());idle(busy);
+            for(int i=0;i<200&&rows.getItems().isEmpty();i++)Thread.sleep(20);idle(busy);
+            fx(()->{assertEquals(1,rows.getItems().size());assertTrue(root.lookup("#recordResidenceChange").isDisabled());
+                assertTrue(((Label)root.lookup("#residenceFormMessage")).getText().contains("Chỉ ADMIN"));});
+        }finally{FeeCategorySessionFixture.use(Role.ADMIN);fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});}
+    }
 }
