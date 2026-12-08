@@ -1,80 +1,80 @@
-diff --git a/src/test/java/com/bluemoon/services/ResidentEligibilityIntegratedMySqlIT.java b/src/test/java/com/bluemoon/services/ResidentEligibilityIntegratedMySqlIT.java
-new file mode 100644
-index 0000000..ca0d645
---- /dev/null
-+++ b/src/test/java/com/bluemoon/services/ResidentEligibilityIntegratedMySqlIT.java
-@@ -0,0 +1,28 @@
-+package com.bluemoon.services;
-+
-+import com.bluemoon.dao.*;
-+import com.bluemoon.models.*;
-+import org.junit.jupiter.api.Test;
-+import java.util.*;
-+import static org.junit.jupiter.api.Assertions.*;
-+
-+/** Additional AC07 through the upstream real Service, no production adapter. Synthetic history only. */
-+class ResidentEligibilityIntegratedMySqlIT extends ResidentUpdateIntegratedMySqlIT {
-+    @Test void ac07ServiceRejectsAbsentAndUnverifiedReplacementThenAcceptsVerifiedReturn()throws Exception {
-+        var residentDao=new ResidentDAO(connections);var update=serviceWithAudit(new SessionAuditTrail());
-+        long head=residentDao.findHead("HK-1002").orElseThrow().maNhanKhau();
-+        long member=residentDao.findByMaHo("HK-1002").stream().filter(r->!r.isHead()&&r.soCccd()!=null).findFirst().orElseThrow().maNhanKhau();
-+        var residence=new ResidenceServiceImpl(new ResidenceDAO(connections,new SessionAuditTrail()),new RoleBasedAuthorizationService(null),clock);
-+        assertTrue(residence.record(new ResidenceChangeForm(member,ResidenceEventType.TAM_VANG,"2026-12-01",null,null,null,null,"SYNTHETIC_TEST_ONLY")).isSuccess());
-+        var old=update.get(head).data().orElseThrow();var next=update.get(member).data().orElseThrow();var r=old.resident();
-+        var form=new ResidentEditForm(head,old.version(),r.hoTen(),r.ngaySinh().toString(),r.gioiTinh(),r.soCccd(),member,next.version(),true);
-+        assertEquals(ResidentResult.Status.VALIDATION_ERROR,update.update(form).status());assertEquals(head,residentDao.findHead("HK-1002").orElseThrow().maNhanKhau());
-+        assertTrue(residence.record(new ResidenceChangeForm(member,ResidenceEventType.TRO_LAI,"2026-12-02",null,null,null,null,"SYNTHETIC_TEST_ONLY")).isSuccess());
-+        next=update.get(member).data().orElseThrow();form=new ResidentEditForm(head,old.version(),r.hoTen(),r.ngaySinh().toString(),r.gioiTinh(),r.soCccd(),member,next.version(),true);
-+        assertTrue(update.update(form).isSuccess());assertEquals(member,residentDao.findHead("HK-1002").orElseThrow().maNhanKhau());
-+        sql("DROP TABLE residence_baseline_evidence");script("database/migrations/us004_completion.sql");
-+        old=update.get(member).data().orElseThrow();next=update.get(head).data().orElseThrow();r=old.resident();
-+        form=new ResidentEditForm(member,old.version(),r.hoTen(),r.ngaySinh().toString(),r.gioiTinh(),r.soCccd(),head,next.version(),true);
-+        assertEquals(ResidentResult.Status.VALIDATION_ERROR,update.update(form).status());assertEquals(member,residentDao.findHead("HK-1002").orElseThrow().maNhanKhau());
-+    }
-+}
-diff --git a/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java b/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java
-index c1a7e83..4f4dbae 100644
---- a/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java
-+++ b/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java
-@@ -1,6 +1,8 @@
- package com.bluemoon.services;
- 
- import com.bluemoon.dao.*;
-+import com.bluemoon.models.*;
-+import static org.junit.jupiter.api.Assertions.*;
- import java.nio.file.*;
- import java.util.*;
- import java.sql.*;
-@@ -17,6 +19,7 @@ class ResidentUpdateIntegratedMySqlIT extends AbstractResidentUpdateMySqlIT {
-                 "database/migrations/us002_residents.sql","database/migrations/us003_resident_version.sql",
-                 "database/migrations/us005_fee_types.sql","database/migrations/us007_billing.sql","database/migrations/us019_audit_log.sql"))script(path);
-         releaseFixture();
-+        script("database/migrations/us004_residence_history.sql");script("database/migrations/us004_completion.sql");
-         script("database/migrations/us001_seed.sql");script("database/migrations/us002_seed.sql");
-         sql("INSERT IGNORE INTO users(id,username,password_hash,ho_ten,role) VALUES(71,'fee-test','synthetic-only','Test Admin','ADMIN')");
-         sql("INSERT INTO fee_types(ma_loai_thu,ten_loai_thu,loai_thu,phuong_thuc_tinh) VALUES('TEST_FEE','Test fee','BAT_BUOC','THEO_NHAN_KHAU')");
-@@ -24,6 +27,13 @@ class ResidentUpdateIntegratedMySqlIT extends AbstractResidentUpdateMySqlIT {
-         sql("INSERT INTO invoices(ma_hoa_don,ky_thu,ma_ho,so_can_ho,dien_tich,so_nhan_khau,tong_tien,han_nop,created_at) SELECT 'TEST-INV','2026-11',h.ma_ho,h.so_can_ho,a.dien_tich,3,30000,'2026-12-15',NOW() FROM households h JOIN apartments a ON a.so_can_ho=h.so_can_ho WHERE h.ma_ho='HK-1002'");
-         sql("INSERT INTO invoice_lines VALUES('TEST-INV','TEST_FEE','Test fee','THEO_NHAN_KHAU',3,10000,'2026-11-01',30000)");
-         var residents=new ResidentDAO(connections);
-+        var baseline=new ResidenceServiceImpl(new ResidenceDAO(connections,new SessionAuditTrail()),new RoleBasedAuthorizationService(null),
-+            java.time.Clock.fixed(java.time.Instant.parse("2026-11-15T00:00:00Z"),ResidenceDAO.ZONE),
-+            BaselineEvidenceVerifier.syntheticTestOnly(f->"SYNTHETIC_TEST_ONLY/us003-integration".equals(f.evidenceReference())));
-+        for(var h:List.of("HK-1002","HK-0101","HK-0508"))for(var r:residents.findByMaHo(h))
-+            assertTrue(baseline.confirmBaseline(new ResidenceBaselineForm(r.maNhanKhau(),ResidenceStatus.THUONG_TRU,ResidenceStatus.THUONG_TRU,
-+                "SYNTHETIC_TEST_ONLY/us003-integration","a".repeat(64),"SYNTHETIC_TEST_ONLY",ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY)).isSuccess());
-+        sql("TRUNCATE audit_logs");
-         var head=residents.findHead("HK-1002").orElseThrow();
-         var member=residents.findByMaHo("HK-1002").stream().filter(r->!r.isHead() && r.soCccd()!=null).findFirst().orElseThrow();
-         var other=residents.findHead("HK-0101").orElseThrow();
-@@ -35,6 +45,10 @@ class ResidentUpdateIntegratedMySqlIT extends AbstractResidentUpdateMySqlIT {
-     }
-     @Override protected void releaseFixture() throws Exception {
-         sql("TRUNCATE audit_logs");
-+        sql("DROP TABLE IF EXISTS residence_baseline_evidence");sql("DROP TABLE IF EXISTS residence_registration_requests");
-+        try(var c=connections.getConnection();var tables=c.getMetaData().getTables(c.getCatalog(),null,"residence_changes",new String[]{"TABLE"})){
-+            if(tables.next())sql("TRUNCATE residence_changes");
-+        }
-         for(var table:List.of("invoice_lines","invoices","billing_periods","residents","households","apartments","fee_types"))sql("DELETE FROM "+table);
-     }
- }
+diff --git a/src/test/java/com/bluemoon/services/ResidentEligibilityIntegratedMySqlIT.java b/src/test/java/com/bluemoon/services/ResidentEligibilityIntegratedMySqlIT.java
+new file mode 100644
+index 0000000..ca0d645
+--- /dev/null
++++ b/src/test/java/com/bluemoon/services/ResidentEligibilityIntegratedMySqlIT.java
+@@ -0,0 +1,28 @@
++package com.bluemoon.services;
++
++import com.bluemoon.dao.*;
++import com.bluemoon.models.*;
++import org.junit.jupiter.api.Test;
++import java.util.*;
++import static org.junit.jupiter.api.Assertions.*;
++
++/** Additional AC07 through the upstream real Service, no production adapter. Synthetic history only. */
++class ResidentEligibilityIntegratedMySqlIT extends ResidentUpdateIntegratedMySqlIT {
++    @Test void ac07ServiceRejectsAbsentAndUnverifiedReplacementThenAcceptsVerifiedReturn()throws Exception {
++        var residentDao=new ResidentDAO(connections);var update=serviceWithAudit(new SessionAuditTrail());
++        long head=residentDao.findHead("HK-1002").orElseThrow().maNhanKhau();
++        long member=residentDao.findByMaHo("HK-1002").stream().filter(r->!r.isHead()&&r.soCccd()!=null).findFirst().orElseThrow().maNhanKhau();
++        var residence=new ResidenceServiceImpl(new ResidenceDAO(connections,new SessionAuditTrail()),new RoleBasedAuthorizationService(null),clock);
++        assertTrue(residence.record(new ResidenceChangeForm(member,ResidenceEventType.TAM_VANG,"2026-12-01",null,null,null,null,"SYNTHETIC_TEST_ONLY")).isSuccess());
++        var old=update.get(head).data().orElseThrow();var next=update.get(member).data().orElseThrow();var r=old.resident();
++        var form=new ResidentEditForm(head,old.version(),r.hoTen(),r.ngaySinh().toString(),r.gioiTinh(),r.soCccd(),member,next.version(),true);
++        assertEquals(ResidentResult.Status.VALIDATION_ERROR,update.update(form).status());assertEquals(head,residentDao.findHead("HK-1002").orElseThrow().maNhanKhau());
++        assertTrue(residence.record(new ResidenceChangeForm(member,ResidenceEventType.TRO_LAI,"2026-12-02",null,null,null,null,"SYNTHETIC_TEST_ONLY")).isSuccess());
++        next=update.get(member).data().orElseThrow();form=new ResidentEditForm(head,old.version(),r.hoTen(),r.ngaySinh().toString(),r.gioiTinh(),r.soCccd(),member,next.version(),true);
++        assertTrue(update.update(form).isSuccess());assertEquals(member,residentDao.findHead("HK-1002").orElseThrow().maNhanKhau());
++        sql("DROP TABLE residence_baseline_evidence");script("database/migrations/us004_completion.sql");
++        old=update.get(member).data().orElseThrow();next=update.get(head).data().orElseThrow();r=old.resident();
++        form=new ResidentEditForm(member,old.version(),r.hoTen(),r.ngaySinh().toString(),r.gioiTinh(),r.soCccd(),head,next.version(),true);
++        assertEquals(ResidentResult.Status.VALIDATION_ERROR,update.update(form).status());assertEquals(member,residentDao.findHead("HK-1002").orElseThrow().maNhanKhau());
++    }
++}
+diff --git a/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java b/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java
+index c1a7e83..4f4dbae 100644
+--- a/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java
++++ b/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java
+@@ -1,6 +1,8 @@
+ package com.bluemoon.services;
+ 
+ import com.bluemoon.dao.*;
++import com.bluemoon.models.*;
++import static org.junit.jupiter.api.Assertions.*;
+ import java.nio.file.*;
+ import java.util.*;
+ import java.sql.*;
+@@ -17,6 +19,7 @@ class ResidentUpdateIntegratedMySqlIT extends AbstractResidentUpdateMySqlIT {
+                 "database/migrations/us002_residents.sql","database/migrations/us003_resident_version.sql",
+                 "database/migrations/us005_fee_types.sql","database/migrations/us007_billing.sql","database/migrations/us019_audit_log.sql"))script(path);
+         releaseFixture();
++        script("database/migrations/us004_residence_history.sql");script("database/migrations/us004_completion.sql");
+         script("database/migrations/us001_seed.sql");script("database/migrations/us002_seed.sql");
+         sql("INSERT IGNORE INTO users(id,username,password_hash,ho_ten,role) VALUES(71,'fee-test','synthetic-only','Test Admin','ADMIN')");
+         sql("INSERT INTO fee_types(ma_loai_thu,ten_loai_thu,loai_thu,phuong_thuc_tinh) VALUES('TEST_FEE','Test fee','BAT_BUOC','THEO_NHAN_KHAU')");
+@@ -24,6 +27,13 @@ class ResidentUpdateIntegratedMySqlIT extends AbstractResidentUpdateMySqlIT {
+         sql("INSERT INTO invoices(ma_hoa_don,ky_thu,ma_ho,so_can_ho,dien_tich,so_nhan_khau,tong_tien,han_nop,created_at) SELECT 'TEST-INV','2026-11',h.ma_ho,h.so_can_ho,a.dien_tich,3,30000,'2026-12-15',NOW() FROM households h JOIN apartments a ON a.so_can_ho=h.so_can_ho WHERE h.ma_ho='HK-1002'");
+         sql("INSERT INTO invoice_lines VALUES('TEST-INV','TEST_FEE','Test fee','THEO_NHAN_KHAU',3,10000,'2026-11-01',30000)");
+         var residents=new ResidentDAO(connections);
++        var baseline=new ResidenceServiceImpl(new ResidenceDAO(connections,new SessionAuditTrail()),new RoleBasedAuthorizationService(null),
++            java.time.Clock.fixed(java.time.Instant.parse("2026-11-15T00:00:00Z"),ResidenceDAO.ZONE),
++            BaselineEvidenceVerifier.syntheticTestOnly(f->"SYNTHETIC_TEST_ONLY/us003-integration".equals(f.evidenceReference())));
++        for(var h:List.of("HK-1002","HK-0101","HK-0508"))for(var r:residents.findByMaHo(h))
++            assertTrue(baseline.confirmBaseline(new ResidenceBaselineForm(r.maNhanKhau(),ResidenceStatus.THUONG_TRU,ResidenceStatus.THUONG_TRU,
++                "SYNTHETIC_TEST_ONLY/us003-integration","a".repeat(64),"SYNTHETIC_TEST_ONLY",ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY)).isSuccess());
++        sql("TRUNCATE audit_logs");
+         var head=residents.findHead("HK-1002").orElseThrow();
+         var member=residents.findByMaHo("HK-1002").stream().filter(r->!r.isHead() && r.soCccd()!=null).findFirst().orElseThrow();
+         var other=residents.findHead("HK-0101").orElseThrow();
+@@ -35,6 +45,10 @@ class ResidentUpdateIntegratedMySqlIT extends AbstractResidentUpdateMySqlIT {
+     }
+     @Override protected void releaseFixture() throws Exception {
+         sql("TRUNCATE audit_logs");
++        sql("DROP TABLE IF EXISTS residence_baseline_evidence");sql("DROP TABLE IF EXISTS residence_registration_requests");
++        try(var c=connections.getConnection();var tables=c.getMetaData().getTables(c.getCatalog(),null,"residence_changes",new String[]{"TABLE"})){
++            if(tables.next())sql("TRUNCATE residence_changes");
++        }
+         for(var table:List.of("invoice_lines","invoices","billing_periods","residents","households","apartments","fee_types"))sql("DELETE FROM "+table);
+     }
+ }

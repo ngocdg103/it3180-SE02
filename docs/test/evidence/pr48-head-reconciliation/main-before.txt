@@ -1,45 +1,45 @@
-[INFO] Scanning for projects...
-[INFO] 
-[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
-[INFO] Building bluemoon 0.1.0-SNAPSHOT
-[INFO]   from pom.xml
-[INFO] --------------------------------[ jar ]---------------------------------
-[INFO] 
-[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
-[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
-[INFO] 
-[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
-[INFO] Copying 26 resources from src\main\resources to target\classes
-[INFO] 
-[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
-[INFO] Recompiling the module because of changed source code.
-[INFO] Compiling 155 source files with javac [debug release 17] to target\classes
-[INFO] 
-[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
-[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\s2-us004-residence-backend\.worktrees\us004-main-regression\src\test\resources
-[INFO] 
-[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 74 source files with javac [debug release 17] to target\test-classes
-[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/.worktrees/us004-main-regression/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
-[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/.worktrees/us004-main-regression/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
-[INFO] 
-[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
-[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
-[INFO] 
-[INFO] -------------------------------------------------------
-[INFO]  T E S T S
-[INFO] -------------------------------------------------------
-[INFO] Running com.bluemoon.dao.ResidentUpdateMySqlIT
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.450 s -- in com.bluemoon.dao.ResidentUpdateMySqlIT
-[INFO] 
-[INFO] Results:
-[INFO] 
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
-[INFO] 
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  45.232 s
-[INFO] Finished at: 2026-12-09T00:14:24+07:00
-[INFO] ------------------------------------------------------------------------
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 155 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\s2-us004-residence-backend\.worktrees\us004-main-regression\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 74 source files with javac [debug release 17] to target\test-classes
+[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/.worktrees/us004-main-regression/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/.worktrees/us004-main-regression/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.dao.ResidentUpdateMySqlIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.450 s -- in com.bluemoon.dao.ResidentUpdateMySqlIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  45.232 s
+[INFO] Finished at: 2026-12-09T00:14:24+07:00
+[INFO] ------------------------------------------------------------------------
