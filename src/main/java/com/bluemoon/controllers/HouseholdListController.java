@@ -16,10 +16,14 @@ public final class HouseholdListController extends HouseholdController {
     @FXML private Button reloadButton, createButton, detailButton;
     private final String notice;
     @FXML private Button residentSearchButton;
+    @FXML private javafx.scene.layout.VBox paginationHost;
+    private TablePager<HouseholdProfile> pager;
     public HouseholdListController(HouseholdService service, HouseholdNavigator navigator, String notice) {
         super(service, navigator); this.notice = notice;
     }
     @FXML private void initialize() {
+        pager = new TablePager<>(households, java.util.Comparator.comparing(HouseholdProfile::soCanHo).thenComparing(HouseholdProfile::maHo));
+        paginationHost.getChildren().add(pager.view());
         column(apartmentColumn, HouseholdProfile::soCanHo);
         column(householdColumn, HouseholdProfile::maHo);
         column(floorColumn, HouseholdProfile::tang);
@@ -30,6 +34,7 @@ public final class HouseholdListController extends HouseholdController {
         statusFilter.getItems().add("Tất cả");
         for (ApartmentStatus status : ApartmentStatus.values()) statusFilter.getItems().add(status.label());
         statusFilter.getSelectionModel().selectFirst();
+        statusFilter.valueProperty().addListener((o, old, value) -> pager.reset());
         residentSearchButton.setVisible(navigator.canSearch());residentSearchButton.setManaged(navigator.canSearch());
         residentSearchButton.setOnAction(e -> {if(!busy)navigator.showSearch();});
         households.getSelectionModel().selectedItemProperty().addListener((o, old, value) ->
@@ -43,13 +48,13 @@ public final class HouseholdListController extends HouseholdController {
         if (busy) return;
         int index = statusFilter.getSelectionModel().getSelectedIndex();
         ApartmentStatus filter = index <= 0 ? null : ApartmentStatus.values()[index - 1];
-        clearData();
+        // Preserve the requested page on refresh; replacing rows clamps it after deletions.
         execute(() -> service.listHouseholds(filter), result -> {
             if (result.isSuccess()) {
-                households.getItems().setAll(result.data().orElseThrow());
+                pager.setRows(result.data().orElseThrow());
                 message.setText(notice != null ? notice : households.getItems().isEmpty()
-                        ? "Chưa có hồ sơ hộ/căn hộ." : "Đã tải " + households.getItems().size() + " hồ sơ.");
-            }
+                        ? "Chưa có hồ sơ hộ/căn hộ." : "Đã tải " + result.data().orElseThrow().size() + " hồ sơ.");
+            } else { clearData(); }
         });
     }
     @FXML private void create() { if (!busy && navigator.can(Permission.HOUSEHOLD_CREATE)) navigator.showCreate(); }
@@ -58,9 +63,10 @@ public final class HouseholdListController extends HouseholdController {
         if (!busy && selected != null) navigator.showDetail(selected.maHo());
     }
     @Override protected void busyChanged(boolean value) {
+        if (pager != null) pager.setDisabled(value);
         reloadButton.setDisable(value); createButton.setDisable(value || !navigator.can(Permission.HOUSEHOLD_CREATE)); statusFilter.setDisable(value);
         residentSearchButton.setDisable(value || !navigator.canSearch());
         detailButton.setDisable(value || households.getSelectionModel().getSelectedItem() == null);
     }
-    @Override protected void clearData() { households.getItems().clear(); }
+    @Override protected void clearData() { if (pager != null) pager.setRows(java.util.List.of()); else households.getItems().clear(); }
 }

@@ -33,6 +33,13 @@ Dependencies: US-002/018/019; US-004 cho biến động. Nghiệm thu: QA AC dư
 - **US-003-S2-AC05 [CONFIRMED]:** Given hộ có chủ hộ, When chưa chọn người thay cùng hộ hoặc thiếu xác nhận, Then không đổi quan hệ; When xác nhận hợp lệ và phiên bản còn đúng, Then hai người đổi quan hệ nguyên tử và chỉ một chủ hộ.
 - **US-003-S2-AC06 [CONFIRMED]:** Given cập nhật hợp lệ, When audit thất bại, Then rollback cả cập nhật và đổi chủ hộ; When thành công, Then có before/after đúng policy che dữ liệu US-019.
 
+
+### Chủ hộ — bổ sung PO duyệt 08/12/2026, chờ Lead review/merge PR riêng
+
+AC đã CONFIRMED phía trên giữ nguyên câu chữ; điều kiện bổ sung tại [Decision Log](../design/sprint2-decision-log.md) S2-HEAD-01/02 là quy tắc dùng chung US-003/004. Chưa cho phép implementation phần thay đổi trước Lead review + merge.
+
+- **US-003-S2-AC07 [CONFIRMED PO; chờ Lead/merge] (S2-HEAD-01):** Given ADMIN chọn chủ hộ thay thế, When đánh giá ứng viên, Then chỉ chấp nhận người cùng hộ sau thao tác có THUONG_TRU/TAM_TRU được lịch sử hợp lệ chứng minh tại lúc thay và trạng thái cuối. TAM_VANG/thiếu xác minh/đã kết thúc cư trú bị từ chối; không đổi trạng thái để hợp thức hóa, không thay đổi hồ sơ hay chủ hộ khi lỗi.
+
 ## US-004 — Biến động cư trú
 
 **CONFIRMED — PO Đỗ Gia Ngọc, 08/12/2026; nguồn: “Duyệt cả 3 gói” trong hội thoại review PR #35.** Must; giữ ownership WBS. READY nghiệp vụ, BLOCKED triển khai chờ Lead duyệt cập nhật + merge.
@@ -77,6 +84,21 @@ Các AC đã CONFIRMED phía trên giữ nguyên. BR chi tiết và approval t�
 
 - **BR S2-004-04 [CONFIRMED PO]:** ADMIN và ACCOUNTANT xem lịch sử trong phạm vi xem hồ sơ hiện có; chỉ ADMIN ghi biến động/đính chính. RESIDENT không được mở rộng quyền từ quyết định này; guard xem và guard ghi phải tách biệt tại Service.
 - **US-004-S2-AC13 [CONFIRMED PO; chờ Lead/merge]:** Given ADMIN/ACCOUNTANT có quyền xem hồ sơ trong phạm vi hiện có, When xem lịch sử, Then chỉ đọc được phạm vi đó; ACCOUNTANT ghi/đính chính hoặc caller không có quyền xem bị Service từ chối trước truy cập trái phép.
+
+
+### Chủ hộ — bổ sung PO duyệt 08/12/2026, chờ Lead review/merge PR riêng
+
+AC đã CONFIRMED phía trên giữ nguyên câu chữ; điều kiện bổ sung tại [Decision Log](../design/sprint2-decision-log.md) S2-HEAD-01/02 là quy tắc dùng chung US-003/004. Chưa cho phép implementation phần thay đổi trước Lead review + merge.
+
+- **US-004-S2-AC14 [CONFIRMED PO; chờ Lead/merge] (S2-HEAD-01):** Given cần thay chủ hộ khi biến động hoặc đính chính, When ứng viên là THUONG_TRU/TAM_TRU cùng hộ với lịch sử hợp lệ, Then được chọn; người mới có đăng ký hợp lệ không cần BASELINE giả. TAM_VANG, thiếu lịch sử hoặc BASELINE xác minh, DA_CHUYEN_DI/DA_MAT không được chọn. Hộ còn người không có ứng viên thì từ chối thao tác mất chủ hộ; hộ rỗng được không có chủ hộ.
+
+- **US-004-S2-AC15 [CONFIRMED PO; chờ Lead/merge] (S2-HEAD-02):** Given chuỗi sự kiện có đính chính, When replay, Then lấy phiên bản hiệu lực theo chuỗi, giữ bản gốc và thứ tự ngày hiệu lực/ID gốc; kiểm toàn chuỗi transition và hộ nguồn/đích. Chuỗi không hợp lệ hoặc thiếu xác minh bị từ chối không ghi dữ liệu.
+
+- **US-004-S2-AC16 [CONFIRMED PO; chờ Lead/merge] (S2-HEAD-02):** Given replay làm ảnh hưởng chủ hộ nhiều hộ, When chuẩn bị lưu, Then giữ chủ hộ hiện tại còn hợp lệ; với mỗi hộ có chủ hộ không hợp lệ, ADMIN phải chọn rõ người thay đủ eligibility và xác nhận before/after. Không tự phục hồi chủ hộ cũ, tự chọn ứng viên hay tự sửa sự kiện khác; thiếu xác nhận hoặc không bảo đảm một chủ hộ ở hộ còn người thì từ chối toàn bộ.
+
+- **US-004-S2-AC17 [CONFIRMED PO; chờ Lead/merge] (S2-HEAD-02):** Given các hồ sơ/hộ bị ảnh hưởng đã được đọc, When phiên bản thay đổi trước commit hoặc có lỗi ghi projection/chủ hộ/đính chính/audit, Then khóa/kiểm phiên bản phát hiện xung đột và rollback tất cả, không commit riêng từng hộ. Khi thành công, tất cả thay đổi và audit commit nguyên tử, lịch sử giữ before/after, audit che dữ liệu và hóa đơn/cutoff không đổi.
+
+- **US-004-S2-AC18 [CONFIRMED PO; chờ Lead/merge] (S2-HEAD-01):** Given fixture SYNTHETIC_TEST_ONLY hoặc BASELINE chưa xác minh thật của cư dân Sprint 1, When đánh giá triển khai/nghiệm thu dữ liệu thật, Then không coi đó là VERIFIED_BQT hoặc bằng chứng đủ eligibility, không tự tạo bằng chứng thật; test synthetic phải ghi nhãn và không được báo AC12 dữ liệu thật PASS.
 
 ## US-019 — Audit Log và backup/restore
 
