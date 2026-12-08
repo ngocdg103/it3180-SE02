@@ -13,7 +13,7 @@ import java.time.Clock;
 public final class ReceiptModule implements DashboardModule {
     private final ReceiptController controller;
     private final Parent view;
-    public static ReceiptService createService(DatabaseConnection db) { return new ReceiptServiceImpl(new ReceiptDAO(db),new RoleBasedAuthorizationService(null),Clock.systemUTC()); }
+    public static ReceiptService createService(DatabaseConnection db) { return new ReceiptServiceImpl(new ReceiptDAO(db,new SessionAuditTrail()),new RoleBasedAuthorizationService(null),Clock.systemUTC()); }
     public static ReceiptModule open(DatabaseConnection db) { return new ReceiptModule(createService(db),new RoleBasedAuthorizationService(null)); }
     ReceiptModule(ReceiptService service, AuthorizationService authorization) {
         if(!Platform.isFxApplicationThread()) { throw new IllegalStateException("FX thread required"); }

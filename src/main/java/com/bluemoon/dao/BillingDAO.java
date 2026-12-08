@@ -20,6 +20,7 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -35,16 +36,25 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
 
     @FunctionalInterface interface Connections { Connection open() throws SQLException; }
     private final Connections connections;
+    private final AuditTrail audit;
 
-    public BillingDAO(DatabaseConnection connections) { this(Objects.requireNonNull(connections)::getConnection); }
-    BillingDAO(Connections connections) { this.connections = Objects.requireNonNull(connections); }
+    public BillingDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    /** US-019: finalizePeriod writes the BILLING_PERIOD_CREATE audit row inside the creating transaction. */
+    public BillingDAO(DatabaseConnection connections, AuditTrail audit) {
+        this(Objects.requireNonNull(connections)::getConnection, audit);
+    }
+    BillingDAO(Connections connections) { this(connections, AuditTrail.NONE); }
+    BillingDAO(Connections connections, AuditTrail audit) {
+        this.connections = Objects.requireNonNull(connections);
+        this.audit = Objects.requireNonNull(audit);
+    }
 
     @Override
     public <T> T inTransaction(TxWork<T> work) throws SQLException, BillingPeriodExistsException {
         try (var connection = connections.open()) {
             connection.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
             connection.setAutoCommit(false);
-            var tx = new Tx(connection);
+            var tx = new Tx(connection, audit);
             try {
                 T result = work.run(tx);
                 if (tx.rollbackOnly) { connection.rollback(); } else { connection.commit(); }
@@ -63,7 +73,7 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
             connection.setReadOnly(true);
             connection.setAutoCommit(false);
             try {
-                T result = work.run(new Tx(connection));
+                T result = work.run(new Tx(connection, AuditTrail.NONE));
                 connection.rollback();
                 return result;
             } catch (BillingPeriodExistsException unexpected) {
@@ -212,9 +222,10 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
 
     private static final class Tx implements BillingTx {
         private final Connection c;
+        private final AuditTrail audit;
         private boolean rollbackOnly;
 
-        Tx(Connection c) { this.c = c; }
+        Tx(Connection c, AuditTrail audit) { this.c = c; this.audit = audit; }
 
         @Override
         public void insertPeriod(BillingPeriod period, long createdBy) throws SQLException, BillingPeriodExistsException {
@@ -326,6 +337,8 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
                 s.setString(4, kyThu);
                 s.executeUpdate();
             }
+            audit.record(c, com.bluemoon.models.AuditAction.BILLING_PERIOD_CREATE, kyThu, null, Map.of(
+                    "ky_thu", kyThu, "so_hoa_don", soHoaDon, "so_ho_bo_qua", soHoBoQua, "tong_tien", tongTien));
         }
 
         @Override public void rollbackOnly() { rollbackOnly = true; }

@@ -14,8 +14,12 @@ public final class ReceiptDAO implements ReceiptRepository {
     private static final String INVOICE = "SELECT ma_hoa_don,ky_thu,ma_ho,so_can_ho,tong_tien,da_thanh_toan,con_thieu,trang_thai FROM invoices";
     private static final String RECEIPT = "SELECT p.ma_phieu_thu,p.request_id,p.ma_hoa_don,p.nguoi_nop,p.so_tien_nop,p.ngay_nop,p.hinh_thuc,p.ghi_chu,p.created_by,p.created_at FROM phieu_thu p";
     private final Connections connections;
-    public ReceiptDAO(DatabaseConnection connections) { this(Objects.requireNonNull(connections)::getConnection); }
-    ReceiptDAO(Connections connections) { this.connections = Objects.requireNonNull(connections); }
+    private final AuditTrail audit;
+    public ReceiptDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    /** US-019: a recorded payment writes its audit row inside the same transaction; a replayed request does not. */
+    public ReceiptDAO(DatabaseConnection connections, AuditTrail audit) { this(Objects.requireNonNull(connections)::getConnection, audit); }
+    ReceiptDAO(Connections connections) { this(connections, AuditTrail.NONE); }
+    ReceiptDAO(Connections connections, AuditTrail audit) { this.connections = Objects.requireNonNull(connections); this.audit = Objects.requireNonNull(audit); }
     @Override public ReceiptOutcome record(Receipt input) throws SQLException {
         Objects.requireNonNull(input);
         try (var c = connections.open()) {
@@ -65,6 +69,11 @@ public final class ReceiptDAO implements ReceiptRepository {
                         s.setString(1, invoice.soCanHo()); s.setBigDecimal(2, remaining.negate()); s.setBigDecimal(3, remaining.negate()); s.executeUpdate();
                     }
                 }
+                var after = new LinkedHashMap<String, Object>();
+                after.put("ma_phieu_thu", code); after.put("ma_hoa_don", saved.maHoaDon()); after.put("ma_ho", invoice.maHo());
+                after.put("nguoi_nop", saved.nguoiNop()); after.put("so_tien_nop", saved.soTienNop()); after.put("ngay_nop", saved.ngayNop());
+                after.put("hinh_thuc", saved.hinhThuc()); after.put("trang_thai", status); after.put("request_id", saved.requestId());
+                audit.record(c, AuditAction.PAYMENT_RECORD, code, null, after);
                 c.commit();
                 return new ReceiptOutcome(saved, new PaymentInvoice(invoice.maHoaDon(), invoice.kyThu(), invoice.maHo(), invoice.soCanHo(),
                         invoice.tongTien(), paid, remaining, status), false);

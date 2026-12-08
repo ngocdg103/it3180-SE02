@@ -1,6 +1,7 @@
 package com.bluemoon.dao;
 
 import com.bluemoon.config.DatabaseConnection;
+import com.bluemoon.models.AuditAction;
 import com.bluemoon.models.Gender;
 import com.bluemoon.models.RelationToHead;
 import com.bluemoon.models.Resident;
@@ -10,7 +11,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -29,14 +32,21 @@ public final class ResidentDAO implements ResidentRepository, ResidentSearchRepo
     @FunctionalInterface interface Connections { Connection open() throws SQLException; }
     private final DatabaseConnection connections;
     private final Connections insertConnections;
+    private final AuditTrail audit;
 
-    public ResidentDAO(DatabaseConnection connections) {
-        this(connections, Objects.requireNonNull(connections)::getConnection);
+    public ResidentDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    /** US-019: writes audit rows in the same transaction as the resident insert / head change. */
+    public ResidentDAO(DatabaseConnection connections, AuditTrail audit) {
+        this(connections, Objects.requireNonNull(connections)::getConnection, audit);
     }
     // Test-only transaction factory; public read methods retain their existing connection path.
     ResidentDAO(DatabaseConnection connections, Connections insertConnections) {
+        this(connections, insertConnections, AuditTrail.NONE);
+    }
+    ResidentDAO(DatabaseConnection connections, Connections insertConnections, AuditTrail audit) {
         this.connections = Objects.requireNonNull(connections);
         this.insertConnections = Objects.requireNonNull(insertConnections);
+        this.audit = Objects.requireNonNull(audit);
     }
 
     @Override
@@ -95,6 +105,7 @@ public final class ResidentDAO implements ResidentRepository, ResidentSearchRepo
             return new FirstMemberMustBeHead();
         }
         // 4. Head handling (BR-04).
+        Long replacedHeadId = null;
         if (resident.quanHeChuHo() == RelationToHead.CHU_HO) {
             var head = lockHead(connection, resident.maHo());
             if (head.isPresent()) {
@@ -108,6 +119,7 @@ public final class ResidentDAO implements ResidentRepository, ResidentSearchRepo
                     statement.setLong(1, current.maNhanKhau());
                     statement.executeUpdate();
                 }
+                replacedHeadId = current.maNhanKhau();
             } else if (expectedHeadId != null && policy == HeadPolicy.REPLACE_HEAD_IF_UNCHANGED) {
                 return new HeadChanged(Optional.empty());
             }
@@ -124,13 +136,37 @@ public final class ResidentDAO implements ResidentRepository, ResidentSearchRepo
             statement.setString(6, resident.quanHeChuHo().name());
             statement.setObject(7, resident.ngayChuyenDen());
             statement.executeUpdate();
+            Resident added;
             try (var keys = statement.getGeneratedKeys()) {
                 keys.next();
-                return new Added(new Resident(keys.getLong(1), resident.maHo(), resident.hoTen(),
+                added = new Resident(keys.getLong(1), resident.maHo(), resident.hoTen(),
                         resident.ngaySinh(), resident.gioiTinh(), resident.soCccd(), resident.quanHeChuHo(),
-                        resident.ngayChuyenDen()));
+                        resident.ngayChuyenDen());
             }
+            // US-019: same transaction; an audit failure rolls the insert (and any head demotion) back.
+            audit.record(connection, AuditAction.RESIDENT_CREATE, String.valueOf(added.maNhanKhau()), null,
+                    auditFields(added));
+            if (replacedHeadId != null) {
+                audit.record(connection, AuditAction.HOUSEHOLD_HEAD_CHANGE, added.maHo(),
+                        Map.of("ma_ho", added.maHo(), "ma_chu_ho_cu", replacedHeadId),
+                        Map.of("ma_ho", added.maHo(), "ma_chu_ho_moi", added.maNhanKhau(), "ma_chu_ho_cu", replacedHeadId));
+            }
+            return new Added(added);
         }
+    }
+
+    /** Raw values; SessionAuditTrail masks CCCD and shortens name / birth date before storing. */
+    private static Map<String, Object> auditFields(Resident resident) {
+        var fields = new LinkedHashMap<String, Object>();
+        fields.put("ma_nhan_khau", resident.maNhanKhau());
+        fields.put("ma_ho", resident.maHo());
+        fields.put("ho_ten", resident.hoTen());
+        fields.put("ngay_sinh", resident.ngaySinh());
+        fields.put("gioi_tinh", resident.gioiTinh());
+        fields.put("so_cccd", resident.soCccd());
+        fields.put("quan_he_chu_ho", resident.quanHeChuHo());
+        fields.put("ngay_chuyen_den", resident.ngayChuyenDen());
+        return fields;
     }
 
     private static Optional<Resident> lockHead(Connection connection, String maHo) throws SQLException {
