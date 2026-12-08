@@ -6,6 +6,13 @@ CREATE TABLE IF NOT EXISTS bluemoon_environment (
     kind          ENUM('SAMPLE','RESTORE_TARGET') NOT NULL,
     database_name VARCHAR(64) NOT NULL,
     marked_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_bluemoon_environment CHECK (id = 1 AND database_name LIKE '%\_test')
+    -- US-019-S2-AC11 provenance, required for SAMPLE: must match an entry of approved-datasets.properties.
+    manifest_id     VARCHAR(64) NULL,
+    source_commit   CHAR(40)    NULL,
+    manifest_sha256 CHAR(64)    NULL,
+    confirmed_by    VARCHAR(100) NULL,
+    CONSTRAINT chk_bluemoon_environment CHECK (id = 1 AND database_name LIKE '%\_test'),
+    CONSTRAINT chk_bluemoon_sample_provenance CHECK (kind <> 'SAMPLE' OR (COALESCE(manifest_id, '') <> ''
+        AND COALESCE(source_commit, '') <> '' AND COALESCE(manifest_sha256, '') <> '' AND COALESCE(confirmed_by, '') <> ''))
 );
 INSERT INTO bluemoon_environment (id, kind, database_name) VALUES (1, 'RESTORE_TARGET', DATABASE());

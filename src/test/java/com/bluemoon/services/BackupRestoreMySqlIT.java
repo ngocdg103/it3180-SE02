@@ -17,7 +17,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
@@ -54,6 +56,16 @@ class BackupRestoreMySqlIT {
     private static DatabaseConnection source, target;       // least-privilege account used by the service
     private static String sourceDb;
     private static BackupPolicy policy;
+    /**
+     * AC11 fixture. SYNTHETIC_TEST_ONLY: a registry written to a temp folder for the database this test builds,
+     * so the mechanism can be exercised. It is not an approval; the tracked registry has no approved entry.
+     */
+    private static final String FIXTURE_ID = "SYNTHETIC-TEST-ONLY-backup-it";
+    private static final String FIXTURE_COMMIT = "0123456789abcdef0123456789abcdef01234567";
+    private static final String FIXTURE_BY = "SYNTHETIC_TEST_ONLY (not an approval)";
+    private static final String FIXTURE_REF = "test-only:BackupRestoreMySqlIT";
+    private final Map<String, String> fixtureChecksums = new LinkedHashMap<>();
+    private String fixtureSha;
     @TempDir Path temp;
     private BackupRestoreService service;
 
@@ -72,8 +84,29 @@ class BackupRestoreMySqlIT {
         for (var db : List.of(sourceDb, RESTORE_DB)) {   // \\_ : a literal underscore, not a GRANT wildcard
             sql(admin, "GRANT SELECT, INSERT ON `" + db.replace("_", "\\_") + "`.* TO '" + USER + "'@'%'");
         }
-        policy = new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB));
     }
+
+    /** Writes the temp registry with one entry and returns its manifest checksum. */
+    private String approve(Map<String, String> checksums, String by, String ref) throws Exception {
+        var registry = new Properties();
+        registry.setProperty(FIXTURE_ID + ".source_commit", FIXTURE_COMMIT);
+        registry.setProperty(FIXTURE_ID + ".confirmed_by", by);
+        registry.setProperty(FIXTURE_ID + ".approval_ref", ref);
+        checksums.forEach((table, sha) -> registry.setProperty(FIXTURE_ID + "." + table + ".sha256", sha));
+        try (var out = Files.newBufferedWriter(policy.datasetRegistry(), StandardCharsets.UTF_8)) { registry.store(out, "SYNTHETIC_TEST_ONLY"); }
+        return BackupRestoreService.entrySha256(registry, FIXTURE_ID);
+    }
+
+    /** The tracked SAMPLE marker script, with the session variables it expects filled in. */
+    private static void markSample(DatabaseConnection db, String id, String commit, String sha, String by) throws Exception {
+        var text = Files.readString(Path.of(MARK_SAMPLE)).replaceAll("(?m)^\\s*--.*$", "");
+        for (var value : new String[][] {{"@manifest_id", id}, {"@source_commit", commit}, {"@manifest_sha256", sha}, {"@confirmed_by", by}}) {
+            text = text.replace(value[0], value[1] == null ? "NULL" : "'" + value[1].replace("'", "''") + "'");
+        }
+        for (var command : text.split(";")) { if (!command.isBlank()) { sql(db, command); } }
+    }
+
+    private void markSample(DatabaseConnection db) throws Exception { markSample(db, FIXTURE_ID, FIXTURE_COMMIT, fixtureSha, FIXTURE_BY); }
 
     static String url(String database) { return config.url().replaceFirst("/[^/?]+(\\?|$)", "/" + database + "$1"); }
 
@@ -128,8 +161,13 @@ class BackupRestoreMySqlIT {
                 new Apartment("P2001", 20, new BigDecimal("66.00"), ApartmentStatus.DANG_O),
                 new Household("HK-2001", "P2001", LocalDate.of(2025, 1, 1))));
 
+        policy = new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB), temp.resolve("approved-datasets.properties"));
+        try (var c = admin.getConnection()) {
+            for (var table : BackupRestoreService.DATASET_TABLES) { fixtureChecksums.put(table, BackupRestoreService.checksum(c, table)); }
+        }
+        fixtureSha = approve(fixtureChecksums, FIXTURE_BY, FIXTURE_REF);
         sql(admin, "DROP TABLE IF EXISTS bluemoon_environment");
-        apply(admin, List.of(MARK_SAMPLE));
+        markSample(admin);
 
         sql(admin, "DROP DATABASE IF EXISTS " + RESTORE_DB);
         sql(admin, "CREATE DATABASE " + RESTORE_DB + " CHARACTER SET utf8mb4");
@@ -287,13 +325,13 @@ class BackupRestoreMySqlIT {
         // Even when misconfigured as trusted and marked, demo/prod names are refused; an unlisted DB is refused too.
         for (var name : List.of("bm_it_demo_test", "bm_it_production_test", "bm_it_unlisted_test")) {
             var trusted = name.contains("unlisted") ? policy
-                    : new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB, name));
+                    : new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB, name), policy.datasetRegistry());
             sql(admin, "DROP DATABASE IF EXISTS " + name);
             sql(admin, "CREATE DATABASE " + name + " CHARACTER SET utf8mb4");
             try {
                 // root connection: the scope check comes before the account check, so the refusal is for the name.
                 var db = new DatabaseConnection(config.withUrl(url(name)));
-                apply(db, List.of(MARK_SAMPLE));
+                markSample(db);
                 assertBackupRefused(service(db, trusted), "không thuộc phạm vi test");
                 sql(db, "DROP TABLE bluemoon_environment");
                 apply(db, List.of(MARK_TARGET));
@@ -311,7 +349,7 @@ class BackupRestoreMySqlIT {
         service.backup(dir);
         sql(admin, "TRUNCATE TABLE audit_logs");
         for (var env : List.of("DEMO", "PRODUCTION", "", "test")) {
-            var outside = service(source, new BackupPolicy(env, policy.testDatabases()));
+            var outside = service(source, new BackupPolicy(env, policy.testDatabases(), policy.datasetRegistry()));
             assertBackupRefused(outside, "môi trường TEST");
             assertRestoreRefused(outside, dir, target, "môi trường TEST");
         }
@@ -323,7 +361,7 @@ class BackupRestoreMySqlIT {
         sql(admin, "TRUNCATE TABLE audit_logs");
         sql(adminTarget, "DROP TABLE bluemoon_environment");
         assertRestoreRefused(service, dir, target, "chưa có marker");
-        apply(adminTarget, List.of(MARK_SAMPLE));
+        markSample(adminTarget);
         assertRestoreRefused(service, dir, target, "không phải RESTORE_TARGET");
     }
 
@@ -353,6 +391,8 @@ class BackupRestoreMySqlIT {
         var bytes = (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8);
         Files.write(file, bytes);
         manifest.setProperty("fee_rates.sha256", BackupRestoreService.sha256(bytes));
+        fixtureChecksums.put("fee_rates", BackupRestoreService.sha256(bytes)); // keep provenance consistent: reach the insert
+        manifest.setProperty("provenance.manifest_sha256", approve(fixtureChecksums, FIXTURE_BY, FIXTURE_REF));
         try (var out = Files.newBufferedWriter(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.store(out, null); }
 
         var refused = assertThrows(BackupRestoreService.Refused.class, () -> service.restore(dir, target));
@@ -361,5 +401,91 @@ class BackupRestoreMySqlIT {
         assertEquals(1, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'STARTED'"));
         assertEquals(1, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'FAILED'"));
         assertEquals(0, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'SUCCESS'"));
+    }
+
+    // ---- US-019-S2-AC11 provenance -----------------------------------------------------------------------------
+
+    @Test void ac11BackupCarriesTheApprovedProvenanceAndRestoreAcceptsIt() throws Exception {
+        var dir = temp.resolve("bk");
+        service.backup(dir);
+        var manifest = new Properties();
+        try (var in = Files.newBufferedReader(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.load(in); }
+        assertEquals(FIXTURE_ID, manifest.getProperty("provenance.manifest_id"));
+        assertEquals(FIXTURE_COMMIT, manifest.getProperty("provenance.source_commit"));
+        assertEquals(fixtureSha, manifest.getProperty("provenance.manifest_sha256"));
+        assertEquals(FIXTURE_BY, manifest.getProperty("provenance.confirmed_by"));
+        assertEquals(FIXTURE_REF, manifest.getProperty("provenance.approval_ref"));
+        for (var table : BackupRestoreService.DATASET_TABLES) { assertEquals(fixtureChecksums.get(table), manifest.getProperty(table + ".sha256"), table); }
+        assertTrue(service.restore(dir, target).rows().get("residents") > 0);
+    }
+
+    @Test void ac11TrackedRegistryHasNoApprovedDatasetSoBackupIsRefused() throws Exception {
+        var tracked = new BackupPolicy(BackupPolicy.TEST, policy.testDatabases(), BackupPolicy.APPROVED_DATASETS);
+        assertBackupRefused(service(source, tracked), "chưa được phê duyệt");
+        assertBackupRefused(service(source, new BackupPolicy(BackupPolicy.TEST, policy.testDatabases(), temp.resolve("missing"))),
+                "Không đọc được danh sách");
+    }
+
+    @Test void ac11MarkerWithoutProvenanceIsRefused() throws Exception {
+        sql(admin, "DROP TABLE bluemoon_environment");   // a marker created before AC11: no provenance columns
+        sql(admin, "CREATE TABLE bluemoon_environment (id TINYINT PRIMARY KEY, kind VARCHAR(20), database_name VARCHAR(64))");
+        sql(admin, "INSERT INTO bluemoon_environment VALUES (1, 'SAMPLE', DATABASE())");
+        assertBackupRefused(service, "thiếu provenance");
+        sql(admin, "DROP TABLE bluemoon_environment");   // the tracked script refuses a SAMPLE marker without values
+        assertThrows(SQLException.class, () -> markSample(admin, FIXTURE_ID, FIXTURE_COMMIT, fixtureSha, null));
+        assertThrows(SQLException.class, () -> markSample(admin, FIXTURE_ID, "", fixtureSha, FIXTURE_BY));
+    }
+
+    @Test void ac11MarkerValuesMustEqualTheApprovedEntry() throws Exception {
+        for (var change : List.of("manifest_id = 'OTHER-DATASET'", "source_commit = 'ffffffffffffffffffffffffffffffffffffffff'",
+                "manifest_sha256 = '" + "0".repeat(64) + "'", "confirmed_by = 'Someone Else'")) {
+            sql(admin, "DROP TABLE bluemoon_environment");
+            markSample(admin);
+            sql(admin, "UPDATE bluemoon_environment SET " + change);
+            assertBackupRefused(service, change.startsWith("manifest_id") ? "chưa được phê duyệt" : "không khớp manifest đã phê duyệt");
+        }
+    }
+
+    @Test void ac11RegistryEntryWithoutConfirmerOrApprovalReferenceIsRefused() throws Exception {
+        for (var entry : List.of(new String[] {" ", FIXTURE_REF}, new String[] {FIXTURE_BY, ""})) {
+            var sha = approve(fixtureChecksums, entry[0], entry[1]);
+            sql(admin, "DROP TABLE bluemoon_environment");
+            markSample(admin, FIXTURE_ID, FIXTURE_COMMIT, sha, entry[0].isBlank() ? "x" : entry[0]);
+            assertBackupRefused(service, "chưa được phê duyệt");
+        }
+        var missingTable = new LinkedHashMap<>(fixtureChecksums);
+        missingTable.remove("residents");
+        approve(missingTable, FIXTURE_BY, FIXTURE_REF);
+        assertBackupRefused(service, "thiếu checksum bảng residents");
+    }
+
+    @Test void ac11DataThatDiffersFromTheApprovedDatasetIsRefused() throws Exception {
+        sql(admin, "UPDATE residents SET ho_ten = CONCAT(ho_ten, ' X') ORDER BY ma_nhan_khau LIMIT 1");
+        assertBackupRefused(service, "Dữ liệu bảng residents khác bộ dữ liệu mẫu đã phê duyệt");
+        sql(admin, "UPDATE residents SET ho_ten = LEFT(ho_ten, CHAR_LENGTH(ho_ten) - 2) ORDER BY ma_nhan_khau LIMIT 1");
+        sql(admin, "INSERT INTO apartments(so_can_ho, tang, dien_tich, trang_thai) VALUES ('P2999', 29, 70.00, 'CAN_HO_TRONG')");
+        assertBackupRefused(service, "Dữ liệu bảng apartments khác");
+    }
+
+    @Test void ac11RestoreOfABackupWithoutMatchingProvenanceIsRefusedBeforeAnyWrite() throws Exception {
+        var dir = temp.resolve("bk");
+        service.backup(dir);
+        sql(admin, "TRUNCATE TABLE audit_logs");
+        var manifest = new Properties();
+        try (var in = Files.newBufferedReader(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.load(in); }
+        for (var change : List.of(new String[] {"provenance.manifest_id", ""}, new String[] {"provenance.confirmed_by", "Someone Else"},
+                new String[] {"provenance.source_commit", "f".repeat(40)})) {
+            var edited = (Properties) manifest.clone();
+            edited.setProperty(change[0], change[1]);
+            try (var out = Files.newBufferedWriter(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { edited.store(out, null); }
+            assertRestoreRefused(service, dir, target, change[1].isEmpty() ? "Thiếu provenance" : "không khớp bộ dữ liệu mẫu đã phê duyệt");
+        }
+        // A backup that is internally consistent but holds other data than the approved dataset.
+        try (var out = Files.newBufferedWriter(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.store(out, null); }
+        var changed = new LinkedHashMap<>(fixtureChecksums);
+        changed.put("residents", "0".repeat(64));
+        manifest.setProperty("provenance.manifest_sha256", approve(changed, FIXTURE_BY, FIXTURE_REF));
+        try (var out = Files.newBufferedWriter(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.store(out, null); }
+        assertRestoreRefused(service, dir, target, "không khớp bộ dữ liệu mẫu đã phê duyệt");
     }
 }

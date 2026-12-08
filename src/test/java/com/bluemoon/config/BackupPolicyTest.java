@@ -25,5 +25,7 @@ class BackupPolicyTest {
         var demo = BackupPolicy.load(file, Map.of("BLUEMOON_APP_ENV", "DEMO", "BLUEMOON_TEST_DATABASES", ""));
         assertFalse(demo.isTest());
         assertTrue(demo.testDatabases().isEmpty());
+        assertEquals(BackupPolicy.APPROVED_DATASETS, demo.datasetRegistry()); // tracked registry by default
+        assertEquals(Path.of("other.properties"), BackupPolicy.load(file, Map.of("BLUEMOON_DATASET_REGISTRY", "other.properties")).datasetRegistry());
     }
 }

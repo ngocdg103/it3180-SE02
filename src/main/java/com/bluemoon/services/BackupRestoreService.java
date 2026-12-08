@@ -47,6 +47,13 @@ import java.util.regex.Pattern;
  * the account holds only SELECT/INSERT on trusted test databases. The marker is an operational barrier added to
  * the other checks, not tamper-proof evidence. Refusals are not audited: a refused database is not trusted to
  * receive a write.
+ *
+ * Provenance (US-019-S2-AC11, Decision S2-019-08), also fail-closed and before the STARTED audit: the SAMPLE marker
+ * names a manifest id, source commit, manifest checksum and confirmer; they must equal an entry of the reviewed
+ * approved-datasets registry ({@link BackupPolicy#datasetRegistry()}) that has a 40-hex commit, a confirmer and an
+ * approval reference, and every table except audit_logs must hash exactly to that entry. So a database that was
+ * changed, filled with other data or never approved is refused. The backup manifest carries the provenance, and a
+ * restore re-checks it and the table checksums against the same registry before any write.
  */
 public final class BackupRestoreService {
     public static final String FORMAT = "bluemoon-backup-1";
@@ -57,6 +64,8 @@ public final class BackupRestoreService {
     static final String NO_CREDENTIAL = "!restored-without-credential";
     static final String MANIFEST = "manifest.properties";
     static final String SAMPLE = "SAMPLE", RESTORE_TARGET = "RESTORE_TARGET";
+    /** Tables that make up the dataset; audit_logs grows with every backup and is not part of it. */
+    static final List<String> DATASET_TABLES = TABLES.subList(0, TABLES.size() - 1);
     private static final Pattern GRANT = Pattern.compile("^GRANT (.+) ON (\\S+) TO \\S+$");
     private static final Pattern SCHEMA = Pattern.compile("^`([^`]+)`\\.(\\*|`[^`]+`)$");
     private static final DateTimeFormatter ID = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC);
@@ -66,6 +75,10 @@ public final class BackupRestoreService {
         Refused(String message) { super(message); }
         Refused(String message, Throwable cause) { super(message, cause); }
     }
+
+    /** An approved dataset entry; manifestSha256 is the checksum of the whole entry. */
+    record Provenance(String manifestId, String sourceCommit, String manifestSha256, String confirmedBy,
+                      String approvalRef, Map<String, String> checksums) { }
 
     /** Rows per table, in TABLES order. */
     public record Report(String backupId, Map<String, Long> rows) {
@@ -99,6 +112,7 @@ public final class BackupRestoreService {
         authorization.requirePermission(Permission.DATA_BACKUP);
         Objects.requireNonNull(directory);
         requireTrustedSource();
+        var provenance = requireProvenance();
         try {
             if (Files.exists(directory)) {
                 boolean empty;
@@ -126,6 +140,10 @@ public final class BackupRestoreService {
                         if (columns.isEmpty()) { throw new SQLException("Missing table " + table); }
                         var lines = dump(c, table, columns);
                         var bytes = String.join("", lines).getBytes(StandardCharsets.UTF_8);
+                        var approved = provenance.checksums().get(table);
+                        if (approved != null && !approved.equals(sha256(bytes))) {
+                            throw new SQLException("Dataset changed after the provenance check: " + table);
+                        }
                         Files.write(directory.resolve(table + ".tsv"), bytes);
                         manifest.setProperty(table + ".columns", String.join(",", columns));
                         manifest.setProperty(table + ".rows", String.valueOf(lines.size()));
@@ -141,6 +159,11 @@ public final class BackupRestoreService {
             manifest.setProperty("created_at", clock.instant().toString());
             manifest.setProperty("tables", String.join(",", TABLES));
             manifest.setProperty("redacted", "users.password_hash");
+            manifest.setProperty("provenance.manifest_id", provenance.manifestId());
+            manifest.setProperty("provenance.source_commit", provenance.sourceCommit());
+            manifest.setProperty("provenance.manifest_sha256", provenance.manifestSha256());
+            manifest.setProperty("provenance.confirmed_by", provenance.confirmedBy());
+            manifest.setProperty("provenance.approval_ref", provenance.approvalRef());
             try (Writer out = Files.newBufferedWriter(directory.resolve(MANIFEST), StandardCharsets.UTF_8)) {
                 manifest.store(out, "BlueMoon US-019 backup");
             }
@@ -161,6 +184,13 @@ public final class BackupRestoreService {
         var sourceId = requireTrustedSource();
         var manifest = readManifest(directory);
         var id = manifest.getProperty("backup_id", "");
+        var provenance = approved(manifest.getProperty("provenance.manifest_id"));
+        if (!provenance.sourceCommit().equals(manifest.getProperty("provenance.source_commit"))
+                || !provenance.manifestSha256().equals(manifest.getProperty("provenance.manifest_sha256"))
+                || !provenance.confirmedBy().equals(manifest.getProperty("provenance.confirmed_by"))
+                || DATASET_TABLES.stream().anyMatch(t -> !provenance.checksums().get(t).equals(manifest.getProperty(t + ".sha256")))) {
+            throw new Refused("Bản sao lưu không khớp bộ dữ liệu mẫu đã phê duyệt " + provenance.manifestId() + ".");
+        }
         var data = new LinkedHashMap<String, List<String>>();
         var columns = new LinkedHashMap<String, List<String>>();
         for (var table : TABLES) {
@@ -260,6 +290,78 @@ public final class BackupRestoreService {
             }
         }
         return id;
+    }
+
+    /** AC11: marker provenance and table checksums equal an approved entry; read in one snapshot, writes nothing. */
+    private Provenance requireProvenance() throws Refused {
+        try (var c = source.getConnection()) {
+            c.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+            c.setReadOnly(true);
+            c.setAutoCommit(false);
+            try {
+                String id, commit, sha, by;
+                try (var s = c.createStatement(); var r = s.executeQuery(
+                        "SELECT manifest_id, source_commit, manifest_sha256, confirmed_by FROM bluemoon_environment")) {
+                    r.next();
+                    id = r.getString(1); commit = r.getString(2); sha = r.getString(3); by = r.getString(4);
+                } catch (SQLException oldMarker) {
+                    throw new Refused("Marker SAMPLE thiếu provenance (manifest, commit nguồn, checksum, người xác nhận).", oldMarker);
+                }
+                var approved = approved(id);
+                if (!approved.sourceCommit().equals(commit) || !approved.manifestSha256().equals(sha)
+                        || !approved.confirmedBy().equals(by)) {
+                    throw new Refused("Provenance trong marker không khớp manifest đã phê duyệt " + approved.manifestId() + ".");
+                }
+                for (var table : DATASET_TABLES) {
+                    if (!approved.checksums().get(table).equals(checksum(c, table))) {
+                        throw new Refused("Dữ liệu bảng " + table + " khác bộ dữ liệu mẫu đã phê duyệt " + id + "; không sao lưu.");
+                    }
+                }
+                return approved;
+            } finally {
+                c.rollback();
+            }
+        } catch (SQLException failure) {
+            throw new Refused("Không kiểm tra được provenance của CSDL nguồn; chưa thực hiện.", failure);
+        }
+    }
+
+    /** The approved registry entry for this manifest id; anything missing or malformed is a refusal. */
+    private Provenance approved(String manifestId) throws Refused {
+        if (manifestId == null || manifestId.isBlank()) { throw new Refused("Thiếu provenance: không có manifest bộ dữ liệu mẫu."); }
+        var registry = new Properties();
+        try (Reader in = Files.newBufferedReader(policy.datasetRegistry(), StandardCharsets.UTF_8)) {
+            registry.load(in);
+        } catch (IOException missing) {
+            throw new Refused("Không đọc được danh sách bộ dữ liệu mẫu đã phê duyệt.", missing);
+        }
+        var key = manifestId + ".";
+        var commit = registry.getProperty(key + "source_commit", "").trim();
+        var by = registry.getProperty(key + "confirmed_by", "").trim();
+        var ref = registry.getProperty(key + "approval_ref", "").trim();
+        if (!commit.matches("[0-9a-f]{40}") || by.isEmpty() || ref.isEmpty()) {
+            throw new Refused("Bộ dữ liệu " + manifestId + " chưa được phê duyệt hoặc thiếu commit nguồn/người xác nhận/tham chiếu phê duyệt.");
+        }
+        var checksums = new LinkedHashMap<String, String>();
+        for (var table : DATASET_TABLES) {
+            var sha = registry.getProperty(key + table + ".sha256", "").trim();
+            if (!sha.matches("[0-9a-f]{64}")) { throw new Refused("Manifest bộ dữ liệu " + manifestId + " thiếu checksum bảng " + table + "."); }
+            checksums.put(table, sha);
+        }
+        return new Provenance(manifestId, commit, entrySha256(registry, manifestId), by, ref, checksums);
+    }
+
+    /** SHA-256 of every "<id>.*" line "key=value\n", sorted by key. */
+    static String entrySha256(Properties registry, String manifestId) {
+        var text = new StringBuilder();
+        registry.stringPropertyNames().stream().filter(k -> k.startsWith(manifestId + ".")).sorted()
+                .forEach(k -> text.append(k).append('=').append(registry.getProperty(k).trim()).append('\n'));
+        return sha256(text.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** The checksum a backup records for this table, read from the given connection. */
+    static String checksum(Connection c, String table) throws SQLException {
+        return sha256(String.join("", dump(c, table, columns(c, table))).getBytes(StandardCharsets.UTF_8));
     }
 
     /** USAGE on *.*, or SELECT/INSERT on a trusted test schema. Anything else (global, roles, GRANT OPTION) fails. */

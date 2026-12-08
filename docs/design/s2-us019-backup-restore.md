@@ -37,7 +37,7 @@ service.restore(Path.of("backup/2026-12-08"), target);
 1. **Cấu hình tin cậy của tiến trình**, qua biến môi trường hoặc `config/db.properties`:
    - `BLUEMOON_APP_ENV=TEST` (hoặc `app.environment`). Phải đúng giá trị `TEST`; thiếu hoặc giá trị khác đều bị từ chối.
    - `BLUEMOON_TEST_DATABASES=bluemoon_sample_test,bluemoon_restore_test` (hoặc `backup.test-databases`): danh sách chính xác các CSDL test được phép.
-2. **CSDL nguồn mẫu:** tạo CSDL tên `*_test`, chạy schema + migration, nạp dữ liệu mẫu, rồi chạy `database/test-env/mark_sample.sql`.
+2. **CSDL nguồn mẫu:** tạo CSDL tên `*_test`, chạy schema + migration, nạp dữ liệu mẫu theo đúng công thức của entry đã duyệt (mục 3b). Trong **cùng một session**, `SET @manifest_id=…, @source_commit=…, @manifest_sha256=…, @confirmed_by=…;` bằng giá trị của entry đó, rồi chạy `database/test-env/mark_sample.sql`. Thiếu giá trị nào thì CHECK từ chối.
 3. **CSDL đích:** `CREATE DATABASE bluemoon_restore_test CHARACTER SET utf8mb4;`, chạy theo thứ tự `database/schema.sql`, `us001_household_apartment.sql`, `us002_residents.sql`, `us005_fee_types.sql`, `us006_fee_rates.sql`, `us007_billing.sql`, `us008_receipts.sql`, `us019_audit_log.sql` (**không** chạy seed), rồi chạy `database/test-env/mark_restore_target.sql`.
 4. **Tài khoản backup** (ghi `\_` để dấu `_` không thành ký tự đại diện trong GRANT):
    ```sql
@@ -71,6 +71,32 @@ service.restore(Path.of("backup/2026-12-08"), target);
 
 **Lưu ý:** marker là rào chắn vận hành bổ sung, **không** phải bằng chứng không thể giả mạo. Người có quyền admin DB vẫn có thể tự tạo marker; vì vậy marker luôn đi kèm các kiểm tra 1, 2 và 4.
 
+### 3b. Provenance dữ liệu mẫu (US-019-S2-AC11, Decision S2-019-08)
+
+**Bằng chứng đã duyệt:** file tracked `database/test-env/approved-datasets.properties` (đổi đường dẫn bằng `BLUEMOON_DATASET_REGISTRY` / `backup.dataset-registry`). Entry chỉ được thêm qua PR có Lead review. Với mỗi manifest id `<id>`, entry gồm:
+- `source_commit`: commit 40 hex của schema/seed/dataset tracked dùng để dựng CSDL;
+- `recipe`: các file đã chạy;
+- `confirmed_by`: người xác nhận;
+- `approval_ref`: link tới xác nhận đó;
+- `<bảng>.sha256`: checksum mã hóa backup của từng bảng, trừ `audit_logs`.
+
+Checksum của manifest bằng SHA-256 của mọi dòng `<id>.*` dạng `key=value
+`, sắp theo key.
+
+**Backup**, kiểm sau các rào chắn ở mục 3a, trước audit ý định, trong một snapshot chỉ đọc. Từ chối và không ghi audit khi:
+1. Marker `SAMPLE` không có đủ `manifest_id`, `source_commit`, `manifest_sha256`, `confirmed_by`. Marker cũ không có các cột này cũng bị từ chối.
+2. Manifest id không có trong danh sách đã duyệt, hoặc entry thiếu commit 40 hex, người xác nhận, tham chiếu phê duyệt hay checksum của bảng nào.
+3. Commit, checksum manifest hoặc người xác nhận trong marker khác entry.
+4. Dữ liệu thật của **từng bảng** khác checksum của entry: đã sửa, đã thêm dữ liệu khác hoặc không phải bộ đã duyệt. Đây là đối chiếu dữ liệu, không chỉ kiểm tra có giá trị.
+
+Lúc dump, nếu bảng nào khác checksum đã duyệt thì backup FAILED. `manifest.properties` ghi `provenance.manifest_id`, `source_commit`, `manifest_sha256`, `confirmed_by`, `approval_ref`.
+
+**Restore**: trước lần ghi đầu tiên, provenance của bản sao lưu và checksum từng bảng phải khớp đúng entry đã duyệt.
+
+**Giới hạn:**
+- Service không gọi git để kiểm commit có tồn tại. Người duyệt entry kiểm việc đó khi review PR.
+- CSDL đã dùng để thao tác thử (thêm hóa đơn, thu tiền…) không còn khớp entry, nên không backup được. Cách đúng: backup ngay sau khi dựng, hoặc xin duyệt một entry mới.
+
 ### Backup
 1. Kiểm quyền → rào chắn môi trường cho nguồn (`SAMPLE`) → kiểm thư mục đích trống.
 2. Ghi audit `DATA_BACKUP / STARTED` (commit riêng). Không ghi được → dừng, không tạo file.
@@ -89,11 +115,12 @@ service.restore(Path.of("backup/2026-12-08"), target);
 
 ## 4. Bằng chứng kiểm thử
 
-`BackupRestoreMySqlIT`: 14/14 PASS (MySQL 8.4).
+`BackupRestoreMySqlIT`: 21/21 PASS (MySQL 8.4): 14 test cũ và 7 test AC11.
 - Nguồn: CSDL `*_test` có seed US-001/002, khoản thu, kỳ thu, phiếu thu, audit, và đã đánh dấu `SAMPLE`.
 - Đích: `bluemoon_restore_test` đánh dấu `RESTORE_TARGET`.
 - Service chạy bằng tài khoản chỉ có SELECT/INSERT; root chỉ dùng để dựng dữ liệu.
 - `BackupPolicyTest`: 2/2 PASS.
+- AC11: nguồn còn được đánh dấu bằng provenance của một registry tạm, ghi rõ **`SYNTHETIC_TEST_ONLY`** (không phải phê duyệt), dựng từ đúng CSDL của test.
 
 | # (yêu cầu Lead) | Test | Kết quả kiểm |
 |---|---|---|
@@ -107,9 +134,17 @@ service.restore(Path.of("backup/2026-12-08"), target);
 | 8 Checksum/manifest lỗi | `ac07TamperedBackupIsRefusedBeforeAnyWrite` (trước khi ghi); `guard8…` (lệch phát hiện **sau** khi insert) | từ chối, hoặc **rollback** toàn bộ kèm audit `STARTED` + `FAILED`, không có `SUCCESS` |
 | 9 Không phải ADMIN | `ac02NonAdminCannotBackupOrRestore` | `AccessDeniedException` |
 | 10 Hợp lệ | `ac04BackupThenRestoreIntoCleanTestDbMatchesRowsFkDataAndAudit` | PASS: số dòng/FK/tiền khớp, không còn hash, audit khớp |
+| AC11 hợp lệ | `ac11BackupCarriesTheApprovedProvenanceAndRestoreAcceptsIt` | manifest có đủ 5 trường provenance và checksum khớp entry; restore PASS |
+| AC11 chưa duyệt | `ac11TrackedRegistryHasNoApprovedDatasetSoBackupIsRefused` (registry tracked; registry không đọc được) | từ chối; không có audit |
+| AC11 marker thiếu | `ac11MarkerWithoutProvenanceIsRefused` (marker cũ; script từ chối giá trị NULL/rỗng) | từ chối |
+| AC11 marker sai | `ac11MarkerValuesMustEqualTheApprovedEntry` (id, commit, checksum manifest, người xác nhận) | từ chối |
+| AC11 entry thiếu | `ac11RegistryEntryWithoutConfirmerOrApprovalReferenceIsRefused` (người xác nhận; tham chiếu phê duyệt; checksum bảng) | từ chối |
+| AC11 dữ liệu khác | `ac11DataThatDiffersFromTheApprovedDatasetIsRefused` (sửa 1 cư dân; thêm 1 căn hộ) | từ chối |
+| AC11 restore | `ac11RestoreOfABackupWithoutMatchingProvenanceIsRefusedBeforeAnyWrite` (thiếu id, sai người xác nhận/commit, dữ liệu khác entry) | từ chối; đích rỗng |
 | Thêm | `guardAccountWithMoreThanSelectInsertIsRefused` (root); `ac07IncompatibleTargetSchemaIsRefused`; `ac07ApplicationOrNonTestDatabaseIsNeverATarget`; `ac05NoIntentAuditMeansNoBackupAndNoRestore` | từ chối |
 
 **Kiểm chứng test bằng cách phá rào chắn (mutation):** khi tạm tắt kiểm tra `TEST` và kiểm tra marker, đúng 4 test `guard1`, `guard2`, `guard5`, `guard7` fail. Như vậy các negative test này thật sự bắt được việc thiếu rào chắn.
+Với AC11, khi tạm tắt phép so marker với entry và phép so checksum dữ liệu, đúng 2 test `ac11MarkerValues…` và `ac11DataThatDiffers…` fail. Riêng test dữ liệu vẫn bị chặn ở lần kiểm thứ hai lúc dump (backup FAILED), nhưng sai thông báo mong đợi.
 
 **Chạy lại:**
 ```
@@ -125,3 +160,6 @@ Test tự tạo và xóa `bluemoon_restore_test`, các CSDL `bm_it_*_test` và u
 4. Dữ liệu cá nhân trong bản sao lưu (tên, CCCD của dữ liệu mẫu) được giữ nguyên vì cần để khôi phục; thư mục sao lưu phải được bảo quản như dữ liệu gốc.
 5. Toàn bộ dữ liệu được nạp vào bộ nhớ: phù hợp dữ liệu mẫu (~100 căn hộ), không dành cho dữ liệu lớn.
 6. Rào chắn môi trường: phương án A đã được Lead duyệt kèm điều kiện, đã implement (mục 3a). Ai chạy script đánh dấu thì thuộc quy trình vận hành môi trường test, ngoài phạm vi code.
+7. **BLOCKER AC11 (PO/Lead):** chưa có bộ dữ liệu mẫu nào được duyệt. `approved-datasets.properties` hiện không có entry, nên mọi backup thật đều bị từ chối. Test IT dùng registry tạm ghi rõ `SYNTHETIC_TEST_ONLY`, không phải phê duyệt. Cần:
+   - (a) PO/Lead chốt công thức dataset: đề xuất `schema.sql` + migration + `seed.sql` + `us001_seed.sql` + `us002_seed.sql`. File `database/sample-data/*.xlsx` chưa được chuyển sang SQL và README ghi còn lỗi dữ liệu.
+   - (b) Người xác nhận dựng CSDL ở một commit cụ thể, lấy checksum, rồi thêm entry qua PR có Lead review.
