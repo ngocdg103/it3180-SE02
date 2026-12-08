@@ -2,6 +2,14 @@
 
 ## Final baseline reconciliation — 2026-12-09
 
+Latest-main follow-up: merged `98660ae81895d2e213e56f156649dd5a1370e075`
+(#50, documentation only). This adds US-003 AC07 eligibility for replacement
+heads. #39 is ready for UI review, not full-US acceptance; #49 must remain
+Draft until AC07 has a reviewed history/verification contract and real integration
+evidence. Current main has no US-004 history/projection API to prove eligibility.
+The twenty tests below cover the requested original UI/AC01..06 scope; no AC07
+PASS is claimed. Production/test source is unchanged by the #50 documentation merge.
+
 Merged `origin/main ef524f611603f23f2f879d6680f32651134bdad8` without
 rebase/force-push; original UI head `5723c60` remains an ancestor. DAO #46,
 AuditLog UI #47, Pagination #36 and AuditTrail #42 are already on main.
