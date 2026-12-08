@@ -448,7 +448,7 @@ class ResidenceChangeUiTest {
         fx(() -> {
             assertEquals("Trạng thái hiện tại: Thường trú", text("residenceCurrentStatus"));
             assertTrue(text("residenceVerification").startsWith("Đã xác minh"));
-            assertEquals("Mốc xác nhận BQT", table().getColumns().get(1).getCellData(0));
+            assertEquals("Mốc BASELINE (migration)", table().getColumns().get(1).getCellData(0));
             assertFalse(eventBox().getItems().contains(ResidenceEventType.BASELINE));
         });
     }
