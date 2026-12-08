@@ -1,6 +1,6 @@
 # US-019 — Sao lưu & khôi phục dữ liệu mẫu (WBS 2.3.2.2.4, Dev-3)
 
-Nguồn: `docs/srs/SPRINT2_RequirementsBaseline.md` US-019 (AC02, AC04, AC05, AC07). Phụ thuộc PR audit `feature/s2-us019-audit-backend` (bảng `audit_logs`, `SessionAuditTrail`, permission `DATA_BACKUP`/`DATA_RESTORE`).
+Nguồn: `docs/srs/SPRINT2_RequirementsBaseline.md` US-019-S2-AC02, AC04, AC05, AC07 — **CONFIRMED** (PR #35 đã merge, main `f1a9ec2`). Phụ thuộc PR audit `feature/s2-us019-audit-backend` (bảng `audit_logs`, `SessionAuditTrail`, permission `DATA_BACKUP`/`DATA_RESTORE`).
 
 ## 1. Phạm vi
 
@@ -70,3 +70,4 @@ Chạy lại: `BLUEMOON_MYSQL_TEST=1 BLUEMOON_DB_URL=jdbc:mysql://localhost:3306
 3. Tên đích chứa `prod`/`demo` bị chặn ngoài quy tắc `_test` (an toàn thêm, không mở rộng quyền).
 4. Dữ liệu cá nhân trong bản sao lưu (tên, CCCD của dữ liệu mẫu) được giữ nguyên vì cần để khôi phục; thư mục sao lưu phải được bảo quản như dữ liệu gốc.
 5. Toàn bộ dữ liệu được nạp vào bộ nhớ: phù hợp dữ liệu mẫu (~100 căn hộ), không dành cho dữ liệu lớn.
+6. BR "backup chỉ dữ liệu mẫu": code kiểm quyền ADMIN nhưng **không** chặn theo tên CSDL nguồn (SRS không nêu cách nhận biết "dữ liệu mẫu"). Hiện tuân thủ bằng quy trình: chỉ chạy backup khi ứng dụng trỏ tới CSDL dữ liệu mẫu. Nếu Lead muốn chặn trong code (ví dụ nguồn cũng phải `_test`), cần quyết định vì sẽ chặn backup trên CSDL demo.
