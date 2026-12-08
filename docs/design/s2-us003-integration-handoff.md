@@ -5,6 +5,28 @@ independent QA acceptance. **US-003 is not DONE; do not auto-merge.**
 
 ## Final main reconciliation — 2026-12-09
 
+**Latest baseline: `98660ae81895d2e213e56f156649dd5a1370e075`.** During final
+fetch, #50 merged a documentation-only addition: US-003 **AC07** (S2-HEAD-01),
+requiring verified residence history for replacement-head eligibility.
+Both branches now include this main; #39 final QA head is
+`32fdef30a1063c2a880032cfefdbe9d6383a025e`.
+
+Current Service/DAO only check same household and versions. Main has no US-004
+history/projection API or migration with which to prove THUONG_TRU/TAM_TRU,
+verified baseline/history, or rejection of TAM_VANG/ended residence. Thus
+**AC07 is BLOCKED / not implemented or tested**, and whole-US acceptance must
+not be inferred from the six original PASS results. A reviewed Dev-1/2/3
+history/eligibility transaction contract and corresponding implementation,
+migration/fixtures and tests are needed; no competing contract or synthetic
+verification proof was invented in this sync.
+
+The requested **AC01..06 remain engineering PASS** on real integration.
+Source, test bodies and migrations at the tested head `faf038a` are byte-identical
+to the final delivery; subsequent commits only merge/update documentation.
+No additional test rerun is justified by #50's documentation-only merge, but
+AC07 requires new tests when its implementation is delivered. Two open gates:
+independent QA/PO merge of #39, and the new AC07 integration/QA evidence.
+
 Fetched and merged `origin/main ef524f611603f23f2f879d6680f32651134bdad8`.
 Main contains #46 (`a0d653b`, DAO head `f1537c5`), #47 (`064ad94`, AuditLog UI)
 and #36 (`ef524f6`, household/resident-search pagination). ProductionModules
@@ -40,8 +62,9 @@ AC01..06 in the table below are therefore reverified on the actual final-main
 composition, including sequential/concurrent stale requests, confirmed two-row
 head transfer and first/second audit failure or session-loss rollback.
 
-#39 QA head: `f848311f8b450977bf896867a20b18d29fdb635b`, synchronized with
-main and Ready for independent review (not merged/accepted). Its exact UI source
+#39 UI tests ran at `f848311f8b450977bf896867a20b18d29fdb635b`; final head is
+listed above and changes documentation only. Ready for independent review
+(not merged/accepted). Its exact UI source
 and updated handoff are inherited by this branch. Only the documentation merged
 with a conflict: the new baseline handoff replaces the obsolete preparation
 banner; no source conflict or UI reimplementation occurred.
@@ -66,7 +89,8 @@ Further final-baseline verification:
   No product code, assertions or migrations changed during this final sync.
 
 QA should review #39 first. #49 is technically prepared with engineering AC01..06
-PASS, but remains Draft until the explicit #39 independent QA/merge gate is resolved.
+PASS, but remains Draft until #39's independent QA/merge gate and the new AC07
+eligibility gate above are resolved.
 An engineering PASS is not QA acceptance. No PR is merged by Dev-1.
 
 ## Composition and preserved history
@@ -156,7 +180,9 @@ the corrected selection is rerun in `us003-regression-mysql-corrected.log`.
 
 1. #42/#46/#47/#36 are already merged. Remaining order: **QA/PO merge #39 UI →
    fetch/resync #49 → QA review/acceptance of #49 → PO merge #49**.
-   #49 stays Draft while #39's independent QA/merge gate remains open.
+   #49 stays Draft while #39's independent QA/merge gate or AC07 implementation/
+   eligibility evidence remains open. Complete reviewed AC07 integration and affected
+   tests before requesting whole-US acceptance on the resulting exact SHA.
    The original Service implementation is included here; it is not an extra merge gate.
 2. Before enabling the integrated app, apply existing US-002 migration, then
    `database/migrations/us003_resident_version.sql`, and the merged
