@@ -1,42 +1,23 @@
-# US-004 ResidenceChange DAO — DRAFT for Dev-3 / PO review
+# US-004 — contract reconciliation after PR #35/#42/#45
 
-Status: proposal only; Sprint 2 SRS/AC are not approved. No production implementation, schema migration, or business-rule decision is included.
-Owner: Dev-2, WBS `2.1.2.2.1`; Dev-3 owns UI. Service/integration `2.1.2.2.3` waits for agreed DAO/UI and US-003 dependencies.
-Baseline: `origin/main` at `86d8451`. Repository WBS is accepted as equivalent to the supplied `(1)` copy.
+Status: DRAFT for peer acknowledgment. Baseline origin/main 34c4815.
 
-## Existing source
+@bbnahihi @nqminhh-1711 Dev-2 phản hồi sau fetch main `34c4815`: #35/#42/#45 đều đã merge. Áp dụng US-004 AC01..13; không còn gate chờ #45.
 
-- `Resident` and household relationships are available through `ResidentRepository` / `ResidentDAO`.
-- Resident identity is `maNhanKhau` (SQL `ma_nhan_khau`); household identity is `maHo`.
-- Resident writes use household-before-resident locking and transaction-scoped head/uniqueness checks.
-- There is no `ResidenceChange` model, history repository, residence service, or resident lifecycle field to reuse. Current counts treat every resident row as present; changing that behavior affects US-007.
-- WBS mentions moving in/out, birth/death, temporary residence/absence. This list does not define allowed transitions or billing behavior.
+**AuditTrail A1–A4: ACK toàn bộ**: constructor injection SessionAuditTrail production; cùng Connection trước commit; RESIDENT_UPDATE/RESIDENCE_CHANGE/HOUSEHOLD_HEAD_CHANGE và keys đã nêu; IT wiring thật áp us019_audit_log.sql. Không actor form; audit lỗi rollback.
 
-## Proposed additions (require agreement)
+**ResidenceService B1–B6:**
+1. ACK `history(long)` / `record(ResidenceChangeForm)` trả ResidentResult, UI chỉ gọi Service. DAO boundary riêng nội bộ.
+2. ACK 12 field ResidenceChange của #44 gồm sáu field còn thiếu trong draft. Giữ ResidenceChangeForm hiện tại cho các biến động người đã có.
+3. ACK mới nhất trước `(ngay_hieu_luc DESC,id DESC)`; xử lý chuỗi nghiệp vụ dùng thứ tự hiệu lực tăng dần riêng.
+4. ACK keys `loai_su_kien, ngay_hieu_luc, ma_ho_dich, trang_thai_moi, ma_chu_ho_moi, dinh_chinh, ghi_chu`.
+5. ACK enums trong `models`, không chuyển package làm hỏng import UI.
+6. ACK recordedBy từ SessionContext và recordedAt từ clock Service; không nhận actor từ form.
 
-Separate append-only history persistence from current-state projection. Candidate DTO fields: history ID, resident ID, event type, effective date, recorded timestamp, optional note, optional actor identity and request ID. Event values, required fields, lengths, time zone, and actor provenance remain open.
+**Các điểm mới sau #45 cần bổ sung contract, không coi UI #44 đã đáp ứng:**
+- AC10 đính chính: BLOCKED API hiện tại không có loại sự kiện thay thế/ngày/hộ nguồn và before/after correction. Đề xuất DTO bổ sung `ResidenceCorrectionForm(originalEventId, correctedEventType, effectiveDate, sourceHousehold, targetHousehold, reason, replacementHead)`; append linked event, replay toàn chuỗi dưới lock, giữ nguyên bản gốc. Không overload trangThaiMoi thành event type.
+- AC11 người mới: BLOCKED tích hợp với US-002 create chưa có seam dùng chung JDBC Connection. Đề xuất API riêng nhận ResidentForm + initial event, dùng validation US-002 và insert/event/audit trong một transaction, không gọi Service create đã tự commit rồi ghi event.
+- AC12 BASELINE: cần BQT xác nhận trạng thái từng cư dân; không tự backfill THUONG_TRU. Đề xuất migration staging + admin-confirmed baseline, chặn cutoff trước baseline. Chưa có dữ liệu xác nhận BQT; không bịa lịch sử.
+- AC13 ACK guard history dùng RESIDENT_PROFILE_VIEW (ADMIN/ACCOUNTANT), record/correction ADMIN qua RESIDENT_PROFILE_UPDATE. Không mở quyền RESIDENT.
 
-Candidate persistence boundary:
-
-```java
-RecordedChange append(NewResidenceChange change) throws SQLException;
-List<ResidenceChange> findByResidentId(long residentId) throws SQLException;
-```
-
-These are draft signatures; DTOs do not exist yet. Agree field names/types with Dev-3 before UI implementation. History should have deterministic ordering by effective date and history primary key; whether display is ascending or descending requires agreement.
-
-Do not expose delete/update-history methods. A state update must not overwrite or remove prior events. If recording a change also updates current residency state, both writes need a shared transaction; do not chain two independently committing DAO methods. Define a transaction boundary with US-003 after the lifecycle is approved.
-
-## PO / Dev-3 decisions required
-
-1. Confirm event types, allowed transitions, required fields and AC for each event.
-2. Define effective versus recorded dates, future/backdated events, conflicting events, and corrections/reversals.
-3. Define household transfer/head-replacement rules and the treatment of death or departure of a head.
-4. Define current-state representation and its effect on sanitation billing/search/counts; do not infer these from Sprint 1.
-5. Define duplicate submission/idempotency, actor auditing, permissions and history visibility.
-6. Approve history FK retention rules and migration/backfill strategy before touching existing data.
-7. Dev-3 confirms DTO names and UI needs; Dev-1 confirms interaction with US-003.
-
-## Planned validation after agreement
-
-MySQL test database: valid event append and ordered history; unknown resident FK rejection; invalid values; multiple retained events; failed state projection rolls back history; retry/idempotency if required; historical records survive state changes; concurrency. No tests or DAO implementation are claimed for this document. Service/integration remains dependent on approved AC, DAO and Dev-3 UI readiness.
+Nhờ Dev-3 xác nhận DTO bổ sung AC10/11 trước khi chỉnh UI; UI #44 hiện tại giữ nguyên API. Dev-2 sẽ bàn giao backend theo phạm vi kiểm chứng được và báo rõ phần chưa hoàn tất, không đánh dấu US-004 DONE khi còn các blocker trên. #38 giữ Draft contract.
