@@ -70,4 +70,48 @@ Chạy lại: `BLUEMOON_MYSQL_TEST=1 BLUEMOON_DB_URL=jdbc:mysql://localhost:3306
 3. Tên đích chứa `prod`/`demo` bị chặn ngoài quy tắc `_test` (an toàn thêm, không mở rộng quyền).
 4. Dữ liệu cá nhân trong bản sao lưu (tên, CCCD của dữ liệu mẫu) được giữ nguyên vì cần để khôi phục; thư mục sao lưu phải được bảo quản như dữ liệu gốc.
 5. Toàn bộ dữ liệu được nạp vào bộ nhớ: phù hợp dữ liệu mẫu (~100 căn hộ), không dành cho dữ liệu lớn.
-6. BR "backup chỉ dữ liệu mẫu": code kiểm quyền ADMIN nhưng **không** chặn theo tên CSDL nguồn (SRS không nêu cách nhận biết "dữ liệu mẫu"). Hiện tuân thủ bằng quy trình: chỉ chạy backup khi ứng dụng trỏ tới CSDL dữ liệu mẫu. Nếu Lead muốn chặn trong code (ví dụ nguồn cũng phải `_test`), cần quyết định vì sẽ chặn backup trên CSDL demo.
+6. BR "backup chỉ dữ liệu mẫu" chưa có rào chắn bằng code. Lead yêu cầu rào chắn fail-closed (review 08/12/2026). Phương án ở mục 6 đang **chờ PO/Lead chọn**, chưa viết quy tắc kiểm tra.
+
+## 6. Rào chắn môi trường — PROPOSED, chờ PO/Lead xác nhận
+
+Yêu cầu từ Lead:
+- Không cho restore vào production/demo.
+- Không cho backup từ nguồn bị SRS cấm.
+- Không dựa duy nhất vào tên `_test`.
+- Không có cờ hay tham số nào để bỏ qua giới hạn.
+- Có negative test chứng minh thao tác bị từ chối trước khi đọc hoặc ghi dữ liệu.
+
+**A (khuyến nghị): dấu môi trường nằm trong chính CSDL, mặc định từ chối.**
+
+- **Bảng dấu:** `bluemoon_environment(id TINYINT PK = 1, kind ENUM('SAMPLE','RESTORE_TARGET'), dataset VARCHAR(60), marked_at DATETIME)`.
+  - Bảng này **không** nằm trong `schema.sql`, migration hay seed.
+  - Chỉ tạo bằng script riêng (`database/sample-data/mark_sample.sql`, `mark_restore_target.sql`), do người chuẩn bị CSDL mẫu hoặc CSDL test chạy tay.
+  - CSDL production/demo không có dấu, nên mọi thao tác trên chúng bị từ chối.
+- **Backup**, theo thứ tự:
+  1. Kiểm quyền.
+  2. Kiểm dấu nguồn phải là `SAMPLE`. Thiếu bảng, thiếu dòng, giá trị khác hay lỗi đọc đều bị từ chối.
+  3. Kiểm thư mục đích.
+  4. Ghi audit ý định.
+  5. Đọc dữ liệu.
+
+  Bị từ chối ở bước 2 thì chưa đọc bảng nghiệp vụ nào và chưa tạo file.
+- **Restore:**
+  - Giữ các kiểm tra hiện có: tên `_test`, khác CSDL ứng dụng, 12 bảng rỗng, manifest/checksum/schema.
+  - Thêm: đích phải có dấu `RESTORE_TARGET`.
+  - Bảng dấu không thuộc 12 bảng, nên không được sao lưu/khôi phục và không ảnh hưởng kiểm tra "sạch".
+- **Không có cách bỏ qua:** không có tham số, biến môi trường hay cờ `--force`. Muốn đổi chính sách phải sửa code qua PR.
+- **Negative test (MySQL IT):**
+  - Backup bị từ chối khi nguồn không có dấu, có dấu `RESTORE_TARGET`, hoặc bảng dấu rỗng. Kiểm thêm: không tạo thư mục, không có audit `STARTED`.
+  - Restore bị từ chối khi đích `_test` sạch nhưng không có dấu, hoặc có dấu `SAMPLE`. Kiểm thêm: đích vẫn rỗng, không có audit restore.
+- **Giới hạn:** người có quyền ghi CSDL production vẫn có thể tự chèn dấu. Đó là hành vi cố ý ở tầng DB, không phải một cờ của ứng dụng; quy trình vận hành cần cấm việc này.
+
+**B: allowlist URL trong config hoặc biến môi trường.** Không khuyến nghị: chỉ cần sửa config là bỏ qua được, tương đương `--force`.
+
+**C: nhận diện theo nội dung**, ví dụ mọi CCCD đều dạng giả `999…` như bộ #34. Không khuyến nghị làm điều kiện duy nhất: seed hiện có dùng CCCD `001…`, và dữ liệu demo thay đổi trong lúc dùng.
+
+**Cần PO/Lead quyết định:**
+1. Chọn phương án A, B hay C.
+2. CSDL demo đã nạp bộ mẫu #34 có được đánh dấu `SAMPLE` để backup không? SRS cấm restore vào demo nhưng không nói rõ về backup từ demo. Đề xuất mặc định: không đánh dấu demo; chỉ backup từ CSDL mẫu riêng.
+3. Ai được chạy script đánh dấu.
+
+Sau khi có quyết định, tôi sẽ implement và thêm negative test, rồi mới chuyển #43 sang Ready.
