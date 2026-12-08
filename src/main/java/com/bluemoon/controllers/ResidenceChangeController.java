@@ -84,6 +84,15 @@ public final class ResidenceChangeController implements AutoCloseable {
         };
     }
 
+    /** Only VERIFIED_BQT / NOT_REQUIRED_NEW_RESIDENT look normal; synthetic and unverified stand out as warnings. */
+    private void showVerification() {
+        var v = verified;
+        verification.setText(verificationText(v));
+        boolean trusted = v != null && v.isSuccess() && (v.data().orElseThrow().status() == ResidenceVerificationStatus.VERIFIED_BQT
+                || v.data().orElseThrow().status() == ResidenceVerificationStatus.NOT_REQUIRED_NEW_RESIDENT);
+        verification.setStyle(trusted ? "-fx-text-fill: #067647;" : "-fx-text-fill: #B54708; -fx-font-weight: bold;");
+    }
+
     /** Starts a correction from the original row; the ADMIN changes only allowlisted fields (S2-004-01). */
     private void prefillCorrection(ResidenceChange original) {
         correctedType.setValue(correctedType.getItems().contains(original.loaiSuKien()) ? original.loaiSuKien() : null);
@@ -220,7 +229,8 @@ public final class ResidenceChangeController implements AutoCloseable {
      * original, which stays unchanged and is marked as corrected.
      */
     private String eventText(ResidenceChange c) {
-        var text = c.loaiSuKien().label();
+        // The BASELINE row only marks the migration point; whether it is BQT-verified is the banner's job (AC12).
+        var text = c.loaiSuKien() == ResidenceEventType.BASELINE ? "Mốc BASELINE (migration)" : c.loaiSuKien().label();
         if (c.correctsEventId() != null) {
             text = "Đính chính #" + c.correctsEventId() + (c.loaiSuKien() == ResidenceEventType.DINH_CHINH ? "" : ": " + text);
         }
@@ -273,7 +283,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         }, result -> {
             if (result.fieldErrors().containsKey("baseline")) { // contract #38/#48: missing or untrusted BASELINE
                 current.setText("Lịch sử chưa xác minh: " + result.fieldErrors().get("baseline"));
-                verification.setText(verificationText(verified));
+                showVerification();
                 historyEmpty.setText("Thiếu mốc BASELINE có chứng cứ; không ghi biến động được cho cư dân này.");
                 status.setText(notice != null ? notice : result.message());
                 notice = null;
@@ -288,7 +298,7 @@ public final class ResidenceChangeController implements AutoCloseable {
             status.setText(notice != null ? notice : result.message());
             notice = null;
             current.setText("Trạng thái hiện tại: " + loaded.trangThaiHienTai().label());
-            verification.setText(verificationText(verified));
+            showVerification();
             history.getItems().setAll(loaded.events());
             historyEmpty.setText("Chưa có biến động nào được ghi nhận.");
             event.getItems().setAll(loaded.trangThaiHienTai().allowedEvents());
