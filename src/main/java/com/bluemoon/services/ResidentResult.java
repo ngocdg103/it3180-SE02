@@ -20,6 +20,8 @@ public final class ResidentResult<T> {
         DUPLICATE,
         /** The household does not exist. Nothing saved. */
         NOT_FOUND,
+        /** US-003: version changed since the editor read it. Nothing saved. */
+        CONFLICT,
         /** BR-04: ask the user. See confirmationReason() and currentHead(). Nothing saved. */
         CONFIRMATION_REQUIRED,
         /** Database failure. Message is generic; details are never exposed. */
