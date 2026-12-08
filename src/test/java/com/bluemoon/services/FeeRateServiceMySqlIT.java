@@ -33,7 +33,7 @@ class FeeRateServiceMySqlIT {
                 assertTrue(rows.next()); assertTrue(rows.getString(1).contains("STRICT_")); assertEquals("InnoDB", rows.getString(2));
             }
         }
-        for (String file : List.of("us005_fee_types.sql", "us006_fee_rates.sql")) {
+        for (String file : List.of("us005_fee_types.sql", "us006_fee_rates.sql", "us019_audit_log.sql")) {
             String script = Files.readString(Path.of("database/migrations", file)).replaceAll("(?m)^\\s*--.*$", "");
             for (String command : script.split(";")) { if (!command.isBlank()) { execute(command); } }
         }

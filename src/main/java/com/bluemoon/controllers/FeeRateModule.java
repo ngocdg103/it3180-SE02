@@ -29,7 +29,8 @@ public final class FeeRateModule implements DashboardModule {
     /** Construction performs no configuration/JDBC I/O. */
     public static FeeRateService createService(DatabaseConnection connections, AuthorizationService authorization) {
         Objects.requireNonNull(connections);
-        return new FeeRateServiceImpl(new FeeRateDAO(connections), new FeeTypeDAO(connections), authorization);
+        var audit = new com.bluemoon.services.SessionAuditTrail(); // US-019
+        return new FeeRateServiceImpl(new FeeRateDAO(connections, audit), new FeeTypeDAO(connections, audit), authorization);
     }
     /** Shared standalone lookup; never use inside a BillingTx. Construction opens no connection. */
     public static FeeRateLookup createLookup(DatabaseConnection connections, AuthorizationService authorization) {
