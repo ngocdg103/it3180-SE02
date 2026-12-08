@@ -47,12 +47,12 @@ final class TablePager<T> {
         controls.getChildren().setAll(new Label("Dòng/trang"), size,
                 new Label("Trang " + (page + 1) + "/" + pages() + " · " + rows.size() + " kết quả"),
                 button("Đầu", "firstPage", 0, page == 0),
-                button("Previous", "previousPage", page - 1, page == 0));
+                button("Trước", "previousPage", page - 1, page == 0));
         int start = Math.max(0, Math.min(page - 2, pages() - 5));
         for (int p = start; p < Math.min(pages(), start + 5); p++) {
             controls.getChildren().add(button(Integer.toString(p + 1), "page" + (p + 1), p, p == page));
         }
-        controls.getChildren().addAll(button("Next", "nextPage", page + 1, page == pages() - 1),
+        controls.getChildren().addAll(button("Sau", "nextPage", page + 1, page == pages() - 1),
                 button("Cuối", "lastPage", pages() - 1, page == pages() - 1));
     }
 }
