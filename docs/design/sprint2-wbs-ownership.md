@@ -6,20 +6,20 @@ PO – Đỗ Gia Ngọc; Dev-1 – Nguyễn Quang Minh; Dev-2 – Nguyễn Hữu
 
 | US | WBS ID | Task | Owner | Dependency (WBS) | AC tương ứng | Nguồn |
 |---|---|---|---|---|---|---|
-| US-003 | 2.1.1.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-003-S2-AC* (PROPOSED) | sheet 01 dòng 85 |
-| US-003 | 2.1.1.2.1 | Làm phần lưu và đọc dữ liệu | Dev-2 – Nguyễn Hữu Gia Vinh | 2.1.1.1.1 | US-003-S2-AC* (PROPOSED) | sheet 01 dòng 86 |
-| US-003 | 2.1.1.2.2 | Làm giao diện | Dev-1 – Nguyễn Quang Minh | 2.1.1.1.1 | US-003-S2-AC* (PROPOSED) | sheet 01 dòng 87 |
-| US-003 | 2.1.1.2.3 | Xử lý nghiệp vụ và ghép giao diện | Dev-1 – Nguyễn Quang Minh | 2.1.1.2.1, 2.1.1.2.2 | US-003-S2-AC* (PROPOSED) | sheet 01 dòng 88 |
-| US-003 | 2.1.1.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.1.1.2.3 | US-003-S2-AC* (PROPOSED) | sheet 01 dòng 89 |
-| US-003 | 2.1.1.3.2 | Sửa lỗi và chạy lại | Dev-3 – Bùi Bằng Nam | 2.1.1.3.1 | US-003-S2-AC* (PROPOSED) | sheet 01 dòng 90 |
-| US-003 | 2.1.1.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.1.1.3.2 | US-003-S2-AC* (PROPOSED) | sheet 01 dòng 91 |
-| US-004 | 2.1.2.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-004-S2-AC* (PROPOSED) | sheet 01 dòng 92 |
-| US-004 | 2.1.2.2.1 | Làm phần lưu và đọc dữ liệu | Dev-2 – Nguyễn Hữu Gia Vinh | 2.1.2.1.1, 2.1.1.2.1 | US-004-S2-AC* (PROPOSED) | sheet 01 dòng 93 |
-| US-004 | 2.1.2.2.2 | Làm giao diện | Dev-3 – Bùi Bằng Nam | 2.1.2.1.1 | US-004-S2-AC* (PROPOSED) | sheet 01 dòng 94 |
-| US-004 | 2.1.2.2.3 | Xử lý nghiệp vụ và ghép giao diện | Dev-2 – Nguyễn Hữu Gia Vinh | 2.1.2.2.1, 2.1.2.2.2, 2.1.1.2.3 | US-004-S2-AC* (PROPOSED) | sheet 01 dòng 95 |
-| US-004 | 2.1.2.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.1.2.2.3, 2.1.1.3.2 | US-004-S2-AC* (PROPOSED) | sheet 01 dòng 96 |
-| US-004 | 2.1.2.3.2 | Sửa lỗi và chạy lại | Dev-1 – Nguyễn Quang Minh | 2.1.2.3.1 | US-004-S2-AC* (PROPOSED) | sheet 01 dòng 97 |
-| US-004 | 2.1.2.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.1.2.3.2 | US-004-S2-AC* (PROPOSED) | sheet 01 dòng 98 |
+| US-003 | 2.1.1.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-003-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 85 |
+| US-003 | 2.1.1.2.1 | Làm phần lưu và đọc dữ liệu | Dev-2 – Nguyễn Hữu Gia Vinh | 2.1.1.1.1 | US-003-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 86 |
+| US-003 | 2.1.1.2.2 | Làm giao diện | Dev-1 – Nguyễn Quang Minh | 2.1.1.1.1 | US-003-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 87 |
+| US-003 | 2.1.1.2.3 | Xử lý nghiệp vụ và ghép giao diện | Dev-1 – Nguyễn Quang Minh | 2.1.1.2.1, 2.1.1.2.2 | US-003-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 88 |
+| US-003 | 2.1.1.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.1.1.2.3 | US-003-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 89 |
+| US-003 | 2.1.1.3.2 | Sửa lỗi và chạy lại | Dev-3 – Bùi Bằng Nam | 2.1.1.3.1 | US-003-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 90 |
+| US-003 | 2.1.1.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.1.1.3.2 | US-003-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 91 |
+| US-004 | 2.1.2.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-004-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 92 |
+| US-004 | 2.1.2.2.1 | Làm phần lưu và đọc dữ liệu | Dev-2 – Nguyễn Hữu Gia Vinh | 2.1.2.1.1, 2.1.1.2.1 | US-004-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 93 |
+| US-004 | 2.1.2.2.2 | Làm giao diện | Dev-3 – Bùi Bằng Nam | 2.1.2.1.1 | US-004-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 94 |
+| US-004 | 2.1.2.2.3 | Xử lý nghiệp vụ và ghép giao diện | Dev-2 – Nguyễn Hữu Gia Vinh | 2.1.2.2.1, 2.1.2.2.2, 2.1.1.2.3 | US-004-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 95 |
+| US-004 | 2.1.2.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.1.2.2.3, 2.1.1.3.2 | US-004-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 96 |
+| US-004 | 2.1.2.3.2 | Sửa lỗi và chạy lại | Dev-1 – Nguyễn Quang Minh | 2.1.2.3.1 | US-004-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 97 |
+| US-004 | 2.1.2.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.1.2.3.2 | US-004-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 98 |
 | US-010 | 2.2.1.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-010-S2-AC* (PROPOSED) | sheet 01 dòng 99 |
 | US-010 | 2.2.1.2.1 | Làm phần lưu và đọc dữ liệu | Dev-1 – Nguyễn Quang Minh | 2.2.1.1.1 | US-010-S2-AC* (PROPOSED) | sheet 01 dòng 100 |
 | US-010 | 2.2.1.2.2 | Làm giao diện | Dev-2 – Nguyễn Hữu Gia Vinh | 2.2.1.1.1 | US-010-S2-AC* (PROPOSED) | sheet 01 dòng 101 |
@@ -49,14 +49,14 @@ PO – Đỗ Gia Ngọc; Dev-1 – Nguyễn Quang Minh; Dev-2 – Nguyễn Hữu
 | US-013 | 2.3.1.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.3.1.2.3 | US-013-S2-AC* (PROPOSED) | sheet 01 dòng 125 |
 | US-013 | 2.3.1.3.2 | Sửa lỗi và chạy lại | Dev-1 – Nguyễn Quang Minh | 2.3.1.3.1 | US-013-S2-AC* (PROPOSED) | sheet 01 dòng 126 |
 | US-013 | 2.3.1.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.3.1.3.2 | US-013-S2-AC* (PROPOSED) | sheet 01 dòng 127 |
-| US-019 | 2.3.2.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 128 |
-| US-019 | 2.3.2.2.1 | Làm phần lưu và đọc dữ liệu | Dev-3 – Bùi Bằng Nam | 2.3.2.1.1 | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 129 |
-| US-019 | 2.3.2.2.2 | Làm giao diện | Dev-2 – Nguyễn Hữu Gia Vinh | 2.3.2.1.1 | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 130 |
-| US-019 | 2.3.2.2.3 | Xử lý nghiệp vụ và ghép giao diện | Dev-3 – Bùi Bằng Nam | 2.3.2.2.1, 2.3.2.2.2 | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 131 |
-| US-019 | 2.3.2.2.4 | Thử sao lưu và khôi phục dữ liệu | Dev-3 – Bùi Bằng Nam | 2.3.2.2.1 | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 132 |
-| US-019 | 2.3.2.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.3.2.2.3, 2.3.2.2.4 | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 133 |
-| US-019 | 2.3.2.3.2 | Sửa lỗi và chạy lại | Dev-2 – Nguyễn Hữu Gia Vinh | 2.3.2.3.1 | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 134 |
-| US-019 | 2.3.2.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.3.2.3.2 | US-019-S2-AC* (PROPOSED) | sheet 01 dòng 135 |
+| US-019 | 2.3.2.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 128 |
+| US-019 | 2.3.2.2.1 | Làm phần lưu và đọc dữ liệu | Dev-3 – Bùi Bằng Nam | 2.3.2.1.1 | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 129 |
+| US-019 | 2.3.2.2.2 | Làm giao diện | Dev-2 – Nguyễn Hữu Gia Vinh | 2.3.2.1.1 | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 130 |
+| US-019 | 2.3.2.2.3 | Xử lý nghiệp vụ và ghép giao diện | Dev-3 – Bùi Bằng Nam | 2.3.2.2.1, 2.3.2.2.2 | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 131 |
+| US-019 | 2.3.2.2.4 | Thử sao lưu và khôi phục dữ liệu | Dev-3 – Bùi Bằng Nam | 2.3.2.2.1 | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 132 |
+| US-019 | 2.3.2.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.3.2.2.3, 2.3.2.2.4 | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 133 |
+| US-019 | 2.3.2.3.2 | Sửa lỗi và chạy lại | Dev-2 – Nguyễn Hữu Gia Vinh | 2.3.2.3.1 | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 134 |
+| US-019 | 2.3.2.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.3.2.3.2 | US-019-S2-AC* (CONFIRMED PO; chờ Lead/merge) | sheet 01 dòng 135 |
 | US-015 | 2.4.1.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-015-S2-AC* (PROPOSED) | sheet 01 dòng 136 |
 | US-015 | 2.4.1.2.1 | Làm phần lưu và đọc dữ liệu | Dev-1 – Nguyễn Quang Minh | 2.4.1.1.1, 2.1.1.2.1, 2.1.2.2.1 | US-015-S2-AC* (PROPOSED) | sheet 01 dòng 137 |
 | US-015 | 2.4.1.2.2 | Làm giao diện | Dev-2 – Nguyễn Hữu Gia Vinh | 2.4.1.1.1 | US-015-S2-AC* (PROPOSED) | sheet 01 dòng 138 |

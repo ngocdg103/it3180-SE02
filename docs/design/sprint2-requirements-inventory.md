@@ -35,3 +35,6 @@ Không có Product Backlog độc lập, `SE_02-W02-UserStory.xlsx`, `SE_02-W02-
 ## Kiểm tra PR tài liệu
 
 Chỉ Markdown trong docs được thay đổi. Kiểm tra đủ 12 US, đủ 86 task đúng row/ID/owner/dependency workbook, link nội bộ, mã AC duy nhất và git diff --check. Không chạy Maven/regression vì không có thay đổi code; required checks GitHub vẫn phải được tôn trọng.
+
+
+Cập nhật 08/12/2026: PO đã duyệt cả ba gói US-003/004/019 trong hội thoại. SRS/AC ba US đã chuyển CONFIRMED, READY nghiệp vụ; BLOCKED implementation chờ Lead review cập nhật + merge main. Chín US khác vẫn PROPOSED/PENDING; US-016 chưa giải quyết xung đột. Nội dung inventory ở trên ghi nhận thời điểm baseline ban đầu.

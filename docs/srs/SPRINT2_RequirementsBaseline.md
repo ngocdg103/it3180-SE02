@@ -1,8 +1,8 @@
 # Sprint 2 — SRS/AC baseline trình duyệt
 
-Ngày: 08/12/2026. Baseline đọc: `86d84517da2e1aa68bce1f01e99b9b968d014981`. Trạng thái: **REVIEW REQUIRED**, chưa phê duyệt nghiệp vụ hoặc cho phép implementation.
+Ngày: 08/12/2026. Baseline đọc: `86d84517da2e1aa68bce1f01e99b9b968d014981`. Trạng thái: **REVIEW REQUIRED**, US-003/004/019 đã được PO phê duyệt nghiệp vụ; còn chờ Lead duyệt cập nhật và merge trước implementation.
 
-CONFIRMED = yêu cầu chính thức/SRS hoặc quyết định đã chốt có nguồn; PROPOSED = phương án trình PO/Lead, chưa duyệt; PENDING = thiếu nguồn/quyết định. WBS chỉ xác nhận phạm vi kế hoạch, ưu tiên và ownership; không biến mô tả task thành SRS đã được phê duyệt. Mọi flow, actor, field và AC Sprint 2 mới dưới đây đều **PROPOSED** trừ phần được gắn CONFIRMED và trích nguồn riêng.
+CONFIRMED = yêu cầu chính thức/SRS hoặc quyết định đã chốt có nguồn; PROPOSED = phương án trình PO/Lead, chưa duyệt; PENDING = thiếu nguồn/quyết định. WBS chỉ xác nhận phạm vi kế hoạch, ưu tiên và ownership; không biến mô tả task thành SRS đã được phê duyệt. US-003/004/019 là CONFIRMED theo phê duyệt PO; chín US còn lại vẫn PROPOSED/PENDING.
 
 Nguồn: [inventory](../design/sprint2-requirements-inventory.md), [Decision Log](../design/sprint2-decision-log.md), [RTM](../design/sprint2-requirements-traceability.md), [WBS ownership](../design/sprint2-wbs-ownership.md).
 
@@ -10,66 +10,81 @@ CONFIRMED kế thừa: EP01 US-002 §2.1/BR-04/05 mô tả validation tạo cư 
 
 ## US-003 — Cập nhật nhân khẩu
 
-- **Mục tiêu / phạm vi kế hoạch:** Cập nhật nhân khẩu; Danh sách/chi tiết nhân khẩu; form cập nhật trạng thái. WBS `02 THEO USER STORY!B7:J7`; ưu tiên **Must** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ADMIN cập nhật; ACCOUNTANT chỉ xem; RESIDENT không sửa hồ sơ qua chức năng này. Quyền RESIDENT_PROFILE_UPDATE hiện có là căn cứ tham chiếu EP06, không tự cấp thêm quyền.
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** ID cư dân bất biến; cho sửa họ tên, ngày sinh, giới tính, CCCD; quan hệ chủ hộ chỉ qua xác nhận chuyển chủ hộ nguyên tử. Không sửa ma_ho/ngày chuyển đến/trạng thái cư trú qua form này: chuyển sang US-004.. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Đọc hồ sơ và phiên bản; nhập thay đổi; validate; nếu thay chủ hộ thì xác nhận; lưu một transaction; đọc lại chi tiết.
-- **Business rules / quyết định mở:** Kế thừa EP01 §2.1: tên 2–50 chữ/khoảng trắng, sinh trước hôm nay, NAM/NU, CCCD 9/12 số duy nhất và bắt buộc tuổi >=14; cho sửa CCCD phải không trùng người khác; ngày sinh mới làm tuổi >=14 phải có CCCD. Giữ BR-04 đúng một chủ hộ. Quy tắc áp dụng khi sửa là PROPOSED, quy tắc tạo gốc là CONFIRMED.
-- **Alternative / exception flows (PROPOSED):** ID không tồn tại; mất quyền; sai field; CCCD trùng; mất chủ hộ/2 chủ hộ; hồ sơ bị thay đổi đồng thời: từ chối và giữ nguyên dữ liệu. Đề xuất lưu before/after các field được phép qua US-019; nếu audit bắt buộc lỗi thì rollback cùng transaction.
-- **Dependencies:** US-002, US-018, US-019; US-004 sở hữu chuyển hộ/trạng thái. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-003`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED — PO Đỗ Gia Ngọc, 08/12/2026; nguồn: trả lời “Duyệt cả 3 gói” trong hội thoại review PR #35.** Ưu tiên Must. Ownership giữ nguyên WBS. READY về nghiệp vụ; BLOCKED triển khai cho tới Lead phê duyệt cập nhật và merge main.
 
-### AC đề xuất — chờ PO/Lead duyệt
+Actor: ADMIN cập nhật, ACCOUNTANT chỉ xem, RESIDENT không sửa. Preconditions: session hợp lệ, cư dân tồn tại, đọc phiên bản trước sửa. Input: ID/phiên bản và field sửa; output: hồ sơ đã lưu hoặc lỗi field/quyền/stale. Main flow: đọc → nhập → validate → xác nhận chủ hộ nếu có → transaction nghiệp vụ + audit → đọc lại. Không tồn tại/sai dữ liệu/mất quyền/stale/lỗi audit đều không được ghi dở dang.
 
-- **US-003-S2-AC01 [PROPOSED]:** Given ADMIN và cư dân tồn tại, When đổi họ tên hợp lệ, Then đọc lại DB thấy tên mới, ID/hộ/ngày chuyển đến không đổi.
-- **US-003-S2-AC02 [PROPOSED]:** Given cư dân từ 14 tuổi, When xóa CCCD hoặc nhập CCCD trùng người khác, Then báo lỗi field, toàn bộ hồ sơ và chủ hộ giữ nguyên.
-- **US-003-S2-AC03 [PROPOSED]:** Given ACCOUNTANT/RESIDENT hoặc không có session, When gọi Service cập nhật trực tiếp, Then bị từ chối trước ghi DB.
-- **US-003-S2-AC04 [PROPOSED]:** Given hai người cùng sửa cùng phiên bản, When request thứ hai lưu sau request đầu, Then báo stale; không ghi đè dữ liệu mới.
-- **US-003-S2-AC05 [PROPOSED]:** Given hộ đã có chủ hộ, When đổi quan hệ mà không xác nhận hợp lệ, Then không thay quan hệ của bất kỳ thành viên nào.
+BR đã chốt:
+- Sửa họ tên, ngày sinh, giới tính, CCCD theo validation Sprint 1 EP01 §2.1 (tên 2–50 chữ/khoảng trắng, ngày sinh trước hôm nay, NAM/NU, CCCD 9/12 số duy nhất và bắt buộc tuổi >=14).
+- ID/hộ/ngày chuyển đến/trạng thái không sửa ở form này; biến động thuộc US-004.
+- Đổi chủ hộ phải chọn người thay cùng hộ và xác nhận, cập nhật hai người nguyên tử; hộ còn người giữ đúng một chủ hộ.
+- Kiểm phiên bản, từ chối stale, không last-write-wins.
+- Before/after các field được phép ghi theo US-019 cùng transaction; audit lỗi rollback. Không ghi đầy đủ tên/ngày sinh hay CCCD chưa che vào audit.
+- Snapshot hóa đơn đã lập bất biến.
+
+Dependencies: US-002/018/019; US-004 cho biến động. Nghiệm thu: QA AC dưới đây trên SHA cụ thể, negative/rollback/concurrency và PO signoff; không coi build là PASS.
+
+### AC cuối cùng [CONFIRMED]
+
+- **US-003-S2-AC01 [CONFIRMED]:** Given ADMIN và hồ sơ tồn tại, When sửa các field cho phép với dữ liệu hợp lệ, Then DB và chi tiết hiển thị giá trị mới; ID/hộ/ngày chuyển đến/trạng thái/hóa đơn cũ không đổi.
+- **US-003-S2-AC02 [CONFIRMED]:** Given cư dân >=14 tuổi, When thiếu CCCD hoặc CCCD trùng người khác, Then báo lỗi và giữ nguyên toàn bộ hồ sơ/chủ hộ; tương tự khi sai tên/ngày sinh/giới tính.
+- **US-003-S2-AC03 [CONFIRMED]:** Given ACCOUNTANT/RESIDENT/không session, When gọi cập nhật trực tiếp qua Service, Then bị từ chối trước ghi DB; ACCOUNTANT vẫn được xem theo quyền Sprint 1.
+- **US-003-S2-AC04 [CONFIRMED]:** Given hai request cùng phiên bản, When request thứ hai lưu sau request đầu, Then báo stale và không ghi đè thay đổi đã commit.
+- **US-003-S2-AC05 [CONFIRMED]:** Given hộ có chủ hộ, When chưa chọn người thay cùng hộ hoặc thiếu xác nhận, Then không đổi quan hệ; When xác nhận hợp lệ và phiên bản còn đúng, Then hai người đổi quan hệ nguyên tử và chỉ một chủ hộ.
+- **US-003-S2-AC06 [CONFIRMED]:** Given cập nhật hợp lệ, When audit thất bại, Then rollback cả cập nhật và đổi chủ hộ; When thành công, Then có before/after đúng policy che dữ liệu US-019.
 
 ## US-004 — Biến động cư trú
 
-- **Mục tiêu / phạm vi kế hoạch:** Biến động cư trú; Form ghi biến động; lịch sử theo cư dân. WBS `02 THEO USER STORY!B8:J8`; ưu tiên **Must** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** Đề xuất ADMIN ghi nhận và xem lịch sử; ACCOUNTANT chỉ đọc theo quyền được duyệt; RESIDENT không tự tạo biến động.
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** ID cư dân; loại sự kiện; hộ nguồn/đích nếu áp dụng; ngày hiệu lực; lý do; phiên bản. Các loại ứng viên từ WBS: chuyển đến, chuyển đi, sinh, mất, tạm trú, tạm vắng; chuyển hộ nội bộ là PROPOSED cần PO duyệt riêng.. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Chọn cư dân/sự kiện; kiểm tra trạng thái hiện tại và ngày; chọn hộ đích nếu chuyển hộ; xác nhận thay chủ hộ khi cần; transaction ghi lịch sử và trạng thái/hộ hiện hành; refresh số nhân khẩu.
-- **Business rules / quyết định mở:** Đề xuất ngày hiệu lực không sau hôm nay, không trước ngày sinh hoặc trước sự kiện cuối; không hỗ trợ backdate/future scheduling ở đợt đầu khi chưa có chính sách. Thường trú/tạm trú đang ở tính phí vệ sinh; chuyển đi/mất/tạm vắng không tính từ mốc được duyệt. Mốc chốt theo đầu kỳ hay thời điểm lập kỳ vẫn PENDING, không tự chọn.
-- **Alternative / exception flows (PROPOSED):** Không tồn tại cư dân/hộ; chuyển trạng thái bất khả thi; chuyển cùng hộ; hộ đích trống không tương thích; sự kiện trùng; thiếu người thay chủ hộ: từ chối. Không hard delete cư dân/lịch sử; đề xuất lịch sử append-only, sửa sai bằng sự kiện đính chính có liên kết; transaction lỗi phải giữ nguyên cả hai hộ, head và count.
-- **Dependencies:** US-001/002/003, US-007 snapshot, US-015, US-018/019. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-004`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED — PO Đỗ Gia Ngọc, 08/12/2026; nguồn: “Duyệt cả 3 gói” trong hội thoại review PR #35.** Must; giữ ownership WBS. READY nghiệp vụ, BLOCKED triển khai chờ Lead duyệt cập nhật + merge.
 
-### AC đề xuất — chờ PO/Lead duyệt
+Actor ghi nhận: ADMIN. Input: cư dân, loại sự kiện, hộ nguồn/đích khi áp dụng, ngày hiệu lực, dữ liệu cần cho sự kiện. Output: lịch sử/trạng thái/count sau transaction hoặc lỗi, không ghi dở dang. Preconditions: session hợp lệ, dữ liệu nguồn tồn tại. Flow: chọn sự kiện → kiểm trạng thái/ngày → chọn người thay chủ hộ nếu cần → xác nhận → transaction lịch sử/trạng thái/hộ/audit → refresh.
 
-- **US-004-S2-AC01 [PROPOSED]:** Given cư dân đang ở và ADMIN, When ghi chuyển đi ngày hợp lệ, Then có đúng một sự kiện và trạng thái/count thay đổi nguyên tử theo mốc đã được duyệt.
-- **US-004-S2-AC02 [PROPOSED]:** Given cư dân là chủ hộ, When chuyển đi/chuyển hộ mà chưa chọn người thay, Then từ chối và lịch sử/hộ/count đều không đổi.
-- **US-004-S2-AC03 [PROPOSED]:** Given biến động trước đó có hiệu lực D, When ghi ngày trước D hoặc sau hôm nay, Then từ chối theo phương án ngày được duyệt, không tạo sự kiện.
-- **US-004-S2-AC04 [PROPOSED]:** Given chuyển hộ được phê duyệt và hai hộ hợp lệ, When ghi thành công, Then hộ nguồn giảm một, hộ đích tăng một, không nhân đôi cư dân; snapshot hóa đơn cũ giữ nguyên.
-- **US-004-S2-AC05 [PROPOSED]:** Given lỗi ghi lịch sử hoặc cập nhật hộ, When transaction thất bại, Then cư dân, lịch sử và cả hai count khớp trạng thái trước thao tác.
+BR đã chốt:
+- Sự kiện: chuyển đến, chuyển đi, sinh, mất, tạm trú, tạm vắng, trở lại, chuyển hộ nội bộ.
+- Trạng thái: THUONG_TRU, TAM_TRU, TAM_VANG, DA_CHUYEN_DI, DA_MAT. Đang ở (THUONG_TRU/TAM_TRU) → tạm vắng/chuyển đi/mất; TAM_VANG → trở lại trạng thái cư trú trước đó/chuyển đi/mất; DA_CHUYEN_DI chỉ trở lại bằng chuyển đến mới; DA_MAT không chuyển tiếp. Chuyển hộ không nhân đôi cư dân.
+- Ngày hiệu lực không trước sự kiện cuối, không sau hôm nay. Lịch sử không xóa; sửa sai bằng sự kiện đính chính.
+- Nhân khẩu kỳ tháng M = người THUONG_TRU/TAM_TRU tại **00:00 ngày đầu tháng M, Asia/Bangkok**, suy từ lịch sử hiệu lực. Biến động sau mốc này ảnh hưởng kỳ sau. Không lấy số người tại thời điểm bấm lập kỳ thay mốc đầu tháng.
+- Chủ hộ chuyển đi phải có người thay nếu hộ còn người; hộ không còn người được phép không có chủ hộ.
+- Chuyển hộ cập nhật hai hộ nguyên tử. Lịch sử/trạng thái/chủ hộ/audit cùng transaction, lỗi rollback tất cả. Hóa đơn đã lập không thay đổi kể cả khi nhập biến động có ngày hiệu lực quá khứ.
 
-## US-019 — Nhật ký thao tác
+Dependencies: US-001/002/003/007/015/018/019. QA kiểm transition, thời gian biên kỳ, transfer, rollback, snapshot và quyền trên SHA cụ thể trước nghiệm thu.
 
-- **Mục tiêu / phạm vi kế hoạch:** Nhật ký thao tác; Danh sách audit log, bộ lọc theo người/thời gian. WBS `02 THEO USER STORY!B23:J23`; ưu tiên **Must** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** Đề xuất ADMIN xem audit, backup/restore; các Service ghi audit bằng identity từ session; không cho caller giả người thao tác.
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Audit: actor ID, timestamp có timezone thống nhất, action, object type/ID, kết quả, before/after cho field được duyệt; bộ lọc user/từ ngày/đến ngày. Backup: tập dữ liệu mẫu, manifest schema/version/checksum; không credential.. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Thao tác nghiệp vụ được duyệt phát sinh audit; ADMIN lọc/xem; Dev-3 backup dữ liệu mẫu và restore DB sạch cô lập; so số bản ghi, liên kết và audit trước/sau.
-- **Business rules / quyết định mở:** Đề xuất append-only qua ứng dụng; không ghi password/hash/token/secret vào payload. WBS .2.4 xác nhận thử backup/restore chỉ dữ liệu mẫu, không lưu credential thật; không suy thành yêu cầu restore production. Retention, tập sự kiện bắt buộc, atomic audit/business, quyền xem PII và phục hồi khi lỗi vẫn PENDING.
-- **Alternative / exception flows (PROPOSED):** Lọc sai khoảng ngày; không đủ quyền; log storage lỗi; backup hỏng/checksum sai; restore nhầm DB không sạch hoặc schema không tương thích: đề xuất chặn, không phá DB hiện hành và không báo thành công giả.
-- **Dependencies:** US-012/018 và các Service phát sinh sự kiện; US-003/004/013/017/021. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-019`. Các AC dưới đây chưa là hợp đồng triển khai.
+### AC cuối cùng [CONFIRMED]
 
-### AC đề xuất — chờ PO/Lead duyệt
+- **US-004-S2-AC01 [CONFIRMED]:** Given cư dân đang ở và ADMIN, When chuyển đi ngày hợp lệ, Then có sự kiện và trạng thái mới nguyên tử; số nhân khẩu được xác định theo cutoff đầu tháng, không sửa hóa đơn cũ.
+- **US-004-S2-AC02 [CONFIRMED]:** Given chủ hộ chuyển đi/chuyển hộ, When hộ nguồn còn người mà chưa chọn người thay, Then từ chối và lịch sử/count/chủ hộ không đổi; nếu hộ không còn người thì cho phép không có chủ hộ.
+- **US-004-S2-AC03 [CONFIRMED]:** Given sự kiện cuối ngày D, When ngày mới trước D hoặc sau hôm nay, Then từ chối không ghi lịch sử; ngày hợp lệ vẫn phải qua kiểm tra transition.
+- **US-004-S2-AC04 [CONFIRMED]:** Given hai hộ hợp lệ và chuyển hộ nội bộ, When lưu thành công, Then không nhân đôi cư dân, thay đổi hai hộ nguyên tử và giữ nguyên snapshot hóa đơn.
+- **US-004-S2-AC05 [CONFIRMED]:** Given lỗi ghi lịch sử/trạng thái/hộ/audit, When transaction thất bại, Then tất cả hồ sơ, lịch sử, chủ hộ và count khớp trạng thái trước thao tác.
+- **US-004-S2-AC06 [CONFIRMED]:** Given lịch sử có người thường trú/tạm trú tại 00:00 ngày 01/M, When lập kỳ M dù lập muộn hơn, Then tính người đó theo trạng thái tại cutoff; người đến sau cutoff chỉ tính kỳ sau; người tạm vắng/chuyển đi/mất tại cutoff không tính.
+- **US-004-S2-AC07 [CONFIRMED]:** Given từng trạng thái nguồn, When gửi sự kiện, Then chỉ chấp nhận các transition BR đã liệt kê; DA_MAT không chuyển tiếp, DA_CHUYEN_DI phải có chuyển đến mới, trở lại từ TAM_VANG phục hồi trạng thái cư trú trước đó.
+- **US-004-S2-AC08 [CONFIRMED]:** Given lịch sử đã có sự kiện, When đính chính hợp lệ, Then lưu sự kiện đính chính và bảo toàn bản gốc; không xóa/sửa snapshot hóa đơn đã lập.
+- **US-004-S2-AC09 [CONFIRMED]:** Given không phải ADMIN hoặc không session, When gọi ghi biến động trực tiếp, Then từ chối và DB không thay đổi.
 
-- **US-019-S2-AC01 [PROPOSED]:** Given thao tác thuộc danh mục audit được duyệt, When thành công, Then log có đúng actor/session, thời điểm, action và đối tượng, không chứa bí mật.
-- **US-019-S2-AC02 [PROPOSED]:** Given ACCOUNTANT/RESIDENT chưa được cấp quyền, When truy vấn audit/restore trực tiếp, Then bị từ chối và DB nghiệp vụ không đổi.
-- **US-019-S2-AC03 [PROPOSED]:** Given bộ lọc user và khoảng ngày hợp lệ, When xem log, Then chỉ trả các sự kiện đúng filter, kể cả trường hợp rỗng.
-- **US-019-S2-AC04 [PROPOSED]:** Given backup dữ liệu mẫu và DB sạch riêng, When restore, Then số hàng từng bảng, FK, dữ liệu và audit khớp manifest; không dùng DB demo/production.
-- **US-019-S2-AC05 [PROPOSED]:** Given backup hỏng hoặc lỗi ghi audit bắt buộc, When thực hiện, Then báo lỗi; policy rollback phải đúng quyết định được duyệt, không tự nuốt lỗi.
+## US-019 — Audit Log và backup/restore
+
+**CONFIRMED — PO Đỗ Gia Ngọc, 08/12/2026; nguồn: “Duyệt cả 3 gói” trong hội thoại review PR #35.** Must; WBS giữ Dev-3 DAO/Service/Backup-Restore, Dev-2 UI. READY nghiệp vụ, BLOCKED triển khai chờ Lead duyệt cập nhật + merge.
+
+Actor: chỉ ADMIN xem/lọc log và backup/restore; Service lấy actor từ session. Input audit: actor, thời gian, action, object ID, kết quả, before/after theo allowlist; filter người/thời gian; backup dữ liệu mẫu + manifest/schema/checksum. Output: log được lọc hoặc kết quả backup/restore/đối chiếu. Flow: ghi audit cùng nghiệp vụ; ADMIN xem/lọc; backup mẫu → kiểm manifest → restore DB test sạch → đối chiếu.
+
+BR đã chốt:
+- Bắt buộc audit thao tác ghi thành công: hộ/nhân khẩu/chủ hộ/biến động; khoản thu/đơn giá; lập kỳ/thu tiền; profile/mật khẩu/quyền tài khoản; xuất dữ liệu nhạy cảm; backup/restore. Đây không phải phê duyệt implementation các US khác.
+- Không lưu password/hash/token/credential; CCCD che; không lưu đầy đủ họ tên/ngày sinh trong payload audit. Before/after chỉ các field được phép; tên/ngày sinh không được giữ đầy đủ vì yêu cầu before/after không vượt policy dữ liệu.
+- Ghi DB nghiệp vụ lỗi audit phải rollback. Export/backup/restore ghi audit ý định bền vững trước thực hiện và kết quả sau; lỗi không báo thành công giả. Không khẳng định file export hay restore ngoài transaction có thể rollback như DB nghiệp vụ.
+- Backup chỉ dữ liệu mẫu, không secret. Restore chỉ DB test sạch tên kết thúc `_test`, kiểm manifest/checksum/schema, đối chiếu dữ liệu sau restore.
+- Cấm restore production/demo, cấm ghi đè DB có dữ liệu; chỉ suffix `_test` không thay thế kiểm tra môi trường và DB sạch.
+
+Alternative: không đủ quyền/filter sai/audit lỗi/backup hỏng/schema không tương thích/đích không sạch phải báo lỗi và không phá DB hiện hành. Dependencies: US-012/018 và các Service phát sinh sự kiện. Nghiệm thu QA: quyền, redaction, audit failure, restore mẫu cô lập và đối chiếu dữ liệu.
+
+### AC cuối cùng [CONFIRMED]
+
+- **US-019-S2-AC01 [CONFIRMED]:** Given thao tác trong danh mục bắt buộc thành công, When commit, Then log có đúng actor từ session/thời gian/action/object/kết quả và before/after được phép, không nhận actor giả từ payload caller.
+- **US-019-S2-AC02 [CONFIRMED]:** Given ACCOUNTANT/RESIDENT/không session, When xem/lọc log hoặc backup/restore trực tiếp, Then từ chối và không lộ log hay thay đổi DB.
+- **US-019-S2-AC03 [CONFIRMED]:** Given ADMIN và filter user/thời gian hợp lệ, When truy vấn, Then chỉ trả log thỏa filter; không khớp trả rỗng; khoảng ngày sai bị báo lỗi.
+- **US-019-S2-AC04 [CONFIRMED]:** Given backup dữ liệu mẫu hợp lệ và DB test sạch, When ADMIN restore, Then số hàng, FK, dữ liệu và audit khớp manifest; không chứa credential thật.
+- **US-019-S2-AC05 [CONFIRMED]:** Given audit bắt buộc lỗi trong ghi DB nghiệp vụ, When thao tác thất bại, Then rollback nghiệp vụ; Given export/backup/restore, When không ghi được audit ý định, Then không bắt đầu, hoặc nếu lỗi ghi kết quả thì báo lỗi chứ không thành công giả.
+- **US-019-S2-AC06 [CONFIRMED]:** Given payload có password/hash/token/credential/CCCD/tên/ngày sinh, When tạo audit, Then không lưu bí mật, không lưu đầy đủ tên/ngày sinh, CCCD được che, kể cả before/after.
+- **US-019-S2-AC07 [CONFIRMED]:** Given đích production/demo/DB có dữ liệu hoặc backup lỗi checksum/schema, When yêu cầu restore, Then từ chối trước ghi và giữ nguyên đích.
 
 ## US-010 — Đóng góp tự nguyện
 

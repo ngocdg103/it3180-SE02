@@ -16,9 +16,9 @@ Mỗi dòng cần: người phê duyệt, lựa chọn/ngoại lệ, ngày, PR/c
 
 | ID | Nội dung / phương án đề xuất | Chủ thể quyết định | Trạng thái | Approval / ngày / nguồn |
 |---|---|---|---|---|
-| D-US-003 | PO chốt field editable (đặc biệt CCCD/ngày sinh/quan hệ chủ hộ); quyền cập nhật; lịch sử before/after có bắt buộc; cơ chế stale và transaction audit. Khuyến nghị dùng allowlist ở SRS, ADMIN-only, chuyển hộ qua US-004; không auto đổi chủ hộ. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
-| D-US-004 | PO chốt tập sự kiện và bảng chuyển trạng thái hợp lệ; có chuyển hộ nội bộ không; ngày quá khứ/tương lai; ai thay chủ hộ cuối; sửa sai lịch sử; cutoff nhân khẩu tính phí. Khuyến nghị append-only, transaction hai hộ, không đổi snapshot cũ; ngày và cutoff cần ký rõ trước implementation. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
-| D-US-019 | PO/Lead chốt event catalog, role xem/export/backup, payload PII/redaction, retention, timezone, audit fail-closed hay best-effort. Khuyến nghị audit bắt buộc cùng transaction cho ghi nghiệp vụ nhạy cảm; backup/restore chỉ seed vào DB sạch theo WBS, không tự làm restore production. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
+| D-US-003 | Gói quyết định chính thức tại SRS US-003; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
+| D-US-004 | Gói quyết định chính thức tại SRS US-004; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
+| D-US-019 | Gói quyết định chính thức tại SRS US-019; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
 | D-US-010 | Chốt actor, field đợt đóng góp, 0/không đóng, sửa/hủy, duplicate và ngày. Khuyến nghị tách khoản tự nguyện khỏi nợ bắt buộc, không tự tạo nghĩa vụ đóng. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
 | D-US-013 | Chốt field profile, chính sách mật khẩu mới, xác minh mật khẩu cũ, đổi role và vô hiệu hóa session. Khuyến nghị chỉ sửa chính mình, không cho đổi role qua profile. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
 | D-US-015 | Chốt filter/nhóm tuổi/giới tính, thời điểm chốt dân số và trạng thái được đếm. Khuyến nghị chung định nghĩa với US-004, đối chiếu tổng với danh sách cùng filter. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
@@ -38,3 +38,11 @@ Mỗi dòng cần: người phê duyệt, lựa chọn/ngoại lệ, ngày, PR/c
 ## Quy trình đóng từng blocker
 
 PO ghi lựa chọn; Lead review yêu cầu/contract; cập nhật đúng AC và cột trạng thái trong RTM; một approval có thể chỉ rõ subset US được duyệt. Merge phần đã duyệt vào main, ghi final SHA và gửi handoff cho Dev-1/2/3. Những US còn PENDING vẫn bị chặn; merge tài liệu review không tự làm chúng thành CONFIRMED.
+
+## Phê duyệt PO ngày 08/12/2026
+
+Nguồn: người giao việc với vai trò PO Đỗ Gia Ngọc trả lời nguyên văn **“Duyệt cả 3 gói”** sau khi ba gói US-003/004/019 được trình đầy đủ trong hội thoại. Không coi đây là GitHub review của Lead.
+
+Lựa chọn và lý do: US-003 allowlist field, ADMIN-only, đổi chủ hộ nguyên tử, version check và audit rollback để tương thích Sprint 1 và tránh mất cập nhật. US-004 hỗ trợ chuyển hộ nội bộ, lịch sử sự kiện, cutoff 00:00 ngày đầu tháng Asia/Bangkok để Dev không tự chọn thời điểm tính người; giữ snapshot hóa đơn cũ. US-019 ADMIN-only, audit cùng transaction nghiệp vụ, redaction và restore chỉ dữ liệu mẫu vào DB test sạch để không tác động production. Nội dung chi tiết và AC cuối cùng tại SRS là nguồn thực thi của ba gói.
+
+Còn PENDING: chín US khác, đặc biệt xung đột US-016; retention audit và chi tiết kỹ thuật chưa nằm trong ba gói không được tự suy thành yêu cầu đã phê duyệt. D-SOURCE vẫn là thiếu nguồn lịch sử, không phủ định quyết định PO trực tiếp cho ba US này. Contract/migration/redaction cụ thể cần Lead/Dev review trước merge, không tự thêm quyền hay scope.

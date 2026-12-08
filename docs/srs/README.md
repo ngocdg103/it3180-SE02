@@ -29,3 +29,6 @@ Mỗi tệp Epic ở trên đều được chuẩn hóa theo 4 phần dành cho 
 [SRS/AC Sprint 2](SPRINT2_RequirementsBaseline.md) · [RTM](../design/sprint2-requirements-traceability.md) · [WBS ownership](../design/sprint2-wbs-ownership.md) · [Decision Log](../design/sprint2-decision-log.md) · [Inventory/handoff](../design/sprint2-requirements-inventory.md).
 
 Trạng thái: REVIEW REQUIRED. AC mới là PROPOSED; không bắt đầu nghiệp vụ Dev-1/Dev-3 trước approval và merge main cho US liên quan.
+
+
+Cập nhật 08/12/2026: PO đã duyệt cả ba gói US-003/004/019 trong hội thoại. SRS/AC ba US đã chuyển CONFIRMED, READY nghiệp vụ; BLOCKED implementation chờ Lead review cập nhật + merge main. Chín US khác vẫn PROPOSED/PENDING; US-016 chưa giải quyết xung đột. Nội dung inventory ở trên ghi nhận thời điểm baseline ban đầu.
