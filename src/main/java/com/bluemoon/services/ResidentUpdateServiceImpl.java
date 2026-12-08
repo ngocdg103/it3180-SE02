@@ -80,6 +80,10 @@ public final class ResidentUpdateServiceImpl implements ResidentUpdateService {
                     return invalid(Map.of("replacement_head","Người thay chủ hộ phải thuộc cùng hộ."));
                 newHead=target.orElseThrow();
                 if(newHead.version()!=form.replacementHeadVersion()) return stale();
+                var eligibility=repository.headEligibility(newHead);
+                if(eligibility==ResidentUpdateRepository.HeadEligibility.STALE) return stale();
+                if(eligibility!=ResidentUpdateRepository.HeadEligibility.ELIGIBLE)
+                    return invalid(Map.of("eligibility","Người thay chủ hộ cần lịch sử cư trú đã xác minh, đang thường trú hoặc tạm trú tại cùng hộ. Vui lòng tải lại hồ sơ."));
             }
             authorization.requirePermission(Permission.RESIDENT_PROFILE_UPDATE);
             if(!SessionContext.getCurrentUser().filter(actor::equals).isPresent()) throw new AccessDeniedException("Phiên đăng nhập đã thay đổi.");

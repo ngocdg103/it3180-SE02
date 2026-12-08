@@ -1,5 +1,11 @@
 # US-003 integration — Dev-1
 
+> Current AC07 implementation and scoped contract/test evidence supersede the
+> earlier AC07-not-implemented statements below: [AC07 handoff](s2-us003-ac07-handoff.md).
+> The branch now composes Dev-2 #48 and adds US-003 Service preflight plus the
+> transaction recheck. #39/#48 and Dev-2 preflight ACK/QA remain delivery gates;
+> historical test totals and baseline discussions below are retained as history.
+
 Branch: `integration/s2-us003-prep`. Engineering verification is separate from
 independent QA acceptance. **US-003 is not DONE; do not auto-merge.**
 

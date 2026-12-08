@@ -92,4 +92,32 @@ class ResidentUpdateUiMySqlIT {
         assertEquals(RelationToHead.KHAC,rows.stream().filter(r -> r.maNhanKhau()==headId).findFirst().orElseThrow().quanHeChuHo());
         assertNotEquals(headId,new ResidentDAO(fixture.connections).findHead("HK-1002").orElseThrow().maNhanKhau());
     }
+    @Test @SuppressWarnings("unchecked") void editorShowsRealEligibilityRefusalAndKeepsDraft() throws Exception {
+        var members=new ResidentDAO(fixture.connections).findByMaHo("HK-1002");
+        long candidate=members.stream().filter(r -> !r.isHead()).findFirst().orElseThrow().maNhanKhau();
+        var residence=new ResidenceServiceImpl(new com.bluemoon.dao.ResidenceDAO(fixture.connections,new SessionAuditTrail()),
+                new RoleBasedAuthorizationService(null),fixture.clock);
+        assertTrue(residence.record(new ResidenceChangeForm(candidate,ResidenceEventType.TAM_VANG,
+                "2026-12-01",null,null,null,null,"SYNTHETIC_TEST_ONLY")).isSuccess());
+        var updates=(ResidentUpdateService)navigator.residents();var before=updates.get(headId).data().orElseThrow();
+        openHead();
+        fx(() -> {
+            ((TextField)node("editResidentName")).setText("Nguyễn Giữ Bản Nháp");
+            var box=(ComboBox<Resident>)node("editResidentReplacement");
+            box.getSelectionModel().select(box.getItems().stream().filter(r -> r.maNhanKhau()==candidate).findFirst().orElseThrow());
+            click("saveResidentEdit");
+        });
+        until(() -> !node("editResidentConfirm").isDisabled());
+        fx(() -> {((CheckBox)node("editResidentConfirm")).setSelected(true);click("saveResidentEdit");});
+        until(() -> !((Label)node("editResidentError_replacement_head")).getText().isEmpty());
+        fx(() -> {
+            assertTrue(((Label)node("editResidentError_replacement_head")).getText().contains("xác minh"));
+            assertEquals("Nguyễn Giữ Bản Nháp",((TextField)node("editResidentName")).getText());
+        });
+        assertEquals(before,updates.get(headId).data().orElseThrow());
+        try(var c=fixture.connections.getConnection();var s=c.createStatement();var r=s.executeQuery(
+                "SELECT COUNT(*) FROM audit_logs WHERE action IN ('RESIDENT_UPDATE','HOUSEHOLD_HEAD_CHANGE')")) {
+            assertTrue(r.next());assertEquals(0,r.getInt(1));
+        }
+    }
 }

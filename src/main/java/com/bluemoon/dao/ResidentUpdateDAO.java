@@ -22,6 +22,25 @@ public final class ResidentUpdateDAO implements ResidentUpdateRepository {
         try (var c = connections.getConnection()) { return read(c, id, false); }
     }
 
+    @Override public HeadEligibility headEligibility(ResidentSnapshot expected) throws SQLException {
+        Objects.requireNonNull(expected);
+        try (var c = connections.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                // Same lock order and shared verified-history policy as the write transaction.
+                try (var s = c.prepareStatement("SELECT ma_ho FROM households WHERE ma_ho=? FOR UPDATE")) {
+                    s.setString(1, expected.resident().maHo());
+                    try (var r = s.executeQuery()) { if (!r.next()) return HeadEligibility.STALE; }
+                }
+                var current = read(c, expected.resident().maNhanKhau(), true);
+                if (current.isEmpty() || !current.orElseThrow().equals(expected)) return HeadEligibility.STALE;
+                return expected.resident().isHead() || ResidenceHeadEligibility.blocked(c,
+                        expected.resident().maNhanKhau(), expected.resident().maHo(), java.time.Instant.now())
+                        ? HeadEligibility.INELIGIBLE : HeadEligibility.ELIGIBLE;
+            } finally { c.rollback(); }
+        }
+    }
+
     static Optional<ResidentSnapshot> read(Connection c, long id, boolean lock) throws SQLException {
         try (var s = c.prepareStatement("SELECT * FROM residents WHERE ma_nhan_khau=?" + (lock ? " FOR UPDATE" : ""))) {
             s.setLong(1,id);
@@ -77,7 +96,7 @@ public final class ResidentUpdateDAO implements ResidentUpdateRepository {
             var next=locked.get(target.resident().maNhanKhau());
             if(next==null) return rejected("replacement_head","Không tìm thấy người thay.");
             if(!next.equals(target)) return new Stale();
-            if(ResidenceHeadEligibility.blocked(c,next.resident().maNhanKhau()))
+            if(ResidenceHeadEligibility.blocked(c,next.resident().maNhanKhau(),before.maHo(),java.time.Instant.now()))
                 return rejected("eligibility","Replacement head requires verified present residence at replacement and final replay.");
             if(!before.isHead() || next.resident().isHead() || before.maNhanKhau()==next.resident().maNhanKhau()
                     || !before.maHo().equals(next.resident().maHo()))

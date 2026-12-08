@@ -68,6 +68,26 @@ class ResidentUpdateServiceTest {
     private ResidentEditForm headForm(long id,long version,boolean confirmed) {var f=valid();return new ResidentEditForm(1,3,f.hoTen(),f.ngaySinh(),f.gioiTinh(),f.soCccd(),id,version,confirmed);}
     private void candidate() {repository.rows.put(2L,new ResidentSnapshot(new Resident(2,old.maHo(),"Trần Bình",LocalDate.of(1991,1,1),Gender.NAM,"123456789",RelationToHead.CON,old.ngayChuyenDen()),2));}
     @Test void confirmedReplacementPassesBothVersionsToSingleAtomicWrite() {candidate();assertTrue(service.update(headForm(2,2,true)).isSuccess());assertEquals(1,repository.writes);assertEquals(3,repository.request.expected().version());assertEquals(2,repository.request.replacementHead().version());}
+    @Test void ineligibleReplacementStopsBeforeApply() {
+        candidate();repository.eligibility=ResidentUpdateRepository.HeadEligibility.INELIGIBLE;
+        var result=service.update(headForm(2,2,true));
+        assertEquals(VALIDATION_ERROR,result.status());assertTrue(result.fieldErrors().containsKey("eligibility"));
+        assertEquals(1,repository.eligibilityReads);assertEquals(0,repository.writes);
+    }
+    @Test void replacementChangedDuringEligibilityReadIsConflict() {
+        candidate();repository.eligibility=ResidentUpdateRepository.HeadEligibility.STALE;
+        assertEquals(CONFLICT,service.update(headForm(2,2,true)).status());assertEquals(0,repository.writes);
+    }
+    @Test void personalUpdateDoesNotRequireReplacementHistory() {
+        repository.eligibility=ResidentUpdateRepository.HeadEligibility.INELIGIBLE;
+        assertTrue(service.update(valid()).isSuccess());assertEquals(0,repository.eligibilityReads);
+    }
+    @Test void transactionEligibilityRefusalAfterSuccessfulPreflightIsPropagated() {
+        candidate();repository.outcome=new ResidentUpdateRepository.Rejected(Map.of("eligibility","Residence changed"));
+        var result=service.update(headForm(2,2,true));assertEquals(VALIDATION_ERROR,result.status());
+        assertTrue(result.fieldErrors().containsKey("eligibility"));assertEquals(1,repository.writes);
+        assertEquals(old,repository.rows.get(1L).resident());
+    }
     @Test void staleReplacementSelfOrNonHeadCannotTransfer() {candidate();assertEquals(CONFLICT,service.update(headForm(2,1,true)).status());assertEquals(VALIDATION_ERROR,service.update(headForm(1,3,true)).status());repository.rows.put(1L,new ResidentSnapshot(new Resident(1,old.maHo(),old.hoTen(),old.ngaySinh(),old.gioiTinh(),old.soCccd(),RelationToHead.CON,old.ngayChuyenDen()),3));assertEquals(VALIDATION_ERROR,service.update(headForm(2,2,true)).status());assertEquals(0,repository.writes);}
     @Test void revokedSessionDuringReadStopsWrite() {repository.revoke=true;assertThrows(AccessDeniedException.class,() -> service.update(valid()));assertEquals(0,repository.writes);}
     @Test void differentAdminSessionDuringReadStopsWrite() {
@@ -82,6 +102,8 @@ class ResidentUpdateServiceTest {
     private static final class Memory implements ResidentUpdateRepository {
         final Map<Long,ResidentSnapshot> rows=new HashMap<>(); int reads,writes; long actorAtWrite;
         boolean duplicate,fail,failRead,revoke,switchAdmin;
+        HeadEligibility eligibility=HeadEligibility.ELIGIBLE; int eligibilityReads;
+        public HeadEligibility headEligibility(ResidentSnapshot expected) {eligibilityReads++;return eligibility;}
         UpdateRequest request; UpdateOutcome outcome;
         public Optional<ResidentSnapshot> findById(long id) throws SQLException {
             reads++;if(revoke) FeeCategorySessionFixture.use(null);
