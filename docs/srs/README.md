@@ -22,3 +22,10 @@ Mỗi tệp Epic ở trên đều được chuẩn hóa theo 4 phần dành cho 
 2. **Quy tắc nghiệp vụ (Business Rules - BR):** Các điều kiện ràng buộc logic, thuật toán tính toán và xử lý ngoại lệ.
 3. **Tiêu chí chấp nhận (Acceptance Criteria - AC):** Kịch bản kiểm thử theo chuẩn `Given - When - Then` để QA lập Test Cases và PO nghiệm thu.
 4. **Phân công trách nhiệm:** Rõ ràng từng thành viên theo cấu trúc phân rã công việc WBS.
+
+
+## Sprint 2 — baseline trình duyệt
+
+[SRS/AC Sprint 2](SPRINT2_RequirementsBaseline.md) · [RTM](../design/sprint2-requirements-traceability.md) · [WBS ownership](../design/sprint2-wbs-ownership.md) · [Decision Log](../design/sprint2-decision-log.md) · [Inventory/handoff](../design/sprint2-requirements-inventory.md).
+
+Trạng thái: REVIEW REQUIRED. AC mới là PROPOSED; không bắt đầu nghiệp vụ Dev-1/Dev-3 trước approval và merge main cho US liên quan.
