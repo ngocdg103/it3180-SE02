@@ -39,7 +39,8 @@ class HouseholdBr02MySqlIT {
         }
         for(String path:List.of("database/schema.sql","database/migrations/us001_household_apartment.sql",
                 "database/migrations/us002_residents.sql","database/migrations/us005_fee_types.sql",
-                "database/migrations/us006_fee_rates.sql","database/migrations/us007_billing.sql","database/migrations/us008_receipts.sql")) {
+                "database/migrations/us006_fee_rates.sql","database/migrations/us007_billing.sql","database/migrations/us008_receipts.sql",
+                "database/migrations/us019_audit_log.sql")) {
             for(String sql:Files.readString(Path.of(path)).replaceAll("(?m)^\\s*--.*$", "").split(";"))
                 if(!sql.isBlank())sql(sql);
         }

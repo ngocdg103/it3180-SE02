@@ -1,0 +1,21 @@
+package com.bluemoon.models;
+
+/**
+ * US-019 mandatory audit catalogue (SPRINT2_RequirementsBaseline, US-019 BR). Stored as text, so adding a
+ * value needs no migration. RESIDENT_UPDATE / RESIDENCE_CHANGE are reserved for the US-003 / US-004 owners.
+ */
+public enum AuditAction {
+    HOUSEHOLD_CREATE("HOUSEHOLD"), HOUSEHOLD_UPDATE("HOUSEHOLD"), HOUSEHOLD_HEAD_CHANGE("HOUSEHOLD"),
+    RESIDENT_CREATE("RESIDENT"), RESIDENT_UPDATE("RESIDENT"), RESIDENCE_CHANGE("RESIDENT"),
+    FEE_TYPE_CREATE("FEE_TYPE"), FEE_TYPE_UPDATE("FEE_TYPE"), FEE_TYPE_DEACTIVATE("FEE_TYPE"),
+    FEE_RATE_CREATE("FEE_RATE"),
+    BILLING_PERIOD_CREATE("BILLING_PERIOD"),
+    PAYMENT_RECORD("RECEIPT"),
+    DATA_BACKUP("BACKUP"), DATA_RESTORE("BACKUP");
+
+    private final String objectType;
+
+    AuditAction(String objectType) { this.objectType = objectType; }
+
+    public String objectType() { return objectType; }
+}

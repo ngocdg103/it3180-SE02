@@ -41,8 +41,8 @@ public final class BillingModule implements DashboardModule {
 
     /** Real service over the real DAO. Constructing it opens no connection. */
     public static BillingService createService(DatabaseConnection connections, AuthorizationService authorization) {
-        return new BillingServiceImpl(new BillingDAO(Objects.requireNonNull(connections)), authorization,
-                Clock.systemUTC());
+        return new BillingServiceImpl(new BillingDAO(Objects.requireNonNull(connections),
+                new com.bluemoon.services.SessionAuditTrail()), authorization, Clock.systemUTC());
     }
 
     BillingModule(BillingService service, AuthorizationService authorization, Clock clock) {

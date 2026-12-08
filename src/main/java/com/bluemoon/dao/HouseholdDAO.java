@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.models.Apartment;
+import com.bluemoon.models.AuditAction;
 import com.bluemoon.models.ApartmentStatus;
 import com.bluemoon.models.Household;
 import com.bluemoon.models.HouseholdProfile;
@@ -11,7 +12,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -23,9 +26,18 @@ public final class HouseholdDAO implements HouseholdRepository {
 
     @FunctionalInterface interface Connections { Connection open() throws SQLException; }
     private final Connections connections;
+    private final AuditTrail audit;
 
-    public HouseholdDAO(DatabaseConnection connections) { this(Objects.requireNonNull(connections)::getConnection); }
-    HouseholdDAO(Connections connections) { this.connections = Objects.requireNonNull(connections); }
+    public HouseholdDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    /** US-019: writes audit rows in the same transaction as the household write. */
+    public HouseholdDAO(DatabaseConnection connections, AuditTrail audit) {
+        this(Objects.requireNonNull(connections)::getConnection, audit);
+    }
+    HouseholdDAO(Connections connections) { this(connections, AuditTrail.NONE); }
+    HouseholdDAO(Connections connections, AuditTrail audit) {
+        this.connections = Objects.requireNonNull(connections);
+        this.audit = Objects.requireNonNull(audit);
+    }
 
     @Override
     public void insert(HouseholdProfile profile) throws SQLException, DuplicateRecordException {
@@ -47,6 +59,7 @@ public final class HouseholdDAO implements HouseholdRepository {
                     statement.setObject(3, profile.ngayNhanNha());
                     statement.executeUpdate();
                 }
+                audit.record(connection, AuditAction.HOUSEHOLD_CREATE, profile.maHo(), null, auditFields(profile));
                 connection.commit();
             } catch (SQLException | RuntimeException failure) {
                 rollback(connection, failure);
@@ -100,6 +113,15 @@ public final class HouseholdDAO implements HouseholdRepository {
                 if (trangThai == ApartmentStatus.CAN_HO_TRONG && ResidentDAO.hasAnyForUpdate(connection, maHo)) {
                     throw new HouseholdHasResidentsException();
                 }
+                Map<String, Object> before = null;
+                if (audit != AuditTrail.NONE) { // US-019 before-image, read under the household lock
+                    try (var statement = connection.prepareStatement(SELECT + "WHERE h.ma_ho = ?")) {
+                        statement.setString(1, maHo);
+                        try (var rows = statement.executeQuery()) {
+                            before = rows.next() ? auditFields(map(rows)) : null;
+                        }
+                    }
+                }
                 boolean updated;
                 try (var statement = connection.prepareStatement(
                         "UPDATE apartments a JOIN households h ON h.so_can_ho = a.so_can_ho "
@@ -112,6 +134,14 @@ public final class HouseholdDAO implements HouseholdRepository {
                     statement.setString(5, maHo);
                     updated = statement.executeUpdate() > 0;
                 }
+                if (updated) {
+                    var after = new LinkedHashMap<String, Object>(before == null ? Map.of() : before);
+                    after.put("tang", tang);
+                    after.put("dien_tich", dienTich);
+                    after.put("trang_thai", trangThai);
+                    after.put("ngay_nhan_nha", ngayNhanNha);
+                    audit.record(connection, AuditAction.HOUSEHOLD_UPDATE, maHo, before, after);
+                }
                 connection.commit();
                 return updated;
             } catch (SQLException | RuntimeException failure) {
@@ -119,6 +149,17 @@ public final class HouseholdDAO implements HouseholdRepository {
                 throw failure;
             }
         }
+    }
+
+    private static Map<String, Object> auditFields(HouseholdProfile profile) {
+        var fields = new LinkedHashMap<String, Object>();
+        fields.put("ma_ho", profile.maHo());
+        fields.put("so_can_ho", profile.soCanHo());
+        fields.put("tang", profile.tang());
+        fields.put("dien_tich", profile.dienTich());
+        fields.put("trang_thai", profile.trangThai());
+        fields.put("ngay_nhan_nha", profile.ngayNhanNha());
+        return fields;
     }
 
     private Optional<HouseholdProfile> findOne(String where, String key) throws SQLException {

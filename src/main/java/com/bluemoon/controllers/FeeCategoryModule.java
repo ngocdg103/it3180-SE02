@@ -24,7 +24,8 @@ public final class FeeCategoryModule implements com.bluemoon.views.DashboardModu
 
     /** No configuration I/O or JDBC is performed during composition. Uses existing session RBAC. */
     public static FeeTypeService createService(DatabaseConnection connections) {
-        return new FeeTypeServiceImpl(new FeeTypeDAO(Objects.requireNonNull(connections)));
+        return new FeeTypeServiceImpl(new FeeTypeDAO(Objects.requireNonNull(connections),
+                new com.bluemoon.services.SessionAuditTrail()));
     }
 
     // Test seam: real service with a controlled repository; production open always uses JDBC above.
