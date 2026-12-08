@@ -152,7 +152,7 @@ class ResidenceCompletionMySqlIT extends ResidenceMySqlIT {
         var e=absence();var start=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(2);
         try{var a=pool.submit(()->{start.await();return service.correct(correction(e,ResidenceEventType.TAM_VANG,"2026-11-29","one"));});var b=pool.submit(()->{start.await();return service.correct(correction(e,ResidenceEventType.TAM_VANG,"2026-11-28","two"));});start.countDown();var results=List.of(a.get(20,TimeUnit.SECONDS),b.get(20,TimeUnit.SECONDS));assertEquals(1,results.stream().filter(ResidentResult::isSuccess).count());assertEquals(1,scalar("SELECT COUNT(*) FROM residence_changes WHERE corrects_event_id="+e.id()));}finally{pool.shutdownNow();}
     }
-    @Test void terminalAndUnknownHeadCandidatesStayBlockedUntilPoDecision()throws Exception{
+    @Test void terminalAndUnknownHeadCandidatesAreIneligibleUnderAc14()throws Exception{
         assertTrue(service.record(form(member,ResidenceEventType.CHUYEN_DI,"2026-12-01",null,null)).isSuccess());var before=database();
         assertTrue(service.record(form(head,ResidenceEventType.CHUYEN_DI,"2026-12-02",null,member)).fieldErrors().containsKey("eligibility"));assertEquals(before,database());
         var r=(ResidentRepository.Added)new ResidentDAO(db).insert(new Resident(0,"HK-1002","Nguyễn Chưa Có Mốc",LocalDate.of(1990,1,1),Gender.NAM,"071990000093",RelationToHead.KHAC,LocalDate.of(2024,1,1)),ResidentRepository.HeadPolicy.REJECT_IF_HEAD_EXISTS,null);before=database();
@@ -193,6 +193,10 @@ class ResidenceCompletionMySqlIT extends ResidenceMySqlIT {
     @Test void correctingTransferTargetReplaysHouseholdWithoutDuplicatingIdentity()throws Exception{
         var moved=service.record(form(member,ResidenceEventType.CHUYEN_HO,"2026-12-02","HK-0101",null)).data().orElseThrow();long count=scalar("SELECT COUNT(*) FROM residents");
         var corrected=new ResidenceCorrectionForm(moved.id(),ResidenceEventType.CHUYEN_HO,"2026-12-02","HK-1002","HK-0508","correct target",null);
+        var preview=service.previewCorrection(corrected).data().orElseThrow();
+        var confirmations=new TreeMap<String,ResidenceHeadConfirmation>();
+        for(var h:preview.households())confirmations.put(h.household(),new ResidenceHeadConfirmation(h.beforeMembers(),h.retainedHead(),true));
+        corrected=new ResidenceCorrectionForm(corrected.correctsEventId(),corrected.correctedEventType(),corrected.effectiveDate(),corrected.sourceHousehold(),corrected.targetHousehold(),corrected.reason(),null,confirmations);
         assertTrue(service.correct(corrected).isSuccess());assertEquals(count,scalar("SELECT COUNT(*) FROM residents"));
         assertEquals("HK-0508",new ResidentUpdateDAO(db,new SessionAuditTrail()).findById(member).orElseThrow().resident().maHo());
         try(var c=db.getConnection()){var counts=ResidenceDAO.countsAt(c,YearMonth.of(2027,1));assertEquals(2,counts.get("HK-0508"));assertEquals(1,counts.get("HK-0101"));}

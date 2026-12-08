@@ -99,7 +99,7 @@ public final class ResidenceDAO {
                 s.setString(1,destination);try(var rows=s.executeQuery()){rows.next();if("CAN_HO_TRONG".equals(rows.getString(1)))return invalid("ma_ho_dich","Căn hộ đích đang trống.");}
             }
             boolean leaves=event.headLeaves()&&r.isHead();
-            if(f.maChuHoMoi()!=null&&ResidenceHeadEligibility.blocked(c,f.maChuHoMoi()))return invalid("eligibility","BLOCKED: chờ PO chốt eligibility TAM_VANG/chưa BASELINE/trạng thái kết thúc.");
+            if(f.maChuHoMoi()!=null&&ResidenceHeadEligibility.blocked(c,f.maChuHoMoi(),r.maHo(),effective))return invalid("eligibility","Replacement head requires verified present residence at replacement and final replay.");
             Long replacement=null;
             if(leaves){
                 var remaining=new ArrayList<Long>();
@@ -118,6 +118,9 @@ public final class ResidenceDAO {
             if(!destination.equals(r.maHo())||event==ResidenceEventType.CHUYEN_DEN){
                 try(var s=c.prepareStatement("SELECT COUNT(*) FROM residents WHERE ma_ho=? AND quan_he_chu_ho='CHU_HO'")){s.setString(1,destination);try(var rows=s.executeQuery()){rows.next();relation=rows.getInt(1)==0?"CHU_HO":"KHAC";}}
             }
+            if("CHU_HO".equals(relation)&&(!r.isHead()||!destination.equals(r.maHo()))
+                &&after!=ResidenceStatus.THUONG_TRU&&after!=ResidenceStatus.TAM_TRU)
+                return invalid("eligibility","A new household head must be present with verified history.");
             // Demote source first before promoting replacement, preserving the unique head key.
             try(var s=c.prepareStatement("UPDATE residents SET quan_he_chu_ho='KHAC' WHERE ma_nhan_khau=?")){s.setLong(1,r.maNhanKhau());s.executeUpdate();}
             if(replacement!=null)try(var s=c.prepareStatement("UPDATE residents SET quan_he_chu_ho='CHU_HO' WHERE ma_nhan_khau=?")){s.setLong(1,replacement);s.executeUpdate();}
