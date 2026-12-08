@@ -47,8 +47,10 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
     @Test @SuppressWarnings("unchecked") void uiShowsVerifiedUnverifiedCorrectionRefusalAndAccountantReadOnly()throws Exception{
         var ready=new CompletableFuture<Void>();try{Platform.startup(()->{Platform.setImplicitExit(false);ready.complete(null);});}catch(IllegalStateException started){ready.complete(null);}ready.get(10,TimeUnit.SECONDS);
         var controller=new ResidenceChangeController[1];var stage=new Stage[1];var busy=new AtomicBoolean();
-        sql("TRUNCATE residence_changes"); // member has no BQT-confirmed BASELINE now; head gets one again
-        assertTrue(service(java.time.Instant.parse("2026-11-15T00:00:00Z"),new SessionAuditTrail()).confirmBaseline(head,ResidenceStatus.THUONG_TRU).isSuccess());
+        // Rebuild disposable fixture-only ledgers; real evidence/history is never deleted by the application.
+        sql("DROP TABLE residence_baseline_evidence");sql("DROP TABLE residence_registration_requests");
+        sql("TRUNCATE residence_changes");script("database/migrations/us004_completion.sql");
+        assertTrue(service(java.time.Instant.parse("2026-11-15T00:00:00Z"),new SessionAuditTrail()).confirmBaseline(proof(head,ResidenceStatus.THUONG_TRU,ResidenceStatus.THUONG_TRU)).isSuccess());
         sql("TRUNCATE audit_logs");
         try{
             fx(()->{
@@ -82,5 +84,19 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
             fx(()->{assertEquals(1,rows.getItems().size());assertTrue(root.lookup("#recordResidenceChange").isDisabled());
                 assertTrue(((Label)root.lookup("#residenceFormMessage")).getText().contains("Chỉ ADMIN"));});
         }finally{FeeCategorySessionFixture.use(Role.ADMIN);fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});}
+    }
+    @Test @SuppressWarnings("unchecked") void uiReadsOriginalAndCorrectedValuesThroughFinalReadContract()throws Exception{
+        var ready=new CompletableFuture<Void>();try{Platform.startup(()->{Platform.setImplicitExit(false);ready.complete(null);});}catch(IllegalStateException started){ready.complete(null);}ready.get(10,TimeUnit.SECONDS);
+        var original=service.record(form(member,ResidenceEventType.TAM_VANG,"2026-11-30",null,null)).data().orElseThrow();
+        var saved=service.correct(new ResidenceCorrectionForm(original.id(),ResidenceEventType.TAM_VANG,"2026-12-02","HK-1002","HK-1002","SYNTHETIC_TEST_ONLY correction",null)).data().orElseThrow();
+        var controller=new ResidenceChangeController[1];var stage=new Stage[1];var busy=new AtomicBoolean();
+        try{
+            fx(()->{var residents=new ResidentServiceImpl(new ResidentDAO(db,new SessionAuditTrail()),new HouseholdDAO(db),new RoleBasedAuthorizationService(null));
+                controller[0]=new ResidenceChangeController(service,residents,"HK-1002",busy::set);stage[0]=new Stage();stage[0].setScene(new Scene(controller[0].view(),1200,850));stage[0].show();});idle(busy);
+            fx(()->{var list=(ListView<Resident>)controller[0].view().lookup("#residenceMembers");list.getSelectionModel().select(list.getItems().stream().filter(r->r.maNhanKhau()==member).findFirst().orElseThrow());});idle(busy);
+            fx(()->{var root=controller[0].view();var rows=(TableView<ResidenceChange>)root.lookup("#residenceHistory");assertTrue(rows.getItems().contains(original));assertTrue(rows.getItems().contains(saved));
+                rows.getSelectionModel().select(saved);var detail=((Label)root.lookup("#residenceCorrectionDetail")).getText();assertTrue(detail.contains("Trước (#"+original.id()+")"));assertTrue(detail.contains("Sau (#"+saved.id()+")"));});
+            assertEquals(ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY,service.verification(member).data().orElseThrow().status());
+        }finally{fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});}
     }
 }
