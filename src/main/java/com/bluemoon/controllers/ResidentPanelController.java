@@ -31,6 +31,9 @@ public final class ResidentPanelController implements AutoCloseable {
     private GridPane form;
     private Label formMessage;
     private Button save;
+    private final Button edit = new Button("Cập nhật nhân khẩu");
+    private ResidentEditController residentEditor;
+    private String editNotice;
 
     public ResidentPanelController(ResidentService service, String maHo, Consumer<Boolean> busyChanged) {
         this.service=Objects.requireNonNull(service); this.maHo=Objects.requireNonNull(maHo);
@@ -43,8 +46,11 @@ public final class ResidentPanelController implements AutoCloseable {
         column("Quan hệ",Resident::quanHeChuHo); column("Chuyển đến",Resident::ngayChuyenDen);
         status.setId("residentStatus"); status.setWrapText(true); count.setId("residentCount");
         add.setId("addResidentButton"); reload.setId("reloadResidentsButton");
+        edit.setId("editResidentButton");
+        edit.setOnAction(e -> showEdit());
+        table.getSelectionModel().selectedItemProperty().addListener((o, before, after) -> refreshBusy());
         add.setOnAction(e -> showCreate()); reload.setOnAction(e -> reload());
-        root.getChildren().addAll(new HBox(12,count,reload,add),table,status);
+        root.getChildren().addAll(new HBox(12,count,reload,add,edit),table,status);
         refreshBusy(); reload();
     }
     private void column(String title, Function<Resident,Object> value) {
@@ -54,7 +60,9 @@ public final class ResidentPanelController implements AutoCloseable {
     public Parent view() { return root; }
     private boolean allowed(Permission p) { return authorization.canAccess(p); }
     private void refreshBusy() {
-        boolean modal=editor!=null && editor.isShowing();
+        boolean modal=(editor!=null && editor.isShowing()) || residentEditor!=null;
+        edit.setDisable(busy || modal || table.getSelectionModel().getSelectedItem()==null
+                || !(service instanceof ResidentUpdateService) || !allowed(Permission.RESIDENT_PROFILE_UPDATE));
         add.setDisable(busy || modal || !allowed(Permission.RESIDENT_PROFILE_CREATE));
         reload.setDisable(busy || modal || !allowed(Permission.RESIDENT_PROFILE_VIEW));
         if(form!=null) form.setDisable(busy);
@@ -65,12 +73,23 @@ public final class ResidentPanelController implements AutoCloseable {
     private void reload() {
         if(closed || busy) return;
         run(() -> service.getHousehold(maHo), result -> {
-            status.setText(result.message()); table.getItems().clear();
+            status.setText(result.isSuccess() && editNotice!=null ? editNotice : result.message());
+            editNotice=null; table.getItems().clear();
             if(result.isSuccess()) {
                 var members=result.data().orElseThrow(); table.getItems().setAll(members.members());
                 count.setText("Nhân khẩu: "+members.memberCount());
             } else count.setText("Nhân khẩu: chưa tải được");
         });
+    }
+    private void showEdit() {
+        if(closed || busy || editor!=null || residentEditor!=null
+                || !allowed(Permission.RESIDENT_PROFILE_UPDATE) || !(service instanceof ResidentUpdateService updates)) return;
+        var selected=table.getSelectionModel().getSelectedItem(); if(selected==null) return;
+        residentEditor=new ResidentEditController(updates,maHo,value -> {
+            if(!value) residentEditor=null;
+            refreshBusy();
+        },notice -> { editNotice=notice; reload(); });
+        residentEditor.show(root.getScene().getWindow(),selected.maNhanKhau()); refreshBusy();
     }
     private void showCreate() {
         if(closed || busy || editor!=null || !allowed(Permission.RESIDENT_PROFILE_CREATE)) return;
@@ -149,6 +168,7 @@ public final class ResidentPanelController implements AutoCloseable {
     @Override public void close() {
         if(closed) return; closed=true; busy=false;
         if(task!=null) task.cancel(true);
+        if(residentEditor!=null) { residentEditor.close(); residentEditor=null; }
         if(confirmation!=null) { confirmation.setOnHidden(null); confirmation.close(); confirmation=null; }
         if(editor!=null) { editor.setOnCloseRequest(null); editor.close(); editor=null; }
         table.getItems().clear(); busyChanged.accept(false);
