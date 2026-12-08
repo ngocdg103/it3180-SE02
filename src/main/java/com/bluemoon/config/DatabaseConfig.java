@@ -43,6 +43,14 @@ public final class DatabaseConfig {
         return environment.getOrDefault(variable, properties.getProperty(property, ""));
     }
 
+    /** Same credentials, another JDBC MySQL database (US-019 restore target). */
+    public DatabaseConfig withUrl(String otherUrl) {
+        if (otherUrl == null || !otherUrl.startsWith("jdbc:mysql:")) {
+            throw new IllegalArgumentException("Database URL must use JDBC MySQL");
+        }
+        return new DatabaseConfig(otherUrl, username, password);
+    }
+
     public String url() { return url; }
     public String username() { return username; }
     public String password() { return password; }
