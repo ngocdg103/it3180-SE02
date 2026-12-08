@@ -170,18 +170,34 @@ class ResidenceChangeUiTest {
 
     @Test void serviceValidationIsShownUnderTheFieldAndInputIsKept() throws Exception {
         recorder = form -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Dữ liệu không hợp lệ.",
-                Map.of("ngay_hieu_luc", "Ngày hiệu lực không được trước sự kiện cuối (01/03/2025)."));
+                Map.of("ma_chu_ho_moi", "Hộ còn người: phải chọn chủ hộ thay thế."));
         select(HEAD);
-        fx(() -> { eventBox().setValue(ResidenceEventType.TAM_VANG); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2024, 1, 1)); click("recordResidenceChange"); });
+        fx(() -> { eventBox().setValue(ResidenceEventType.CHUYEN_DI); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 6, 1)); click("recordResidenceChange"); });
         answer(ButtonType.OK);
-        until(() -> !busy && !text("residenceError_ngay_hieu_luc").isEmpty());
+        until(() -> !busy && !text("residenceError_ma_chu_ho_moi").isEmpty());
         fx(() -> {
-            assertTrue(text("residenceError_ngay_hieu_luc").contains("trước sự kiện cuối"));
+            assertTrue(text("residenceError_ma_chu_ho_moi").contains("chủ hộ thay thế"));
             assertEquals("Dữ liệu không hợp lệ.", text("residenceFormMessage"));
-            assertEquals(ResidenceEventType.TAM_VANG, eventBox().getValue());
-            assertEquals(LocalDate.of(2024, 1, 1), ((DatePicker) node("residenceDate")).getValue());
+            assertEquals(ResidenceEventType.CHUYEN_DI, eventBox().getValue());
+            assertEquals(LocalDate.of(2025, 6, 1), ((DatePicker) node("residenceDate")).getValue());
         });
-        assertEquals("2024-01-01", recorded.get(0).ngayHieuLuc());
+        assertEquals("2025-06-01", recorded.get(0).ngayHieuLuc());
+    }
+
+    @Test void datesAfterTodayOrBeforeTheLatestEventAreRejectedBeforeSending() throws Exception {
+        select(HEAD); // latest event 01/03/2025
+        fx(() -> { eventBox().setValue(ResidenceEventType.TAM_VANG); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 2, 28)); click("recordResidenceChange"); });
+        fx(() -> {
+            assertEquals("Ngày hiệu lực không được trước sự kiện cuối (01/03/2025).", text("residenceError_ngay_hieu_luc"));
+            assertTrue(dialog().isEmpty());
+            ((DatePicker) node("residenceDate")).setValue(LocalDate.now(java.time.ZoneId.of("Asia/Bangkok")).plusDays(1));
+            click("recordResidenceChange");
+        });
+        fx(() -> {
+            assertEquals("Ngày hiệu lực không được sau hôm nay.", text("residenceError_ngay_hieu_luc"));
+            assertTrue(dialog().isEmpty());
+        });
+        assertTrue(recorded.isEmpty());
     }
 
     @Test void headTransferSendsTargetAndReplacementThenReloadsWithoutTheMovedResident() throws Exception {
