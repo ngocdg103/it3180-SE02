@@ -51,7 +51,7 @@ mvn test "-Dtest=ResidenceChangeUiTest#screenshot" "-Dbluemoon.evidence=docs/tes
 
 Ảnh dùng dữ liệu giả; dòng lỗi đỏ là ví dụ được gán trong test để thấy cách hiển thị lỗi Service.
 
-## 4. Đối chiếu US-004-S2-AC01..13 (contract cuối #48 `cf883b1`)
+## 4. Đối chiếu US-004-S2-AC01..18 (contract #48 `cf883b1`; AC14–18 từ #50, main `98660ae`)
 
 **Bằng chứng tích hợp:** nhánh `integration/s2-us004-ui-final` (`706f60a`) = Dev-2 `ebc3714` (#48 `cf883b1` + adapter test) + UI này. Không sửa DAO/Service.
 - `ResidenceUiIntegratedMySqlIT`: 18 PASS. Gồm 13 test core, 2 test UI của Dev-2 và 3 test UI Dev-3 chạy qua Service thật:
@@ -78,6 +78,11 @@ mvn test "-Dtest=ResidenceChangeUiTest#screenshot" "-Dbluemoon.evidence=docs/tes
 | AC11 | hộp "Đăng ký cư dân mới" gọi `register()` một lần; mỗi hộp thoại giữ một UUID qua các lần thử lại | PASS (UI → Service → MySQL) |
 | AC12 | banner lấy từ `verification(id)`. MÔ PHỎNG và chưa xác minh hiện màu cảnh báo. Dòng BASELINE ghi "Mốc BASELINE (migration)", không gọi là BQT. Chỉ `fieldErrors[baseline]` mới được coi là chưa xác minh | PARTIAL: UI PASS; chưa có dữ liệu BQT thật (Lead xác nhận) |
 | AC13 | ACCOUNTANT chỉ xem, nút đăng ký bị khóa; caller không có quyền xem thấy thông báo từ chối | PASS |
+| AC14 eligibility (S2-HEAD-01) | UI liệt kê mọi thành viên khác; lỗi `eligibility` hiện trong thông báo | BLOCKED: backend `cf883b1` chưa áp quy tắc S2-HEAD-01; UI cần API danh sách ứng viên hợp lệ (đề xuất ở #38) |
+| AC15 replay theo chuỗi đính chính | không hiển thị trên UI ngoài lịch sử/Trước-Sau | PARTIAL: replay có từ #48, cần kiểm lại theo AC15 |
+| AC16 xác nhận chủ hộ từng hộ bị ảnh hưởng | chưa có: contract hiện chỉ có một `replacementHead` | BLOCKED: cần contract preview + xác nhận theo hộ, Lead review |
+| AC17 khóa/kiểm phiên bản nhiều hộ | không áp dụng UI (chỉ hiện lỗi xung đột) | BLOCKED: phụ thuộc contract AC16 |
+| AC18 synthetic ≠ VERIFIED_BQT | banner ghi "MÔ PHỎNG… KHÔNG phải xác minh BQT"; dòng BASELINE không gọi là BQT | PASS (dev) |
 
 **Ảnh** (Service thật, dữ liệu fixture `SYNTHETIC_TEST_ONLY`):
 - `docs/test/evidence/s2-us004-baseline-unverified.png`
@@ -95,7 +100,7 @@ mvn test "-Dtest=ResidenceChangeUiTest#screenshot" "-Dbluemoon.evidence=docs/tes
 - Từ chối quyền bằng `AccessDeniedException`.
 
 **Còn mở**, không tự đặt Business Rule:
-1. **PO:** điều kiện được làm chủ hộ thay thế (TAM_VANG, chưa xác minh, trạng thái kết thúc), và đảo/đối soát chủ hộ trong quá khứ khi đính chính.
+1. ~~PO: eligibility và đối soát chủ hộ~~: đã chốt ở #50 (S2-HEAD-01/02, AC14–18). Còn chờ: Dev-2 áp quy tắc vào backend; Lead duyệt contract xác nhận theo hộ (AC16/17).
 2. **PO/BQT:** dữ liệu BASELINE thật.
 3. **Dev-2:** #48 `cf883b1` làm `ResidentUpdateMySqlIT` (US-003) fail 2/9; trên main `ef524f6` bộ này 9/9.
 4. **Chưa có:** ô hộ đích dạng danh sách chọn, và điều hướng production. Chưa bật khi AC10/11/12 còn mở.
