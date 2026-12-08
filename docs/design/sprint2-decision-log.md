@@ -63,3 +63,35 @@ Baseline mới: `f1a9ec2fbb7e6c9581695f17b5914c65f7ad6219` (main đã merge PR #
 | S2-019-08 | Nguồn dữ liệu mẫu | Chỉ DB test cô lập tạo từ schema/seed/dataset tổng hợp tracked, có commit nguồn, manifest và người xác nhận. Cấm bản sao production kể cả anonymized, credential thật và dữ liệu cư dân thật. File tracked hoặc suffix _test đơn lẻ không đủ chứng minh nguồn mẫu. | Nguồn có thể kiểm tra và tái lập, tránh backup nhầm dữ liệu thật. | PO Đỗ Gia Ngọc; 08/12/2026; xác nhận hội thoại nêu trên |
 
 PENDING còn lại: thời hạn retention cụ thể; các US chưa phê duyệt, đặc biệt US-016 xung đột nguồn. Quyền tùy ý purge không còn là phương án mở. Các thay đổi tích hợp US-011/US-007 và migration phải đợi Lead duyệt PR bổ sung + merge trước implementation; không suy từ PO approval thành quyền merge.
+
+## Quyết định cuối về chủ hộ — PO duyệt 08/12/2026
+
+Baseline main: `ef524f611603f23f2f879d6680f32651134bdad8`. Đối chiếu US-003 AC04/05/06, US-004 AC02/04/05/08/10/12 và contract PR #48 tại head `cf883b1976a73660bd6f9071d959ca39b0064e31`.
+
+Người phê duyệt: **PO Đỗ Gia Ngọc**. Nguồn trực tiếp: hai câu trả lời trong hội thoại “FINAL BUSINESS DECISIONS FOR US-004”: **“Duyệt eligibility US-003/004”**, **“Duyệt reconciliation chủ hộ”** sau khi phương án được trình đầy đủ. Đây là PO approval về nghiệp vụ, không giả lập approval GitHub của Lead.
+
+### S2-HEAD-01 — Eligibility chủ hộ thay thế [CONFIRMED PO]
+
+- Chỉ chọn người thuộc cùng hộ sau thao tác, lịch sử hợp lệ xác định THUONG_TRU/TAM_TRU tại thời điểm thay chủ hộ và tại trạng thái cuối sau replay.
+- Người mới có sự kiện đăng ký hợp lệ không cần BASELINE giả; cư dân Sprint 1 cần BASELINE đã xác minh thật.
+- Không chọn TAM_VANG, người thiếu lịch sử/BASELINE xác minh, DA_CHUYEN_DI hoặc DA_MAT; không tự đổi trạng thái cư trú để đủ điều kiện. Không thêm điều kiện tuổi/CCCD ngoài validation đã duyệt.
+- Hộ còn người nhưng không có ứng viên hợp lệ: từ chối thao tác làm mất chủ hộ, giữ nguyên dữ liệu. Hộ không còn người được phép không có chủ hộ.
+- SYNTHETIC_TEST_ONLY chỉ dùng trong test cô lập, không đủ điều kiện nghiệm thu dữ liệu thật. Không tạo bằng chứng BQT thật hoặc tự nâng synthetic/UNVERIFIED thành VERIFIED_BQT.
+
+Lý do: đồng nhất eligibility US-003 và US-004 với trạng thái cư trú đã xác minh, không suy quyền chủ hộ từ bản ghi có sẵn hoặc tự sửa trạng thái để vượt lỗi. Áp dụng khi chọn chủ hộ thay thế, không tự động tước chủ hộ hiện hành chỉ vì một thao tác đọc hồ sơ.
+
+### S2-HEAD-02 — Reconciliation khi DINH_CHINH thay đổi chủ hộ [CONFIRMED PO]
+
+- Giữ sự kiện gốc bất biến; theo chuỗi đính chính lấy phiên bản hiệu lực. Replay toàn chuỗi theo ngày hiệu lực rồi ID sự kiện gốc, giữ thứ tự cùng ngày; kiểm mọi transition và tính liên tục hộ nguồn/đích.
+- Tính lại mọi hộ bị ảnh hưởng. Giữ chủ hộ hiện tại nếu còn hợp lệ; không tự khôi phục chủ hộ quá khứ hoặc tự chọn ứng viên.
+- Nếu chủ hộ hiện tại không còn hợp lệ, ADMIN phải chọn rõ người thay cho từng hộ bị ảnh hưởng, xem before/after và xác nhận. Người thay phải đạt S2-HEAD-01; hộ không còn người được không có chủ hộ.
+- Từ chối khi thiếu xác minh lịch sử, chuỗi sai, không có ứng viên hợp lệ, thiếu xác nhận, nhiều/thiếu chủ hộ trong hộ còn người hoặc phiên bản thay đổi đồng thời. Không tự sửa sự kiện khác để vượt lỗi.
+- Khóa/kiểm phiên bản lại tất cả hồ sơ/hộ liên quan; đính chính, projection, chủ hộ, phiên bản và audit ghi trong cùng transaction. Lỗi bất kỳ bước nào rollback toàn bộ.
+- Lịch sử nghiệp vụ giữ before/after; audit tuân thủ che dữ liệu US-019. Không đổi snapshot hóa đơn hoặc cutoff nhân khẩu đã duyệt.
+- Nếu contract hiện có chỉ nhận một replacementHead, không tự suy thành cho phép xử lý một phần: Dev đề xuất contract xác nhận từng hộ cần thiết theo WBS, Lead review trước implementation; không giao thêm owner/task mới.
+
+Lý do: replay có thể thay đổi nhiều hộ và làm lựa chọn chủ hộ cũ không còn hợp lệ. Cần xác nhận tường minh và kiểm đồng thời để tránh phục hồi chủ hộ sai hoặc commit một phần.
+
+Ảnh hưởng: bổ sung điều kiện eligibility và reconciliation vào AC đã duyệt; không xóa hoặc làm yếu AC cũ. Phải qua PR tài liệu riêng để Lead review/merge trước implementation thay đổi. WBS ownership giữ nguyên.
+
+PENDING: Lead review/merge PR bổ sung; contract/schema/version/confirmation đa hộ cần Dev-1/2/3 phối hợp theo WBS và QA trên SHA mới. Không có bằng chứng BQT thật được tạo trong nhiệm vụ này; AC12 nghiệm thu dữ liệu thật vẫn chưa được chứng minh. Retention cụ thể, US-016 và các US chưa duyệt khác vẫn PENDING. Không tự merge #48, bật production hoặc ghi US DONE.
