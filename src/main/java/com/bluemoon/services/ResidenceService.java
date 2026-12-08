@@ -18,6 +18,9 @@ public interface ResidenceService {
     default ResidentResult<ResidenceChange> correct(com.bluemoon.models.ResidenceCorrectionForm form) {
         return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"API đính chính chưa sẵn sàng.",java.util.Map.of("dinh_chinh","API chưa sẵn sàng."));
     }
+    default ResidentResult<com.bluemoon.models.ResidenceCorrectionPreview> previewCorrection(com.bluemoon.models.ResidenceCorrectionForm form) {
+        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"Correction preview unavailable.",java.util.Map.of("reconciliation","Preview unavailable."));
+    }
     default ResidentResult<ResidenceChange> register(com.bluemoon.models.ResidenceNewResidentForm form) {
         return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"API cư dân mới chưa sẵn sàng.",java.util.Map.of("resident","API chưa sẵn sàng."));
     }

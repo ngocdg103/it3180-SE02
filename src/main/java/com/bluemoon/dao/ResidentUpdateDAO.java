@@ -22,7 +22,7 @@ public final class ResidentUpdateDAO implements ResidentUpdateRepository {
         try (var c = connections.getConnection()) { return read(c, id, false); }
     }
 
-    private static Optional<ResidentSnapshot> read(Connection c, long id, boolean lock) throws SQLException {
+    static Optional<ResidentSnapshot> read(Connection c, long id, boolean lock) throws SQLException {
         try (var s = c.prepareStatement("SELECT * FROM residents WHERE ma_nhan_khau=?" + (lock ? " FOR UPDATE" : ""))) {
             s.setLong(1,id);
             try (var r=s.executeQuery()) {
@@ -78,7 +78,7 @@ public final class ResidentUpdateDAO implements ResidentUpdateRepository {
             if(next==null) return rejected("replacement_head","Không tìm thấy người thay.");
             if(!next.equals(target)) return new Stale();
             if(ResidenceHeadEligibility.blocked(c,next.resident().maNhanKhau()))
-                return rejected("eligibility","BLOCKED: chờ PO chốt eligibility TAM_VANG/chưa BASELINE/trạng thái kết thúc.");
+                return rejected("eligibility","Replacement head requires verified present residence at replacement and final replay.");
             if(!before.isHead() || next.resident().isHead() || before.maNhanKhau()==next.resident().maNhanKhau()
                     || !before.maHo().equals(next.resident().maHo()))
                 return rejected("replacement_head","Người thay phải là thành viên khác cùng hộ.");
