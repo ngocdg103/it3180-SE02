@@ -23,7 +23,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** US-004 UI against a scripted ResidenceService (Dev-2's real Service is not available yet). */
+/** US-004 UI against a scripted ResidenceService; the real Service path is ResidenceUiIntegratedMySqlIT (#48). */
 class ResidenceChangeUiTest {
     private static final String HOUSE = "HK-0101";
     private static final Resident HEAD = new Resident(1, HOUSE, "Nguyễn Văn An", LocalDate.of(1980, 1, 1), Gender.NAM,
@@ -36,6 +36,7 @@ class ResidenceChangeUiTest {
     private final Map<Long, ResidenceHistory> histories = new HashMap<>();
     private final List<ResidenceChangeForm> recorded = new CopyOnWriteArrayList<>();
     private final AtomicInteger historyFailures = new AtomicInteger();
+    private final Set<Long> unverified = ConcurrentHashMap.newKeySet();
     private final List<Resident> household = new CopyOnWriteArrayList<>(List.of(HEAD, WIFE, SON));
     private Function<ResidenceChangeForm, ResidentResult<ResidenceChange>> recorder;
     private ResidenceChangeController controller;
@@ -57,7 +58,12 @@ class ResidenceChangeUiTest {
 
     private final ResidenceService residence = new ResidenceService() {
         @Override public ResidentResult<ResidenceHistory> history(long id) {
+            new RoleBasedAuthorizationService(null).requirePermission(Permission.RESIDENT_PROFILE_VIEW); // as the real Service
             if (historyFailures.getAndDecrement() > 0) { throw new IllegalStateException("db down"); }
+            if (unverified.contains(id)) {
+                return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Chưa có mốc BASELINE được BQT xác nhận.",
+                        Map.of("loai_su_kien", "Chưa có mốc BASELINE được BQT xác nhận."));
+            }
             return ResidentResult.success("Đã tải lịch sử biến động.", histories.get(id));
         }
         @Override public ResidentResult<ResidenceChange> record(ResidenceChangeForm form) {
@@ -301,6 +307,57 @@ class ResidenceChangeUiTest {
             assertEquals(2, table().getItems().size());
             assertTrue(node("recordResidenceChange").isDisabled());
             assertTrue(text("residenceFormMessage").contains("Chỉ ADMIN"));
+        });
+        assertTrue(recorded.isEmpty());
+    }
+
+    @Test void residentWithoutBaselineIsShownAsUnverifiedAndCannotBeRecorded() throws Exception {
+        unverified.add(3L);
+        histories.put(1L, new ResidenceHistory(HEAD, ResidenceStatus.THUONG_TRU, List.of(
+                event(31, 1, ResidenceEventType.BASELINE, "2026-12-01", null, ResidenceStatus.THUONG_TRU))));
+        fx(() -> members().getSelectionModel().select(SON));
+        until(() -> !busy && text("residenceCurrentStatus").startsWith("Lịch sử chưa xác minh"));
+        fx(() -> {
+            assertTrue(table().getItems().isEmpty());
+            assertTrue(((Label) table().getPlaceholder()).getText().contains("BASELINE"));
+            assertFalse(node("residenceRetry").isVisible()); // retrying cannot verify history
+            assertTrue(node("recordResidenceChange").isDisabled());
+            assertTrue(eventBox().getItems().isEmpty());
+        });
+        select(HEAD);
+        fx(() -> {
+            assertEquals("Trạng thái hiện tại: Thường trú · đã xác minh từ mốc BQT 01/12/2026", text("residenceCurrentStatus"));
+            assertEquals("Mốc xác nhận BQT", table().getColumns().get(1).getCellData(0));
+            assertFalse(eventBox().getItems().contains(ResidenceEventType.BASELINE));
+        });
+    }
+
+    @Test void correctionRowShowsBeforeAndAfterAndTheOriginalStaysMarked() throws Exception {
+        var fix = new ResidenceChange(13, 1, ResidenceEventType.TAM_VANG, LocalDate.parse("2025-01-12"), ResidenceStatus.THUONG_TRU,
+                ResidenceStatus.TAM_VANG, null, null, 11L, "Nhập nhầm ngày", Instant.parse("2025-03-02T02:00:00Z"), "admin");
+        histories.put(1L, new ResidenceHistory(HEAD, ResidenceStatus.THUONG_TRU, List.of(fix,
+                event(12, 1, ResidenceEventType.TRO_LAI, "2025-03-01", ResidenceStatus.TAM_VANG, ResidenceStatus.THUONG_TRU),
+                event(11, 1, ResidenceEventType.TAM_VANG, "2025-01-10", ResidenceStatus.THUONG_TRU, ResidenceStatus.TAM_VANG))));
+        select(HEAD);
+        fx(() -> {
+            assertEquals("Đính chính #11: Tạm vắng", table().getColumns().get(1).getCellData(0));
+            assertEquals("Tạm vắng (đã đính chính bởi #13)", table().getColumns().get(1).getCellData(2));
+            table().getSelectionModel().select(0);
+            assertEquals("Trước (#11): Tạm vắng · 10/01/2025 · hộ — → —\nSau (#13): Tạm vắng · 12/01/2025 · hộ — → — · lý do: Nhập nhầm ngày",
+                    text("residenceCorrectionDetail"));
+            table().getSelectionModel().select(1);
+            assertEquals("", text("residenceCorrectionDetail"));
+        });
+    }
+
+    @Test void callerWithoutViewPermissionGetsTheServiceRefusalWithoutRetry() throws Exception {
+        FeeCategorySessionFixture.use(Role.RESIDENT);
+        fx(() -> members().getSelectionModel().select(HEAD));
+        until(() -> !busy && text("residenceStatus").contains("không có quyền"));
+        fx(() -> {
+            assertFalse(node("residenceRetry").isVisible());
+            assertTrue(table().getItems().isEmpty());
+            assertTrue(node("recordResidenceChange").isDisabled());
         });
         assertTrue(recorded.isEmpty());
     }
