@@ -34,8 +34,8 @@ class ResidentUpdateWiringTest {
         var repository=new Scripted();var service=assertInstanceOf(ResidentUpdateService.class,open(Role.ACCOUNTANT,repository));
         assertTrue(service.get(7).isSuccess());assertThrows(AccessDeniedException.class,() -> service.update(form()));assertEquals(0,repository.writes);
     }
-    @Test void defaultFactoryKeepsUs002ServiceUntilRealDaoIsSupplied() throws Exception {
-        assertFalse(open(Role.ADMIN,null) instanceof ResidentUpdateService);
+    @Test void defaultFactoryEnablesRealUpdateServiceWithoutOpeningJdbc() throws Exception {
+        assertInstanceOf(ResidentUpdateService.class,open(Role.ADMIN,null));
         assertThrows(NullPointerException.class,() -> ProductionModules.createWithResidentUpdates(AppShellDatabaseFixture.unavailable(),null));
     }
     private ResidentEditForm form() {return new ResidentEditForm(7,4,"Nguyễn Minh Bình","1990-01-01",Gender.NAM,"071990000099",null,null,false);}

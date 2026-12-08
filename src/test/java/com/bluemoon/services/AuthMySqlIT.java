@@ -65,7 +65,7 @@ class AuthMySqlIT {
         runScript("database/seed.sql");
         var result = new AuthService(dao).login("admin", "admin@123");
         assertTrue(result.isSuccess());
-        assertEquals("Admin", result.account().orElseThrow().hoTen());
+        assertEquals("Ban Quản Trị Hệ Thống", result.account().orElseThrow().hoTen());
         try (var c = connections.getConnection(); var s = c.prepareStatement("SELECT COUNT(*) FROM users WHERE username = ?")) {
             s.setString(1, "admin");
             try (var rows = s.executeQuery()) { assertTrue(rows.next()); assertEquals(1, rows.getInt(1)); }

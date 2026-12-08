@@ -1,5 +1,9 @@
 # US-003 integration preparation — Dev-1
 
+> Historical preparation at e5606e0. The 13 assertions now have the delivered DAO
+> adapter; see [current integration handoff](../design/s2-us003-integration-handoff.md)
+> for actual execution results and current dependency/QA status.
+
 WBS 2.1.1.2.2 / 2.1.1.2.3. Requirements: main `f1a9ec2`, six CONFIRMED AC.
 Branch **integration/s2-us003-prep** combines existing Service `8943bd2`, UI
 `5723c60`, and Dev-3 audit `5eaf3a0` for preparation. Those merges are local branch

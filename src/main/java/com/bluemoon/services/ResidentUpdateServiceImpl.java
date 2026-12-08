@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import static com.bluemoon.services.ResidentResult.Status.*;
 
-/** US-003 mock-repository development. Production wiring waits for Dev-2 DAO + Dev-3 atomic audit. */
+/** US-003 validation/RBAC and optimistic version boundary; DAO owns atomic writes and audit. */
 public final class ResidentUpdateServiceImpl implements ResidentUpdateService {
     private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{M}]+( [\\p{L}\\p{M}]+)*");
     private static final Pattern CCCD = Pattern.compile("[0-9]{9}|[0-9]{12}");

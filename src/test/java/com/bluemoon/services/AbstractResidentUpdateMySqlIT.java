@@ -14,8 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static com.bluemoon.services.ResidentResult.Status.*;
 
 /**
- * Prepared executable assertions, NOT a runnable/passing IT suite yet.
- * Dev-1 supplies the concrete subclass after Dev-2 hands off the DAO and migration.
+ * Shared MySQL acceptance assertions, executed by ResidentUpdateIntegratedMySqlIT.
  * Adapter hooks are test fixture construction only; they do not define another production API.
  * No mock repository is allowed here. The abstract class is not discovered as a test run.
  */

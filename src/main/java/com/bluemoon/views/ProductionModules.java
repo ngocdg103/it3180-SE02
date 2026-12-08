@@ -17,11 +17,11 @@ import java.util.List;
 public final class ProductionModules {
     private ProductionModules() { }
     public static List<ModuleRegistration> create(DatabaseConnection connections) {
-        return createModules(connections, null);
+        return createModules(connections, new com.bluemoon.dao.ResidentUpdateDAO(
+                connections, new com.bluemoon.services.SessionAuditTrail()));
     }
 
-    /** Preparation seam: caller must supply Dev-2's real DAO, constructed with SessionAuditTrail.
-     * Not activated by BlueMoonApplication until DAO/version migration and QA handoff are ready. */
+    /** Explicit repository injection for composition tests and alternate deployment wiring. */
     public static List<ModuleRegistration> createWithResidentUpdates(DatabaseConnection connections,
             com.bluemoon.dao.ResidentUpdateRepository updates) {
         return createModules(connections, java.util.Objects.requireNonNull(updates));

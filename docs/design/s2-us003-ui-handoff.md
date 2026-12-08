@@ -1,5 +1,9 @@
 # US-003 UI — draft handoff
 
+> Historical UI preparation record. Current production wiring, MySQL evidence and
+> outstanding QA/merge gates are in [integration handoff](s2-us003-integration-handoff.md).
+> The dependency statements below describe the earlier UI-only SHA.
+
 Nguyễn Quang Minh (Dev-1), WBS **2.1.1.2.2**. Current baseline main
 `f1a9ec2fbb7e6c9581695f17b5914c65f7ad6219`.
 Requirements: six CONFIRMED US-003 AC at [PR #35](https://github.com/ngocdg103/it3180-SE02/pull/35),

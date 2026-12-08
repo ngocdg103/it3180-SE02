@@ -1,5 +1,9 @@
 # US-003 Service — mock repository development handoff
 
+> Historical preparation record. DAO #46 is now composed with the default production
+> factory; current integration/QA status is in [integration handoff](s2-us003-integration-handoff.md).
+> The old dependency and NOT RUN statements below describe the earlier preparation SHA.
+
 Owner: Nguyễn Quang Minh (Dev-1), WBS **2.1.1.2.3**. Source baseline main
 `f1a9ec2fbb7e6c9581695f17b5914c65f7ad6219`; official requirements
 [PR #35](https://github.com/ngocdg103/it3180-SE02/pull/35) **merged**.
