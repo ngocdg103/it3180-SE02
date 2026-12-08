@@ -431,7 +431,6 @@ public final class ResidenceChangeController implements AutoCloseable {
             if (root.getScene() != null) reconcile.initOwner(root.getScene().getWindow());
             reconcile.setOnCloseRequest(e -> { if (busy) e.consume(); });
             reconcile.setOnHidden(e -> { reconcile = null; reconcileSave = null; reconcileCheck = null; reconcileSubmit = null; reconcileMessage.setText(""); refreshForm(); });
-            reconcile.show();
         }
         var names = new HashMap<Long, String>();
         members.getItems().forEach(r -> names.put(r.maNhanKhau(), r.hoTen()));
@@ -508,6 +507,7 @@ public final class ResidenceChangeController implements AutoCloseable {
                 scroll, reconcileMessage));
         reconcile.getDialogPane().setPrefWidth(640);
         reconcile.getDialogPane().applyCss(); // build the ScrollPane skin now so the new blocks are in the scene graph
+        if (reconcile.isShowing()) reconcile.getDialogPane().getScene().getWindow().sizeToScene(); else reconcile.show(); // size to the content
         if (reconcileSubmit != null) reconcileSave.removeEventFilter(javafx.event.ActionEvent.ACTION, reconcileSubmit); // reloaded preview
         reconcileSave.addEventFilter(javafx.event.ActionEvent.ACTION, reconcileSubmit = e -> {
             e.consume();
