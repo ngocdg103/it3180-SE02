@@ -17,15 +17,17 @@ import java.util.List;
 public final class ProductionModules {
     private ProductionModules() { }
     public static List<ModuleRegistration> create(DatabaseConnection connections) {
+        // US-019: every writer DAO gets the session audit trail (audit row in the same transaction).
+        var audit = new com.bluemoon.services.SessionAuditTrail();
         return List.of(
             new ModuleRegistration("households", "Hộ gia đình / Căn hộ", Permission.HOUSEHOLD_VIEW,
-                () -> new HouseholdNavigator(new HouseholdServiceImpl(new HouseholdDAO(connections),
+                () -> new HouseholdNavigator(new HouseholdServiceImpl(new HouseholdDAO(connections, audit),
                     new BillingDAO(connections)),
-                    new com.bluemoon.services.ResidentServiceImpl(new com.bluemoon.dao.ResidentDAO(connections),
+                    new com.bluemoon.services.ResidentServiceImpl(new com.bluemoon.dao.ResidentDAO(connections, audit),
                         new HouseholdDAO(connections),new com.bluemoon.services.RoleBasedAuthorizationService(null)),
                     new com.bluemoon.services.ResidentSearchServiceImpl(new com.bluemoon.dao.ResidentDAO(connections),
                         new com.bluemoon.services.RoleBasedAuthorizationService(null)),
-                    new com.bluemoon.services.BillingServiceImpl(new BillingDAO(connections),
+                    new com.bluemoon.services.BillingServiceImpl(new BillingDAO(connections, audit),
                         new com.bluemoon.services.RoleBasedAuthorizationService(null),java.time.Clock.systemUTC()))),
             new ModuleRegistration("feeCategories", "Danh mục khoản thu", Permission.FEE_CATEGORY_VIEW,
                 () -> FeeCategoryModule.open(connections)),

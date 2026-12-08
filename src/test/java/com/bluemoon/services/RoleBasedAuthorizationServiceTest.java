@@ -44,7 +44,10 @@ class RoleBasedAuthorizationServiceTest {
             {PAYMENT_RECORD, false, true, false},
             {DEBT_REPORT_VIEW, true, true, false},
             {PAYMENT_HISTORY_VIEW_ALL, true, true, false},
-            {PAYMENT_HISTORY_VIEW_OWN, false, false, false}
+            {PAYMENT_HISTORY_VIEW_OWN, false, false, false},
+            {AUDIT_LOG_VIEW, true, false, false},
+            {DATA_BACKUP, true, false, false},
+            {DATA_RESTORE, true, false, false}
     };
 
     @AfterEach void clearSession() { SessionContext.clear(); }
@@ -56,8 +59,8 @@ class RoleBasedAuthorizationServiceTest {
                 Arguments.of(row[0], RESIDENT, row[3])));
     }
 
-    @Test void expectedMatrixCoversExactlyAllTwentyTwoPermissions() {
-        assertEquals(22, Permission.values().length);
+    @Test void expectedMatrixCoversExactlyAllPermissions() {
+        assertEquals(25, Permission.values().length);
         assertEquals(Permission.values().length, MATRIX.length);
         assertEquals(Permission.values().length, Arrays.stream(MATRIX).map(row -> row[0]).distinct().count());
     }
