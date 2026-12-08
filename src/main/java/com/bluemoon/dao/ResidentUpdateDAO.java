@@ -77,6 +77,8 @@ public final class ResidentUpdateDAO implements ResidentUpdateRepository {
             var next=locked.get(target.resident().maNhanKhau());
             if(next==null) return rejected("replacement_head","Không tìm thấy người thay.");
             if(!next.equals(target)) return new Stale();
+            if(ResidenceHeadEligibility.blocked(c,next.resident().maNhanKhau()))
+                return rejected("eligibility","BLOCKED: chờ PO chốt eligibility TAM_VANG/chưa BASELINE/trạng thái kết thúc.");
             if(!before.isHead() || next.resident().isHead() || before.maNhanKhau()==next.resident().maNhanKhau()
                     || !before.maHo().equals(next.resident().maHo()))
                 return rejected("replacement_head","Người thay phải là thành viên khác cùng hộ.");

@@ -155,6 +155,28 @@ public final class ResidentDAO implements ResidentRepository, ResidentSearchRepo
         }
     }
 
+    /** US-004 composition seam: caller owns locks/commit/rollback. Never opens or commits another transaction. */
+    ResidentRepository inTransaction(Connection connection) throws SQLException {
+        if (connection.getAutoCommit()) throw new SQLException("Caller transaction required");
+        return new ResidentRepository() {
+            public InsertOutcome insert(Resident resident, HeadPolicy policy, Long expected) throws SQLException, ResidentDuplicateException {
+                try { return insertLocked(connection,resident,policy,expected); }
+                catch(SQLException failure) {
+                    var field=duplicateField(failure);
+                    if(field.isPresent())throw new ResidentDuplicateException(field.get(),failure);
+                    throw failure;
+                }
+            }
+            public List<Resident> findByMaHo(String id) throws SQLException {
+                try(var s=connection.prepareStatement("SELECT "+COLUMNS+" FROM residents WHERE ma_ho=? ORDER BY (quan_he_chu_ho='CHU_HO') DESC,ma_nhan_khau")){
+                    s.setString(1,id);try(var r=s.executeQuery()){var result=new ArrayList<Resident>();while(r.next())result.add(map(r));return result;}
+                }
+            }
+            public Optional<Resident> findHead(String id) throws SQLException { return lockHead(connection,id); }
+            public int countByMaHo(String id) throws SQLException { return count(connection,id); }
+        };
+    }
+
     /** Raw values; SessionAuditTrail masks CCCD and shortens name / birth date before storing. */
     private static Map<String, Object> auditFields(Resident resident) {
         var fields = new LinkedHashMap<String, Object>();
