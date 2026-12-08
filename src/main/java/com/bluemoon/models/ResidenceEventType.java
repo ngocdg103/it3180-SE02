@@ -7,7 +7,7 @@ package com.bluemoon.models;
 public enum ResidenceEventType {
     CHUYEN_DEN("Chuyển đến"), CHUYEN_DI("Chuyển đi"), SINH("Sinh"), MAT("Mất"),
     TAM_TRU("Tạm trú"), TAM_VANG("Tạm vắng"), TRO_LAI("Trở lại"), CHUYEN_HO("Chuyển hộ nội bộ"),
-    DINH_CHINH("Đính chính");
+    DINH_CHINH("Đính chính"), BASELINE("Mốc xác nhận BQT");
 
     private final String label;
 

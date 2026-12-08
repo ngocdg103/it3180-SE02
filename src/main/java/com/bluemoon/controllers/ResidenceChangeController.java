@@ -35,6 +35,7 @@ public final class ResidenceChangeController implements AutoCloseable {
     private final ListView<Resident> members = new ListView<>();
     private final TableView<ResidenceChange> history = new TableView<>();
     private final Label current = new Label(), status = new Label(), message = new Label(), correction = new Label();
+    private final Label correctionDetail = new Label();
     private final Label historyEmpty = new Label("Chọn một cư dân để xem lịch sử biến động.");
     private final ProgressIndicator spinner = new ProgressIndicator();
     private final Button reload = new Button("Tải lại"), retry = new Button("Thử lại"), submit = new Button("Ghi nhận biến động");
@@ -92,7 +93,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         history.setPlaceholder(historyEmpty);
         historyEmpty.setWrapText(true);
         column("Ngày hiệu lực", c -> DAY.format(c.ngayHieuLuc()));
-        column("Sự kiện", c -> c.loaiSuKien().label() + (c.correctsEventId() == null ? "" : " #" + c.correctsEventId()));
+        column("Sự kiện", this::eventText);
         column("Trạng thái", c -> (c.trangThaiTruoc() == null ? "—" : c.trangThaiTruoc().label()) + " → " + c.trangThaiSau().label());
         column("Hộ", c -> c.maHoNguon() == null && c.maHoDich() == null ? "—"
                 : Objects.toString(c.maHoNguon(), "—") + " → " + Objects.toString(c.maHoDich(), "—"));
@@ -100,8 +101,13 @@ public final class ResidenceChangeController implements AutoCloseable {
         column("Ghi nhận", c -> TIME.format(c.recordedAt()) + " · " + Objects.toString(c.recordedBy(), ""));
         history.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         history.setPrefHeight(230); history.setMinHeight(190);
-        history.getSelectionModel().selectedItemProperty().addListener((o, old, now) -> refreshForm());
+        history.getSelectionModel().selectedItemProperty().addListener((o, old, now) -> {
+            correctionDetail.setText(now == null ? "" : correctionDetail(now));
+            refreshForm();
+        });
         current.setId("residenceCurrentStatus");
+        correctionDetail.setId("residenceCorrectionDetail"); correctionDetail.setWrapText(true);
+        correctionDetail.managedProperty().bind(correctionDetail.textProperty().isNotEmpty());
 
         event.setId("residenceEvent"); date.setId("residenceDate"); target.setId("residenceTarget");
         newStatus.setId("residenceNewStatus"); replacement.setId("residenceReplacement"); note.setId("residenceNote");
@@ -135,7 +141,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         submit.setId("recordResidenceChange"); submit.getStyleClass().add("primary-button");
         submit.setOnAction(e -> confirm());
         message.setId("residenceFormMessage"); message.setWrapText(true);
-        var right = new VBox(8, section("Lịch sử biến động"), current, history, section("Ghi nhận biến động mới"), form,
+        var right = new VBox(8, section("Lịch sử biến động"), current, history, correctionDetail, section("Ghi nhận biến động mới"), form,
                 new HBox(12, submit, message));
         HBox.setHgrow(right, Priority.ALWAYS);
 
@@ -166,6 +172,34 @@ public final class ResidenceChangeController implements AutoCloseable {
 
     private Resident selected() { return members.getSelectionModel().getSelectedItem(); }
 
+    /**
+     * A row with correctsEventId is a correction (AC08/AC10): it carries the corrected values and links the
+     * original, which stays unchanged and is marked as corrected.
+     */
+    private String eventText(ResidenceChange c) {
+        var text = c.loaiSuKien().label();
+        if (c.correctsEventId() != null) {
+            text = "Đính chính #" + c.correctsEventId() + (c.loaiSuKien() == ResidenceEventType.DINH_CHINH ? "" : ": " + text);
+        }
+        var by = loaded == null ? List.<Long>of() : loaded.events().stream()
+                .filter(o -> Objects.equals(o.correctsEventId(), c.id())).map(ResidenceChange::id).toList();
+        return by.isEmpty() ? text : text + " (đã đính chính bởi #" + by.get(0) + ")";
+    }
+
+    /** Before/after of a selected correction row; empty for any other row. */
+    private String correctionDetail(ResidenceChange c) {
+        if (c.correctsEventId() == null || loaded == null) return "";
+        var original = loaded.events().stream().filter(o -> o.id() == c.correctsEventId()).findFirst();
+        return "Trước (#" + c.correctsEventId() + "): " + original.map(this::describe).orElse("không có trong lịch sử đã tải")
+                + "\nSau (#" + c.id() + "): " + describe(c);
+    }
+
+    private String describe(ResidenceChange c) {
+        return c.loaiSuKien().label() + " · " + DAY.format(c.ngayHieuLuc()) + " · hộ "
+                + Objects.toString(c.maHoNguon(), "—") + " → " + Objects.toString(c.maHoDich(), "—")
+                + (c.ghiChu() == null || c.ghiChu().isBlank() ? "" : " · lý do: " + c.ghiChu());
+    }
+
     // ---- loading -------------------------------------------------------------------------------------------
 
     private void loadMembers(Resident keep) {
@@ -190,11 +224,22 @@ public final class ResidenceChangeController implements AutoCloseable {
         lastLoad = () -> loadHistory(resident);
         clearHistory("Đang tải lịch sử…");
         run(() -> residence.history(resident.maNhanKhau()), result -> {
+            if (result.status() == ResidentResult.Status.VALIDATION_ERROR) { // contract #38: no BQT-confirmed BASELINE yet
+                current.setText("Lịch sử chưa xác minh: " + result.message());
+                historyEmpty.setText("Chưa có mốc BASELINE do BQT xác nhận; không ghi biến động được cho cư dân này.");
+                status.setText(notice != null ? notice : result.message());
+                notice = null;
+                return;
+            }
             if (!result.isSuccess()) { fail(result.message()); historyEmpty.setText(result.message()); return; }
             loaded = result.data().orElseThrow();
             status.setText(notice != null ? notice : result.message());
             notice = null;
-            current.setText("Trạng thái hiện tại: " + loaded.trangThaiHienTai().label());
+            var events = loaded.events();
+            var oldest = events.isEmpty() ? null : events.get(events.size() - 1);
+            current.setText("Trạng thái hiện tại: " + loaded.trangThaiHienTai().label()
+                    + (oldest != null && oldest.loaiSuKien() == ResidenceEventType.BASELINE
+                    ? " · đã xác minh từ mốc BQT " + DAY.format(oldest.ngayHieuLuc()) : ""));
             history.getItems().setAll(loaded.events());
             historyEmpty.setText("Chưa có biến động nào được ghi nhận.");
             event.getItems().setAll(loaded.trangThaiHienTai().allowedEvents());
@@ -206,7 +251,7 @@ public final class ResidenceChangeController implements AutoCloseable {
 
     private void clearHistory(String placeholder) {
         loaded = null;
-        history.getItems().clear(); historyEmpty.setText(placeholder); current.setText("");
+        history.getItems().clear(); historyEmpty.setText(placeholder); current.setText(""); correctionDetail.setText("");
         event.getItems().clear(); replacement.getItems().clear();
         clearForm();
     }
@@ -314,7 +359,12 @@ public final class ResidenceChangeController implements AutoCloseable {
             setBusy(false);
             if (next.getValue() == null) fail(null); else completed.accept(next.getValue());
         });
-        next.setOnFailed(e -> { if (!closed) { setBusy(false); fail(null); } });
+        next.setOnFailed(e -> {
+            if (closed) return;
+            setBusy(false);
+            if (next.getException() instanceof AccessDeniedException denied) { status.setText(denied.getMessage()); historyEmpty.setText(denied.getMessage()); retry.setVisible(false); }
+            else fail(null);
+        });
         var worker = new Thread(next, "residence-ui-worker");
         worker.setDaemon(true);
         worker.start();
