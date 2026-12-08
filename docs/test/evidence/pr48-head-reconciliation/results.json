@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Saigon",
+  "main": "98660ae",
+  "original_pr48_head": "cf883b1",
+  "backend_code": "a006812",
+  "us003_upstream": "769f6a6",
+  "us003_composition": "81b0a422e2b1ade72e24ea81148882c6eeb05a1e",
+  "mysql": "8.4.0",
+  "java": "17.0.17",
+  "maven": "3.9.9",
+  "main_before": {
+    "tests": 9,
+    "failures": 0
+  },
+  "head_before": {
+    "tests": 9,
+    "failures": 2,
+    "failed_tests": [
+      "headTransferAndRedactedAudit",
+      "secondAuditFailureRollsBackBothVersionsAndFirstAudit"
+    ]
+  },
+  "backend_after": {
+    "tests": 159,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "ResidentUpdateMySqlIT": 9,
+    "ResidenceCompletionMySqlIT": 40,
+    "ResidenceHeadReconciliationMySqlIT": 25
+  },
+  "us003_service_composition": {
+    "tests": 50,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "ResidentEligibilityIntegratedMySqlIT": 14,
+    "ResidentUpdateServiceTest": 36
+  },
+  "evidence": "SYNTHETIC_TEST_ONLY",
+  "real_bqt_ac12": "NOT_PROVEN",
+  "production_navigation": "UNCHANGED_GATED",
+  "draft": true
+}

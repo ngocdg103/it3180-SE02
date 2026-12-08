@@ -45,6 +45,12 @@ public final class ResidenceChangeController implements AutoCloseable {
     private volatile ResidentResult<ResidenceVerification> verified; // read with the history it was loaded with
     private Dialog<ButtonType> registration;
     private Button registrationSave;
+    private Dialog<ButtonType> reconcile;
+    private Button reconcileSave;
+    private Runnable reconcileCheck;
+    private boolean reconcileLocked;
+    private javafx.event.EventHandler<javafx.event.ActionEvent> reconcileSubmit;
+    private final Label reconcileMessage = new Label();
     private final Label historyEmpty = new Label("Chọn một cư dân để xem lịch sử biến động.");
     private final ProgressIndicator spinner = new ProgressIndicator();
     private final Button reload = new Button("Tải lại"), retry = new Button("Thử lại"), submit = new Button("Ghi nhận biến động");
@@ -335,7 +341,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         source.setDisable(!correcting);
         target.setDisable(type == null || !(correcting || type.needsTargetHousehold()));
         newStatus.setDisable(type != ResidenceEventType.CHUYEN_DEN);
-        replacement.setDisable(type == null || !(correcting || type.headLeaves()) || loaded == null || !loaded.resident().isHead());
+        replacement.setDisable(type == null || correcting || !type.headLeaves() || loaded == null || !loaded.resident().isHead());
         var picked = history.getSelectionModel().getSelectedItem();
         correction.setText(type != ResidenceEventType.DINH_CHINH ? "—"
                 : picked == null ? "Chọn dòng cần đính chính trong bảng lịch sử."
@@ -344,6 +350,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         reload.setDisable(busy);
         register.setDisable(busy || !authorization.canAccess(Permission.RESIDENT_PROFILE_CREATE));
         if (registrationSave != null) registrationSave.setDisable(busy);
+        if (reconcileCheck != null) reconcileCheck.run();
         if (loaded != null && !canRecord) { message.setText("Chỉ ADMIN được ghi nhận biến động cư trú."); }
     }
 
@@ -360,7 +367,7 @@ public final class ResidenceChangeController implements AutoCloseable {
     private ResidenceCorrectionForm readCorrection(ResidenceChange original) {
         return new ResidenceCorrectionForm(original.id(), correctedType.getValue(),
                 date.getValue() == null ? "" : date.getValue().toString(), source.getText(), target.getText(),
-                note.getText(), replacement.isDisabled() || replacement.getValue() == null ? null : replacement.getValue().maNhanKhau());
+                note.getText(), null); // heads are confirmed per affected household after previewCorrection (AC16)
     }
 
     private void confirm() {
@@ -372,22 +379,12 @@ public final class ResidenceChangeController implements AutoCloseable {
         if (correcting && original == null) { errors.get("dinh_chinh").setText("Chọn dòng cần đính chính trong bảng lịch sử."); return; }
         var dateError = dateError(date.getValue(), correcting);
         if (dateError != null) { errors.get("ngay_hieu_luc").setText(dateError); return; }
-        String text;
-        Supplier<ResidentResult<ResidenceChange>> action;
-        if (correcting) {
-            var payload = readCorrection(original);
-            text = "Đính chính sự kiện #" + original.id() + " (" + original.loaiSuKien().label() + ") của " + loaded.resident().hoTen()
-                    + " thành \"" + (payload.correctedEventType() == null ? "—" : payload.correctedEventType().label()) + "\""
-                    + (date.getValue() == null ? "" : ", hiệu lực " + DAY.format(date.getValue()))
-                    + "?\nBản gốc được giữ nguyên; hóa đơn đã lập không thay đổi.";
-            action = () -> residence.correct(payload);
-        } else {
-            var payload = readForm();
-            text = "Ghi nhận \"" + payload.loaiSuKien().label() + "\" cho " + loaded.resident().hoTen()
-                    + (payload.ngayHieuLuc().isEmpty() ? "" : ", hiệu lực " + DAY.format(date.getValue()))
-                    + "?\nLịch sử không thể xóa; nếu sai cần ghi sự kiện đính chính.";
-            action = () -> residence.record(payload);
-        }
+        if (correcting) { preview(original, readCorrection(original)); return; } // the preview dialog is the confirmation
+        var payload = readForm();
+        var text = "Ghi nhận \"" + payload.loaiSuKien().label() + "\" cho " + loaded.resident().hoTen()
+                + (payload.ngayHieuLuc().isEmpty() ? "" : ", hiệu lực " + DAY.format(date.getValue()))
+                + "?\nLịch sử không thể xóa; nếu sai cần ghi sự kiện đính chính.";
+        Supplier<ResidentResult<ResidenceChange>> action = () -> residence.record(payload);
         confirmation = new Alert(Alert.AlertType.CONFIRMATION, text, ButtonType.OK, ButtonType.CANCEL);
         confirmation.setHeaderText(null); confirmation.setTitle("Xác nhận biến động cư trú");
         if (root.getScene() != null) confirmation.initOwner(root.getScene().getWindow());
@@ -397,6 +394,152 @@ public final class ResidenceChangeController implements AutoCloseable {
         });
         confirmation.show();
     }
+
+    // ---- correction (AC10/15/16/17): previewCorrection, explicit per-household confirmation, then correct() ----
+
+    private void preview(ResidenceChange original, ResidenceCorrectionForm base) {
+        run(() -> residence.previewCorrection(base), result -> {
+            if (!result.isSuccess()) {
+                var text = withUnplacedErrors(result, errors);
+                if (reconcile != null) { reconcileLocked = true; reconcileMessage.setText(text); } else message.setText(text); // old preview stays unconfirmable
+                refreshForm();
+                return;
+            }
+            showReconciliation(original, base, result.data().orElseThrow());
+        });
+    }
+
+    /**
+     * One block per affected household: before/after members, current head and whether it stays eligible. The server
+     * computes everything; the ADMIN only picks among eligibleReplacementHeads and confirms each household. Nothing is
+     * sent while any household is unconfirmed, unchosen or has no eligible candidate (no partial commit, AC16).
+     */
+    private void showReconciliation(ResidenceChange original, ResidenceCorrectionForm base, ResidenceCorrectionPreview preview) {
+        if (reconcile == null) {
+            reconcile = new Dialog<>();
+            reconcile.setTitle("Xem trước đính chính #" + original.id());
+            reconcile.setResizable(true);
+            var saveType = new ButtonType("Xác nhận đính chính", ButtonBar.ButtonData.OK_DONE);
+            var reloadType = new ButtonType("Tải lại preview", ButtonBar.ButtonData.OTHER);
+            reconcile.getDialogPane().getButtonTypes().addAll(saveType, reloadType, ButtonType.CANCEL);
+            reconcileSave = (Button) reconcile.getDialogPane().lookupButton(saveType);
+            reconcileSave.setId("reconcileSave");
+            var reloadButton = (Button) reconcile.getDialogPane().lookupButton(reloadType);
+            reloadButton.setId("reconcileReload");
+            reloadButton.addEventFilter(javafx.event.ActionEvent.ACTION, e -> { e.consume(); reconcileMessage.setText(""); preview(original, base); });
+            reconcileMessage.setId("reconcileMessage"); reconcileMessage.setWrapText(true); reconcileMessage.setStyle("-fx-text-fill: #B42318;");
+            if (root.getScene() != null) reconcile.initOwner(root.getScene().getWindow());
+            reconcile.setOnCloseRequest(e -> { if (busy) e.consume(); });
+            reconcile.setOnHidden(e -> { reconcile = null; reconcileSave = null; reconcileCheck = null; reconcileSubmit = null; reconcileMessage.setText(""); refreshForm(); });
+            reconcile.show();
+        }
+        var names = new HashMap<Long, String>();
+        members.getItems().forEach(r -> names.put(r.maNhanKhau(), r.hoTen()));
+        preview.households().forEach(h -> h.beforeMembers().forEach(m -> names.put(m.resident().maNhanKhau(), m.resident().hoTen())));
+        Function<Long, String> name = id -> id == null ? "—" : names.getOrDefault(id, "#" + id) + " (#" + id + ")";
+        var blocks = new VBox(12);
+        var checks = new ArrayList<Runnable>(); // each clears ok[0] when its household is not ready
+        var ok = new boolean[1];
+        var chosen = new LinkedHashMap<String, Supplier<Long>>();
+        var confirmed = new LinkedHashMap<String, CheckBox>();
+        for (var h : preview.households()) {
+            var head = h.beforeMembers().stream().filter(m -> m.resident().isHead()).map(m -> m.resident().maNhanKhau()).findFirst().orElse(null);
+            var box = new VBox(4);
+            box.setId("reconcile_" + h.household());
+            box.setStyle("-fx-border-color: #D0D5DD; -fx-border-radius: 6; -fx-padding: 8;");
+            box.getChildren().add(section("Hộ " + h.household()));
+            box.getChildren().add(wrapped("Trước: " + (h.beforeMembers().isEmpty() ? "(không có người)" : String.join(", ", h.beforeMembers().stream()
+                    .map(m -> name.apply(m.resident().maNhanKhau()) + (m.resident().isHead() ? " – chủ hộ" : "")).toList()))));
+            box.getChildren().add(wrapped("Sau: " + (h.afterMembers().isEmpty() ? "(không còn người)" : String.join(", ", h.afterMembers().stream()
+                    .map(m -> name.apply(m.residentId()) + " · " + m.status().label()).toList()))));
+            box.getChildren().add(wrapped("Chủ hộ hiện tại: " + name.apply(head)));
+            var state = new Label();
+            state.setId("reconcileState_" + h.household()); state.setWrapText(true);
+            box.getChildren().add(state);
+            boolean empty = h.afterMembers().isEmpty();
+            boolean blocked = false;
+            if (h.retainedHead() != null) {
+                state.setText("Chủ hộ còn hợp lệ, giữ nguyên: " + name.apply(h.retainedHead()) + ".");
+                chosen.put(h.household(), h::retainedHead);
+            } else if (empty) {
+                state.setText("Hộ không còn người sau đính chính: không có chủ hộ.");
+                chosen.put(h.household(), () -> null);
+            } else if (h.eligibleReplacementHeads().isEmpty()) {
+                state.setText("Chủ hộ hiện tại không còn hợp lệ và không có ứng viên hợp lệ: không thể đính chính.");
+                state.setStyle("-fx-text-fill: #B42318; -fx-font-weight: bold;");
+                blocked = true;
+            } else {
+                state.setText("Chủ hộ hiện tại không còn hợp lệ: chọn người thay trong danh sách ứng viên hợp lệ.");
+                state.setStyle("-fx-text-fill: #B54708;");
+                var pick = new ComboBox<Long>();
+                pick.setId("reconcileHead_" + h.household());
+                pick.setPromptText("Chọn chủ hộ thay thế");
+                pick.getItems().setAll(h.eligibleReplacementHeads()); // never preselected
+                pick.setConverter(new javafx.util.StringConverter<>() {
+                    @Override public String toString(Long id) { return id == null ? "" : name.apply(id); }
+                    @Override public Long fromString(String text) { return null; }
+                });
+                pick.valueProperty().addListener((o, a, b) -> reconcileCheck.run());
+                box.getChildren().add(pick);
+                chosen.put(h.household(), pick::getValue);
+                checks.add(() -> { if (pick.getValue() == null) ok[0] = false; });
+            }
+            var check = new CheckBox("Tôi đã xem trước/sau và xác nhận hộ " + h.household());
+            check.setId("reconcileConfirm_" + h.household());
+            check.setDisable(blocked);
+            check.selectedProperty().addListener((o, a, b) -> reconcileCheck.run());
+            confirmed.put(h.household(), check);
+            box.getChildren().add(check);
+            if (blocked) checks.add(() -> ok[0] = false);
+            checks.add(() -> { if (!check.isSelected()) ok[0] = false; });
+            blocks.getChildren().add(box);
+        }
+        reconcileCheck = () -> {
+            ok[0] = true;
+            checks.forEach(Runnable::run);
+            if (reconcileSave != null) reconcileSave.setDisable(busy || reconcileLocked || !ok[0]);
+        };
+        reconcileLocked = false;
+        var scroll = new ScrollPane(blocks); scroll.setFitToWidth(true); scroll.setPrefViewportHeight(360);
+        reconcile.getDialogPane().setContent(new VBox(10,
+                wrapped("Sự kiện gốc #" + original.id() + " (" + original.loaiSuKien().label() + ") giữ nguyên; đính chính thành \""
+                        + (base.correctedEventType() == null ? "—" : base.correctedEventType().label()) + "\", hiệu lực "
+                        + base.effectiveDate() + ". Hóa đơn đã phát hành không thay đổi."),
+                scroll, reconcileMessage));
+        reconcile.getDialogPane().setPrefWidth(640);
+        if (reconcileSubmit != null) reconcileSave.removeEventFilter(javafx.event.ActionEvent.ACTION, reconcileSubmit); // reloaded preview
+        reconcileSave.addEventFilter(javafx.event.ActionEvent.ACTION, reconcileSubmit = e -> {
+            e.consume();
+            reconcileCheck.run();
+            if (reconcileSave.isDisabled()) return;
+            var map = new LinkedHashMap<String, ResidenceHeadConfirmation>(); // keys = ALL affected households
+            for (var h : preview.households())
+                map.put(h.household(), new ResidenceHeadConfirmation(h.beforeMembers(), chosen.get(h.household()) == null ? null
+                        : chosen.get(h.household()).get(), confirmed.get(h.household()).isSelected()));
+            var payload = new ResidenceCorrectionForm(base.correctsEventId(), base.correctedEventType(), base.effectiveDate(),
+                    base.sourceHousehold(), base.targetHousehold(), base.reason(), null, map);
+            var who = loaded.resident().maNhanKhau();
+            run(() -> residence.correct(payload), result -> {
+                if (result.isSuccess()) {
+                    reconcile.close();
+                    notice = result.message();
+                    clearForm();
+                    loadMembers(who);
+                    return;
+                }
+                // never resend an old confirmation: stale versions, changed members or ineligible picks need a fresh preview
+                reconcileLocked = true;
+                confirmed.values().forEach(c -> c.setDisable(true));
+                reconcileMessage.setText(withUnplacedErrors(result, errors)
+                        + (result.status() == ResidentResult.Status.SYSTEM_ERROR ? " Không có thay đổi nào được ghi." : "")
+                        + " Bấm \"Tải lại preview\" để xem dữ liệu mới rồi xác nhận lại.");
+                reconcileCheck.run();
+            });
+        });
+        reconcileCheck.run();
+    }
+
+    private static Label wrapped(String text) { var l = new Label(text); l.setWrapText(true); return l; }
 
     /**
      * US-004-S2-AC03 shown before sending: never after today (Asia/Bangkok); a new event not before the latest one.
@@ -539,6 +682,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         if (task != null) task.cancel(true);
         if (confirmation != null) { confirmation.setOnHidden(null); confirmation.close(); confirmation = null; }
         if (registration != null) { registration.setOnHidden(null); registration.close(); registration = null; }
+        if (reconcile != null) { reconcile.setOnHidden(null); reconcile.close(); reconcile = null; }
         members.getItems().clear(); history.getItems().clear();
         busyChanged.accept(false);
     }

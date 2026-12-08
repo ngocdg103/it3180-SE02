@@ -7,7 +7,7 @@ import com.bluemoon.models.*;
 import java.time.*;
 import java.util.*;
 
-/** US-004 Service and supplemental AC10/11/12 APIs. Production rollout still requires QA and PO eligibility. */
+/** US-004 Service through AC18. Production rollout still requires Lead review and QA. */
 public final class ResidenceServiceImpl implements ResidenceService {
     private final ResidenceDAO dao;
     private final AuthorizationService auth;
@@ -58,6 +58,15 @@ public final class ResidenceServiceImpl implements ResidenceService {
         if(blank(form.sourceHousehold())||blank(form.targetHousehold())||form.sourceHousehold().length()>20||form.targetHousehold().length()>20)return invalid("ma_ho_dich","Thiếu hoặc sai hộ nguồn/đích.");
         if(form.reason()!=null&&form.reason().length()>500)return invalid("ghi_chu","Lý do tối đa 500 ký tự.");
         try{return new ResidenceCompletionDAO(dao).correct(form,day,clock.instant());}catch(BaselineUnavailableException failure){return unverified();}catch(AccessDeniedException denied){throw denied;}catch(java.sql.SQLException|RuntimeException failure){return error();}
+    }
+    @Override public ResidentResult<ResidenceCorrectionPreview> previewCorrection(ResidenceCorrectionForm form){
+        auth.requirePermission(Permission.RESIDENT_PROFILE_UPDATE);
+        if(form==null||form.correctsEventId()<=0||form.correctedEventType()==null||form.correctedEventType()==ResidenceEventType.BASELINE
+            ||form.correctedEventType()==ResidenceEventType.DINH_CHINH)return invalid("dinh_chinh","Chỉ được sửa sự kiện trong allowlist SRS, không sửa BASELINE.");
+        LocalDate day=date(form.effectiveDate());if(day==null||day.isAfter(today()))return invalid("ngay_hieu_luc","Ngày hiệu lực không hợp lệ.");
+        if(blank(form.sourceHousehold())||blank(form.targetHousehold())||form.sourceHousehold().length()>20||form.targetHousehold().length()>20)return invalid("ma_ho_dich","Thiếu hoặc sai hộ nguồn/đích.");
+        if(form.reason()!=null&&form.reason().length()>500)return invalid("ghi_chu","Lý do tối đa 500 ký tự.");
+        try{return new ResidenceCompletionDAO(dao).previewCorrection(form,day,clock.instant());}catch(BaselineUnavailableException failure){return unverified();}catch(AccessDeniedException denied){throw denied;}catch(java.sql.SQLException|RuntimeException failure){return error();}
     }
     @Override public ResidentResult<ResidenceChange> register(ResidenceNewResidentForm form){
         auth.requirePermission(Permission.RESIDENT_PROFILE_UPDATE);auth.requirePermission(Permission.RESIDENT_PROFILE_CREATE);
