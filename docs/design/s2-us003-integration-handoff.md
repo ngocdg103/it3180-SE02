@@ -1,7 +1,73 @@
-# US-003 integration — Dev-1, 2026-12-08
+# US-003 integration — Dev-1
 
 Branch: `integration/s2-us003-prep`. Engineering verification is separate from
 independent QA acceptance. **US-003 is not DONE; do not auto-merge.**
+
+## Final main reconciliation — 2026-12-09
+
+Fetched and merged `origin/main ef524f611603f23f2f879d6680f32651134bdad8`.
+Main contains #46 (`a0d653b`, DAO head `f1537c5`), #47 (`064ad94`, AuditLog UI)
+and #36 (`ef524f6`, household/resident-search pagination). ProductionModules
+retains the AuditLog registration while enabling the US-003 Service/DAO.
+
+#39 is still a separate UI dependency. Its branch was merged with this exact
+main baseline, and that branch was merged into #49 without dropping `a1d760f`
+or any preparation commits. Main still lacks the editor/UI contract and update
+Service/production enablement. #46 contributed `dd678a2` and `f1537c5`, including
+byte-identical ResidentSnapshot/ResidentUpdateRepository; it did not merge the
+UI commits from #39 or ResidentUpdateServiceImpl.
+
+`git diff origin/main -- database` is empty. ResidentUpdateDAO,
+ResidentUpdateRepository, ResidentSnapshot, AuditLog UI and Pagination also have
+no source diff against main. There is one version migration, inherited from
+#46, with no duplicate DDL or alternative DAO/API. After #39 merges, only the
+Service/composition/integration tests and handoff remain for #49 review.
+
+The December 8 results below are historical evidence. Final-baseline reruns
+are recorded separately; independent QA acceptance is still required.
+
+Final-baseline real MySQL rerun (JDK 17.0.21, MySQL 8.4.13, schema
+`bluemoon_dev1_us003_integrated_test`, task-owned port 33319):
+
+```powershell
+mvn -o -Pmysql-it test "-Dmaven.repo.local=C:\Users\NITRO\.m2\repository" "-Dsurefire.useManifestOnlyJar=false" "-Dtest=ResidentUpdateIntegratedMySqlIT,ResidentUpdateUiMySqlIT,AuditLogUiMySqlIT"
+```
+
+**17 tests PASS, zero failures/errors/skips**: original thirteen AC assertions,
+two real default-production UI/Service/DAO updates and two AuditLog UI/MySQL cases.
+Local log: `C:\SE-web\.tools\us003-final49-mysql.log`.
+AC01..06 in the table below are therefore reverified on the actual final-main
+composition, including sequential/concurrent stale requests, confirmed two-row
+head transfer and first/second audit failure or session-loss rollback.
+
+#39 QA head: `f848311f8b450977bf896867a20b18d29fdb635b`, synchronized with
+main and Ready for independent review (not merged/accepted). Its exact UI source
+and updated handoff are inherited by this branch. Only the documentation merged
+with a conflict: the new baseline handoff replaces the obsolete preparation
+banner; no source conflict or UI reimplementation occurred.
+
+Further final-baseline verification:
+
+- #39: **20 UI/Pagination tests PASS**, log `us003-final39-ui-serial.log`.
+- #49: **248 targeted tests PASS**, zero failures/errors/skips, log
+  `us003-final49-targeted.log`. Selection: ResidentUpdateWiringTest,
+  ResidentUpdateServiceTest, ResidentServiceTest, RoleBasedAuthorizationServiceTest,
+  ResidentEditUiTest, ResidentPanelUiTest, SessionAuditTrailTest, TablePagerTest,
+  PaginationScreenTest, AuditLogControllerTest, AppShellTest, ProductionNavigationTest.
+- #49: **32 MySQL regression tests PASS**, zero failures/errors/skips,
+  `ResidentMySqlIT` 21 + `ResidentPanelUiMySqlIT` 6 + `AuthMySqlIT` 5,
+  log `us003-final49-us002-mysql.log`, separate regression `_test` schema.
+  Command uses the same JDK/Maven/MySQL flags above with
+  `-Dtest=ResidentMySqlIT,AuthMySqlIT,ResidentPanelUiMySqlIT`.
+- Initial simultaneous desktop test workloads caused two timing errors in
+  #39's unchanged PaginationScreenTest (JavaFX timeout and the fixed-200ms
+  refresh assertion). The same full selection passed alone, and both pagination
+  cases also passed on #49. Initial log `us003-final39-ui.log` is retained.
+  No product code, assertions or migrations changed during this final sync.
+
+QA should review #39 first. #49 is technically prepared with engineering AC01..06
+PASS, but remains Draft until the explicit #39 independent QA/merge gate is resolved.
+An engineering PASS is not QA acceptance. No PR is merged by Dev-1.
 
 ## Composition and preserved history
 
@@ -88,8 +154,9 @@ the corrected selection is rerun in `us003-regression-mysql-corrected.log`.
 
 ## Deployment and merge gates
 
-1. #42 is already merged. Merge **#39 UI → #46 DAO → this integration PR**.
-   #39/#46 remain open dependencies, although their exact commits are composed here.
+1. #42/#46/#47/#36 are already merged. Remaining order: **QA/PO merge #39 UI →
+   fetch/resync #49 → QA review/acceptance of #49 → PO merge #49**.
+   #49 stays Draft while #39's independent QA/merge gate remains open.
    The original Service implementation is included here; it is not an extra merge gate.
 2. Before enabling the integrated app, apply existing US-002 migration, then
    `database/migrations/us003_resident_version.sql`, and the merged
