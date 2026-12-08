@@ -1,8 +1,8 @@
 # US-019 — Audit Log: contract bàn giao (Dev-3 → Dev-2, Dev-1)
 
 WBS: `2.3.2.2.1` (DAO, Dev-3) + `2.3.2.2.3` (nghiệp vụ/tích hợp, Dev-3). UI danh sách + bộ lọc `2.3.2.2.2` thuộc Dev-2.
-Nguồn yêu cầu: `docs/srs/SPRINT2_RequirementsBaseline.md` mục US-019 (PO duyệt 08/12/2026, PR #35 — chờ Lead merge).
-Baseline code: `origin/main` `86d8451`.
+Nguồn yêu cầu: `docs/srs/SPRINT2_RequirementsBaseline.md` mục US-019, US-019-S2-AC01..07 **CONFIRMED** (PO duyệt 08/12/2026, PR #35 đã merge).
+Baseline: `origin/main` `f1a9ec2` (đã merge vào nhánh; so với `86d8451` main chỉ thêm tài liệu).
 
 ## 1. Bảng `audit_logs` (`database/migrations/us019_audit_log.sql`)
 
@@ -76,11 +76,23 @@ Allowlist `SessionAuditTrail.PLAIN` (mã, số tiền, ngày nghiệp vụ, tr�
 - Unit: `SessionAuditTrailTest` (4), `AuditServiceImplTest` (6), `RoleBasedAuthorizationServiceTest` (ma trận 25 quyền).
 - MySQL IT: `AuditLogMySqlIT` (9) — actor/thời gian/before-after, che PII, rollback khi audit lỗi / không session, wiring production, không log trùng (replay thanh toán, insert trùng, update mã không tồn tại), lọc theo người + ngày Bangkok + phân trang, ACCOUNTANT bị từ chối, append-only.
 
-## 6. Cần PO/Lead xác nhận
+## 6. Đối chiếu AC (SRS `f1a9ec2`)
 
-1. Format che: chữ cái đầu tên, năm sinh, 3 số cuối CCCD — SRS chỉ nói "không lưu đầy đủ"/"che".
-2. Chỉ ghi thao tác **thành công** (theo BR "thao tác ghi thành công"); thao tác bị từ chối/lỗi không ghi. Đăng nhập không nằm trong danh mục bắt buộc nên không ghi.
-3. Lọc người theo username chính xác; ngày theo Asia/Bangkok (cùng múi giờ cutoff US-004).
-4. Retention/purge: chưa duyệt → giữ vĩnh viễn, không có API xóa.
-5. 3 permission mới trong ma trận US-018 (file của Dev-1) — Lead duyệt.
-6. Chưa tích hợp: US-003/US-004 (Dev-1/Dev-2 gọi API trên), US-013 profile/mật khẩu/quyền và xuất dữ liệu nhạy cảm (US chưa có code, SRS còn PENDING), backup/restore (PR riêng `feature/s2-us019-backup-restore`).
+| AC | Đáp ứng | Bằng chứng |
+|---|---|---|
+| AC01 actor từ session, thời gian/action/object/kết quả, before/after được phép | `SessionAuditTrail` lấy actor từ `SessionContext`; `AuditTrail` không có tham số actor | `AuditLogMySqlIT` actor/thời gian/before-after, wiring production |
+| AC02 ACCOUNTANT/RESIDENT/không session bị từ chối, không lộ log | `requirePermission(AUDIT_LOG_VIEW)` trước khi đọc DB | `AuditServiceImplTest`, `AuditLogMySqlIT` |
+| AC03 lọc người/thời gian, rỗng, khoảng ngày sai | mục 2 | `AuditServiceImplTest`, `AuditLogMySqlIT` |
+| AC04 restore khớp manifest, không credential | PR #43 | `BackupRestoreMySqlIT` |
+| AC05 lỗi audit → rollback; export/backup/restore ghi ý định trước, kết quả sau | mục 3; backup/restore ở PR #43 | `AuditLogMySqlIT` rollback, `BackupRestoreMySqlIT` |
+| AC06 không lưu bí mật, tên/ngày sinh không đầy đủ, CCCD che | mục 4 | `SessionAuditTrailTest`, `AuditLogMySqlIT` |
+| AC07 đích production/demo/có dữ liệu, checksum/schema lỗi → từ chối trước ghi | PR #43 | `BackupRestoreMySqlIT` |
+
+## 7. Còn mở (không tự quyết)
+
+1. Format che cụ thể (chữ cái đầu tên, năm sinh, 3 số cuối CCCD): SRS chỉ chốt "che"/"không đầy đủ" và ghi "redaction cụ thể cần Lead/Dev review trước merge" → Lead review.
+2. Ghi audit khi thao tác **thành công** khớp BR "thao tác ghi thành công"; đăng nhập/thao tác bị từ chối không ghi.
+3. Retention/purge: SRS ghi rõ PENDING → giữ vĩnh viễn, không có API xóa.
+4. 3 permission mới trong ma trận US-018: SRS chốt "chỉ ADMIN"; tên permission là đề xuất → Lead/Dev-1 xác nhận.
+5. Xuất thông báo phí HTML (US-011, Sprint 1) có thuộc "xuất dữ liệu nhạy cảm" không? Chưa ghi audit cho tới khi PO/Lead xác nhận.
+6. Chưa tích hợp vì code chưa có: US-003 sửa nhân khẩu (Dev-2 DAO/Dev-1 Service), US-004 biến động (Dev-2), US-013 profile/mật khẩu/quyền (D-US-013 PENDING), US-017 xuất dữ liệu (D-US-017 PENDING). Chủ US gọi API mục 3.
