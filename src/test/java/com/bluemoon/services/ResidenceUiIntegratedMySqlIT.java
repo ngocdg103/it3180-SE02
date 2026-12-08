@@ -52,10 +52,11 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
             try{java.nio.file.Files.createDirectories(java.nio.file.Path.of(dir));javax.imageio.ImageIO.write(out,"png",java.nio.file.Path.of(dir,file).toFile());}catch(java.io.IOException e){throw new IllegalStateException(e);}});
     }
     static void startFx()throws Exception{var ready=new CompletableFuture<Void>();try{Platform.startup(()->{Platform.setImplicitExit(false);ready.complete(null);});}catch(IllegalStateException started){ready.complete(null);}ready.get(10,TimeUnit.SECONDS);}
-    ResidenceChangeController open(Stage[] stage,AtomicBoolean busy)throws Exception{
+    ResidenceChangeController open(Stage[] stage,AtomicBoolean busy)throws Exception{return open(stage,busy,service,"HK-1002");}
+    ResidenceChangeController open(Stage[] stage,AtomicBoolean busy,ResidenceService api,String maHo)throws Exception{
         var controller=new ResidenceChangeController[1];
         fx(()->{var residents=new ResidentServiceImpl(new ResidentDAO(db,new SessionAuditTrail()),new HouseholdDAO(db),new RoleBasedAuthorizationService(null));
-            controller[0]=new ResidenceChangeController(service,residents,"HK-1002",busy::set);stage[0]=new Stage();
+            controller[0]=new ResidenceChangeController(api,residents,maHo,busy::set);stage[0]=new Stage();
             var scene=new Scene(controller[0].view(),1280,900);scene.getStylesheets().add(getClass().getResource("/com/bluemoon/views/bluemoon-theme.css").toExternalForm());
             controller[0].view().getStyleClass().addAll("bm-ui","bm-module-host");stage[0].setScene(scene);stage[0].show();com.bluemoon.views.TableFill.watch(controller[0].view());});idle(busy);
         return controller[0];
@@ -65,6 +66,104 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
     }
     static String text(ResidenceChangeController c,String id){return ((Label)c.view().lookup("#"+id)).getText();}
     static DialogPane dialog(Stage owner){return Window.getWindows().stream().filter(w->w.isShowing()&&w!=owner&&w.getScene().getRoot() instanceof DialogPane).map(w->(DialogPane)w.getScene().getRoot()).findFirst().orElseThrow();}
+
+    /** Ticks every household confirmation in the preview dialog and saves (one affected household, retained head). */
+    static void confirmAll(Stage owner,AtomicBoolean busy)throws Exception{
+        fx(()->{var d=dialog(owner);d.lookupAll(".check-box").forEach(n->((CheckBox)n).setSelected(true));((Button)d.lookup("#reconcileSave")).fire();});idle(busy);
+    }
+    long headOf(String h)throws Exception{return new ResidentDAO(db).findHead(h).orElseThrow().maNhanKhau();}
+    /** CHECKSUM TABLE over every table a correction may touch, plus the published invoice. */
+    String database()throws Exception{
+        var out=new StringBuilder();try(var c=db.getConnection();var s=c.createStatement();var r=s.executeQuery("CHECKSUM TABLE residents,residence_changes,audit_logs,residence_baseline_evidence,invoices,invoice_lines")){while(r.next())out.append(r.getString(1)).append('=').append(r.getString(2)).append(';');}
+        return out.toString();
+    }
+    /** Dev-2 scenario: head moves HK-1002 -> HK-0101 and becomes its head; correcting the target to HK-0508 touches 3 households. */
+    ResidenceChange moveAndPromoteHead()throws Exception{
+        sql("INSERT IGNORE INTO billing_periods(ky_thu,han_nop,created_by,created_at) VALUES('2026-11','2026-12-15',71,NOW())");
+        sql("INSERT IGNORE INTO invoices(ma_hoa_don,ky_thu,ma_ho,so_can_ho,dien_tich,so_nhan_khau,tong_tien,han_nop,created_at) SELECT 'S2-UI-RECON','2026-11',ma_ho,so_can_ho,80,3,30000,'2026-12-15',NOW() FROM households WHERE ma_ho='HK-0101'");
+        var moved=service.record(form(head,ResidenceEventType.CHUYEN_HO,"2026-12-02","HK-0101",member)).data().orElseThrow();
+        var updates=new ResidentUpdateDAO(db,new SessionAuditTrail());var old=updates.findById(headOf("HK-0101")).orElseThrow();var next=updates.findById(head).orElseThrow();
+        assertInstanceOf(ResidentUpdateRepository.Updated.class,updates.apply(new ResidentUpdateRepository.UpdateRequest(old,old.resident(),next)));
+        return moved;
+    }
+    @SuppressWarnings("unchecked") void startCorrection(ResidenceChangeController ui,ResidenceChange moved,AtomicBoolean busy)throws Exception{
+        pick(ui,head,busy);
+        fx(()->{((ComboBox<ResidenceEventType>)ui.view().lookup("#residenceEvent")).setValue(ResidenceEventType.DINH_CHINH);
+            ((TableView<ResidenceChange>)ui.view().lookup("#residenceHistory")).getSelectionModel().select(moved);
+            ((TextField)ui.view().lookup("#residenceTarget")).setText("HK-0508");
+            ((TextField)ui.view().lookup("#residenceNote")).setText("SYNTHETIC_TEST_ONLY: nhập nhầm hộ đích");
+            ((Button)ui.view().lookup("#recordResidenceChange")).fire();});idle(busy);
+    }
+
+    /** AC14/16/17 through the UI: stale version refused with nothing written, fresh preview, explicit choice per household, invoices untouched. */
+    @Test @SuppressWarnings("unchecked") void uiReconcilesAffectedHouseholdsAndRefusesAStaleConfirmation()throws Exception{
+        startFx();var stage=new Stage[1];var busy=new AtomicBoolean();
+        long oldTarget=headOf("HK-0101"),third=headOf("HK-0508");var moved=moveAndPromoteHead();
+        ResidenceChangeController c=null;
+        try{
+            c=open(stage,busy,service,"HK-0101");var ui=c;startCorrection(ui,moved,busy);
+            fx(()->{var d=dialog(stage[0]);
+                for(var h:java.util.List.of("HK-1002","HK-0101","HK-0508"))assertNotNull(d.lookup("#reconcile_"+h),h); // every affected household
+                assertTrue(((Label)d.lookup("#reconcileState_HK-0101")).getText().contains("không còn hợp lệ"));
+                var pick=(ComboBox<Long>)d.lookup("#reconcileHead_HK-0101");
+                assertTrue(pick.getItems().contains(oldTarget));assertFalse(pick.getItems().contains(head));assertNull(pick.getValue());
+                assertTrue(((Button)d.lookup("#reconcileSave")).isDisabled());
+                pick.setValue(oldTarget);d.lookupAll(".check-box").forEach(n->((CheckBox)n).setSelected(true));});
+            snap((Stage)dialog(stage[0]).getScene().getWindow(),"s2-us004-reconcile-preview.png");
+            sql("UPDATE residents SET ho_ten=ho_ten WHERE ma_nhan_khau="+third); // another session touches HK-0508 after the preview
+            var before=database();
+            fx(()->((Button)dialog(stage[0]).lookup("#reconcileSave")).fire());idle(busy);
+            fx(()->{var d=dialog(stage[0]);assertTrue(((Label)d.lookup("#reconcileMessage")).getText().contains("Tải lại preview"));
+                assertTrue(((Button)d.lookup("#reconcileSave")).isDisabled());});
+            snap((Stage)dialog(stage[0]).getScene().getWindow(),"s2-us004-reconcile-stale.png");
+            assertEquals(before,database(),"stale confirmation wrote nothing");
+            fx(()->((Button)dialog(stage[0]).lookup("#reconcileReload")).fire());idle(busy);
+            fx(()->{var d=dialog(stage[0]);((ComboBox<Long>)d.lookup("#reconcileHead_HK-0101")).setValue(oldTarget);
+                d.lookupAll(".check-box").forEach(n->((CheckBox)n).setSelected(true));((Button)d.lookup("#reconcileSave")).fire();});idle(busy);
+            assertTrue(Window.getWindows().stream().noneMatch(w->w.isShowing()&&w!=stage[0]),"dialog closed after success");
+            assertNotEquals(before,database(),"checksums see the committed correction");
+            assertEquals(member,headOf("HK-1002"));assertEquals(oldTarget,headOf("HK-0101"));assertEquals(third,headOf("HK-0508"));
+            var moverNow=new ResidentUpdateDAO(db,new SessionAuditTrail()).findById(head).orElseThrow().resident();
+            assertEquals("HK-0508",moverNow.maHo());assertFalse(moverNow.isHead());
+            assertTrue(service.history(head).data().orElseThrow().events().contains(moved),"original kept");
+            assertEquals(1,scalar("SELECT COUNT(*) FROM invoices WHERE ma_hoa_don='S2-UI-RECON' AND ma_ho='HK-0101' AND so_nhan_khau=3 AND tong_tien=30000"));
+        }finally{var ui=c;fx(()->{if(ui!=null)ui.close();if(stage[0]!=null)stage[0].close();});}
+    }
+
+    /** AC14 through the UI: HK-0101 keeps members but none is eligible -> the dialog cannot be confirmed and nothing is written. */
+    @Test void uiBlocksTheCorrectionWhenAHouseholdHasNoEligibleCandidate()throws Exception{
+        startFx();var stage=new Stage[1];var busy=new AtomicBoolean();
+        var moved=moveAndPromoteHead();
+        for(var r:new ResidentDAO(db).findByMaHo("HK-0101"))if(r.maNhanKhau()!=head)
+            assertTrue(service.record(form(r.maNhanKhau(),ResidenceEventType.TAM_VANG,"2026-12-01",null,null)).isSuccess());
+        var before=database();
+        ResidenceChangeController c=null;
+        try{
+            c=open(stage,busy,service,"HK-0101");var ui=c;startCorrection(ui,moved,busy);
+            fx(()->{var d=dialog(stage[0]);
+                assertTrue(((Label)d.lookup("#reconcileState_HK-0101")).getText().contains("không có ứng viên hợp lệ"));
+                assertNull(d.lookup("#reconcileHead_HK-0101"));assertTrue(d.lookup("#reconcileConfirm_HK-0101").isDisabled());
+                d.lookupAll(".check-box").forEach(n->{if(!n.isDisabled())((CheckBox)n).setSelected(true);});
+                var save=(Button)d.lookup("#reconcileSave");assertTrue(save.isDisabled());save.fire();});idle(busy);
+            assertEquals(before,database());
+        }finally{var ui=c;fx(()->{if(ui!=null)ui.close();if(stage[0]!=null)stage[0].close();});}
+    }
+
+    /** AC17 through the UI: a failing head audit after the first write rolls back every household and the correction. */
+    @Test void uiAuditFailureDuringReconciliationRollsBackEverything()throws Exception{
+        startFx();var stage=new Stage[1];var busy=new AtomicBoolean();
+        long oldTarget=headOf("HK-0101");var moved=moveAndPromoteHead();var before=database();
+        var calls=new java.util.concurrent.atomic.AtomicInteger();var real=new SessionAuditTrail();
+        var faulty=service(NOW,(conn,a,id,b,f)->{if(calls.incrementAndGet()==2)throw new java.sql.SQLException("SYNTHETIC_TEST_ONLY audit failure");real.record(conn,a,id,b,f);});
+        ResidenceChangeController c=null;
+        try{
+            c=open(stage,busy,faulty,"HK-0101");var ui=c;startCorrection(ui,moved,busy);
+            fx(()->{var d=dialog(stage[0]);((ComboBox<Long>)d.lookup("#reconcileHead_HK-0101")).setValue(oldTarget);
+                d.lookupAll(".check-box").forEach(n->((CheckBox)n).setSelected(true));((Button)d.lookup("#reconcileSave")).fire();});idle(busy);
+            fx(()->assertTrue(((Label)dialog(stage[0]).lookup("#reconcileMessage")).getText().contains("Không có thay đổi nào được ghi")));
+            assertEquals(2,calls.get());assertEquals(before,database());
+        }finally{var ui=c;fx(()->{if(ui!=null)ui.close();if(stage[0]!=null)stage[0].close();});}
+    }
 
     /** AC12/AC13 through the real Service: unverified vs SYNTHETIC_TEST_ONLY banner, ACCOUNTANT read-only. */
     @Test void uiShowsUnverifiedAndSyntheticBaselineApartAndAccountantReadOnly()throws Exception{
@@ -110,8 +209,8 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
                 assertEquals(ResidenceEventType.TAM_VANG,((ComboBox<ResidenceEventType>)ui.view().lookup("#residenceCorrectedType")).getValue());
                 ((DatePicker)ui.view().lookup("#residenceDate")).setValue(LocalDate.of(2026,12,2));
                 ((TextField)ui.view().lookup("#residenceNote")).setText("Nhập nhầm ngày (SYNTHETIC_TEST_ONLY)");
-                ((Button)ui.view().lookup("#recordResidenceChange")).fire();
-                ((Button)dialog(stage[0]).lookupButton(ButtonType.OK)).fire();});idle(busy);
+                ((Button)ui.view().lookup("#recordResidenceChange")).fire();});idle(busy);
+            confirmAll(stage[0],busy);
             for(int i=0;i<200&&rows.getItems().size()<3;i++){Thread.sleep(20);idle(busy);}
             var history=service.history(member).data().orElseThrow().events();
             assertEquals(rowsBefore+1,scalar("SELECT COUNT(*) FROM residence_changes"));
@@ -125,8 +224,9 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
             // The original is superseded: correcting it again must be refused by the Service with nothing written.
             fx(()->{((ComboBox<ResidenceEventType>)ui.view().lookup("#residenceEvent")).setValue(ResidenceEventType.DINH_CHINH);
                 rows.getSelectionModel().select(original);((DatePicker)ui.view().lookup("#residenceDate")).setValue(LocalDate.of(2026,12,3));
-                ((Button)ui.view().lookup("#recordResidenceChange")).fire();((Button)dialog(stage[0]).lookupButton(ButtonType.OK)).fire();});idle(busy);
+                ((Button)ui.view().lookup("#recordResidenceChange")).fire();});idle(busy); // previewCorrection refuses: no dialog
             fx(()->assertFalse(text(ui,"residenceError_dinh_chinh").isEmpty()&&text(ui,"residenceFormMessage").isEmpty()));
+            assertTrue(Window.getWindows().stream().noneMatch(w->w.isShowing()&&w!=stage[0]));
             assertEquals(rowsBefore+1,scalar("SELECT COUNT(*) FROM residence_changes"));
             assertEquals(1,scalar("SELECT COUNT(*) FROM audit_logs WHERE action='RESIDENCE_CHANGE'"));
         }finally{var ui=c;fx(()->{if(ui!=null)ui.close();if(stage[0]!=null)stage[0].close();});}
