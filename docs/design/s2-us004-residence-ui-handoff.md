@@ -51,40 +51,51 @@ mvn test "-Dtest=ResidenceChangeUiTest#screenshot" "-Dbluemoon.evidence=docs/tes
 
 Ảnh dùng dữ liệu giả; dòng lỗi đỏ là ví dụ được gán trong test để thấy cách hiển thị lỗi Service.
 
-## 4. Đối chiếu US-004-S2-AC01..13 (main `34c4815`, gồm #45)
+## 4. Đối chiếu US-004-S2-AC01..13 (contract cuối #48 `cf883b1`)
 
-Bằng chứng tích hợp: nhánh `integration/s2-us004-ui-real-service` = Dev-2 `aa40710` (main + #46 + #48) + UI này.
-Trạng thái là của dev, **chưa phải nghiệm thu QA**.
+**Bằng chứng tích hợp:** nhánh `integration/s2-us004-ui-final` (`706f60a`) = Dev-2 `ebc3714` (#48 `cf883b1` + adapter test) + UI này. Không sửa DAO/Service.
+- `ResidenceUiIntegratedMySqlIT`: 18 PASS. Gồm 13 test core, 2 test UI của Dev-2 và 3 test UI Dev-3 chạy qua Service thật:
+  - BASELINE chưa xác minh / MÔ PHỎNG + ACCOUNTANT chỉ xem;
+  - đính chính qua `correct()`, bản gốc giữ nguyên, đính chính lại bản đã bị thay thế thì bị từ chối;
+  - `register()` nguyên tử: lỗi validation US-002 không để lại hồ sơ, sự kiện, ledger hay audit.
+- `ResidenceCompletionMySqlIT` (Dev-2): 40 PASS.
+- `mvn test`: 748 run, 0 fail, 1 skip.
 
-| AC | UI làm gì | Trạng thái |
+Đây là trạng thái của dev, **chưa phải nghiệm thu QA**.
+
+| AC | UI | Trạng thái |
 |---|---|---|
-| AC01 chuyển đi hợp lệ | gửi sự kiện + ngày; sau khi lưu tải lại lịch sử và trạng thái | PASS: UI → Service → MySQL; tính nguyên tử theo IT core #48 |
-| AC02 chủ hộ rời đi cần người thay | ô "Chủ hộ thay thế" bật khi chủ hộ chuyển đi, chuyển hộ hoặc mất; lỗi `ma_chu_ho_moi` hiện dưới ô | PASS (UI mock + IT core). Ai được làm người thay: xem mục 5 |
-| AC03 ngày trước sự kiện cuối hoặc sau hôm nay | chặn trước khi gửi (Asia/Bangkok); Service kiểm lại | PASS |
-| AC04 chuyển hộ nội bộ | gửi hộ đích; sau khi lưu người đã chuyển rời khỏi danh sách hộ nguồn | PASS (UI mock + IT core) |
-| AC05 lỗi thì rollback | lỗi giữ nguyên input, không báo thành công | PASS (IT core: audit lỗi thì rollback) |
-| AC06 cutoff đầu tháng | không hiển thị trên màn này | PASS phía backend (`countsAt`) |
-| AC07 transition | chỉ liệt kê các sự kiện hợp lệ (`allowedEvents`); không bao giờ có `BASELINE` | PASS |
-| AC08 đính chính, giữ bản gốc | dòng có `correctsEventId` hiện "Đính chính #id"; bản gốc vẫn còn và ghi "(đã đính chính bởi #n)"; không có nút xóa/sửa | PARTIAL: hiển thị xong; Service còn từ chối ghi, chờ AC10 |
-| AC09 không phải ADMIN | khóa form khi thiếu `RESIDENT_PROFILE_UPDATE` | PASS (Service guard + UI) |
-| AC10 đính chính có allowlist + before/after | chọn dòng đính chính thì hiện Trước/Sau (loại, ngày, hộ nguồn/đích, lý do) | BLOCKED: DTO `ResidenceCorrectionForm` (#38) chưa chốt; UI chưa có form allowlist |
-| AC11 người mới (SINH/TAM_TRU/CHUYEN_DEN) | chưa có | BLOCKED: seam tạo hồ sơ US-002 + sự kiện trên cùng transaction chưa có |
-| AC12 BASELINE | đã xác minh thì hiện "đã xác minh từ mốc BQT dd/MM/yyyy"; thiếu BASELINE thì hiện "Lịch sử chưa xác minh", không có nút Thử lại, khóa form | PARTIAL: UI PASS với Service thật; còn chờ dữ liệu BQT và DTO trạng thái trước của TAM_VANG |
-| AC13 quyền xem lịch sử | ACCOUNTANT chỉ xem; caller không có quyền xem thấy thông báo từ chối của Service, không có nút Thử lại | PASS (Service thật cho ACCOUNTANT; RBAC thật cho RESIDENT) |
+| AC01 | gửi sự kiện; sau khi lưu tải lại lịch sử và trạng thái | PASS |
+| AC02 | chủ hộ thay thế; lỗi `ma_chu_ho_moi` hoặc `eligibility` hiện ra | PASS. Điều kiện được làm người thay: **BLOCKED PO** |
+| AC03 | chặn ngày sau hôm nay; chặn sự kiện mới có ngày trước sự kiện cuối | PASS |
+| AC04 | chuyển hộ: gửi hộ đích; người đã chuyển rời khỏi danh sách | PASS |
+| AC05 | lỗi thì giữ input, không báo thành công | PASS (IT core) |
+| AC06 | không hiển thị trên màn này (cutoff 00:00 ngày 01, Asia/Bangkok, ở backend) | PASS backend |
+| AC07 | chỉ liệt kê `allowedEvents`; không bao giờ có `BASELINE` | PASS |
+| AC08 | dòng "Đính chính #id: loại"; bản gốc giữ nguyên và ghi "(đã đính chính bởi #n)" | PARTIAL: luồng thường PASS; đảo chủ hộ trong quá khứ BLOCKED PO (#48) |
+| AC10 | form đính chính theo allowlist: loại đúng, ngày, hộ nguồn/đích, lý do, chủ hộ thay thế; điền sẵn từ dòng gốc; gửi `correct()`, không bao giờ `record(DINH_CHINH)`; Trước/Sau khi chọn dòng | PARTIAL: như AC08 |
+| AC09 | khóa form khi thiếu `RESIDENT_PROFILE_UPDATE` | PASS |
+| AC11 | hộp "Đăng ký cư dân mới" gọi `register()` một lần; mỗi hộp thoại giữ một UUID qua các lần thử lại | PASS (UI → Service → MySQL) |
+| AC12 | banner lấy từ `verification(id)`. MÔ PHỎNG và chưa xác minh hiện màu cảnh báo. Dòng BASELINE ghi "Mốc BASELINE (migration)", không gọi là BQT. Chỉ `fieldErrors[baseline]` mới được coi là chưa xác minh | PARTIAL: UI PASS; chưa có dữ liệu BQT thật (Lead xác nhận) |
+| AC13 | ACCOUNTANT chỉ xem, nút đăng ký bị khóa; caller không có quyền xem thấy thông báo từ chối | PASS |
+
+**Ảnh** (Service thật, dữ liệu fixture `SYNTHETIC_TEST_ONLY`):
+- `docs/test/evidence/s2-us004-baseline-unverified.png`
+- `docs/test/evidence/s2-us004-baseline-synthetic.png`
+- `docs/test/evidence/s2-us004-correction.png`
 
 ## 5. Đã chốt và còn mở
 
-Đã chốt (#45, #38):
-- Đính chính: S2-004-01.
-- Người mới: S2-004-02.
-- BASELINE: S2-004-03, kèm enum `BASELINE` bổ sung từ #48.
-- Quyền: S2-004-04. Xem bằng `RESIDENT_PROFILE_VIEW`, ghi bằng `RESIDENT_PROFILE_UPDATE`.
+**Đã chốt** (#38 ngày 08/12, `docs/design/s2-us004-completion-contract.md` ở #48):
+- `history`/`record` và `ResidenceChange` 12 field giữ nguyên.
+- `correct(ResidenceCorrectionForm)`: dòng đính chính mang loại đã sửa và `correctsEventId`.
+- `register(ResidenceNewResidentForm)`.
+- `verification(id)`.
+- `fieldErrors["baseline"]` dành riêng cho trường hợp chưa xác minh.
+- Từ chối quyền bằng `AccessDeniedException`.
 
-Contract UI giả định thêm (đã nêu ở #38):
-- `history()` trả `VALIDATION_ERROR` nghĩa là chưa có mốc BASELINE.
-- Dòng đính chính mang giá trị đã sửa và `correctsEventId`; bản gốc không đổi.
-
-Còn mở, không tự đặt Business Rule:
-1. Chủ hộ thay thế được chọn trong số nào? Có được chọn người TAM_VANG, người chưa có BASELINE hoặc người ở trạng thái kết thúc không? SRS chưa nêu. Dev-2 nêu ở #48 là eligibility liên module US-003/004; cần PO/Dev-2 chốt. Hiện UI liệt kê mọi thành viên khác và để Service quyết.
-2. Màn nhập cho người mới (AC11) đặt ở form thêm nhân khẩu US-002 hay ở màn này. Chờ API transaction chung.
-3. Ô "Hộ chuyển đến" vẫn là ô nhập mã hộ.
+**Còn mở**, không tự đặt Business Rule:
+1. **PO:** điều kiện được làm chủ hộ thay thế (TAM_VANG, chưa xác minh, trạng thái kết thúc), và đảo/đối soát chủ hộ trong quá khứ khi đính chính.
+2. **PO/BQT:** dữ liệu BASELINE thật.
+3. **Dev-2:** #48 `cf883b1` làm `ResidentUpdateMySqlIT` (US-003) fail 2/9; trên main `ef524f6` bộ này 9/9.
+4. **Chưa có:** ô hộ đích dạng danh sách chọn, và điều hướng production. Chưa bật khi AC10/11/12 còn mở.
