@@ -14,4 +14,17 @@ public interface ResidenceService {
     ResidentResult<ResidenceHistory> history(long maNhanKhau);
 
     ResidentResult<ResidenceChange> record(ResidenceChangeForm form);
+
+    default ResidentResult<ResidenceChange> correct(com.bluemoon.models.ResidenceCorrectionForm form) {
+        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"API đính chính chưa sẵn sàng.",java.util.Map.of("dinh_chinh","API chưa sẵn sàng."));
+    }
+    default ResidentResult<ResidenceChange> register(com.bluemoon.models.ResidenceNewResidentForm form) {
+        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"API cư dân mới chưa sẵn sàng.",java.util.Map.of("resident","API chưa sẵn sàng."));
+    }
+    default ResidentResult<ResidenceChange> confirmBaseline(com.bluemoon.models.ResidenceBaselineForm form) {
+        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"Thiếu bằng chứng BQT.",java.util.Map.of("baseline","Thiếu bằng chứng BQT."));
+    }
+    default ResidentResult<com.bluemoon.models.ResidenceVerification> verification(long residentId) {
+        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"Chưa xác minh.",java.util.Map.of("baseline","Chưa xác minh."));
+    }
 }

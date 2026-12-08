@@ -269,6 +269,11 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
                 }
             }
             var households = new ArrayList<BillingInputs.HouseholdInput>();
+            // US-004 migration opts billing into effective-time history; never guess an unverified baseline.
+            java.util.Map<String,Integer> residenceCounts = null;
+            try (var tables = c.getMetaData().getTables(c.getCatalog(), null, "residence_changes", new String[]{"TABLE"})) {
+                if (tables.next()) residenceCounts = ResidenceDAO.countsAt(c, period);
+            }
             try (var s = c.prepareStatement("SELECT h.ma_ho, h.so_can_ho, a.dien_tich, a.trang_thai, "
                     + "(SELECT COUNT(*) FROM residents r WHERE r.ma_ho = h.ma_ho AND r.ngay_chuyen_den <= ?) AS so_nhan_khau "
                     + "FROM households h JOIN apartments a ON a.so_can_ho = h.so_can_ho "
@@ -279,7 +284,8 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
                     while (rows.next()) {
                         households.add(new BillingInputs.HouseholdInput(rows.getString("ma_ho"),
                                 rows.getString("so_can_ho"), rows.getBigDecimal("dien_tich"),
-                                ApartmentStatus.valueOf(rows.getString("trang_thai")), rows.getInt("so_nhan_khau")));
+                                ApartmentStatus.valueOf(rows.getString("trang_thai")), residenceCounts == null
+                                    ? rows.getInt("so_nhan_khau") : residenceCounts.getOrDefault(rows.getString("ma_ho"), 0)));
                     }
                 }
             }
