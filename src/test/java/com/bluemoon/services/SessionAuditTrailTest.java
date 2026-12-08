@@ -32,8 +32,10 @@ class SessionAuditTrailTest {
         raw.put("ngay_sinh", LocalDate.of(1990, 5, 17));
         raw.put("ma_ho", "HK-01");
         raw.put("trang_thai", null);
+        var original = new LinkedHashMap<>(raw);
         var safe = SessionAuditTrail.redact(raw);
         assertEquals(Map.of("so_cccd", "*********345", "ho_ten", "N.V.A.", "nam_sinh", "1990", "ma_ho", "HK-01"), safe);
+        assertEquals(original, raw, "redaction must not modify the caller's business data");
         var json = SessionAuditTrail.json(safe);
         for (var leak : new String[] {"hunter2", "$2a$", "Nguyễn", "1990-05-17", "001099012345", "PII"}) {
             assertFalse(json.contains(leak), leak);

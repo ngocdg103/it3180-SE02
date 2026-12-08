@@ -130,6 +130,14 @@ class AuditLogMySqlIT {
                 }
             }
         }
+        try (var c = db.getConnection(); var s = c.prepareStatement(
+                "SELECT CONCAT_WS('|', ho_ten, ngay_sinh, so_cccd) FROM residents WHERE ma_nhan_khau = ?")) {
+            s.setLong(1, first.resident().maNhanKhau());
+            try (var r = s.executeQuery()) {
+                assertTrue(r.next());
+                assertEquals("Nguyễn Văn An|1990-05-17|001099012345", r.getString(1), "business row must stay unmasked");
+            }
+        }
         var actions = all().items().stream().map(AuditEntry::action).toList();
         assertEquals(List.of(AuditAction.HOUSEHOLD_HEAD_CHANGE, AuditAction.RESIDENT_CREATE,
                 AuditAction.RESIDENT_CREATE, AuditAction.HOUSEHOLD_CREATE), actions);
