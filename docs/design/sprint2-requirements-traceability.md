@@ -42,3 +42,14 @@ PR #35 đã merge trên main `f1a9ec2fbb7e6c9581695f17b5914c65f7ad6219`. Bảng 
 | S2-019-08 | US-019-S2-AC11 | US-011/018/019; export/audit/backup | READY PO; BLOCKED chờ Lead/merge |
 
 Không thay WBS ownership hoặc tạo task UI/CLI mới. US-016 vẫn PENDING xung đột nguồn; retention số ngày cụ thể vẫn PENDING, purge tùy ý bị cấm. Tổng AC sau bổ sung: US-003 6, US-004 13, US-019 11; AC cũ không bị xóa hoặc nới.
+
+## RTM chủ hộ — bổ sung PO duyệt 08/12/2026
+
+Baseline main `ef524f611603f23f2f879d6680f32651134bdad8`; PR #48 head `cf883b1976a73660bd6f9071d959ca39b0064e31` là nguồn hiện trạng, không phải bằng chứng đã đạt quy tắc mới. Hai quyết định được PO phê duyệt trực tiếp trong hội thoại; cần Lead review/merge PR tài liệu riêng trước implementation.
+
+| Quyết định | AC bổ sung | AC cũ liên quan (không xóa/nới) | Gate |
+|---|---|---|---|
+| S2-HEAD-01 | US-003 AC07, US-004 AC14/18 | US-003 AC05/06; US-004 AC02/12 | READY nghiệp vụ PO; BLOCKED implementation phần bổ sung chờ Lead/merge |
+| S2-HEAD-02 | US-004 AC15/16/17 | US-003 AC04/05; US-004 AC04/05/08/10 | READY nghiệp vụ PO; BLOCKED implementation phần bổ sung chờ Lead/merge |
+
+Tổng AC sau bổ sung: US-003 7; US-004 18; US-019 11 (36 AC trong ba US). Đây là số yêu cầu, không phải số test PASS. AC12 dữ liệu thật chưa có bằng chứng BQT; kết quả SYNTHETIC_TEST_ONLY không thay thế nghiệm thu thật. Không tạo bằng chứng BQT trong nhiệm vụ này. WBS ownership giữ nguyên; US-016 và retention cụ thể vẫn PENDING. Các bảng gate phía trên là lịch sử các vòng duyệt trước; gate ở đây chỉ áp dụng phần bổ sung mới.
