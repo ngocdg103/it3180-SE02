@@ -17,6 +17,8 @@ class ResidenceMySqlIT {
     static DatabaseConnection db;
     ResidenceServiceImpl service;
     long head,member;
+    final Map<Long,ResidenceBaselineForm> verified=new HashMap<>();
+    static final String PROOF="a".repeat(64);
     static final Instant NOW=Instant.parse("2026-12-08T05:00:00Z");
     static void sql(String q)throws Exception{try(var c=db.getConnection();var s=c.createStatement()){s.execute(q);}}
     static long scalar(String q)throws Exception{try(var c=db.getConnection();var s=c.createStatement();var r=s.executeQuery(q)){r.next();return r.getLong(1);}}
@@ -26,17 +28,20 @@ class ResidenceMySqlIT {
     }
     @BeforeAll static void schema()throws Exception{
         db=new DatabaseConnection(DatabaseConfig.load());try(var c=db.getConnection()){assertTrue(c.getCatalog().endsWith("_test"));assertEquals(8,c.getMetaData().getDatabaseMajorVersion());}
-        for(var path:List.of("database/schema.sql","database/migrations/us001_household_apartment.sql","database/migrations/us002_residents.sql","database/migrations/us003_resident_version.sql","database/migrations/us004_residence_history.sql","database/migrations/us005_fee_types.sql","database/migrations/us006_fee_rates.sql","database/migrations/us007_billing.sql","database/migrations/us019_audit_log.sql"))script(path);
+        for(var path:List.of("database/schema.sql","database/migrations/us001_household_apartment.sql","database/migrations/us002_residents.sql","database/migrations/us003_resident_version.sql","database/migrations/us004_residence_history.sql","database/migrations/us004_completion.sql","database/migrations/us005_fee_types.sql","database/migrations/us006_fee_rates.sql","database/migrations/us007_billing.sql","database/migrations/us019_audit_log.sql"))script(path);
     }
-    ResidenceServiceImpl service(Instant now,AuditTrail audit){return new ResidenceServiceImpl(new ResidenceDAO(db,audit),new RoleBasedAuthorizationService(null),Clock.fixed(now,ResidenceDAO.ZONE));}
+    ResidenceServiceImpl service(Instant now,AuditTrail audit){return new ResidenceServiceImpl(new ResidenceDAO(db,audit),new RoleBasedAuthorizationService(null),Clock.fixed(now,ResidenceDAO.ZONE),BaselineEvidenceVerifier.syntheticTestOnly(f->f.equals(verified.get(f.residentId()))));}
+    ResidenceBaselineForm proof(long id,ResidenceStatus status,ResidenceStatus prior){var f=new ResidenceBaselineForm(id,status,prior,"SYNTHETIC_TEST_ONLY/fixture",PROOF,"SYNTHETIC_TEST_ONLY",ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY);verified.put(id,f);return f;}
     @BeforeEach void seed()throws Exception{
-        FeeCategorySessionFixture.use(Role.ADMIN);sql("TRUNCATE audit_logs");sql("TRUNCATE residence_changes");
+        FeeCategorySessionFixture.use(Role.ADMIN);verified.clear();sql("TRUNCATE audit_logs");sql("TRUNCATE residence_registration_requests");sql("TRUNCATE residence_baseline_evidence");
+        // FK-safe fixture rebuild: append-only evidence is preserved in production; disposable tables alone are rebuilt.
+        sql("DROP TABLE residence_baseline_evidence");sql("DROP TABLE residence_registration_requests");sql("TRUNCATE residence_changes");script("database/migrations/us004_completion.sql");
         for(var t:List.of("invoice_lines","invoices","billing_periods","residents","households","apartments","fee_rates","fee_types"))sql("DELETE FROM "+t);
         script("database/migrations/us001_seed.sql");script("database/migrations/us002_seed.sql");
         var residents=new ResidentDAO(db);head=residents.findHead("HK-1002").orElseThrow().maNhanKhau();member=residents.findByMaHo("HK-1002").stream().filter(r->!r.isHead()).findFirst().orElseThrow().maNhanKhau();
         // Synthetic fixture explicitly confirms each status. Production migration must obtain real BQT confirmation.
         var baseline=service(Instant.parse("2026-11-15T00:00:00Z"),new SessionAuditTrail());
-        for(var household:List.of("HK-1002","HK-0101","HK-0508"))for(var r:residents.findByMaHo(household))assertTrue(baseline.confirmBaseline(r.maNhanKhau(),ResidenceStatus.THUONG_TRU).isSuccess());
+        for(var household:List.of("HK-1002","HK-0101","HK-0508"))for(var r:residents.findByMaHo(household))assertTrue(baseline.confirmBaseline(proof(r.maNhanKhau(),ResidenceStatus.THUONG_TRU,ResidenceStatus.THUONG_TRU)).isSuccess());
         sql("TRUNCATE audit_logs");service=service(NOW,new SessionAuditTrail());
     }
     @AfterEach void logout(){FeeCategorySessionFixture.use(null);}
@@ -118,7 +123,7 @@ class ResidenceMySqlIT {
         var r=new Resident(0,"HK-1002","Nguyễn Tạm Trú",LocalDate.of(1990,1,1),Gender.NAM,"071990000099",RelationToHead.KHAC,LocalDate.of(2024,1,1));
         var added=(ResidentRepository.Added)new ResidentDAO(db,new SessionAuditTrail()).insert(r,ResidentRepository.HeadPolicy.REJECT_IF_HEAD_EXISTS,null);
         long id=added.resident().maNhanKhau();
-        assertTrue(service(Instant.parse("2026-11-15T00:00:00Z"),new SessionAuditTrail()).confirmBaseline(id,ResidenceStatus.TAM_TRU).isSuccess());
+        assertTrue(service(Instant.parse("2026-11-15T00:00:00Z"),new SessionAuditTrail()).confirmBaseline(proof(id,ResidenceStatus.TAM_TRU,ResidenceStatus.TAM_TRU)).isSuccess());
         assertTrue(service.record(form(id,ResidenceEventType.TAM_VANG,"2026-12-01",null,null)).isSuccess());
         try(var c=db.getConnection()){assertEquals(3,ResidenceDAO.countsAt(c,YearMonth.of(2026,12)).get("HK-1002"));}
         assertTrue(service.record(form(id,ResidenceEventType.TRO_LAI,"2026-12-02",null,null)).isSuccess());
