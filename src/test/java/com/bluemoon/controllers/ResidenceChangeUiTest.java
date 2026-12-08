@@ -44,6 +44,9 @@ class ResidenceChangeUiTest {
     private volatile Function<Long, ResidentResult<ResidenceHistory>> historyRule;
     private final List<Resident> household = new CopyOnWriteArrayList<>(List.of(HEAD, WIFE, SON));
     private Function<ResidenceChangeForm, ResidentResult<ResidenceChange>> recorder;
+    private final List<ResidenceCorrectionForm> previews = new CopyOnWriteArrayList<>();
+    private volatile Function<ResidenceCorrectionForm, ResidentResult<ResidenceCorrectionPreview>> previewRule;
+    private volatile Function<ResidenceCorrectionForm, ResidentResult<ResidenceChange>> corrector;
     private ResidenceChangeController controller;
     private Stage stage;
     private volatile boolean busy;
@@ -76,8 +79,13 @@ class ResidenceChangeUiTest {
             recorded.add(form);
             return recorder.apply(form);
         }
+        @Override public ResidentResult<ResidenceCorrectionPreview> previewCorrection(ResidenceCorrectionForm form) {
+            previews.add(form);
+            return previewRule.apply(form);
+        }
         @Override public ResidentResult<ResidenceChange> correct(ResidenceCorrectionForm form) {
             corrections.add(form);
+            if (corrector != null) return corrector.apply(form);
             return ResidentResult.success("Đã ghi đính chính.", new ResidenceChange(98, 1, form.correctedEventType(),
                     LocalDate.parse(form.effectiveDate()), ResidenceStatus.THUONG_TRU, ResidenceStatus.TAM_VANG, form.sourceHousehold(),
                     form.targetHousehold(), form.correctsEventId(), form.reason(), Instant.parse("2026-12-01T02:00:00Z"), "admin"));
@@ -107,6 +115,8 @@ class ResidenceChangeUiTest {
         histories.put(2L, new ResidenceHistory(WIFE, ResidenceStatus.TAM_VANG, List.of(
                 event(21, 2, ResidenceEventType.TAM_VANG, "2026-11-02", ResidenceStatus.THUONG_TRU, ResidenceStatus.TAM_VANG))));
         histories.put(3L, new ResidenceHistory(SON, ResidenceStatus.THUONG_TRU, List.of()));
+        previewRule = form -> ResidentResult.success("ok", new ResidenceCorrectionPreview(List.of(new ResidenceCorrectionPreview.Household(HOUSE,
+                snapshots(HEAD, WIFE, SON), after(1, 2, 3), 1L, List.of(2L, 3L)))));
         registrar = form -> ResidentResult.failure(ResidentResult.Status.SYSTEM_ERROR, "not scripted", Map.of());
         recorder = form -> ResidentResult.success("Đã ghi nhận biến động cư trú.",
                 event(99, form.maNhanKhau(), form.loaiSuKien(), "2026-12-01", ResidenceStatus.THUONG_TRU, ResidenceStatus.DA_CHUYEN_DI));
@@ -322,12 +332,16 @@ class ResidenceChangeUiTest {
             assertEquals(LocalDate.of(2025, 1, 10), ((DatePicker) node("residenceDate")).getValue());
             ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 1, 12));
             ((TextField) node("residenceNote")).setText("Nhập nhầm ngày");
+            assertTrue(replacementBox().isDisabled()); // heads are chosen per household in the preview, not here
             click("recordResidenceChange");
         });
-        answer(ButtonType.OK);
+        until(() -> !busy && dialog().map(d -> d.lookup("#reconcileSave") != null).orElse(false));
+        assertEquals(new ResidenceCorrectionForm(11, ResidenceEventType.TAM_VANG, "2025-01-12", "", "", "Nhập nhầm ngày", null), previews.get(0));
+        fx(() -> { tick("reconcileConfirm_" + HOUSE); save().fire(); });
         until(() -> !busy && !corrections.isEmpty());
         assertTrue(recorded.isEmpty()); // never record(DINH_CHINH)
-        assertEquals(new ResidenceCorrectionForm(11, ResidenceEventType.TAM_VANG, "2025-01-12", "", "", "Nhập nhầm ngày", null), corrections.get(0));
+        assertEquals(new ResidenceCorrectionForm(11, ResidenceEventType.TAM_VANG, "2025-01-12", "", "", "Nhập nhầm ngày", null,
+                Map.of(HOUSE, new ResidenceHeadConfirmation(snapshots(HEAD, WIFE, SON), 1L, true))), corrections.get(0));
     }
 
     @Test void eligibilityAndOtherUnplacedServiceErrorsAreShownInTheMessage() throws Exception {
@@ -484,6 +498,135 @@ class ResidenceChangeUiTest {
     }
 
     private void click(String id) { ((Button) node(id)).fire(); }
+
+    private static List<ResidentSnapshot> snapshots(Resident... people) {
+        return Arrays.stream(people).map(r -> new ResidentSnapshot(r, 5)).toList();
+    }
+    private static List<ResidenceCorrectionPreview.Member> after(long... ids) {
+        return Arrays.stream(ids).mapToObj(id -> new ResidenceCorrectionPreview.Member(id, ResidenceStatus.THUONG_TRU)).toList();
+    }
+    private static Node inDialog(String id) { return dialog().orElseThrow().lookup("#" + id); }
+    private static String dialogText(String id) { return ((Label) inDialog(id)).getText(); }
+    private static void tick(String id) { ((CheckBox) inDialog(id)).setSelected(true); }
+    private static Button save() { return (Button) inDialog("reconcileSave"); }
+
+    /** Selects HEAD, picks the original #11 and asks for the preview: the reconciliation dialog opens. */
+    private void startCorrection() throws Exception {
+        select(HEAD);
+        fx(() -> {
+            eventBox().setValue(ResidenceEventType.DINH_CHINH);
+            table().getSelectionModel().select(1);
+            ((TextField) node("residenceSource")).setText(HOUSE);
+            ((TextField) node("residenceTarget")).setText("HK-0508");
+            click("recordResidenceChange");
+        });
+        until(() -> !busy && dialog().map(d -> d.lookup("#reconcileSave") != null).orElse(false));
+    }
+
+    // ---- AC14..AC17: previewCorrection -> explicit per-household confirmation -> correct() --------------------
+
+    private static final Resident OTHER_HEAD = new Resident(7, "HK-0508", "Lê Văn Đức", LocalDate.of(1975, 5, 5), Gender.NAM,
+            "001075000007", RelationToHead.CHU_HO, LocalDate.of(2023, 6, 1));
+
+    @Test void ac16TwoAffectedHouseholdsEachNeedTheirOwnChoiceAndConfirmation() throws Exception {
+        var source = new ResidenceCorrectionPreview.Household(HOUSE, snapshots(HEAD, WIFE, SON), after(2, 3), null, List.of(2L)); // SON ineligible
+        var target = new ResidenceCorrectionPreview.Household("HK-0508", snapshots(OTHER_HEAD), after(7, 1), 7L, List.of(7L));
+        var emptied = new ResidenceCorrectionPreview.Household("HK-0303", snapshots(), List.of(), null, List.of());
+        previewRule = form -> ResidentResult.success("ok", new ResidenceCorrectionPreview(List.of(source, target, emptied)));
+        startCorrection();
+        assertEquals(1, previews.size());
+        assertNull(previews.get(0).replacementHead()); // never the legacy single-head argument
+        assertTrue(previews.get(0).householdConfirmations().isEmpty());
+        fx(() -> {
+            assertTrue(dialogText("reconcileState_" + HOUSE).contains("không còn hợp lệ"));
+            assertTrue(dialogText("reconcileState_HK-0508").contains("giữ nguyên: Lê Văn Đức"));
+            assertTrue(dialogText("reconcileState_HK-0303").contains("không còn người"));
+            @SuppressWarnings("unchecked") var pick = (ComboBox<Long>) inDialog("reconcileHead_" + HOUSE);
+            assertEquals(List.of(2L), pick.getItems()); // AC14: only server-computed eligible candidates
+            assertNull(pick.getValue());                // never silently preselected
+            assertTrue(save().isDisabled());
+            tick("reconcileConfirm_" + HOUSE); tick("reconcileConfirm_HK-0508"); tick("reconcileConfirm_HK-0303");
+            assertTrue(save().isDisabled());            // a confirmed household without a chosen head is not enough
+            pick.setValue(2L);
+            ((CheckBox) inDialog("reconcileConfirm_HK-0303")).setSelected(false);
+            assertTrue(save().isDisabled());            // no partial confirmation
+            tick("reconcileConfirm_HK-0303");
+            assertFalse(save().isDisabled());
+            save().fire();
+        });
+        until(() -> !busy && !corrections.isEmpty());
+        var sent = corrections.get(0);
+        assertNull(sent.replacementHead());
+        assertEquals(Set.of(HOUSE, "HK-0508", "HK-0303"), sent.householdConfirmations().keySet()); // ALL affected households
+        assertEquals(new ResidenceHeadConfirmation(source.beforeMembers(), 2L, true), sent.householdConfirmations().get(HOUSE));
+        assertEquals(new ResidenceHeadConfirmation(target.beforeMembers(), 7L, true), sent.householdConfirmations().get("HK-0508"));
+        assertEquals(new ResidenceHeadConfirmation(List.of(), null, true), sent.householdConfirmations().get("HK-0303"));
+        assertTrue(recorded.isEmpty());
+        until(() -> dialog().isEmpty());
+    }
+
+    @Test void ac14HouseholdWithoutAnEligibleCandidateBlocksTheWholeCorrection() throws Exception {
+        previewRule = form -> ResidentResult.success("ok", new ResidenceCorrectionPreview(List.of(
+                new ResidenceCorrectionPreview.Household(HOUSE, snapshots(HEAD, WIFE), after(2), null, List.of()))));
+        startCorrection();
+        fx(() -> {
+            assertTrue(dialogText("reconcileState_" + HOUSE).contains("không có ứng viên hợp lệ"));
+            assertNull(inDialog("reconcileHead_" + HOUSE));
+            assertTrue(inDialog("reconcileConfirm_" + HOUSE).isDisabled());
+            assertTrue(save().isDisabled());
+            save().fire();
+        });
+        Thread.sleep(100);
+        assertTrue(corrections.isEmpty());
+    }
+
+    @Test void ac17StaleVersionAsksForAFreshPreviewAndNeverResendsTheOldConfirmation() throws Exception {
+        corrector = form -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Không ghi được đính chính.",
+                Map.of("reconciliation", "Hồ sơ trong hộ đã thay đổi sau khi xem trước."));
+        startCorrection();
+        fx(() -> { tick("reconcileConfirm_" + HOUSE); save().fire(); });
+        until(() -> !busy && dialogText("reconcileMessage").contains("Tải lại preview"));
+        fx(() -> {
+            assertTrue(dialogText("reconcileMessage").contains("đã thay đổi sau khi xem trước"));
+            assertTrue(save().isDisabled());
+            assertTrue(inDialog("reconcileConfirm_" + HOUSE).isDisabled());
+            save().fire();
+        });
+        Thread.sleep(100);
+        assertEquals(1, corrections.size());
+        corrector = null;
+        fx(() -> ((Button) inDialog("reconcileReload")).fire());
+        until(() -> !busy && previews.size() == 2 && !inDialog("reconcileConfirm_" + HOUSE).isDisabled());
+        fx(() -> {
+            assertFalse(((CheckBox) inDialog("reconcileConfirm_" + HOUSE)).isSelected()); // must confirm the new preview again
+            assertEquals("", dialogText("reconcileMessage"));
+            tick("reconcileConfirm_" + HOUSE);
+            save().fire();
+        });
+        until(() -> !busy && corrections.size() == 2);
+        until(() -> dialog().isEmpty());
+    }
+
+    @Test void ac17SystemErrorSaysNothingWasWrittenAndLocksTheDialog() throws Exception {
+        corrector = form -> ResidentResult.failure(ResidentResult.Status.SYSTEM_ERROR, "Lỗi hệ thống, đã hoàn tác.", Map.of());
+        startCorrection();
+        fx(() -> { tick("reconcileConfirm_" + HOUSE); save().fire(); });
+        until(() -> !busy && dialogText("reconcileMessage").contains("Không có thay đổi nào được ghi"));
+        fx(() -> assertTrue(save().isDisabled()));
+    }
+
+    @Test void previewRefusalIsShownOnTheFormAndOpensNothing() throws Exception {
+        previewRule = form -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Chuỗi đính chính không hợp lệ.",
+                Map.of("dinh_chinh", "Sau đính chính, TRO_LAI không còn hợp lệ."));
+        select(HEAD);
+        fx(() -> { eventBox().setValue(ResidenceEventType.DINH_CHINH); table().getSelectionModel().select(1); click("recordResidenceChange"); });
+        until(() -> !busy && previews.size() == 1);
+        fx(() -> {
+            assertEquals("Sau đính chính, TRO_LAI không còn hợp lệ.", text("residenceError_dinh_chinh"));
+            assertTrue(dialog().isEmpty());
+        });
+        assertTrue(corrections.isEmpty());
+    }
 
     /** Evidence only: mvn test -Dtest=ResidenceChangeUiTest -Dbluemoon.evidence=docs/test/evidence/s2-us004-residence-ui.png */
     @Test @EnabledIfSystemProperty(named = "bluemoon.evidence", matches = ".+")
