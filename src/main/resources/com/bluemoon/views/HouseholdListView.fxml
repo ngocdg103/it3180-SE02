@@ -22,4 +22,5 @@
    <TableColumn fx:id="statusColumn" text="Trạng thái" prefWidth="150"/>
   </columns>
  </TableView>
+ <VBox fx:id="paginationHost"/>
 </VBox>

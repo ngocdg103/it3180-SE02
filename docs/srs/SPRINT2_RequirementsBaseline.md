@@ -61,6 +61,23 @@ Dependencies: US-001/002/003/007/015/018/019. QA kiểm transition, thời gian 
 - **US-004-S2-AC08 [CONFIRMED]:** Given lịch sử đã có sự kiện, When đính chính hợp lệ, Then lưu sự kiện đính chính và bảo toàn bản gốc; không xóa/sửa snapshot hóa đơn đã lập.
 - **US-004-S2-AC09 [CONFIRMED]:** Given không phải ADMIN hoặc không session, When gọi ghi biến động trực tiếp, Then từ chối và DB không thay đổi.
 
+
+### Bổ sung PO duyệt 08/12/2026 — chờ Lead review PR riêng
+
+Các AC đã CONFIRMED phía trên giữ nguyên. BR chi tiết và approval tại [Decision Log](../design/sprint2-decision-log.md), các ID dưới đây. Phần bổ sung chưa được phép implementation trước Lead review + merge.
+
+- **BR S2-004-01 [CONFIRMED PO]:** Chỉ đính chính loại biến động, ngày hiệu lực, hộ nguồn/đích, lý do của sự kiện sai. Không sửa ID cư dân, actor/thời điểm ghi gốc hoặc field nhân thân US-003. Tạo sự kiện mới liên kết bản gốc, giữ before/after trong lịch sử nghiệp vụ; audit che dữ liệu theo US-019. Kiểm lại toàn chuỗi trạng thái và không sửa hóa đơn đã lập.
+- **US-004-S2-AC10 [CONFIRMED PO; chờ Lead/merge]:** Given sự kiện sai đã tồn tại, When ADMIN đính chính field trong allowlist, Then lưu sự kiện liên kết bản gốc và before/after nghiệp vụ, kiểm chuỗi trạng thái, không đổi bản gốc/hóa đơn; sửa field ngoài allowlist bị từ chối và không đổi DB.
+
+- **BR S2-004-02 [CONFIRMED PO]:** US-002 sở hữu tạo hồ sơ và validation; US-004 sở hữu sự kiện SINH/TAM_TRU/CHUYEN_DEN. Ghép tạo hồ sơ, sự kiện và audit trong một transaction; lỗi bất kỳ bước nào rollback toàn bộ. Không giao lại ownership WBS.
+- **US-004-S2-AC11 [CONFIRMED PO; chờ Lead/merge]:** Given người hoàn toàn mới, When ghi SINH/TAM_TRU/CHUYEN_DEN, Then dùng tạo hồ sơ/validation US-002 và sự kiện US-004 cùng transaction; lỗi validation, event hay audit không để lại hồ sơ/sự kiện dở dang.
+
+- **BR S2-004-03 [CONFIRMED PO]:** Tạo sự kiện mốc BASELINE tại thời điểm migration với trạng thái được BQT xác nhận; không bịa lịch sử trước mốc. Chặn lập kỳ cần lịch sử nhân khẩu chưa xác minh. BASELINE là mốc migration, không phải sự kiện cư trú do người dùng tự ghi. Giữ cutoff 00:00 ngày đầu tháng Asia/Bangkok và snapshot hóa đơn cũ.
+- **US-004-S2-AC12 [CONFIRMED PO; chờ Lead/merge]:** Given cư dân Sprint 1 chưa có ResidenceChange, When migration được BQT xác nhận trạng thái, Then có mốc BASELINE tại thời điểm migration, không có lịch sử giả trước mốc; lập kỳ cần lịch sử chưa xác minh bị chặn và không tạo hóa đơn. Snapshot hóa đơn cũ giữ nguyên.
+
+- **BR S2-004-04 [CONFIRMED PO]:** ADMIN và ACCOUNTANT xem lịch sử trong phạm vi xem hồ sơ hiện có; chỉ ADMIN ghi biến động/đính chính. RESIDENT không được mở rộng quyền từ quyết định này; guard xem và guard ghi phải tách biệt tại Service.
+- **US-004-S2-AC13 [CONFIRMED PO; chờ Lead/merge]:** Given ADMIN/ACCOUNTANT có quyền xem hồ sơ trong phạm vi hiện có, When xem lịch sử, Then chỉ đọc được phạm vi đó; ACCOUNTANT ghi/đính chính hoặc caller không có quyền xem bị Service từ chối trước truy cập trái phép.
+
 ## US-019 — Audit Log và backup/restore
 
 **CONFIRMED — PO Đỗ Gia Ngọc, 08/12/2026; nguồn: “Duyệt cả 3 gói” trong hội thoại review PR #35.** Must; WBS giữ Dev-3 DAO/Service/Backup-Restore, Dev-2 UI. READY nghiệp vụ, BLOCKED triển khai chờ Lead duyệt cập nhật + merge.
@@ -85,6 +102,23 @@ Alternative: không đủ quyền/filter sai/audit lỗi/backup hỏng/schema kh
 - **US-019-S2-AC05 [CONFIRMED]:** Given audit bắt buộc lỗi trong ghi DB nghiệp vụ, When thao tác thất bại, Then rollback nghiệp vụ; Given export/backup/restore, When không ghi được audit ý định, Then không bắt đầu, hoặc nếu lỗi ghi kết quả thì báo lỗi chứ không thành công giả.
 - **US-019-S2-AC06 [CONFIRMED]:** Given payload có password/hash/token/credential/CCCD/tên/ngày sinh, When tạo audit, Then không lưu bí mật, không lưu đầy đủ tên/ngày sinh, CCCD được che, kể cả before/after.
 - **US-019-S2-AC07 [CONFIRMED]:** Given đích production/demo/DB có dữ liệu hoặc backup lỗi checksum/schema, When yêu cầu restore, Then từ chối trước ghi và giữ nguyên đích.
+
+
+### Bổ sung PO duyệt 08/12/2026 — chờ Lead review PR riêng
+
+Các AC đã CONFIRMED phía trên giữ nguyên. BR chi tiết và approval tại [Decision Log](../design/sprint2-decision-log.md), các ID dưới đây. Phần bổ sung chưa được phép implementation trước Lead review + merge.
+
+- **BR S2-019-05 [CONFIRMED PO]:** Chưa phê duyệt số ngày/tháng lưu. Giữ AuditLog, không purge/TTL tự động hoặc xóa tùy ý. Bất kỳ chính sách xóa nào phải được phê duyệt riêng.
+- **US-019-S2-AC08 [CONFIRMED PO; chờ Lead/merge]:** Given chưa có retention được duyệt, When vận hành hoặc chạy job định kỳ, Then không purge/TTL/xóa AuditLog tùy ý; số ngày lưu không được tự gán.
+
+- **BR S2-019-06 [CONFIRMED PO]:** Xuất thông báo phí HTML US-011 thuộc xuất dữ liệu nhạy cảm: ghi audit ý định bền vững trước thực hiện và kết quả sau; không lưu nội dung HTML/PII vào audit. Áp dụng policy audit thất bại đã CONFIRMED, không báo thành công giả.
+- **US-019-S2-AC09 [CONFIRMED PO; chờ Lead/merge]:** Given xuất HTML US-011, When thực hiện, Then có audit ý định bền vững trước export và kết quả sau; audit không chứa nội dung HTML/PII; lỗi audit áp dụng policy đã chốt và không báo thành công giả.
+
+- **BR S2-019-07 [CONFIRMED PO]:** Chấp nhận thao tác quản trị có kiểm soát theo WBS Dev-3, không bắt buộc UI/CLI sản phẩm mới. Vẫn xác minh ADMIN, ghi audit và kiểm đích test sạch; cấm production/demo và ghi đè DB có dữ liệu. Không phân thêm task/owner.
+- **US-019-S2-AC10 [CONFIRMED PO; chờ Lead/merge]:** Given thao tác quản trị backup/restore có kiểm soát theo WBS, When đánh giá nghiệm thu, Then không yêu cầu thêm UI/CLI sản phẩm nhưng vẫn kiểm ADMIN, audit, đích test sạch, manifest/checksum/schema và cấm production/demo/ghi đè DB có dữ liệu.
+
+- **BR S2-019-08 [CONFIRMED PO]:** Chỉ DB test cô lập tạo từ schema/seed/dataset tổng hợp tracked, có commit nguồn, manifest và người xác nhận. Cấm bản sao production kể cả anonymized, credential thật và dữ liệu cư dân thật. File tracked hoặc suffix _test đơn lẻ không đủ chứng minh nguồn mẫu.
+- **US-019-S2-AC11 [CONFIRMED PO; chờ Lead/merge]:** Given nguồn backup, When xác minh điều kiện dữ liệu mẫu, Then chỉ chấp nhận DB test cô lập từ schema/seed/dataset tổng hợp tracked có commit nguồn, manifest, người xác nhận; thiếu provenance, dữ liệu thật, secret hoặc bản sao production/anonymized production bị từ chối trước backup.
 
 ## US-010 — Đóng góp tự nguyện
 

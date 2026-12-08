@@ -11,9 +11,18 @@ public final class FeeRateDAO implements FeeRateRepository {
     @FunctionalInterface interface Connections { Connection open() throws SQLException; }
     private static final String SELECT = "SELECT id, ma_loai_thu, don_gia, ngay_ap_dung, ghi_chu FROM fee_rates";
     private final Connections connections;
+    private final AuditTrail audit;
 
-    public FeeRateDAO(DatabaseConnection connections) { this(Objects.requireNonNull(connections)::getConnection); }
-    FeeRateDAO(Connections connections) { this.connections = Objects.requireNonNull(connections); }
+    public FeeRateDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    /** US-019: insert(rate) writes its audit row inside the same transaction. */
+    public FeeRateDAO(DatabaseConnection connections, AuditTrail audit) {
+        this(Objects.requireNonNull(connections)::getConnection, audit);
+    }
+    FeeRateDAO(Connections connections) { this(connections, AuditTrail.NONE); }
+    FeeRateDAO(Connections connections, AuditTrail audit) {
+        this.connections = Objects.requireNonNull(connections);
+        this.audit = Objects.requireNonNull(audit);
+    }
 
     @Override public FeeRate insert(FeeRate rate) throws SQLException {
         Objects.requireNonNull(rate, "newRate");
@@ -22,6 +31,9 @@ public final class FeeRateDAO implements FeeRateRepository {
             c.setAutoCommit(false);
             try {
                 FeeRate stored = insert(c, rate);
+                audit.record(c, com.bluemoon.models.AuditAction.FEE_RATE_CREATE, stored.maLoaiThu(), null,
+                        Map.of("ma_loai_thu", stored.maLoaiThu(), "don_gia", stored.donGia(),
+                                "ngay_ap_dung", stored.ngayApDung()));
                 c.commit();
                 return stored;
             } catch (SQLException | RuntimeException failure) {

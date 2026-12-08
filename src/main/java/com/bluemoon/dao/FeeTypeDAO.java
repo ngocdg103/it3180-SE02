@@ -10,9 +10,18 @@ public final class FeeTypeDAO implements FeeTypeRepository {
     @FunctionalInterface interface Connections { Connection open() throws SQLException; }
     private static final String SELECT = "SELECT ma_loai_thu, ten_loai_thu, loai_thu, phuong_thuc_tinh, so_tien_mac_dinh, trang_thai FROM fee_types";
     private final Connections connections;
+    private final AuditTrail audit;
 
-    public FeeTypeDAO(DatabaseConnection connections) { this(Objects.requireNonNull(connections)::getConnection); }
-    FeeTypeDAO(Connections connections) { this.connections = Objects.requireNonNull(connections); }
+    public FeeTypeDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    /** US-019: every mutation writes its audit row inside the same transaction. */
+    public FeeTypeDAO(DatabaseConnection connections, AuditTrail audit) {
+        this(Objects.requireNonNull(connections)::getConnection, audit);
+    }
+    FeeTypeDAO(Connections connections) { this(connections, AuditTrail.NONE); }
+    FeeTypeDAO(Connections connections, AuditTrail audit) {
+        this.connections = Objects.requireNonNull(connections);
+        this.audit = Objects.requireNonNull(audit);
+    }
 
     @Override public List<FeeType> findAll(FeeStatus filter) throws SQLException {
         String sql = SELECT + (filter == null ? "" : " WHERE trang_thai = ?") + " ORDER BY ma_loai_thu";
@@ -36,6 +45,7 @@ public final class FeeTypeDAO implements FeeTypeRepository {
                 bind(s, fee);
                 s.executeUpdate();
             }
+            audit.record(c, AuditAction.FEE_TYPE_CREATE, fee.maKhoanThu(), null, auditFields(fee));
             return Optional.empty();
         });
     }
@@ -54,29 +64,56 @@ public final class FeeTypeDAO implements FeeTypeRepository {
                 if (s.executeUpdate() != 1) { throw new SQLException("Expected one inserted fee type"); }
             }
             FeeRateDAO.insert(c, initial);
+            var after = auditFields(fee);
+            after.put("ngay_ap_dung", initialDate);
+            audit.record(c, AuditAction.FEE_TYPE_CREATE, fee.maKhoanThu(), null, after);
             return Optional.empty();
         });
     }
 
     @Override public Optional<FeeType> update(FeeType fee) throws SQLException {
         return transaction(c -> {
+            var before = find(c, fee.maKhoanThu());
             try (var s = c.prepareStatement("UPDATE fee_types SET ten_loai_thu = ?, loai_thu = ?, phuong_thuc_tinh = ?, so_tien_mac_dinh = ?, trang_thai = ? WHERE ma_loai_thu = ?")) {
                 bind(s, fee);
                 s.executeUpdate();
             }
-            return find(c, fee.maKhoanThu());
+            var after = find(c, fee.maKhoanThu());
+            audit(c, AuditAction.FEE_TYPE_UPDATE, before, after);
+            return after;
         });
     }
 
     @Override public Optional<FeeType> deactivate(String code) throws SQLException {
         return transaction(c -> {
+            var before = find(c, code);
             try (var s = c.prepareStatement("UPDATE fee_types SET trang_thai = ? WHERE ma_loai_thu = ?")) {
                 s.setString(1, FeeStatus.NGUNG_AP_DUNG.name());
                 s.setString(2, code);
                 s.executeUpdate();
             }
-            return find(c, code);
+            var after = find(c, code);
+            audit(c, AuditAction.FEE_TYPE_DEACTIVATE, before, after);
+            return after;
         });
+    }
+
+    /** Only a row that existed is audited; a missing code changes nothing and writes no audit row. */
+    private void audit(Connection c, AuditAction action, Optional<FeeType> before, Optional<FeeType> after) throws SQLException {
+        if (before.isPresent() && after.isPresent()) {
+            audit.record(c, action, after.get().maKhoanThu(), auditFields(before.get()), auditFields(after.get()));
+        }
+    }
+
+    private static Map<String, Object> auditFields(FeeType fee) {
+        var fields = new LinkedHashMap<String, Object>();
+        fields.put("ma_loai_thu", fee.maKhoanThu());
+        fields.put("ten_loai_thu", fee.tenKhoanThu());
+        fields.put("loai_thu", fee.loai());
+        fields.put("phuong_thuc_tinh", fee.hinhThuc());
+        fields.put("so_tien_mac_dinh", fee.soTienMacDinh());
+        fields.put("trang_thai", fee.trangThai());
+        return fields;
     }
 
     private static void bind(PreparedStatement s, FeeType fee) throws SQLException {
