@@ -507,6 +507,7 @@ public final class ResidenceChangeController implements AutoCloseable {
                         + base.effectiveDate() + ". Hóa đơn đã phát hành không thay đổi."),
                 scroll, reconcileMessage));
         reconcile.getDialogPane().setPrefWidth(640);
+        reconcile.getDialogPane().applyCss(); // build the ScrollPane skin now so the new blocks are in the scene graph
         if (reconcileSubmit != null) reconcileSave.removeEventFilter(javafx.event.ActionEvent.ACTION, reconcileSubmit); // reloaded preview
         reconcileSave.addEventFilter(javafx.event.ActionEvent.ACTION, reconcileSubmit = e -> {
             e.consume();
