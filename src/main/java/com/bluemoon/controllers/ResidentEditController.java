@@ -37,6 +37,7 @@ public final class ResidentEditController implements AutoCloseable {
         this.service = Objects.requireNonNull(service); this.household = Objects.requireNonNull(household);
         this.busyChanged = Objects.requireNonNull(busyChanged); this.saved = Objects.requireNonNull(saved);
         dialog.setTitle("Cập nhật nhân khẩu"); dialog.setResizable(true);
+        dialog.getDialogPane().getStyleClass().addAll("bm-ui", "bm-module-host");
         dialog.getDialogPane().setMinWidth(640); dialog.getDialogPane().setPrefWidth(760);
         dialog.getDialogPane().getStylesheets().add(Objects.requireNonNull(getClass().getResource(
                 "/com/bluemoon/views/bluemoon-theme.css")).toExternalForm());
@@ -63,6 +64,7 @@ public final class ResidentEditController implements AutoCloseable {
         var reloadType = new ButtonType("Đọc lại hồ sơ", ButtonBar.ButtonData.LEFT);
         dialog.getDialogPane().getButtonTypes().addAll(saveType, reloadType, ButtonType.CANCEL);
         save = (Button) dialog.getDialogPane().lookupButton(saveType); save.setId("saveResidentEdit");
+        save.getStyleClass().add("primary-button");
         reload = (Button) dialog.getDialogPane().lookupButton(reloadType); reload.setId("reloadResidentEdit");
         save.addEventFilter(ActionEvent.ACTION, e -> { e.consume(); submit(); });
         reload.addEventFilter(ActionEvent.ACTION, e -> { e.consume(); if(!busy) load(residentId); });
@@ -77,6 +79,7 @@ public final class ResidentEditController implements AutoCloseable {
     private void row(String key, String label, javafx.scene.Node input, int index) {
         var error = new Label(); error.setId("editResidentError_" + key); error.setWrapText(true);
         error.getStyleClass().add("field-error"); errors.put(key, error);
+        error.setStyle("-fx-text-fill: -bm-danger;");
         var title = new Label(label); title.setWrapText(true);
         form.add(title, 0, index); form.add(input, 1, index); form.add(error, 1, index + 1);
     }
