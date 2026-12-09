@@ -203,4 +203,47 @@ class PersonalAccountServiceTest {
             assertTrue(SessionContext.getCurrentUser().isEmpty(), "logout after commit wins; rename never restores the session");
         } finally { pool.shutdownNow(); }
     }
+
+    @Test void renamePreservesSessionIdNotifiesListenersAndRefusesIdentityOrRoleMutation() throws Exception {
+        long initialSessionId = SessionContext.sessionIdFor(me);
+        assertTrue(initialSessionId > 0);
+        var events = new ArrayList<Optional<Account>>();
+        var subscription = SessionContext.addListener(events::add);
+        try {
+            var saved = service.updateName(5, "Tên Đã Đổi");
+            assertEquals(Status.SUCCESS, saved.status());
+            var renamed = saved.profile().account();
+            assertEquals(initialSessionId, SessionContext.sessionIdFor(renamed), "rename must keep the same login session id");
+            assertSame(renamed, SessionContext.currentAccountForSession(initialSessionId).orElseThrow());
+            assertEquals(1, events.size());
+            assertSame(renamed, events.get(0).orElseThrow());
+
+            // Identity/role mutation via refreshCurrentUser must be rejected without modifying the live session.
+            assertThrows(IllegalStateException.class,
+                    () -> SessionContext.refreshCurrentUser(renamed, new Account(42, "resident42", "X", Role.ADMIN)));
+            assertThrows(IllegalStateException.class,
+                    () -> SessionContext.refreshCurrentUser(renamed, new Account(42, "other", "X", Role.RESIDENT)));
+            assertThrows(IllegalStateException.class,
+                    () -> SessionContext.refreshCurrentUser(renamed, new Account(99, "resident42", "X", Role.RESIDENT)));
+            assertSame(renamed, SessionContext.getCurrentUser().orElseThrow());
+
+            // Stale expectedCurrent (e.g., after another login/logout) must not overwrite the session.
+            assertFalse(SessionContext.refreshCurrentUser(me, new Account(42, "resident42", "Stale", Role.RESIDENT)));
+            assertSame(renamed, SessionContext.getCurrentUser().orElseThrow());
+
+            // Logout + re-login as the same user produces a new session id, invalidating the old session id.
+            SessionContext.clear();
+            assertTrue(SessionContext.currentAccountForSession(initialSessionId).isEmpty());
+            SessionContext.setCurrentUser(renamed);
+            long newSessionId = SessionContext.sessionIdFor(renamed);
+            assertTrue(newSessionId > initialSessionId);
+            assertTrue(SessionContext.currentAccountForSession(initialSessionId).isEmpty());
+            assertSame(renamed, SessionContext.currentAccountForSession(newSessionId).orElseThrow());
+        } finally {
+            subscription.close();
+        }
+        int before = events.size();
+        SessionContext.clear();
+        assertEquals(before, events.size(), "closed subscription must stop receiving events");
+    }
 }

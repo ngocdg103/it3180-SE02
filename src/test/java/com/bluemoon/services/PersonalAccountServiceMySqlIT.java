@@ -1,13 +1,17 @@
 package com.bluemoon.services;
 
 import com.bluemoon.config.*;
+import com.bluemoon.controllers.DashboardController;
 import com.bluemoon.controllers.PersonalAccountController;
 import com.bluemoon.dao.*;
 import com.bluemoon.models.*;
 import com.bluemoon.models.PersonalAccountResult.Status;
 import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.mindrot.jbcrypt.BCrypt;
@@ -179,10 +183,64 @@ class PersonalAccountServiceMySqlIT {
             assertTrue(auth.login(username, NEXT).isSuccess());
         } finally { fx(() -> ui.get().dispose()); }
     }
+
+    /** Issue #66 (P02) regression: real MySQL + Service + Dashboard FXML rename -> refresh -> Home -> password logout. */
+    @Test void ac01Ac04RenameRefreshesExistingDashboardAndPreservesHomeThenPasswordChangeLogsOut() throws Exception {
+        var started = new CompletableFuture<Void>();
+        try { Platform.startup(() -> { Platform.setImplicitExit(false); started.complete(null); }); } catch (IllegalStateException running) { started.complete(null); }
+        started.get(10, TimeUnit.SECONDS);
+        try (var c = db.getConnection(); var s = c.prepareStatement("UPDATE users SET role='ADMIN' WHERE id=?")) { s.setLong(1, id); s.executeUpdate(); }
+        assertTrue(auth.login(username, OLD).isSuccess());
+        Account original = SessionContext.getCurrentUser().orElseThrow();
+        Stage[] stage = {null}; Parent[] root = {null}; DashboardController[] dashboard = {null};
+        var logouts = new AtomicInteger();
+        try {
+            fx(() -> {
+                stage[0] = new Stage();
+                dashboard[0] = new DashboardController(auth, original, logouts::incrementAndGet);
+                var loader = new FXMLLoader(getClass().getResource("/com/bluemoon/views/DashboardView.fxml"));
+                loader.setControllerFactory(t -> dashboard[0]);
+                try { root[0] = loader.load(); } catch (Exception e) { throw new RuntimeException(e); }
+                stage[0].setScene(new Scene(root[0], 1000, 760));
+                stage[0].show();
+            });
+            assertEquals(Status.SUCCESS, service.updateName(version(), "PO Updated Unicode Ánh").status());
+            assertEquals("PO Updated Unicode Ánh", col("ho_ten"));
+            assertEquals("PO Updated Unicode Ánh", SessionContext.getCurrentUser().orElseThrow().hoTen());
+            fx(() -> {
+                String shown = ((Label) root[0].lookup("#greeting")).getText();
+                String title = ((Label) root[0].lookup("#pageTitle")).getText();
+                ((Button) root[0].lookup("#homeButton")).fire();
+                assertEquals("PO Updated Unicode Ánh", shown);
+                assertTrue(title.contains("PO Updated Unicode Ánh"), "pageTitle=" + title);
+                assertEquals(0, logouts.get());
+                assertTrue(SessionContext.getCurrentUser().isPresent());
+                assertEquals("PO Updated Unicode Ánh", SessionContext.getCurrentUser().orElseThrow().hoTen());
+            });
+            // Password change after rename must still sign out and invalidate Dashboard navigation.
+            assertEquals(Status.SIGNED_OUT, service.changePassword(new PasswordChangeForm(version(), OLD, NEXT, NEXT)).status());
+            assertTrue(SessionContext.getCurrentUser().isEmpty());
+            fx(() -> {
+                ((Button) root[0].lookup("#homeButton")).fire();
+                assertEquals(1, logouts.get());
+                assertTrue(SessionContext.getCurrentUser().isEmpty());
+            });
+            assertFalse(auth.login(username, OLD).isSuccess());
+            assertTrue(auth.login(username, NEXT).isSuccess());
+        } finally {
+            fx(() -> { if (dashboard[0] != null) dashboard[0].close(); if (stage[0] != null) stage[0].close(); });
+        }
+    }
+
     static void fx(Runnable r) throws Exception {
         var done = new CompletableFuture<Void>();
         Platform.runLater(() -> { try { r.run(); done.complete(null); } catch (Throwable e) { done.completeExceptionally(e); } });
-        done.get(10, TimeUnit.SECONDS);
+        try { done.get(10, TimeUnit.SECONDS); }
+        catch (ExecutionException e) {
+            if (e.getCause() instanceof Error err) throw err;
+            if (e.getCause() instanceof Exception ex) throw ex;
+            throw e;
+        }
     }
     static void idle(PersonalAccountController ui) throws Exception {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);

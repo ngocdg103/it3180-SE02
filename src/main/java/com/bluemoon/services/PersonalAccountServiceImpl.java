@@ -56,8 +56,9 @@ public final class PersonalAccountServiceImpl implements PersonalAccountService 
                     if (!own(actor, locked.profile())) throw new Denied();
                     return writer.name(name);
                 });
-                // Committed: publish the exact Account the UI receives (it compares by identity).
-                SessionContext.setCurrentUser(saved.account());
+                // Committed: publish the exact Account the UI receives (it compares by identity)
+                // while preserving the active login session id so open shells refresh safely.
+                SessionContext.refreshCurrentUser(actor, saved.account());
                 return PersonalAccountResult.success(saved);
             } catch (Denied denied) {
                 return PersonalAccountResult.failure(Status.DENIED);
