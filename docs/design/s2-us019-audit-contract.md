@@ -87,6 +87,35 @@ new NoticeExportService(authorization, new AuditLogDAO(connections)::append, new
 
 `object_id`: `ma_thong_bao` (ONE) hoặc `ky_thu` (ALL). `after_data`: `request_id` (ghép STARTED với kết quả), `pham_vi` (ONE/ALL), `ky_thu`, `so_thong_bao`, `ma_thong_bao` (ONE), `loi` (FAILED). Không HTML, tên, thông tin ngân hàng, đường dẫn file hay nội dung exception. `NoticeController` không còn tự ghi file.
 
+## 3c. STARTED không có kết quả cuối — phát hiện và đối soát (AC09)
+
+Một `request_id` có `STARTED` nhưng không có `SUCCESS`/`FAILED` khi:
+
+| Tình huống | File đích | Ghi chú |
+|---|---|---|
+| Ứng dụng dừng sau `STARTED`, trước khi move | không có / file cũ giữ nguyên | có thể còn `.notice-*.tmp` trong thư mục đã chọn (chứa PII) |
+| File đã move, ghi `SUCCESS` lỗi (hoặc ứng dụng dừng ngay sau move) | **có** | quyết định Lead: giữ file, trả `SYSTEM_ERROR` |
+| Lỗi I/O, ghi `FAILED` cũng lỗi | không có / file cũ giữ nguyên | người dùng đã thấy "Không ghi được tệp" |
+
+Phát hiện (chỉ đọc, không đổi schema): `NoticeExportReconciliation.unfinished(Duration grace)` — ADMIN (`AUDIT_LOG_VIEW`), trả các dòng `NOTICE_EXPORT/STARTED` cũ hơn `grace` (mặc định 10 phút, tránh báo nhầm export đang chạy) mà `request_id` chưa có `SUCCESS`/`FAILED`. Truy vấn tương đương cho DBA:
+
+```sql
+SELECT s.id, s.occurred_at, s.actor_username, s.object_id, s.after_data
+FROM audit_logs s
+WHERE s.action = 'NOTICE_EXPORT' AND s.outcome = 'STARTED' AND s.occurred_at < UTC_TIMESTAMP(6) - INTERVAL 10 MINUTE
+  AND NOT EXISTS (SELECT 1 FROM audit_logs r WHERE r.action = s.action AND r.outcome IN ('SUCCESS', 'FAILED')
+      AND JSON_UNQUOTE(JSON_EXTRACT(r.after_data, '$.request_id')) = JSON_UNQUOTE(JSON_EXTRACT(s.after_data, '$.request_id')))
+ORDER BY s.occurred_at, s.id;
+```
+
+Công cụ **không ghi gì**: không tự thêm `SUCCESS` vì có `STARTED`, không thêm `FAILED` khi không chứng minh được, không xóa/ghi đè file. Audit không lưu đường dẫn nên hệ thống không thể tự kiểm file.
+
+Runbook ADMIN:
+1. Chạy đối soát; với mỗi dòng ghi lại `request_id`, `actor_username`, thời điểm, `object_id` (kỳ hoặc mã thông báo).
+2. Liên hệ người xuất, xác định file có tồn tại/đã phát cho cư dân chưa; nhắc xóa `.notice-*.tmp` còn sót trong thư mục họ đã chọn.
+3. Ghi kết luận vào biên bản vận hành ngoài audit (dòng audit là append-only, giữ nguyên làm bằng chứng). Nếu cần, xuất lại: lần xuất mới có `request_id` mới và đủ STARTED/kết quả.
+4. Dòng cũ vẫn xuất hiện trong lần đối soát sau. Muốn đánh dấu "đã đối soát" ngay trong audit cần outcome/hành động mới (đổi ENUM `outcome` hoặc catalogue) — vượt AC09, **chờ PO quyết định**.
+
 ## 4. Che dữ liệu (AC06)
 
 Allowlist `SessionAuditTrail.PLAIN` (mã, số tiền, ngày nghiệp vụ, trạng thái). Mọi key khác (password, hash, token, credential, ghi chú tự do...) bị **bỏ**. Riêng: `so_cccd` → giữ 3 số cuối (`*********345`); `ho_ten`, `nguoi_nop` → chữ cái đầu (`N.V.A.`); `ngay_sinh` → `nam_sinh` (chỉ năm).

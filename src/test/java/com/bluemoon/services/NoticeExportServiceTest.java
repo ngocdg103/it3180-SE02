@@ -135,6 +135,16 @@ class NoticeExportServiceTest {
         try (Stream<Path> files = Files.list(dir)) { assertEquals(1, files.count(), "temp file removed"); }
     }
 
+    @Test void failedAuditAfterIoErrorStillReportsTheIoErrorAndLeavesOnlyStarted(@TempDir Path dir) {
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        target = dir.resolve("missing-folder").resolve("x.html");
+        failOn = AuditOutcome.FAILED;
+        var result = service.export(ALL, BANK, target, true);
+        assertEquals(NoticeExportService.MSG_IO, result.message());
+        assertEquals(List.of(AuditOutcome.STARTED), outcomes(), "STARTED without result: found by NoticeExportReconciliation");
+        assertFalse(Files.exists(target));
+    }
+
     @Test void resultAuditFailureIsNeverReportedAsSuccess(@TempDir Path dir) {
         FeeCategorySessionFixture.use(Role.ACCOUNTANT);
         target = dir.resolve("x.html");
