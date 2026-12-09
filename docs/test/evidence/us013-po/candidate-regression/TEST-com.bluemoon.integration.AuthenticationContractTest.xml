@@ -1,0 +1,4 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.integration.AuthenticationContractTest" time="0.024" tests="2" errors="0" skipped="0" failures="0">
+  <testcase name="mockCanCreateEveryFailureStatusButCannotProduceInconsistentSuccess" classname="com.bluemoon.integration.AuthenticationContractTest" time="0.011" />
+  <testcase name="mockCanBeInjectedWithoutDatabaseOrRealServiceConstruction" classname="com.bluemoon.integration.AuthenticationContractTest" time="0.004" />
+</testsuite>

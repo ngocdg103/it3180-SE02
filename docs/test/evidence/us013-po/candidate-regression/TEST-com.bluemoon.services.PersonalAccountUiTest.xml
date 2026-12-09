@@ -1,0 +1,9 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PersonalAccountUiTest" time="0.671" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="successfulPasswordServiceLogoutRoutesLoginAndClearsFields" classname="com.bluemoon.services.PersonalAccountUiTest" time="0.032" />
+  <testcase name="allRolesCanLoadAndSaveOnlyOwnName" classname="com.bluemoon.services.PersonalAccountUiTest" time="0.05" />
+  <testcase name="backendExceptionIsSanitizedAndBusyPreventsDuplicateSubmission" classname="com.bluemoon.services.PersonalAccountUiTest" time="0.025" />
+  <testcase name="noSessionNeverCallsServiceAndChangedSessionDropsInFlightResult" classname="com.bluemoon.services.PersonalAccountUiTest" time="0.027" />
+  <testcase name="screenshotForVisualReview" classname="com.bluemoon.services.PersonalAccountUiTest" time="0.39" />
+  <testcase name="conflictRequiresReloadAndBackendDetailsNeverSurface" classname="com.bluemoon.services.PersonalAccountUiTest" time="0.1" />
+  <testcase name="validationAndPasswordByteBoundaryPreserveExactWhitespace" classname="com.bluemoon.services.PersonalAccountUiTest" time="0.04" />
+</testsuite>

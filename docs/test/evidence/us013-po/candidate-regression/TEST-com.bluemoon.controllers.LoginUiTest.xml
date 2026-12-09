@@ -1,0 +1,21 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.LoginUiTest" time="8.93" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="invalidCredentialsShowsOwnedWarningAndStaysOnLoginAfterDismissal" classname="com.bluemoon.controllers.LoginUiTest" time="1.681">
+    <system-err>Dec 09, 2026 10:23:22 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="backgroundCallBlocksDuplicateAndPreservesInput" classname="com.bluemoon.controllers.LoginUiTest" time="0.358" />
+  <testcase name="successAndLogoutClearSessionAndFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.736" />
+  <testcase name="forcedHideDuringLoginDropsLateDashboardAndClearsLateSession" classname="com.bluemoon.controllers.LoginUiTest" time="0.305" />
+  <testcase name="maximizedNavigationKeepsRealSceneLayoutAndRestoresCustomSize" classname="com.bluemoon.controllers.LoginUiTest" time="1.628">
+    <system-out>Issue5 maximized: stage=1549x829 scene=1536x794
+</system-out>
+  </testcase>
+  <testcase name="unexpectedExceptionIsSanitizedAndCanRetry" classname="com.bluemoon.controllers.LoginUiTest" time="0.439" />
+  <testcase name="inputIsPassedWithoutTrimming" classname="com.bluemoon.controllers.LoginUiTest" time="0.403" />
+  <testcase name="missingConfigurationDisablesLoginWithoutLeakingDetails" classname="com.bluemoon.controllers.LoginUiTest" time="0.383" />
+  <testcase name="firstLoginCreatesSceneWithStyledVisibleControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.449" />
+  <testcase name="fxmlAndMissingFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.224" />
+  <testcase name="repeatedNormalNavigationPreservesCustomGeometrySceneCssAndHandlers" classname="com.bluemoon.controllers.LoginUiTest" time="1.401" />
+  <testcase name="failuresStayOnLoginAndRestoreControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.444" />
+</testsuite>

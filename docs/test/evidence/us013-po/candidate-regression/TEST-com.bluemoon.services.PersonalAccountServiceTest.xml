@@ -1,0 +1,13 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PersonalAccountServiceTest" time="3.358" tests="11" errors="0" skipped="0" failures="0">
+  <testcase name="passwordValidationIsByteAwareUntrimmedAndTouchesNothing" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.757" />
+  <testcase name="nameBoundaries" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.0" />
+  <testcase name="writeOrAuditFailureIsSystemErrorWithoutLeakAndNeverPublishesOrSignsOut" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.235" />
+  <testcase name="sessionWhoseIdentityOrRoleDiffersFromStoredRowIsDeniedWithoutWrite" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.47" />
+  <testcase name="wrongCurrentPasswordChangesNothingAndKeepsSession" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.242" />
+  <testcase name="lockedOrStaleRefusalsMapToSafeStatusesAndKeepSession" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.467" />
+  <testcase name="everyRoleViewsAndRenamesOnlyItsOwnAccountAndSessionGetsTheExactReturnedAccount" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.001" />
+  <testcase name="logoutAndLoginWaitForAnInFlightOperationSoNoStaleSessionIsRepublished" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.21" />
+  <testcase name="noSessionIsDeniedBeforeAnyRepositoryCall" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.252" />
+  <testcase name="successfulPasswordChangeStoresCost12HashThenClearsThisProcessSession" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.714" />
+  <testcase name="ownProfileDoesNotUseAdminAccountViewPermission" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.001" />
+</testsuite>
