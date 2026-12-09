@@ -89,3 +89,7 @@ Cả main và candidate cùng 4 PASS / 1 FAIL tại `AuthMySqlIT.schemaAndSeedCa
 `git merge-tree --write-tree <#60 78e54f3> <#61 5554229>` → tree `48ebfc19a12395a638f293e82dd87356587af7fb`, bằng tree #61, no conflict. Không merge thật bất kỳ PR/main branch nào. SHA main/head kiểm lại cuối không đổi.
 
 **Không đề xuất merge ở head đang FAIL**. Sau Dev-3 sửa, PO kiểm P02 + session/UI/Auth liên quan đúng head mới và cập nhật verdict; chỉ khi AC đạt mới gửi Lead đề xuất thứ tự #60 trước #61 (retarget #61 về main sau #60 merge). Baseline Auth failure cần Lead/owner xử lý riêng, không bypass protection/checks. US-013 chưa DONE, không production enablement.
+
+## Handoff lỗi sau verdict
+
+[Issue #66](https://github.com/ngocdg103/it3180-SE02/issues/66) đã giao duy nhất Dev-3 @bbnahihi (Bùi Bằng Nam, WBS 2.3.1.2.3). Verdict/evidence được thông báo trên #60/#61. Không yêu cầu Dev-2 sửa chồng chéo. PO chờ code head mới để retest phần ảnh hưởng, chưa đề xuất merge.
