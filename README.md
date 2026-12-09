@@ -58,15 +58,17 @@ bluemoon/
 ├── database/
 │   ├── schema.sql                            # Schema nền tảng (Bảng users, roles, locks)
 │   ├── seed.sql                              # Dữ liệu tài khoản kiểm thử mẫu
-│   └── migrations/                           # Các tập lệnh migration chính thức của Sprint 1
+│   └── migrations/                           # Các tập lệnh migration đã có trên main
 │       ├── us001_household_apartment.sql     # Căn hộ & Hộ gia đình
 │       ├── us001_seed.sql                    # Dữ liệu mẫu căn hộ
 │       ├── us002_residents.sql               # Cư dân / Nhân khẩu
 │       ├── us002_seed.sql                    # Dữ liệu mẫu cư dân
+│       ├── us003_resident_version.sql        # Phiên bản cư dân & trigger optimistic locking
 │       ├── us005_fee_types.sql               # Danh mục loại phí
 │       ├── us006_fee_rates.sql               # Định mức thu phí
 │       ├── us007_billing.sql                 # Kỳ thu & Hóa đơn snapshot
-│       └── us008_receipts.sql                # Phiếu thu & Số dư nộp thừa
+│       ├── us008_receipts.sql                # Phiếu thu & Số dư nộp thừa
+│       └── us019_audit_log.sql               # AuditLog append-only
 ├── src/
 │   ├── main/
 │   │   ├── java/com/bluemoon/
@@ -123,10 +125,16 @@ Thực thi tuần tự các tệp SQL sau (bắt buộc đúng thứ tự do rà
 4. `SOURCE database/migrations/us001_seed.sql;`
 5. `SOURCE database/migrations/us002_residents.sql;`
 6. `SOURCE database/migrations/us002_seed.sql;`
-7. `SOURCE database/migrations/us005_fee_types.sql;`
-8. `SOURCE database/migrations/us006_fee_rates.sql;`
-9. `SOURCE database/migrations/us007_billing.sql;`
-10. `SOURCE database/migrations/us008_receipts.sql;`
+7. `SOURCE database/migrations/us003_resident_version.sql;`
+8. `SOURCE database/migrations/us005_fee_types.sql;`
+9. `SOURCE database/migrations/us006_fee_rates.sql;`
+10. `SOURCE database/migrations/us007_billing.sql;`
+11. `SOURCE database/migrations/us008_receipts.sql;`
+12. `SOURCE database/migrations/us019_audit_log.sql;`
+
+`us003_resident_version.sql` cần bảng `residents` từ US-002; migration thêm cột `version` và trigger tăng phiên bản khi cập nhật. Với CSDL đã có dữ liệu, chạy trong maintenance window theo [contract DAO US-003](docs/design/s2-us003-dao-handoff.md): DDL/thay trigger của MySQL không nằm trong transaction nghiệp vụ. `us019_audit_log.sql` chạy sau `schema.sql` và trước khi dùng các thao tác ghi có audit.
+
+Danh sách 12 tệp trên là setup dev/demo cho schema hiện có trên `main`, chưa đủ để bật US-003 Integration #49 khi dependency US-004 #48 chưa merge. Xem [gate tích hợp và kiểm tra sau merge](docs/user-guide/developer-setup.md#chuẩn-bị-tích-hợp-us-003-pr-49).
 
 ---
 
