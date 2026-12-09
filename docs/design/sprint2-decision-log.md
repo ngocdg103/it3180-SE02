@@ -20,7 +20,7 @@ Mỗi dòng cần: người phê duyệt, lựa chọn/ngoại lệ, ngày, PR/c
 | D-US-004 | Gói quyết định chính thức tại SRS US-004; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
 | D-US-019 | Gói quyết định chính thức tại SRS US-019; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
 | D-US-010 | Chốt actor, field đợt đóng góp, 0/không đóng, sửa/hủy, duplicate và ngày. Khuyến nghị tách khoản tự nguyện khỏi nợ bắt buộc, không tự tạo nghĩa vụ đóng. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
-| D-US-013 | Chốt field profile, chính sách mật khẩu mới, xác minh mật khẩu cũ, đổi role và vô hiệu hóa session. Khuyến nghị chỉ sửa chính mình, không cho đổi role qua profile. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
+| D-US-013 | Được thay bằng D-US-013-MUST bên dưới | PO Đỗ Gia Ngọc | CONFIRMED PO gói Must; đa tiến trình PENDING Lead | 09/12/2026; hội thoại “Duyệt gói Must US-013” |
 | D-US-015 | Chốt filter/nhóm tuổi/giới tính, thời điểm chốt dân số và trạng thái được đếm. Khuyến nghị chung định nghĩa với US-004, đối chiếu tổng với danh sách cùng filter. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
 | D-US-016 | Lead/PO giải quyết xung đột US-016 báo cáo (WBS) vs phương tiện (KNOWN_LIMITATIONS/README); chốt kỳ/filter/công thức nộp thừa/tỷ lệ. Khuyến nghị giữ mã WBS cho báo cáo và US-022 cho phí xe, chưa coi mapping này là thay đổi scope đã duyệt. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
 | D-US-017 | Chốt cơ quan nhận, cơ sở/phạm vi chia sẻ, field PII, actor, định dạng, mục đích và audit. Khuyến nghị allowlist tối thiểu theo yêu cầu cung cấp; không mở export toàn bộ dữ liệu. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
@@ -95,3 +95,13 @@ Lý do: replay có thể thay đổi nhiều hộ và làm lựa chọn chủ h�
 Ảnh hưởng: bổ sung điều kiện eligibility và reconciliation vào AC đã duyệt; không xóa hoặc làm yếu AC cũ. Phải qua PR tài liệu riêng để Lead review/merge trước implementation thay đổi. WBS ownership giữ nguyên.
 
 PENDING: Lead review/merge PR bổ sung; contract/schema/version/confirmation đa hộ cần Dev-1/2/3 phối hợp theo WBS và QA trên SHA mới. Không có bằng chứng BQT thật được tạo trong nhiệm vụ này; AC12 nghiệm thu dữ liệu thật vẫn chưa được chứng minh. Retention cụ thể, US-016 và các US chưa duyệt khác vẫn PENDING. Không tự merge #48, bật production hoặc ghi US DONE.
+
+## US-013 Must — PO phê duyệt 09/12/2026
+
+**D-US-013-MUST: CONFIRMED PO.** Người duyệt: Đỗ Gia Ngọc; nguồn trực tiếp trong hội thoại Requirements & Parallel Acceptance Lane: **“Duyệt gói Must US-013”** sau khi trình đầy đủ field, password, own-account RBAC, session, audit/rollback và giới hạn đa tiến trình. Thay thế dòng D-US-013 còn PENDING ở vòng dự thảo; không phê duyệt US khác.
+
+Lựa chọn/lý do: chỉ sửa tên, không đổi username/role/status để giữ Must và schema Sprint 1. Password 6 ký tự..72 byte UTF-8, BCrypt cost 12, xác minh cũ/mới/xác nhận và không trim để tương thích Auth/JBCrypt. Own-account cả ba role lấy identity từ session, không mở chức năng quản trị. Profile refresh session sau commit; password đổi thành công logout tiến trình hiện tại. Audit redacted cùng transaction và từ chối stale để tránh mất cập nhật hoặc session mới khi DB rollback. Sai mật khẩu hiện tại không gọi login() hoặc thay counter/lock US-012.
+
+Đối chiếu main 93942d6: AuthService serialize login/logout bằng AUTH_LOCK private, SessionContext chỉ static Account đồng bộ; AccountDAO chỉ cập nhật lock/counter, chưa có profile/password write/version. Dev-2/3 cần DAO/contract/session coordination phù hợp; không tự khai global invalidation đã có. **PENDING Lead:** có yêu cầu thu hồi session máy/tiến trình khác hay không; gói PO duyệt hiện chỉ local-process. Không chặn mở US-013 vì dataset provenance hoặc các US cũ; vẫn chờ Lead review/merge tài liệu trước implementation.
+
+Lead giao PO independent acceptance cho US mới ngày 09/12/2026; đây là lane vận hành, không đổi owner WBS. QA tiếp tục #48/#44/#49/#43; PO không rerun các PR đó. PO chuẩn bị tests, chỉ chạy acceptance khi có PR code/SHA và DB TEST riêng. Không tự merge code.
