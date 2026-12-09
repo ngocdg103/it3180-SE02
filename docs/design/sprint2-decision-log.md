@@ -19,9 +19,9 @@ Mỗi dòng cần: người phê duyệt, lựa chọn/ngoại lệ, ngày, PR/c
 | D-US-003 | Gói quyết định chính thức tại SRS US-003; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
 | D-US-004 | Gói quyết định chính thức tại SRS US-004; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
 | D-US-019 | Gói quyết định chính thức tại SRS US-019; thay phương án dự thảo trước đây | PO Đỗ Gia Ngọc; Lead duyệt cập nhật trước merge | CONFIRMED (PO); chờ Lead review/merge | 08/12/2026; hội thoại PR #35: “Duyệt cả 3 gói” |
-| D-US-010 | Chốt actor, field đợt đóng góp, 0/không đóng, sửa/hủy, duplicate và ngày. Khuyến nghị tách khoản tự nguyện khỏi nợ bắt buộc, không tự tạo nghĩa vụ đóng. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
+| D-US-010 | Phạm vi Should đã chốt ở section P1 và SRS dưới đây | PO Đỗ Gia Ngọc | CONFIRMED PO; chờ Lead/merge/dependencies | 09/12/2026; hội thoại “Duyệt phạm vi US-010” |
 | D-US-013 | Được thay bằng D-US-013-MUST bên dưới | PO Đỗ Gia Ngọc | CONFIRMED PO gói Must; đa tiến trình PENDING Lead | 09/12/2026; hội thoại “Duyệt gói Must US-013” |
-| D-US-015 | Chốt filter/nhóm tuổi/giới tính, thời điểm chốt dân số và trạng thái được đếm. Khuyến nghị chung định nghĩa với US-004, đối chiếu tổng với danh sách cùng filter. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
+| D-US-015 | Phạm vi Should đã chốt ở section P1 và SRS dưới đây | PO Đỗ Gia Ngọc | CONFIRMED PO; chờ Lead/merge/dependencies | 09/12/2026; hội thoại “Duyệt phạm vi US-015” |
 | D-US-016 | Lead/PO giải quyết xung đột US-016 báo cáo (WBS) vs phương tiện (KNOWN_LIMITATIONS/README); chốt kỳ/filter/công thức nộp thừa/tỷ lệ. Khuyến nghị giữ mã WBS cho báo cáo và US-022 cho phí xe, chưa coi mapping này là thay đổi scope đã duyệt. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
 | D-US-017 | Chốt cơ quan nhận, cơ sở/phạm vi chia sẻ, field PII, actor, định dạng, mục đích và audit. Khuyến nghị allowlist tối thiểu theo yêu cầu cung cấp; không mở export toàn bộ dữ liệu. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
 | D-US-020 | Chốt filter đợt, ngày, xử lý giao dịch hủy/sửa, đối chiếu và quyền. Khuyến nghị chỉ dùng giao dịch US-010 đã ghi nhận hợp lệ. | PO; Lead xác nhận contract/khả thi | PENDING PO DECISION | Chưa có |
@@ -105,3 +105,13 @@ Lựa chọn/lý do: chỉ sửa tên, không đổi username/role/status để 
 Đối chiếu main 93942d6: AuthService serialize login/logout bằng AUTH_LOCK private, SessionContext chỉ static Account đồng bộ; AccountDAO chỉ cập nhật lock/counter, chưa có profile/password write/version. Dev-2/3 cần DAO/contract/session coordination phù hợp; không tự khai global invalidation đã có. **PENDING Lead:** có yêu cầu thu hồi session máy/tiến trình khác hay không; gói PO duyệt hiện chỉ local-process. Không chặn mở US-013 vì dataset provenance hoặc các US cũ; vẫn chờ Lead review/merge tài liệu trước implementation.
 
 Lead giao PO independent acceptance cho US mới ngày 09/12/2026; đây là lane vận hành, không đổi owner WBS. QA tiếp tục #48/#44/#49/#43; PO không rerun các PR đó. PO chuẩn bị tests, chỉ chạy acceptance khi có PR code/SHA và DB TEST riêng. Không tự merge code.
+
+## US-010 / US-015 — PO phê duyệt 09/12/2026 (P1)
+
+PO Đỗ Gia Ngọc xác nhận trực tiếp trong hội thoại **“Duyệt phạm vi US-010”**, **“Duyệt phạm vi US-015”** sau gói field/role/rule/exception/scope; CONFIRMED PO, không giả lập approval Lead. Hai dòng D-US-010/D-US-015 dự thảo cũ được thay bằng nội dung ở đây và SRS tương ứng.
+
+US-010: ACCOUNTANT tạo đợt/ghi đóng góp, staff xem; mã/tên/ngày/tiền/người nộp/ghi chú có giới hạn, tự nguyện không phát sinh nợ; nhiều khoản được phép, request-id chống lặp; audit nguyên tử. Chưa sửa/hủy/hoàn khoản hoặc gộp báo cáo US-020. Lý do: mở luồng ít dependency hơn US-015, tránh sửa giao dịch phức tạp trong lượt đầu.
+
+US-015: staff read-only, count/list cùng snapshot hiện tại với filter hộ/tầng/trạng thái/giới tính; default đang ở, không đoán trạng thái thiếu xác minh. Không hồi tố/tuổi/export. Lý do: giữ scope thống kê tối thiểu; dependency US-003/004 vẫn phải đạt, không dùng dữ liệu synthetic để tự xác nhận BQT.
+
+Gate: ưu tiên US-010 mở kế tiếp sau baseline Lead review/merge; US-015 chờ dependencies WBS (US-003/004) và baseline. Cùng owner Dev-1 DAO, Dev-2 UI, Dev-3 Service nhưng không chuyển task/ownership giữa US. US-016 và retention cụ thể không thay đổi. PR P1 tách review khỏi US-013 P0.
