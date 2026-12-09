@@ -12,9 +12,9 @@ Baseline: `origin/main` `f1a9ec2` (đã merge vào nhánh; so với `86d8451` ma
 | `occurred_at` | DATETIME(6), UTC | thời điểm ghi (đồng hồ ứng dụng) |
 | `actor_user_id`, `actor_username`, `actor_role` | BIGINT, VARCHAR(50), ENUM | snapshot tài khoản **lấy từ `SessionContext`**, không nhận từ caller (AC01); không FK tới `users` |
 | `action` | VARCHAR(40) | giá trị `AuditAction` |
-| `object_type` | VARCHAR(30) | suy ra từ `action` (`HOUSEHOLD`, `RESIDENT`, `FEE_TYPE`, `FEE_RATE`, `BILLING_PERIOD`, `RECEIPT`, `BACKUP`) |
+| `object_type` | VARCHAR(30) | suy ra từ `action` (`HOUSEHOLD`, `RESIDENT`, `FEE_TYPE`, `FEE_RATE`, `BILLING_PERIOD`, `RECEIPT`, `BACKUP`, `NOTICE`) |
 | `object_id` | VARCHAR(64) NULL | mã đối tượng (`ma_ho`, `ma_nhan_khau`, `ma_loai_thu`, `ky_thu`, `ma_phieu_thu`, backup id) |
-| `outcome` | ENUM `SUCCESS/STARTED/FAILED` | ghi DB nghiệp vụ luôn `SUCCESS` (chỉ ghi khi commit); `STARTED/FAILED` chỉ dùng cho backup/restore |
+| `outcome` | ENUM `SUCCESS/STARTED/FAILED` | ghi DB nghiệp vụ luôn `SUCCESS` (chỉ ghi khi commit); `STARTED/FAILED` chỉ dùng cho backup/restore và xuất thông báo HTML (AC09, mục 3b) |
 | `before_data`, `after_data` | JSON NULL | chỉ field trong allowlist, đã che (mục 4) |
 
 Append-only: trigger `trg_audit_logs_no_update` / `trg_audit_logs_no_delete` từ chối UPDATE/DELETE. Không có API sửa/xóa. Chưa có quy tắc retention (SRS chưa duyệt) nên không có purge.
@@ -67,6 +67,26 @@ Constructor cũ `XxxDAO(DatabaseConnection)` giữ nguyên hành vi (`AuditTrail
 
 **Cho Dev-1/Dev-2 (US-003, US-004, US-013, export):** nhận `AuditTrail` qua constructor DAO, gọi `audit.record(connection, AuditAction.RESIDENT_UPDATE | RESIDENCE_CHANGE | ..., id, before, after)` trước `commit()`; production truyền `new SessionAuditTrail()`. Truyền giá trị thô: Trail tự che. Chỉ field trong `SessionAuditTrail.PLAIN` được lưu; cần thêm field → thêm vào allowlist trong PR của mình để reviewer thấy.
 
+## 3b. Xuất thông báo HTML US-011 (AC09, #52) — chờ Dev-1 ACK
+
+Điểm tích hợp duy nhất: `services/NoticeExportService` (mới, Dev-3 2.3.2.2.3). Không sửa `NoticeService`/`NoticeServiceImpl` của Dev-1.
+
+```java
+public BillingResult<Integer> export(List<NoticeSlip> slips, String bankInfo, Path target, boolean all);
+// Production (NoticeModule.open, composition Dev-1 1.3.1.2.3):
+new NoticeExportService(authorization, new AuditLogDAO(connections)::append, new SessionAuditTrail());
+```
+
+| Bước | Hành vi |
+|---|---|
+| 1 | `requirePermission(DEBT_REPORT_VIEW)` (ADMIN/ACCOUNTANT). Sai quyền/không session → `AccessDeniedException`, **không audit, không file**. |
+| 2 | Kiểm tra: có thông báo, cùng kỳ, ONE = đúng 1, có thông tin tài khoản nhận, có đích → `VALIDATION_ERROR`, không audit, không file. |
+| 3 | Ghi `NOTICE_EXPORT/STARTED` bằng commit riêng (`AuditLogDAO.append`). Lỗi → `SYSTEM_ERROR` "Không ghi được nhật ký xuất dữ liệu…", **không tạo/ghi đè file**. |
+| 4 | Ghi file tạm cùng thư mục rồi `ATOMIC_MOVE` đè đích. Lỗi I/O → `FAILED` (`loi=IO_ERROR`), đích cũ giữ nguyên, file tạm bị xóa. |
+| 5 | Ghi `SUCCESS`. Lỗi → `SYSTEM_ERROR` "Tệp đã được ghi nhưng không ghi được nhật ký kết quả…", không báo thành công. File **không** rollback như SQL; dòng `STARTED` là dấu vết bền vững. |
+
+`object_id`: `ma_thong_bao` (ONE) hoặc `ky_thu` (ALL). `after_data`: `request_id` (ghép STARTED với kết quả), `pham_vi` (ONE/ALL), `ky_thu`, `so_thong_bao`, `ma_thong_bao` (ONE), `loi` (FAILED). Không HTML, tên, thông tin ngân hàng, đường dẫn file hay nội dung exception. `NoticeController` không còn tự ghi file.
+
 ## 4. Che dữ liệu (AC06)
 
 Allowlist `SessionAuditTrail.PLAIN` (mã, số tiền, ngày nghiệp vụ, trạng thái). Mọi key khác (password, hash, token, credential, ghi chú tự do...) bị **bỏ**. Riêng: `so_cccd` → giữ 3 số cuối (`*********345`); `ho_ten`, `nguoi_nop` → chữ cái đầu (`N.V.A.`); `ngay_sinh` → `nam_sinh` (chỉ năm).
@@ -84,7 +104,7 @@ Allowlist `SessionAuditTrail.PLAIN` (mã, số tiền, ngày nghiệp vụ, tr�
 | AC02 ACCOUNTANT/RESIDENT/không session bị từ chối, không lộ log | `requirePermission(AUDIT_LOG_VIEW)` trước khi đọc DB | `AuditServiceImplTest`, `AuditLogMySqlIT` |
 | AC03 lọc người/thời gian, rỗng, khoảng ngày sai | mục 2 | `AuditServiceImplTest`, `AuditLogMySqlIT` |
 | AC04 restore khớp manifest, không credential | PR #43 | `BackupRestoreMySqlIT` |
-| AC05 lỗi audit → rollback; export/backup/restore ghi ý định trước, kết quả sau | mục 3; backup/restore ở PR #43 | `AuditLogMySqlIT` rollback, `BackupRestoreMySqlIT` |
+| AC05 lỗi audit → rollback; export/backup/restore ghi ý định trước, kết quả sau | mục 3, 3b; backup/restore ở PR #43 | `AuditLogMySqlIT` rollback, `BackupRestoreMySqlIT` |
 | AC06 không lưu bí mật, tên/ngày sinh không đầy đủ, CCCD che | mục 4 | `SessionAuditTrailTest`, `AuditLogMySqlIT` |
 | AC07 đích production/demo/có dữ liệu, checksum/schema lỗi → từ chối trước ghi | PR #43 | `BackupRestoreMySqlIT` |
 
