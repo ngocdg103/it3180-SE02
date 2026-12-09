@@ -70,3 +70,7 @@ Giữ ưu tiên Must. Dev-2 2.3.1.2.1–2, Dev-3 2.3.1.2.3; PO independent accep
 | US-015 | AC01..04 CONFIRMED PO | “Duyệt phạm vi US-015”, PO Đỗ Gia Ngọc 09/12/2026 | BLOCKED code trước dependency US-003/004 + Lead review/merge baseline |
 
 Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must hoặc đổi owner. Bảng/dòng draft cũ là lịch sử, decisions mới ở section này và SRS có ưu tiên cho hai US.
+
+## Final execution compatibility — #40 / #41
+
+[Mapping](us010-us015-contract-compatibility.md) tại head #40 5233bfc / #41 736b8a0: US-010 AC01..04 CONFIRMED PO cho scope create/record/list, không sửa/hủy; US-015 AC01..04 CONFIRMED PO cho current snapshot, không age/as-of/export. Cột UI/DTO, transaction/schema agreement cần Lead/Dev chốt contract; nếu thêm age group hoặc business scope ngoài gói đã duyệt phải có quyết định riêng. Giữ BLOCKED implementation tới Lead merge baseline và đủ dependency WBS. Không có independent code acceptance PASS được tạo trong vòng tài liệu này.

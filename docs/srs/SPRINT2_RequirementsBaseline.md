@@ -167,6 +167,9 @@ Ownership WBS giữ nguyên: Dev-1 DAO 2.2.1.2.1; Dev-2 UI 2.2.1.2.2; Dev-3 Serv
 
 Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/negative/RBAC/boundary và dependency/dry merge; không dùng Dev tests làm acceptance hoặc tự đánh dấu DONE trước code main.
 
+
+Đối chiếu contract draft và gate cuối: [#40/#41 compatibility](../design/us010-us015-contract-compatibility.md). Không triển khai update/cancel hoặc age/as-of chỉ vì xuất hiện trong draft; scope PO đã duyệt ở trên giữ nguyên.
+
 ## US-013 — Quản lý hồ sơ tài khoản cá nhân (Must)
 
 **CONFIRMED PO — Đỗ Gia Ngọc, 09/12/2026**, nguồn: trả lời “Duyệt gói Must US-013” trong hội thoại Requirements & Parallel Acceptance Lane. READY nghiệp vụ; BLOCKED implementation chờ Lead review/merge baseline này. Không chờ các US khác hoặc dataset.
@@ -222,6 +225,9 @@ Ownership WBS giữ nguyên: Dev-1 DAO 2.4.1.2.1; Dev-2 UI 2.4.1.2.2; Dev-3 Serv
 - **US-015-S2-AC04 [CONFIRMED PO; chờ Lead/merge]:** Given RESIDENT hoặc thiếu session, When gọi thống kê trực tiếp, Then Service deny trước data access; ADMIN/ACCOUNTANT không được gọi flow này để sửa dữ liệu. Không có hồi tố, tuổi hoặc export trong scope này.
 
 Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/negative/RBAC/boundary và dependency/dry merge; không dùng Dev tests làm acceptance hoặc tự đánh dấu DONE trước code main.
+
+
+Đối chiếu contract draft và gate cuối: [#40/#41 compatibility](../design/us010-us015-contract-compatibility.md). Không triển khai update/cancel hoặc age/as-of chỉ vì xuất hiện trong draft; scope PO đã duyệt ở trên giữ nguyên.
 
 ## US-016 — Báo cáo thu phí/công nợ
 
