@@ -97,7 +97,7 @@ public final class ResidentUpdateDAO implements ResidentUpdateRepository {
             if(next==null) return rejected("replacement_head","Không tìm thấy người thay.");
             if(!next.equals(target)) return new Stale();
             if(ResidenceHeadEligibility.blocked(c,next.resident().maNhanKhau(),before.maHo(),java.time.Instant.now()))
-                return rejected("eligibility","Replacement head requires verified present residence at replacement and final replay.");
+                return rejected("eligibility",com.bluemoon.services.ResidenceErrors.INELIGIBLE);
             if(!before.isHead() || next.resident().isHead() || before.maNhanKhau()==next.resident().maNhanKhau()
                     || !before.maHo().equals(next.resident().maHo()))
                 return rejected("replacement_head","Người thay phải là thành viên khác cùng hộ.");
