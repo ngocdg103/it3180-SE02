@@ -29,11 +29,23 @@ Tài liệu này hướng dẫn các thành viên trong nhóm và người chấ
    SOURCE database/migrations/us001_seed.sql;
    SOURCE database/migrations/us002_residents.sql;
    SOURCE database/migrations/us002_seed.sql;
+   SOURCE database/migrations/us003_resident_version.sql;
    SOURCE database/migrations/us005_fee_types.sql;
    SOURCE database/migrations/us006_fee_rates.sql;
    SOURCE database/migrations/us007_billing.sql;
    SOURCE database/migrations/us008_receipts.sql;
+   SOURCE database/migrations/us019_audit_log.sql;
    ```
+
+Đây là 12 tệp schema/seed/migration cho setup dev/demo trên `main`. `us003_resident_version.sql` phải chạy sau `us002_residents.sql`: thêm `residents.version`, giữ phiên bản hiện có khi chạy lại và tạo trigger tăng phiên bản cho mọi cập nhật cư dân. Với CSDL đã có dữ liệu, cần maintenance window vì DDL/thay trigger MySQL không được rollback như transaction nghiệp vụ; không tự reset version hoặc tắt trigger. Xem [contract DAO US-003](../design/s2-us003-dao-handoff.md).
+
+`us019_audit_log.sql` chạy sau `database/schema.sql`, tạo bảng audit và trigger append-only; phải có trước khi sử dụng các thao tác ghi được wiring với `SessionAuditTrail`. Schema/seed demo ở đây không thay recipe restore test sạch, vốn không nạp seed (xem [contract backup/restore](../design/s2-us019-backup-restore.md)).
+
+### Chuẩn bị tích hợp US-003 (PR #49)
+
+Tại lần đối chiếu 09/12/2026, base `main` là `396b648`, #39 đã merge; #49 vẫn ở `19f58d2` và chờ US-004 Backend #48 (`0ce5f74`) được review/merge. Danh sách setup trên chưa bao gồm hai migration US-004 trong dependency đó (`us004_residence_history.sql`, `us004_completion.sql`); không lấy chúng từ nhánh chưa merge để bật production. #49 dùng chung `ResidenceHeadEligibility`/`ResidenceTimeline` và cơ chế khóa/kiểm tra transaction của US-004 cho eligibility chủ hộ.
+
+Sau khi #48 merge, cần đối chiếu lại recipe/schema thực trên main mới, vị trí hai migration US-004 so với US-002/version/audit và contract lịch sử/verification/replay. Sau đó thực hiện bước đồng bộ #49 theo dependency đã thống nhất, kiểm lại preflight và recheck trong transaction, cùng hộ/THUONG_TRU/TAM_TRU, stale/version race, đổi chủ hộ nguyên tử, rollback khi audit lỗi, UI giữ draft khi từ chối và invoice snapshot không đổi. Chạy targeted MySQL/UI/Service trên SHA tích hợp cuối rồi bàn giao QA/Lead; technical pre-approve ở HEAD cũ không thay bằng chứng sau đồng bộ. Dữ liệu synthetic không phải xác minh BQT thật. Không đổi trạng thái hay merge #49 trước khi dependency hoàn thành.
 
 ---
 
