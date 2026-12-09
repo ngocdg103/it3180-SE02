@@ -1,0 +1,4 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PersonalAccountDashboardIntegrationTest" time="3.658" tests="2" errors="0" skipped="0" failures="0">
+  <testcase name="passwordChangeLogoutAndRoleMismatchAndReloginStaleDashboardStillTriggerLogout" classname="com.bluemoon.services.PersonalAccountDashboardIntegrationTest" time="3.171" />
+  <testcase name="renameRefreshesOpenDashboardAndHomeAndModuleNavigationKeepSessionAlive" classname="com.bluemoon.services.PersonalAccountDashboardIntegrationTest" time="0.472" />
+</testsuite>

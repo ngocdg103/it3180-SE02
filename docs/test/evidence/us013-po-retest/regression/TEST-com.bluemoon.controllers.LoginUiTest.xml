@@ -1,0 +1,17 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.LoginUiTest" time="8.932" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="invalidCredentialsShowsOwnedWarningAndStaysOnLoginAfterDismissal" classname="com.bluemoon.controllers.LoginUiTest" time="0.679" />
+  <testcase name="backgroundCallBlocksDuplicateAndPreservesInput" classname="com.bluemoon.controllers.LoginUiTest" time="0.44" />
+  <testcase name="successAndLogoutClearSessionAndFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.685" />
+  <testcase name="forcedHideDuringLoginDropsLateDashboardAndClearsLateSession" classname="com.bluemoon.controllers.LoginUiTest" time="0.34" />
+  <testcase name="maximizedNavigationKeepsRealSceneLayoutAndRestoresCustomSize" classname="com.bluemoon.controllers.LoginUiTest" time="2.045">
+    <system-out>Issue5 maximized: stage=1549x829 scene=1536x794
+</system-out>
+  </testcase>
+  <testcase name="unexpectedExceptionIsSanitizedAndCanRetry" classname="com.bluemoon.controllers.LoginUiTest" time="0.47" />
+  <testcase name="inputIsPassedWithoutTrimming" classname="com.bluemoon.controllers.LoginUiTest" time="0.544" />
+  <testcase name="missingConfigurationDisablesLoginWithoutLeakingDetails" classname="com.bluemoon.controllers.LoginUiTest" time="0.504" />
+  <testcase name="firstLoginCreatesSceneWithStyledVisibleControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.58" />
+  <testcase name="fxmlAndMissingFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.371" />
+  <testcase name="repeatedNormalNavigationPreservesCustomGeometrySceneCssAndHandlers" classname="com.bluemoon.controllers.LoginUiTest" time="1.582" />
+  <testcase name="failuresStayOnLoginAndRestoreControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.61" />
+</testsuite>

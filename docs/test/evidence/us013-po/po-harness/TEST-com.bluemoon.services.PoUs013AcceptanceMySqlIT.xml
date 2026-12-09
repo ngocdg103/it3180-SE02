@@ -1,0 +1,92 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="10.797" tests="15" errors="0" skipped="0" failures="1">
+  <testcase name="P01_allRolesViewOwnSqlIdentityWithoutSecrets" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.539">
+    <system-err>Dec 09, 2026 10:22:10 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="P02_renameRefreshesExistingDashboardAndPreservesNavigation" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="1.622">
+    <failure message="Multiple Failures (3 failures)&#10; org.opentest4j.AssertionFailedError: P02 existing Dashboard still shows: PO Original ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;&#10; org.opentest4j.AssertionFailedError: P02 home navigation must not invalidate renamed session ==&gt; expected: &lt;0&gt; but was: &lt;1&gt;&#10; org.opentest4j.AssertionFailedError: P02 session must remain authenticated ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.MultipleFailuresError">org.opentest4j.MultipleFailuresError: 
+Multiple Failures (3 failures)
+	org.opentest4j.AssertionFailedError: P02 existing Dashboard still shows: PO Original ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	org.opentest4j.AssertionFailedError: P02 home navigation must not invalidate renamed session ==&gt; expected: &lt;0&gt; but was: &lt;1&gt;
+	org.opentest4j.AssertionFailedError: P02 session must remain authenticated ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:38)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2944)
+	at com.bluemoon.services.PoUs013AcceptanceMySqlIT.lambda$P02_renameRefreshesExistingDashboardAndPreservesNavigation$8(PoUs013AcceptanceMySqlIT.java:73)
+	at com.bluemoon.services.PoUs013AcceptanceMySqlIT.lambda$fx$1(PoUs013AcceptanceMySqlIT.java:55)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:457)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:399)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:456)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:96)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:189)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+	Suppressed: org.opentest4j.AssertionFailedError: P02 existing Dashboard still shows: PO Original ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+		at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+		at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+		at com.bluemoon.services.PoUs013AcceptanceMySqlIT.lambda$P02_renameRefreshesExistingDashboardAndPreservesNavigation$5(PoUs013AcceptanceMySqlIT.java:73)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:992)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 12 more
+	Suppressed: org.opentest4j.AssertionFailedError: P02 home navigation must not invalidate renamed session ==&gt; expected: &lt;0&gt; but was: &lt;1&gt;
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+		at com.bluemoon.services.PoUs013AcceptanceMySqlIT.lambda$P02_renameRefreshesExistingDashboardAndPreservesNavigation$6(PoUs013AcceptanceMySqlIT.java:73)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:992)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 12 more
+	Suppressed: org.opentest4j.AssertionFailedError: P02 session must remain authenticated ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+		at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+		at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+		at com.bluemoon.services.PoUs013AcceptanceMySqlIT.lambda$P02_renameRefreshesExistingDashboardAndPreservesNavigation$7(PoUs013AcceptanceMySqlIT.java:73)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:992)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 12 more
+</failure>
+  </testcase>
+  <testcase name="P03_forgedUsernameRoleAndImmutableInputsDenied" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.349" />
+  <testcase name="P04_nameBlankAndOneFiftyFiftyOneBoundaries" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.256" />
+  <testcase name="P05_passwordBcryptCost12LogoutAndOldNewLogin" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="1.284" />
+  <testcase name="P06_badPasswordFieldsHaveNoSideEffects" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.359" />
+  <testcase name="P07_passwordCharacterAndUtf8ByteBoundaries" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="2.197" />
+  <testcase name="P08_passwordWhitespaceIsNotTrimmed" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.779" />
+  <testcase name="P09_absentSessionAndLockedAccountCannotWrite" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.314" />
+  <testcase name="P10_concurrentSameVersionCommitsExactlyOne" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.034" />
+  <testcase name="P11_realAuditInsertThenExceptionRollsBackEverything" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.305" />
+  <testcase name="P12_logoutCannotBeUndoneByDelayedProfileCommit" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.037" />
+  <testcase name="P13_auditActorAndRedactionMatchSqlWithoutSecrets" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.292" />
+  <testcase name="P14_realAuthSixthFailureAndExpiryRegression" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.074" />
+  <testcase name="P15_realUiAsyncNoDoubleSubmitAndPasswordNavigatesLogin" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="1.5" />
+</testsuite>
