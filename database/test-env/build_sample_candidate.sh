@@ -14,9 +14,10 @@ db=${2:?database name ending in _test}
 [[ $db =~ ^[a-z0-9_]+_test$ ]] || { echo "database must match [a-z0-9_]+_test" >&2; exit 2; }
 : "${MYSQL:?set MYSQL to the mysql client command with credentials}"
 
-# docs/user-guide/developer-setup.md order, then the two migrations it does not list
+# docs/user-guide/developer-setup.md order with seed.sql (public demo password hashes) replaced by the TEST-only
+# no-login users, then the two migrations that guide does not list
 # (us003 needed by US-003 writers; us019 creates audit_logs, which backup reads but does not fingerprint).
-RECIPE=(database/schema.sql database/seed.sql
+RECIPE=(database/schema.sql database/test-env/sample_users_test_only.sql
         database/migrations/us001_household_apartment.sql database/migrations/us001_seed.sql
         database/migrations/us002_residents.sql database/migrations/us002_seed.sql
         database/migrations/us005_fee_types.sql database/migrations/us006_fee_rates.sql
