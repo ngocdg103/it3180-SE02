@@ -60,15 +60,49 @@ class AuthMySqlIT {
         }
     }
 
-    @Test void schemaAndSeedCanBeReappliedAndSrsAdminCanLogin() throws Exception {
+    @Test void schemaAndSeedCanBeReappliedAndStoredAdminCanLogin() throws Exception {
+        // EP06 1.1 / BR-20: ho_ten is account data, not a constant derived from username.
+        // seed.sql inserts missing demo users only and must preserve an existing display name.
+        var expected = dao.inTransaction("admin", (user, updater) -> user.orElseThrow().account());
         runScript("database/schema.sql");
         runScript("database/seed.sql");
         var result = new AuthService(dao).login("admin", "admin@123");
         assertTrue(result.isSuccess());
-        assertEquals("Admin", result.account().orElseThrow().hoTen());
+        assertEquals("admin", expected.username());
+        assertEquals(com.bluemoon.models.Role.ADMIN, expected.role());
+        assertFalse(expected.hoTen().isBlank());
+        assertTrue(expected.hoTen().length() <= 50);
+        assertEquals(expected, result.account().orElseThrow());
+        assertEquals(expected, SessionContext.getCurrentUser().orElseThrow());
         try (var c = connections.getConnection(); var s = c.prepareStatement("SELECT COUNT(*) FROM users WHERE username = ?")) {
             s.setString(1, "admin");
             try (var rows = s.executeQuery()) { assertTrue(rows.next()); assertEquals(1, rows.getInt(1)); }
+        }
+    }
+
+    @Test void srsAdminDisplayNameFixtureIsPreservedBySeedAndLogin() throws Exception {
+        // Preserve the literal EP06 AC-01 example without making it a universal demo-seed name.
+        String original = dao.inTransaction("admin", (user, updater) -> user.orElseThrow().account().hoTen());
+        try {
+            setAdminDisplayName("Admin");
+            runScript("database/schema.sql");
+            runScript("database/seed.sql");
+            var result = new AuthService(dao).login("admin", "admin@123");
+            assertTrue(result.isSuccess());
+            assertEquals("Admin", result.account().orElseThrow().hoTen());
+            assertEquals(com.bluemoon.models.Role.ADMIN, result.account().orElseThrow().role());
+            assertEquals("Admin", SessionContext.getCurrentUser().orElseThrow().hoTen());
+        } finally {
+            new AuthService(dao).logout();
+            setAdminDisplayName(original);
+        }
+    }
+
+    private static void setAdminDisplayName(String name) throws SQLException {
+        // Display-name fixture only, on the dedicated *_test schema checked in setup().
+        try (var c = connections.getConnection(); var s = c.prepareStatement("UPDATE users SET ho_ten=? WHERE username='admin'")) {
+            s.setString(1, name);
+            assertEquals(1, s.executeUpdate());
         }
     }
 
