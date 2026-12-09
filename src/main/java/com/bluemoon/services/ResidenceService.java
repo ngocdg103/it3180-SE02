@@ -15,11 +15,19 @@ public interface ResidenceService {
 
     ResidentResult<ResidenceChange> record(ResidenceChangeForm form);
 
+    /** Advisory IDs only; record rechecks history and versions under locks. ADMIN only. */
+    default ResidentResult<java.util.List<Long>> headCandidates(long leavingResidentId,
+            com.bluemoon.models.ResidenceEventType type, String effectiveDate) {
+        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,
+            "Danh sách người thay chủ hộ chưa sẵn sàng.",
+            java.util.Map.of(ResidenceErrors.ELIGIBILITY,"Danh sách người thay chủ hộ chưa sẵn sàng."));
+    }
+
     default ResidentResult<ResidenceChange> correct(com.bluemoon.models.ResidenceCorrectionForm form) {
         return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"API đính chính chưa sẵn sàng.",java.util.Map.of("dinh_chinh","API chưa sẵn sàng."));
     }
     default ResidentResult<com.bluemoon.models.ResidenceCorrectionPreview> previewCorrection(com.bluemoon.models.ResidenceCorrectionForm form) {
-        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"Correction preview unavailable.",java.util.Map.of("reconciliation","Preview unavailable."));
+        return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"Xem trước đính chính chưa sẵn sàng.",java.util.Map.of("reconciliation","Xem trước đính chính chưa sẵn sàng."));
     }
     default ResidentResult<ResidenceChange> register(com.bluemoon.models.ResidenceNewResidentForm form) {
         return ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"API cư dân mới chưa sẵn sàng.",java.util.Map.of("resident","API chưa sẵn sàng."));

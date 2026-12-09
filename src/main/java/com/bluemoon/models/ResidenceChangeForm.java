@@ -9,4 +9,13 @@ package com.bluemoon.models;
  */
 public record ResidenceChangeForm(long maNhanKhau, ResidenceEventType loaiSuKien, String ngayHieuLuc,
                                   String maHoDich, ResidenceStatus trangThaiMoi, Long maChuHoMoi,
-                                  Long correctsEventId, String ghiChu) { }
+                                  Long correctsEventId, String ghiChu, java.util.Map<Long,Long> expectedVersions) {
+    public ResidenceChangeForm {
+        expectedVersions=expectedVersions==null?java.util.Map.of():java.util.Map.copyOf(expectedVersions);
+    }
+    /** Existing callers remain compatible; new UI callers can pin leaving/replacement versions. */
+    public ResidenceChangeForm(long id,ResidenceEventType type,String date,String target,ResidenceStatus status,
+                               Long head,Long correction,String note) {
+        this(id,type,date,target,status,head,correction,note,java.util.Map.of());
+    }
+}

@@ -22,6 +22,9 @@ public final class ResidenceServiceImpl implements ResidenceService {
     @Override public ResidentResult<ResidenceChange> record(ResidenceChangeForm form){
         auth.requirePermission(Permission.RESIDENT_PROFILE_UPDATE);
         if(form==null||form.maNhanKhau()<=0||form.loaiSuKien()==null)return invalid("loai_su_kien","Vui lòng chọn nhân khẩu và sự kiện.");
+        for(var entry:form.expectedVersions().entrySet())if(entry.getValue()<0||
+            (entry.getKey()!=form.maNhanKhau()&&!entry.getKey().equals(form.maChuHoMoi())))
+            return invalid(ResidenceErrors.VERSION,"Phiên bản nhân khẩu không hợp lệ.");
         LocalDate day;
         try{day=LocalDate.parse(Objects.toString(form.ngayHieuLuc(),""));}catch(RuntimeException failure){return invalid("ngay_hieu_luc","Ngày hiệu lực không hợp lệ.");}
         if(day.isAfter(LocalDate.now(clock.withZone(ResidenceDAO.ZONE))))return invalid("ngay_hieu_luc","Ngày hiệu lực không được sau hôm nay.");
@@ -29,6 +32,13 @@ public final class ResidenceServiceImpl implements ResidenceService {
         if(form.loaiSuKien()==ResidenceEventType.DINH_CHINH||form.correctsEventId()!=null)return invalid("dinh_chinh","Dùng correct(ResidenceCorrectionForm) cho AC10; record không được ghi đè bản gốc.");
         if(form.loaiSuKien()==ResidenceEventType.BASELINE)return invalid("loai_su_kien","BASELINE chỉ qua thao tác xác nhận BQT.");
         try{return dao.record(form,day,clock.instant());}catch(BaselineUnavailableException failure){return unverified();}catch(AccessDeniedException denied){throw denied;}catch(java.sql.SQLException|RuntimeException failure){return error();}
+    }
+    @Override public ResidentResult<List<Long>> headCandidates(long leavingResidentId,ResidenceEventType type,String effectiveDate){
+        auth.requirePermission(Permission.RESIDENT_PROFILE_UPDATE);
+        if(leavingResidentId<=0||type==null||!type.headLeaves())return invalid("loai_su_kien","Vui lòng chọn nhân khẩu và sự kiện cần người thay chủ hộ.");
+        var day=date(effectiveDate);
+        if(day==null||day.isAfter(today()))return invalid("ngay_hieu_luc","Ngày hiệu lực không hợp lệ.");
+        try{return dao.headCandidates(leavingResidentId,type,day);}catch(BaselineUnavailableException failure){return unverified();}catch(AccessDeniedException denied){throw denied;}catch(java.sql.SQLException|RuntimeException failure){return error();}
     }
     /** Controlled migration operation, not a user-entered residence event. Never invents past history. */
     public ResidentResult<ResidenceChange> confirmBaseline(long id,ResidenceStatus confirmedStatus){
