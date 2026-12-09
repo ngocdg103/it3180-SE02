@@ -95,6 +95,73 @@ class ResidenceUiIntegratedMySqlIT extends ResidenceMySqlIT {
             ((Button)ui.view().lookup("#recordResidenceChange")).fire();});idle(busy);
     }
 
+    long third()throws Exception{return new ResidentDAO(db).findByMaHo("HK-1002").stream().mapToLong(Resident::maNhanKhau).filter(id->id!=head&&id!=member).findFirst().orElseThrow();}
+    /** Selects the HK-1002 head, CHUYEN_DI on 01/12/2026, and waits for headCandidates(). */
+    @SuppressWarnings("unchecked") static ComboBox<Resident> headLeaves(ResidenceChangeController ui,long head,AtomicBoolean busy)throws Exception{
+        pick(ui,head,busy);
+        fx(()->{((ComboBox<ResidenceEventType>)ui.view().lookup("#residenceEvent")).setValue(ResidenceEventType.CHUYEN_DI);
+            ((DatePicker)ui.view().lookup("#residenceDate")).setValue(LocalDate.of(2026,12,1));});idle(busy);
+        return (ComboBox<Resident>)ui.view().lookup("#residenceReplacement");
+    }
+    static void save(ResidenceChangeController ui,Stage owner,AtomicBoolean busy)throws Exception{
+        fx(()->((Button)ui.view().lookup("#recordResidenceChange")).fire());
+        fx(()->((Button)dialog(owner).lookupButton(ButtonType.OK)).fire());idle(busy);
+    }
+    static java.util.List<Long> ids(ComboBox<Resident> box){return box.getItems().stream().map(Resident::maNhanKhau).toList();}
+
+    /** AC14 record path through the real Service: only eligible candidates (an absent member is not offered), none preselected. */
+    @Test void uiRecordOffersOnlyEligibleCandidatesAndPromotesTheChosenOne()throws Exception{
+        startFx();var stage=new Stage[1];var busy=new AtomicBoolean();long third=third();
+        assertTrue(service.record(form(member,ResidenceEventType.TAM_VANG,"2026-11-30",null,null)).isSuccess());
+        ResidenceChangeController c=null;
+        try{
+            c=open(stage,busy);var ui=c;var box=headLeaves(ui,head,busy);
+            fx(()->{assertEquals(java.util.List.of(third),ids(box));assertNull(box.getValue());assertEquals("",text(ui,"residenceCandidatesHint"));
+                box.setValue(box.getItems().get(0));});
+            snap(stage[0],"s2-us004-record-candidates.png");
+            save(ui,stage[0],busy);
+            assertEquals(third,headOf("HK-1002"));
+            assertEquals(1,scalar("SELECT COUNT(*) FROM residence_changes WHERE loai_su_kien='CHUYEN_DI' AND ma_nhan_khau="+head));
+            assertEquals(1,scalar("SELECT COUNT(*) FROM audit_logs WHERE action='HOUSEHOLD_HEAD_CHANGE'"));
+        }finally{var ui=c;fx(()->{if(ui!=null)ui.close();if(stage[0]!=null)stage[0].close();});}
+    }
+
+    /** AC14: nobody eligible -> the UI says so, offers nobody, and the Service refuses the departure without writing. */
+    @Test void uiRecordWithoutEligibleCandidateIsRefusedAndWritesNothing()throws Exception{
+        startFx();var stage=new Stage[1];var busy=new AtomicBoolean();
+        for(long id:java.util.List.of(member,third()))assertTrue(service.record(form(id,ResidenceEventType.TAM_VANG,"2026-11-30",null,null)).isSuccess());
+        var before=database();
+        ResidenceChangeController c=null;
+        try{
+            c=open(stage,busy);var ui=c;var box=headLeaves(ui,head,busy);
+            fx(()->{assertTrue(box.getItems().isEmpty());assertTrue(text(ui,"residenceCandidatesHint").startsWith("Không có người đủ điều kiện thay chủ hộ."));});
+            save(ui,stage[0],busy);
+            fx(()->assertEquals("Phải chọn người thay cùng hộ còn cư trú.",text(ui,"residenceError_ma_chu_ho_moi")));
+            snap(stage[0],"s2-us004-record-no-candidate.png");
+            assertEquals(before,database());assertEquals(head,headOf("HK-1002"));
+        }finally{var ui=c;fx(()->{if(ui!=null)ui.close();if(stage[0]!=null)stage[0].close();});}
+    }
+
+    /** AC14: a candidate whose status changes after the list was loaded is refused in Vietnamese, nothing is written, the list reloads. */
+    @Test void uiRecordRefusesACandidateWhoseStatusChangedAndReloadsTheList()throws Exception{
+        startFx();var stage=new Stage[1];var busy=new AtomicBoolean();long third=third();
+        ResidenceChangeController c=null;
+        try{
+            c=open(stage,busy);var ui=c;var box=headLeaves(ui,head,busy);
+            fx(()->assertEquals(java.util.List.of(member,third).stream().sorted().toList(),ids(box)));
+            assertTrue(service.record(form(member,ResidenceEventType.TAM_VANG,"2026-11-30",null,null)).isSuccess()); // another session
+            var before=database();
+            fx(()->box.setValue(box.getItems().stream().filter(r->r.maNhanKhau()==member).findFirst().orElseThrow()));
+            save(ui,stage[0],busy);
+            fx(()->{assertTrue(text(ui,"residenceFormMessage").contains(ResidenceErrors.INELIGIBLE));
+                assertEquals(java.util.List.of(third),ids(box));assertNull(box.getValue());});
+            snap(stage[0],"s2-us004-record-stale-candidate.png");
+            assertEquals(before,database());assertEquals(head,headOf("HK-1002"));
+            fx(()->box.setValue(box.getItems().get(0)));save(ui,stage[0],busy);
+            assertEquals(third,headOf("HK-1002"));
+        }finally{var ui=c;fx(()->{if(ui!=null)ui.close();if(stage[0]!=null)stage[0].close();});}
+    }
+
     /** AC14/16/17 through the UI: stale version refused with nothing written, fresh preview, explicit choice per household, invoices untouched. */
     @Test @SuppressWarnings("unchecked") void uiReconcilesAffectedHouseholdsAndRefusesAStaleConfirmation()throws Exception{
         startFx();var stage=new Stage[1];var busy=new AtomicBoolean();
