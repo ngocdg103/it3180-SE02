@@ -13,7 +13,8 @@ public enum AuditAction {
     PAYMENT_RECORD("RECEIPT"),
     DATA_BACKUP("BACKUP"), DATA_RESTORE("BACKUP"),
     /** US-011 HTML notice export (AC09): STARTED before the file, SUCCESS/FAILED after. */
-    NOTICE_EXPORT("NOTICE");
+    NOTICE_EXPORT("NOTICE"),
+    ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT");
 
     private final String objectType;
 
