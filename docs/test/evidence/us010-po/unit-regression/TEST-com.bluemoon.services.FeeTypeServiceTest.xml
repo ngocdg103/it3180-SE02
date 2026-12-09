@@ -1,0 +1,36 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.FeeTypeServiceTest" time="0.038" tests="34" errors="0" skipped="0" failures="0">
+  <testcase name="duplicateAndImmutableCode" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[1]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[2]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[3]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[4]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[5]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[6]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[7]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[8]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[9]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="rejectsAmountsWithoutRounding(String)[10]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="validatesNameBoundariesAndEnums" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="initialPriceRequiresExplicitValidDateAndEligibleStatus" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="databaseFailuresAreGenericForAllOperations" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="initialDateIsPassedOnceAndUpdateDoesNotInsertAnotherRate" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="unauthorizedOperationsFailBeforeRepositoryOrValidation" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.002" />
+  <testcase name="invalidCodes(String)[1]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="invalidCodes(String)[2]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="invalidCodes(String)[3]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="invalidCodes(String)[4]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="invalidCodes(String)[5]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="invalidCodes(String)[6]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="invalidCodes(String)[7]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="invalidCodes(String)[8]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="invalidCodes(String)[9]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="invalidCodes(String)[10]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="lifecycleAndBothAcceptanceCriteria" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.002" />
+  <testcase name="nullFormReportsAllFieldsTogether" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="decimalBoundaries(String)[1]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="decimalBoundaries(String)[2]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="decimalBoundaries(String)[3]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.001" />
+  <testcase name="decimalBoundaries(String)[4]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="decimalBoundaries(String)[5]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+  <testcase name="decimalBoundaries(String)[6]" classname="com.bluemoon.services.FeeTypeServiceTest" time="0.0" />
+</testsuite>

@@ -1,0 +1,23 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.DebtServiceTest" time="0.033" tests="21" errors="0" skipped="0" failures="0">
+  <testcase name="outstandingFilterAndFloorRangeKeepWholePeriodKpisAndCorrectFooter" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="emptyPeriodAndEmptyFilterAreDifferentAndHouseholdCreditIsSeparate" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+  <testcase name="sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[1]" classname="com.bluemoon.services.DebtServiceTest" time="0.002" />
+  <testcase name="sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[2]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[3]" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+  <testcase name="exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[1]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[2]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[3]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[4]" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+  <testcase name="completedFilterIncludesSurplusButNeverNetsItAgainstOtherDebt" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+  <testcase name="invalidPeriodNeverQueries(String)[1]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="invalidPeriodNeverQueries(String)[2]" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+  <testcase name="invalidPeriodNeverQueries(String)[3]" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+  <testcase name="invalidPeriodNeverQueries(String)[4]" classname="com.bluemoon.services.DebtServiceTest" time="0.002" />
+  <testcase name="invalidPeriodNeverQueries(String)[5]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="noSessionAndLogoutDenyBeforeIo" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="roleMatrixGuardsBothMethods(Role)[1]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="roleMatrixGuardsBothMethods(Role)[2]" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+  <testcase name="roleMatrixGuardsBothMethods(Role)[3]" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="invalidFloorAndNullStatusGiveFieldErrors" classname="com.bluemoon.services.DebtServiceTest" time="0.001" />
+  <testcase name="percentageUsesDecimalHalfUp" classname="com.bluemoon.services.DebtServiceTest" time="0.0" />
+</testsuite>

@@ -1,0 +1,11 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.AuditLogMySqlIT" time="4.153" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="duplicateHouseholdWritesNoAuditRow" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.342" />
+  <testcase name="ac05AuditFailureRollsTheBusinessWriteBack" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.262" />
+  <testcase name="replayedPaymentRequestWritesNoSecondAuditRow" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.494" />
+  <testcase name="ac01HouseholdCreateAndUpdateLogSessionActorActionObjectAndBeforeAfter" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.216" />
+  <testcase name="auditRowsAreAppendOnly" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.195" />
+  <testcase name="productionWiringAuditsFeeCategoryAndRateWritesOnce" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.454" />
+  <testcase name="ac02AccountantCannotReadLog" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.23" />
+  <testcase name="ac03FilterByUserAndBangkokDaysNewestFirstWithPaging" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.322" />
+  <testcase name="ac06ResidentAndHeadChangeStoreNoFullNameBirthDateOrCccd" classname="com.bluemoon.services.AuditLogMySqlIT" time="0.249" />
+</testsuite>

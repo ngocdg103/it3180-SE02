@@ -1,0 +1,5748 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Bangkok",
+  "baseline_pr": 56,
+  "baseline_head": "f6acad8907dfe0718a8afb08cf954d6b54061d08",
+  "main_sha": "d1d277b0e77b420ada401759262ed5274124de4c",
+  "heads": {
+    "62": "59707daadfbd3acd63e482601e03bcc3b25e9976",
+    "64": "78d39f1acb19a1a681f06b1aeed29b9620e3248f",
+    "63": "80f1b206b6e72d4c538d2e5c4273c49eebdaba80"
+  },
+  "verdict": {
+    "AC01": "PASS",
+    "AC02": "PASS",
+    "AC03": "PASS",
+    "AC04": "PASS"
+  },
+  "scope": "component JavaFX UI + real Service + real DAO + isolated MySQL; not production navigation, BQT evidence or US DONE",
+  "environment": {
+    "jdk": "Temurin17.0.14+7",
+    "maven": "3.9.9",
+    "javafx": "17.0.18",
+    "mysql": "Community8.4.0",
+    "server": "PO fresh datadir, loopback127.0.0.1:33323",
+    "schemas": [
+      "po_us010_accept_test",
+      "po_us010_regression_test",
+      "po_us010_contrib_reg_test",
+      "po_us010_audit_reg_test",
+      "po_us010_billing_reg_test",
+      "po_us010_receipt_reg_test",
+      "po_us010_house_reg_test",
+      "po_us010_candidate_auth_test",
+      "po_us010_integrated_auth_test",
+      "bluemoon_us010_dao_test"
+    ],
+    "dataset": "SYNTHETIC_TEST_ONLY generated fixture and tracked test migrations; no developer DB or logs; no production copy"
+  },
+  "probe_sha256": "9007c2eb23baca158c5d011026357c977b0fdf01b2f1f4c03f6bc24b0b4a89d3",
+  "dry_merge": {
+    "main_plus_62": "54da5f12cbd0bbf283d0e19bbdff1b8decda2543",
+    "main_plus_64": "77ca4c1a0162260703feb156b55fd45660b3f305",
+    "main_plus_63": "1fab86d1761f896253c904f8dd162a5acec3f78f"
+  },
+  "runs": {
+    "po-accept": {
+      "exit": 0,
+      "totals": {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "suite": "com.bluemoon.services.PoUs010AcceptanceMySqlIT",
+          "cases": [
+            {
+              "name": "P02_ac02MultipleContributionsUuidReplayConflict",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P15_ac02ConcurrentSameUuidOneRowOneAudit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P01_ac01UiCreateReadRecordAtomicAuditAndNoBilling",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P10_ac04SessionSwitchBeforeServiceDispatchDeniesWithoutWrite",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P11_ac04CommittedOldActorResponseNotPublishedToNewSession",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P13_ac04SessionReplacedInsideWriteRollsBackRowAndAudit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P06_ac03UiMoneyValidationNoWriteOrAudit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P04_ac02UnknownCommitLandedKeepsFullPayloadAcrossCloseAndRetry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P12_ac04RealAuditSqlFailureRollsBackCampaignContributionAndRedactsUi",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P03_ac02DoubleClickLoadingAndFxResponsive",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P09_ac04RolesUiAndServiceReadWriteMatrix",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P14_ac04EmptyReadErrorSessionChangeAndNoUiThreadBlock",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P07_ac03MissingReferencesDatesAndDuplicateNoSideEffects",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P05_ac02UnknownCommitNotLandedRetriesSameUuidOnce",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "P08_ac03CampaignAndPayerNoteBoundaries",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "unit-regression": {
+      "exit": 0,
+      "selector": "*Test",
+      "schema": "po_us010_regression_test",
+      "totals": {
+        "tests": 796,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 75.9,
+      "suites": [
+        {
+          "suite": "com.bluemoon.config.BackupPolicyTest",
+          "cases": [
+            {
+              "name": "missingConfigurationIsNotATestEnvironment",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "environmentOverridesTheLocalFile",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.config.DatabaseConfigTest",
+          "cases": [
+            {
+              "name": "missingConfigurationFailsWithoutExposingValues",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "environmentOnlyConfigurationNeedsNoFile",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonMysqlUrl",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "environmentOverridesLocalFileAndSecretsAreRedacted",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.config.FeeCategoryWiringTest",
+          "cases": [
+            {
+              "name": "productionGraphUsesJdbcAndRealSessionAuthorizationForAllFiveMethods",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.config.FeeRateWiringTest",
+          "cases": [
+            {
+              "name": "productionGraphReachesJdbcOnlyAfterSessionAuthorization",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "registrationIsLazyUsesViewPermissionAndRequiresFxOnlyWhenOpened",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.ApartmentHistoryPanelTest",
+          "cases": [
+            {
+              "name": "disposeDuringLoadClearsBusyAndIgnoresLateResult",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "emptyAndDatabaseErrorCanRetryWithoutLeakingSql",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "revokedPermissionDiscardsCompletedResult",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentDeniedBeforeServiceCall",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.AppShellTest",
+          "cases": [
+            {
+              "name": "loginSuccessWithoutAuthenticatedSessionCannotEnterDashboard",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "moduleFactoryFailureIsSanitizedAndRetryable",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "moduleTransitionsPreserveMaximizedAndRestoredGeometry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "loginModuleHomeLogoutPreserveSceneAndReleaseListeners",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "permissionRevokedAfterMenuRenderIsRechecked",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "feeCreateThroughShellUsesRealServiceAndBlocksExitUntilWriteCompletes",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "windowCloseBlockedWhileBusyThenClosesModuleAndClearsSession",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "actualProductionModulesHandleUnavailableDatabaseAndSwitchCleanly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentVisibilityAndDirectOpenDeniedBeforeFactory",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accountChangedAfterLoginCannotOpenProtectedModule",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+          "cases": [
+            {
+              "name": "numberedPagingKeepsFiltersAndBackendOrder",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "loadingAndPermissionLossDiscardInFlightResult",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validationEmptyAndSystemErrorDoNotDisplayOldRows",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deniedRolesNeverReadAndRegistrationUsesAdminPermission",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rendersAuditPageForVisualReview",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.BillingControllerTest",
+          "cases": [
+            {
+              "name": "duplicateFromAnotherUserIsReportedAndTheExistingPeriodIsShown",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "closeIsIdempotentDropsLateCallbacksButAnInFlightPublishStillCommits",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nothingToBillIsExplained",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "moduleOwnsNoSceneAndRejectsOffFxLifecycle",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingRateBlocksPublishingAndNamesTheFee",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "doubleSubmitCreatesOneWriteAndLocksTheControlsWhileRunning",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "zeroTotalAndWarningsAreListedAndSkippedHouseholdsAreNotBilled",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseFailureShowsGenericMessageWithoutDetails",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewOfAnExistingPeriodShowsItIsClosed",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewShowsServiceNumbersLinesAndWritesNothing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "busyDatabaseKeepsThePreviewSoTheUserCanRetry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "opensWithCurrentPeriodAndNoDataAndLoadsExistingPeriods",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentAndNoSessionCannotSeeActionsOrReachTheRepository",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "generateNeedsPreviewAndConfirmationThenShowsTheStoredSnapshot",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.DebtControllerTest",
+          "cases": [
+            {
+              "name": "logoutDuringPendingReadClearsDataAndDisablesFilters",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidFloorAndPeriodDoNotQueryAndNoDataClearsOldKpis",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailureIsGenericAndCanReload",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "slowOldRequestCannotOverwriteNewFilterAndFxRemainsResponsive",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentAndNoSessionCannotRead",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "initialLatestAndOutstandingFloorFiltersShowWholePeriodKpisAndFilteredFooter",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "closeDropsLateResultAndLogoutPreventsPublication",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiTest",
+          "cases": [
+            {
+              "name": "editsAllowedFieldsKeepsCodeImmutableAndRefreshes",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "revokedPermissionBlocksEditAndDeactivate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "statusChangeInEditAlsoRequiresConfirmation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deactivateRequiresConfirmationCancelDoesNothingThenRefreshes",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+          "cases": [
+            {
+              "name": "accessDeniedOnListShowsDeniedStateAndNoData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accessDeniedOnCreateDisablesFormWithSafeMessage",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "listShowsAllSixColumnsWithReadableValues",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "disposedScreenIgnoresFurtherUserActions",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "loadFailureShowsErrorStateWithRetryAndNoExceptionText",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "fxmlLoadsAndShowsDefaults",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "oldScreenCallbackDoesNotTouchNewScreen",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "secondSaveWhileFirstIsRunningIsIgnored",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "successSavesRefreshesListAndResetsForm",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "contributionForcesVoluntaryMethodAndZeroAndLocksFields",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodeIsRejectedWithoutCallingService",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "leavingWhileCreatingDropsCallbackButDoesNotCancelTheService",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "switchingBackToMandatoryUnlocksFieldsAndClearsForcedValues",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "emptyListShowsEmptyState",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "leavingWhileListIsLoadingDropsLateResultAndKeepsLoadingState",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "tooShortOrTooLongNameIsRejected",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "serviceCallsDoNotBlockTheFxThreadAndRunOffIt",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "leavingWhileListFailsDoesNotShowErrorOrDenial",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "systemErrorOnCreateShowsGenericMessageAndKeepsInput",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "codeFieldTurnsTypedTextIntoUpperCase",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "negativeOrNonNumericAmountIsRejected",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "filterByStatusCallsServiceWithThatStatus",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateCodeFromServiceIsShownAndInputKept",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "mandatoryKindOffersOnlyTheThreeCalculationMethods",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "mandatoryWithBlankAmountSendsZero",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.FeeCategoryModuleTest",
+          "cases": [
+            {
+              "name": "lifecycleRejectsCallsOffFxThread",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "closingDuringWriteAllowsCompletionButDropsCallbackAndRefresh",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "realDatabaseFailureDisplaysGenericErrorAndRetainsInput",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "noSessionAndResidentAreDeniedByActualService",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "realServiceSuccessDuplicateAndPrecisionValidationReachUi",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+          "cases": [
+            {
+              "name": "loadFailureIsGenericAndRefreshRecovers",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "successAppendsHistoryAndDuplicateRetainsInputAndShowsDateError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deniedSessionNeverStartsTasksAndModuleCloseDuringLoadDropsUiCallback",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "lifecycleRejectsOffFxThread",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "initialHistoryAndEffectivePriceUseServiceOffFxThreadAndStoppedTypeIsReadOnly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPriceDateAndLongNoteReachFieldErrorsWithoutInsert",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "busySettlesOnServiceFailureAndRejectedSubmission",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "slowWriteDoesNotBlockFxOrDoubleSubmitAndCloseDropsCallback",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "moduleEmbedsInSceneAndClosesWithoutOwningStageOrScene",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "viewOnlyPermissionHidesCreateWhileHistoryRemainsAvailable",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "busyStaysTrueAcrossChainedLoadsAndQueuedRefreshes",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "logoutDuringPendingReadDoesNotPublishHistory",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "selectionChangeDiscardsStaleHistoryAndLogoutDiscardsPendingData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentAndNoSessionHideCreateAndNeverCallRepositories",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.HouseholdUiTest",
+          "cases": [
+            {
+              "name": "emptyLoadingErrorAndRetry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "createAc01RefreshesListWithExactMessage",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "detailLoadsAndEditAc03KeepsIdentifiersReadOnly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unexpectedFailureIsSanitizedAndRestoresControls",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accessDeniedClearsPreviouslyVisibleDataAndForm",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "areaConfirmationCancelDoesNotSubmitAgain",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "areaConfirmationReusesExactPayloadOnApproval",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validationKeepsRawInputAndDisplaysAllBackendFieldErrors",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "realServiceInMemoryIntegrationCoversCreateUpdateAndRead",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "detachedResultCannotOverwriteNewView",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "notFoundAndSystemErrorDoNotExposeDetail",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "listLoadsSixColumnsAndFiltersWithService",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "guiSnapshotsAndPrimaryControlsFit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateAc02ShowsWarningAndDoesNotNavigateOrAddData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "doubleSubmissionIsBlockedAndFxThreadRemainsResponsive",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.LoginUiTest",
+          "cases": [
+            {
+              "name": "invalidCredentialsShowsOwnedWarningAndStaysOnLoginAfterDismissal",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "backgroundCallBlocksDuplicateAndPreservesInput",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "successAndLogoutClearSessionAndFields",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "forcedHideDuringLoginDropsLateDashboardAndClearsLateSession",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "maximizedNavigationKeepsRealSceneLayoutAndRestoresCustomSize",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unexpectedExceptionIsSanitizedAndCanRetry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "inputIsPassedWithoutTrimming",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingConfigurationDisablesLoginWithoutLeakingDetails",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "firstLoginCreatesSceneWithStyledVisibleControls",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "fxmlAndMissingFields",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "repeatedNormalNavigationPreservesCustomGeometrySceneCssAndHandlers",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failuresStayOnLoginAndRestoreControls",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.MemoryBillingHistoryTest",
+          "cases": [
+            {
+              "name": "fixtureFiltersApartmentOrdersNewestFirstAndPreservesSnapshot",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.NoticeControllerTest",
+          "cases": [
+            {
+              "name": "ac01ShowsTheFullNoticeThatMatchesTheInvoice",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unwritableTargetShowsAGenericMessage(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPeriodTextIsReported",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exportOneUsesTheSelectedNoticeAndCancelWritesNothing(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentAndNoSessionSeeNothingAndCannotLoad",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exportNeedsBankInfoThenWritesEscapedPrintableHtml(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "closeIsIdempotentAndModuleOwnsNoScene",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "periodNotGeneratedIsRefusedWithTheSrsMessage",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac09AuditDownShowsTheErrorAndWritesNoFile(Path)",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.PaginationScreenTest",
+          "cases": [
+            {
+              "name": "residentSearchPagesRetainQueryAndResetOnEdit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "householdRefreshClampsAndFilterResets",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+          "cases": [
+            {
+              "name": "residentCannotOpenEitherModuleEvenThroughDirectControllerCall",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "registrationsUseRequiredPermissionsAndUniqueIds",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.ReceiptControllerTest",
+          "cases": [
+            {
+              "name": "successRefreshesReceiptsAndCreatesNewIntentWithoutFxJdbc",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "adminCannotRecordAndResidentCannotLoad",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "logoutBeforeCallbackDoesNotPublishReceiptData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unknownCommitFreezesSaveAndReconcilesWithoutRetry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validationKeepsIntentAndInputWithoutWrite",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "slowWriteKeepsFxResponsiveBlocksDoubleSubmitAndCloseDropsCallbacks",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+          "cases": [
+            {
+              "name": "missingProfileShowsFailureAndCanBeRetried",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accountantCannotOpenEditorAndEmptyListHasNoSelection",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exceptionRetainsDraftAndRetryWorks",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readsDetailAndSavesAllowlistedFields",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validationAndStaleDoNotEraseInputOrAdvanceVersion",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "replacementRequiresFreshReadAndExplicitConfirmation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "loadingDisablesSubmissionAndCloseIgnoresLateResult",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "screenshotOfEditorForReview",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "emptyListAndRevokedPermissionCannotSave",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.ResidentPanelUiTest",
+          "cases": [
+            {
+              "name": "headReplacementRequiresConfirmationAndDemotesOldHead",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "createRefreshesListAndDuplicateClickDoesNotInsertTwice",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accountantCannotCreateAndClosedPanelClearsData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "adultWithoutCccdRetainsInputAndDisplaysFieldError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "vacantApartmentRefusalComesFromBackend",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateCccdIsRejectedByExistingService",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.ResidentSearchUiTest",
+          "cases": [
+            {
+              "name": "closeDisablesOldHandlersAndIgnoresLateResult",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unexpectedErrorDoesNotLeakAndAllowsRetry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "blockingSearchIsOffFxAndDuplicateEnterCannotSubmitAgain",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.controllers.TablePagerTest",
+          "cases": [
+            {
+              "name": "boundariesDirectJumpAndMutation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sortingCoversAllPagesAndUsesPrimaryKeyForTies",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "manyPagesUseBoundedWindowAndFirstLastNavigation",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.dao.ContributionDAOTest",
+          "cases": [
+            {
+              "name": "campaignFieldBoundaries",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "refusesAutocommitAndWrongIsolationBeforeAnySqlOrAudit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "moneyIsExactWholeVndWithExplicitStorageCapacity",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "payerNoteAndRequiredReferenceBoundaries",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.dao.FeeRateDAOTest",
+          "cases": [
+            {
+              "name": "invalidInputsNeverOpenConnectionAndConnectionFailurePropagates",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "vendorFailuresRemainIdenticalAndRollback",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsIneligibleOrMissingParentBeforeInsert",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "commitFailureDoesNotRetryAndRollbackFailureIsSuppressed",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "insertLocksParentBindsExactlyAndClosesBeforeCommit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidStoredRowIsSqlFailureAndCloses",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "historyAndEffectiveReadMappedRowsWithPreparedParameters",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "generatedKeyAndAffectedRowFailuresRollback",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.dao.FeeTypeDAOTest",
+          "cases": [
+            {
+              "name": "commitFailureRollsBack",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicatePreservesMysqlCodeAndRollsBack",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unavailableConnectionPropagates",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deactivateOnlyUpdatesStatusAndReadsBeforeCommit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "insertCommitsPreparedStatementAndClosesResources",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rollbackFailureIsSuppressedAndConnectionClosed",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+          "cases": [
+            {
+              "name": "emptyHouseholdUsesCurrentReadAfterHouseholdLockOnSameConnectionThenCommits",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingHouseholdReturnsFalseAndRollsBack",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "writeAndCommitFailuresRollback",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "otherStatusesRetainUpdateBehaviourWithoutResidentRead",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "occupiedRollsBackWithoutAnyUpdate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rollbackFailureIsSuppressedOnDomainFailure",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentReadFailureCannotBeTreatedAsZero",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.integration.AuthenticationContractTest",
+          "cases": [
+            {
+              "name": "mockCanCreateEveryFailureStatusButCannotProduceInconsistentSuccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "mockCanBeInjectedWithoutDatabaseOrRealServiceConstruction",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.models.BillingModelsTest",
+          "cases": [
+            {
+              "name": "periodDetailCopiesCharges",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "periodHanNopIsFifteenthOfNextMonth",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "statusAcceptsConsistentCombinations",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityAcceptsWholeNumbers(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityAcceptsWholeNumbers(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityAcceptsWholeNumbers(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityAcceptsWholeNumbers(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityAcceptsWholeNumbers(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "monthlyChargeRejectsInconsistentAmounts",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "chargeLineAllowsZeroQuantityLine",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "partiallyPaidRequiresSomePaidAndSomeOwing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "overpaidRequiresNegativeOwed",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityRejectsFractionsAndNegatives(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityRejectsFractionsAndNegatives(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityRejectsFractionsAndNegatives(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityRejectsFractionsAndNegatives(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "peopleQuantityRejectsFractionsAndNegatives(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "monthlyChargeValidatesIdentityAndSnapshotFields",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "appliedRateRejectsMissingParts",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "fixedFeeRulesUnchanged",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "monthlyChargeAc01Snapshot",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "appliedRateKeepsValues",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuMustBeStrictYearMonth(String)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "paidInFullRequiresNothingOwing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "skippedAndWarningRequireText",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "monthlyChargeCopiesLinesDefensively",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewCopiesAllCollectionsAndChecksTotal",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unpaidRequiresNothingPaid",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "areaQuantityStillAllowsDecimals",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "chargeLineRejectsInvalidInput",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "chargeStatusMatchesSrs",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "feeRateLookupReturnsEffectiveDateNotQueryDate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "chargeLineRequiresHalfUpRounding",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "noBillingRecordUsesFloatingPointTypes",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "periodRejectsWrongDueDateAndNegatives",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "moneyHelperRoundsHalfUpToWholeVndAtScaleTwo",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "monthlyChargeAllowsHeaderOnlyListing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "kyThuAcceptsValidValuesAndRejectsNull",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "chargeLineStoresMoneyAtScaleTwo",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "appliedRateRejectsNonPositivePrice(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "appliedRateRejectsNonPositivePrice(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "appliedRateRejectsNonPositivePrice(String)[3]",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.models.FeeRateTest",
+          "cases": [
+            {
+              "name": "rejectsNulls",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsInvalidValuesWithoutRounding",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "normalizesExactlyAndAllowsFullRange",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.AuditServiceImplTest",
+          "cases": [
+            {
+              "name": "ac02NoSessionIsDenied",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseFailureIsASystemErrorNotAnEmptyList",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac02NonAdminIsDeniedBeforeAnyRead(Role)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac02NonAdminIsDeniedBeforeAnyRead(Role)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac03ReversedDateRangeIsAValidationError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPagingIsAValidationError",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.AuthServiceTest",
+          "cases": [
+            {
+              "name": "databaseFailureClearsEarlierSessionAndDoesNotExposeSqlOrSecrets",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingAndMalformedInputsNeverQueryDatabase",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyDefinedRoleCanAuthenticateWithoutChangingRole",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "srsLocksOnSixthConsecutiveFailureAndExpiresAtExactlyFiveMinutes",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "commitFailureDoesNotPublishAnAuthenticatedSession",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidStoredHashIsSystemErrorAndCredentialToStringIsRedacted",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "administrativeLockWithoutDeadlineDoesNotAutoUnlock",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "wrongPasswordAfterLockExpiresStartsNewStreak",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "wrongPasswordAndUnknownAccountHaveSameErrorAndNoIdentity",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "passwordIsNotTrimmed",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "successfulLoginBreaksConsecutiveFailureStreak",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validLoginPublishesSafeGlobalSessionAndLogoutClearsIt",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.BillingCalculatorTest",
+          "cases": [
+            {
+              "name": "snapshotCarriesRateEffectiveDateAndInputs",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac01P1204",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "extremeAreaAndPeopleStayExact",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "vacantWithoutResidentsHasNoWarning",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "emptyHouseholdPaysManagementAndServiceButNoSanitation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "noHouseholdsMeansNoChargesAndNoMissing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingOrInvalidAreaSkipsOnlyThatHousehold",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "pricesComeFromInputsNotFromConstants",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "fixedFeeUsesQuantityOne",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "householdsAreIndependentAndKeepInputOrder",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "voluntaryFeeNeverBecomesALine",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "vacantApartmentWithResidentsWarnsButStillCountsResidents",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "zeroTotalHouseholdIsSkippedNotBilled",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "resultListsAreImmutable",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roundsEachLineHalfUp",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "halfUpBoundaryJustBelowAndAtHalf",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingRateAbortsWholePeriodAndListsCodes",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invoiceIdAndDueDateFollowThePeriod",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.BillingResultTest",
+          "cases": [
+            {
+              "name": "statusSetMatchesContract",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "successRejectsNullData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "billingServiceSignaturesMatchContract",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "successCarriesDataAndNoFieldErrors",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureCannotUseSuccessStatus",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureRejectsNullStatusAndMessage",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureHasNoDataAndKeepsFieldErrors(Status)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureHasNoDataAndKeepsFieldErrors(Status)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureHasNoDataAndKeepsFieldErrors(Status)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureHasNoDataAndKeepsFieldErrors(Status)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureHasNoDataAndKeepsFieldErrors(Status)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureHasNoDataAndKeepsFieldErrors(Status)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureHasNoDataAndKeepsFieldErrors(Status)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "fieldErrorsAreCopiedAndUnmodifiable",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.BillingServiceTest",
+          "cases": [
+            {
+              "name": "readsOfOlderPeriodsAreAllowedEvenThoughGenerateIsCurrentMonthOnly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "otherSqlFailuresAreGenericSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deadlockWhenPeriodNowExistsMapsToDuplicate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "zeroTotalHouseholdsAreCountedAsSkipped",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "generateAc01StoresSnapshotAndCreator",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readFailuresAreGenericSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "adminAndAccountantAreAllowedEverywhere",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "clockZoneOfTheInjectedClockDoesNotMatter",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedPeriodIsRejected(String)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "generateDoesNotNeedAnyFeeRateLookup",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "justBeforeMidnightStillCurrentMonth",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "lockWaitTimeoutIsBusy",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureWhileWritingInvoicesRollsBackEverything",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateKeyFromDatabaseMapsToDuplicate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "listPeriodsReturnsEmptyListAsSuccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewDoesNotWrite",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentAndNoSessionAreDeniedBeforeAnyStorageAccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "apartmentHistoryReturnsStoredHeadersOnly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewCarriesWarningsAndSkipped",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewOfExistingPeriodReturnsStoredSnapshotNotRecomputation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "monthBoundaryUsesVietnamTimeNotUtc",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "permissionIsCheckedBeforeValidation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unexpectedRuntimeFailureIsSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "currentMonthPassesValidation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deadlockWithoutPeriodRetriesOnceAndSucceeds",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewReportsMissingRateAndNothingToBill",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "repeatedDeadlockWithoutPeriodIsBusyNotDuplicate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nothingToBillWhenNoActiveFeeOrNoHouseholdOrAllSkipped",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "getPeriodAndInvoiceLifecycle",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingRateRollsBackWholePeriod",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "secondGenerateIsDuplicateAndWritesNothingMore",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nullPeriodIsRejected",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "yearBoundary",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.ContributionServiceTest",
+          "cases": [
+            {
+              "name": "auditOrDatabaseFailureRollsBackWithoutLeakingDetails",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sameUuidReplayIsSuccessWithReplayedFlag",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failedCommitIsReconciledByOriginalUuid",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleMatrixIsEnforcedBeforeAnyConnectionOrDaoAccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sessionClearedOrReplacedBeforeCommitIsRolledBackAndDenied",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "inputValidationAndEmptyLists",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "writeOwnsOneReadCommittedTransactionAndCommitsOnce",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "logoutWaitsForAnInFlightWriteSoAuditActorCannotChange",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "businessRulesMapToSafeStatusesAndRollBack",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deniedResultsAreDefinitiveNoWrite",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.ContributionUiTest",
+          "cases": [
+            {
+              "name": "newRequestAfterCommittedSuccessAllowsLegitimateSecondContribution",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "emptyErrorAndChangedSessionDiscardSensitiveRows",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rendersForVisualReview",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleVisibilityAndNoSessionNeverBypassServiceBoundary",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "doubleClickAndLoadingDispatchOnlyOnce",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "definitiveFailureNeedsExplicitNewOperationOtherwiseSameKeyRetry",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "campaignAndNoteBoundariesMatchDtos",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unresolvedUuidSurvivesCloseAndLaterDefinitiveRetryFailure",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "recordListAndReplayNeverAppendDuplicateRow",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "createCampaignAndListWithPreservedCaseCode",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unknownCampaignCreateReconcilesByImmutablePayloadWithoutSecondCreate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validationMoneyDatesUnicodeCodeAndOptionalNote",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.DebtServiceTest",
+          "cases": [
+            {
+              "name": "outstandingFilterAndFloorRangeKeepWholePeriodKpisAndCorrectFooter",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "emptyPeriodAndEmptyFilterAreDifferentAndHouseholdCreditIsSeparate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "completedFilterIncludesSurplusButNeverNetsItAgainstOtherDebt",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPeriodNeverQueries(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPeriodNeverQueries(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPeriodNeverQueries(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPeriodNeverQueries(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPeriodNeverQueries(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "noSessionAndLogoutDenyBeforeIo",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleMatrixGuardsBothMethods(Role)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleMatrixGuardsBothMethods(Role)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleMatrixGuardsBothMethods(Role)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidFloorAndNullStatusGiveFieldErrors",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "percentageUsesDecimalHalfUp",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.FeeRateServiceTest",
+          "cases": [
+            {
+              "name": "resultDefensivelyCopiesFieldErrors",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[12]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidPricesAreFieldErrorsBeforeIo(String)[13]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readFailuresNeverBecomeEmptySuccessAndAdapterPreservesEffectiveDate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "selectorsIncludeStoppedMandatoryAndExcludeVoluntaryWithoutExtraCategoryPermission",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readContentionIsBusyAndNotMissingRate(int)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readContentionIsBusyAndNotMissingRate(int)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readsValidateAndReturnImmutableHistoryAndMissingRateAsSuccessEmpty",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleMatrixProtectsAllOperationsAndAdapter(Role)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleMatrixProtectsAllOperationsAndAdapter(Role)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleMatrixProtectsAllOperationsAndAdapter(Role)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "adapterRejectsInvalidRequestBeforeRepository",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "noSessionDeniesBeforeInvalidInputAndSessionIsNeverCached",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nullFormInvalidCodeDateAndNoteAreReportedTogether",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "creationIsAppendOnlyAndKeepsExactDecimalDateAndUnicode",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.FeeTypeServiceTest",
+          "cases": [
+            {
+              "name": "duplicateAndImmutableCode",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsAmountsWithoutRounding(String)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validatesNameBoundariesAndEnums",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "initialPriceRequiresExplicitValidDateAndEligibleStatus",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseFailuresAreGenericForAllOperations",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "initialDateIsPassedOnceAndUpdateDoesNotInsertAnotherRate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unauthorizedOperationsFailBeforeRepositoryOrValidation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidCodes(String)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "lifecycleAndBothAcceptanceCriteria",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nullFormReportsAllFieldsTogether",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "decimalBoundaries(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "decimalBoundaries(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "decimalBoundaries(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "decimalBoundaries(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "decimalBoundaries(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "decimalBoundaries(String)[6]",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+          "cases": [
+            {
+              "name": "missingAuthorizationDependencyCannotConstructService",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentOwnershipNeverGrantsHouseholdProfileAccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "guardPrecedesValidationEvenWithNullInput(Operation)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "guardPrecedesValidationEvenWithNullInput(Operation)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "guardPrecedesValidationEvenWithNullInput(Operation)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "guardPrecedesValidationEvenWithNullInput(Operation)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "guardPrecedesValidationEvenWithNullInput(Operation)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "defaultConstructorUsesCurrentSessionWithoutCachingOrStaleUiPermission",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deniedUpdateDoesNotAlterExistingData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[12]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[13]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[14]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[15]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[16]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[17]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[18]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[19]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[20]",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.HouseholdQ17ServiceTest",
+          "cases": [
+            {
+              "name": "sqlFailureStillMapsToGenericSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "areaConfirmationDoesNotBypassQ17",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "domainRefusalMapsToStatusFieldAndLeavesEveryFieldUnchanged",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "noResidentsAllowsVacantAndOtherStatusesRemainAllowed",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.HouseholdServiceTest",
+          "cases": [
+            {
+              "name": "acceptsFloorBoundaries(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "acceptsFloorBoundaries(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyMissingFieldIsReportedTogether",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "emptyApartmentKeepsAreaBr03",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "noSessionIsDeniedAndNothingIsWritten",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsNonPositiveOrMalformedArea(String)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accountantCanReadButNotWrite",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "listIsSortedAndFilterableByStatus",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "updatesStatusAndLeavesOtherDataUntouchedAc03",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "areaChangeOnBilledApartmentNeedsConfirmation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sameAreaOrUnbilledApartmentNeedsNoConfirmation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFutureMoveInDateButAcceptsToday",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBlankOrTooLongHouseholdCode",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "resultsExposeNoDataOnFailureAndAreImmutable",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "createsValidHouseholdAndLinksItToItsApartment",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "updatesAllEditableFields",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "chargeLookupFailureIsSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateHouseholdCodeIsRejected",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateApartmentIsRejectedAndNothingIsSavedAc02",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentIsDeniedEverything",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "updateOfUnknownHouseholdIsNotFound",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "acceptsAreaWithUpToTwoDecimals(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "acceptsAreaWithUpToTwoDecimals(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "acceptsAreaWithUpToTwoDecimals(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "acceptsAreaWithUpToTwoDecimals(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "acceptsAreaWithUpToTwoDecimals(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsBadApartmentNumber(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidUpdateIsRejectedAndOldDataIsKept",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFloorOutside1To30(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFloorOutside1To30(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFloorOutside1To30(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFloorOutside1To30(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFloorOutside1To30(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFloorOutside1To30(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsFloorOutside1To30(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseFailureBecomesGenericSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unknownIdsAndEmptyListAreSoftResults",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "trimsInputWhitespace",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsMalformedDate(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsMalformedDate(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsMalformedDate(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsMalformedDate(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rejectsMalformedDate(String)[5]",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.NoticeExportServiceTest",
+          "cases": [
+            {
+              "name": "ioFailureIsAuditedAsFailedAndLeavesNoFile(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exportOneWritesStartedBeforeTheFileAndSuccessAfter(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exportAllWritesEveryNoticeAndAuditsThePeriod(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "resultAuditFailureIsNeverReportedAsSuccess(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failedAuditAfterIoErrorStillReportsTheIoErrorAndLeavesOnlyStarted(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deniedRolesAndNoSessionWriteNoAuditAndNoFile(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidRequestsWriteNothing(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ioFailureOnAnExistingTargetDoesNotReplaceIt(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "auditPayloadHasNoHtmlNamesBankOrPath(Path)",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "intentAuditFailureWritesNoFileAndKeepsAnExistingOne(Path)",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.NoticeFormatterTest",
+          "cases": [
+            {
+              "name": "missingHeadAndBankUsePlaceholdersInsteadOfInventedData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "htmlEscapesEveryDynamicValueAndSeparatesNotices",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "textFollowsTheSrsTemplate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "fixedFeeUsesApartmentWording",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.NoticeServiceTest",
+          "cases": [
+            {
+              "name": "residentAndNoSessionAreDeniedBeforeAnyRead",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failuresAreGenericAndNeverPartial",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "issueDateUsesVietnamTime",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validationAndMissingApartment",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "wholePeriodReturnsEveryHouseholdInOrder",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "periodNotGeneratedIsRefusedWithTheSrsMessage",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac01NoticeMatchesTheStoredInvoiceExactly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingHeadIsNotAnError",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.ReceiptServiceTest",
+          "cases": [
+            {
+              "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readsRejectInvalidRequestsAndDatabaseFailureIsNotEmptySuccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exactReplayIsDuplicateNotSecondSuccessAndErrorsAreImmutable",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "logoutIsNotCachedAndDeniesBeforeValidation",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidFieldsAndUnicodeAreValidatedTogether",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "paymentDateUsesVietnamDateRatherThanClockZone",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidAmountNeverCallsRepository(String)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "onlyAccountantMayRecordButStaffCanRead(Role)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "onlyAccountantMayRecordButStaffCanRead(Role)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "onlyAccountantMayRecordButStaffCanRead(Role)[3]",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.ResidentSearchServiceTest",
+          "cases": [
+            {
+              "name": "invalidInputNeverQueriesAndEmptyResultUsesAc03Message",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "normalizesEachCriterionAndUsesExistingStaffPermission",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "infrastructureFailureIsSanitized",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deniedBeforeValidationAndRepository",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.ResidentServiceTest",
+          "cases": [
+            {
+              "name": "sameChildWithoutCccdInTheSameHouseholdIsADuplicateCaseInsensitively",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allErrorsAreReportedTogether",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rentedApartmentAcceptsAResidentWithoutAnyRelationRestriction",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "namesDifferingByAccentBirthDateOrGenderAreDifferentPeople",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "vacantApartmentRefusesResidentsAndKeepsItsStatus",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nameLengthBoundaries",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "confirmationIsIgnoredForNonHeadsAndNeverDemotesAnyone",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unknownHouseholdIsNotFoundAndNothingIsSaved",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "aSecondHeadFromTheDatabaseConstraintIsReReadNotOverwritten",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseFailureOnCreateIsAGenericSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedBirthDateIsRejected(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedBirthDateIsRejected(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedBirthDateIsRejected(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedBirthDateIsRejected(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "malformedBirthDateIsRejected(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nameIsTrimmedAndWhitespaceCollapsed",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac02AdultWithoutCccdIsRejected",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingHouseholdChoiceIsAValidationError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "accountantMayViewButNotCreate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "confirmationForAnHeadlessFirstHeadIsNotAcceptedByTheRealRepository",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "confirmedReplacementDemotesTheOldHeadToKhacAndLeavesExactlyOneHead",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "underFourteenMayHaveNoCccd",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac01AddsFirstHeadAndHouseholdShowsHimWithCount",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "cccdIsRequiredFromTheFourteenthBirthdayInclusive",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "birthDateMustBeBeforeToday",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "moveInDateRules",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseFailureOnReadIsAGenericSystemError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "firstMemberOfAnEmptyHouseholdMustBeTheHead",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "deniedUserLearnsNothingAboutWhetherAHouseholdExists",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "getHouseholdRules",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidNamesAreRejected(String)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "afterTheHeadAnyRelationCanBeAddedAndCountGrows",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentAndAnonymousAreDeniedBothMethodsBeforeAnyDataAccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nullFormIsAProgrammingError",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nineAndTwelveDigitCccdAreAccepted(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nineAndTwelveDigitCccdAreAccepted(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "adminMayCreateAndView",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateCccdIsRejectedSystemWideEvenAcrossHouseholdsAndForChildren",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "staleConfirmationForAnotherPersonAsksAgainAndWritesNothing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "staleConfirmationWhenTheHouseholdNowHasNoHeadIsNotAccepted",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac03SecondHeadAsksForConfirmationAndWritesNothing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "genderAndRelationAreRequired",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+          "cases": [
+            {
+              "name": "nullPermissionAndNullOrBlankApartmentAlwaysDeny",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "productionConstructorReadsRealSessionAfterEveryRoleChangeAndLogout",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ownershipGuardStopsFakeDaoReadOnForeignApartmentOrResolverFailure",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "expectedMatrixCoversExactlyAllPermissions",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleGuardStopsFakeDaoOperationEvenIfUiAllowsButton",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[12]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[13]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[14]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[15]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[16]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[17]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[18]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[19]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[20]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[21]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[22]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[23]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[24]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[25]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[26]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[27]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[28]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[29]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[30]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[31]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[32]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[33]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[34]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[35]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[36]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[37]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[38]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[39]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[40]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[41]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[42]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[43]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[44]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[45]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[46]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[47]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[48]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[49]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[50]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[51]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[52]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[53]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[54]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[55]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[56]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[57]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[58]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[59]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[60]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[61]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[62]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[63]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[64]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[65]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[66]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[67]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[68]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[69]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[70]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[71]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[72]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[73]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[74]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[75]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[76]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[77]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[78]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[79]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[80]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[81]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[82]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[83]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[84]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleOnlyPermissionsNeverConsultOwnership",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "absentResolverAndMissingLinkDenyWithMatchingGuard",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[12]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[13]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[14]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[15]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[16]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[17]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[18]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[19]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[20]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[21]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[22]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[23]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[24]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[25]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[26]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[27]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[28]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentScopeUsesTrustedUserIdAndExactApartmentAndCannotBypassOwnership",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "resolverFailureDeniesAndDoesNotLeakSensitiveDetailsOrCause",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.SessionAuditTrailTest",
+          "cases": [
+            {
+              "name": "noSessionFailsSoTheBusinessTransactionRollsBack",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac06SecretsDroppedCccdMaskedNameAndBirthShortened",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "jsonEscapesQuotesBackslashAndControlCharacters",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac01ActorAndTimeComeFromSessionAndClockNotFromCaller",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.views.TableFillTest",
+          "cases": [
+            {
+              "name": "narrowTableShowsEveryColumnWithoutHorizontalScroll",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "wideTableFillsItsWidth",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "codesAreNeverCutAndCellTextIsKept",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "contribution-mysql": {
+      "exit": 0,
+      "selector": "ContributionMySqlIT,ContributionServiceMySqlIT,ContributionUiMySqlIT",
+      "schema": "po_us010_contrib_reg_test",
+      "totals": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 8
+      },
+      "seconds": 17.4,
+      "suites": [
+        {
+          "suite": "com.bluemoon.dao.ContributionMySqlIT",
+          "cases": [
+            {
+              "name": "createRecordListAndNoBillingSideEffects",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            },
+            {
+              "name": "concurrentDifferentAmountsWithSameIdConflictAndDistinctKeysRemainLegitimate",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            },
+            {
+              "name": "exactFieldMoneyAndInclusiveDateBoundariesRoundTrip",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            },
+            {
+              "name": "missingSessionAuditFailsAndCallerRollsBack",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            },
+            {
+              "name": "retryConflictAndCampaignUniqueness",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            },
+            {
+              "name": "invalidReferencesDatesAndAuditFailureLeaveNoContribution",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            },
+            {
+              "name": "concurrentSameIntentCommitsOneRowAndOneAudit",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            },
+            {
+              "name": "callerRollbackRevertsBothBusinessAndRealAudit",
+              "status": "SKIP",
+              "message": "Environment variable [US010_MYSQL_URL] does not exist"
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.ContributionServiceMySqlIT",
+          "cases": [
+            {
+              "name": "ac04UncertainCommitIsReconciledByOriginalUuidAndRetryNeverDuplicates",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac04AdminReadsOnlyResidentAndNoSessionAreDenied",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac02ConcurrentRetriesOfOneUuidWriteOnce",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac02DifferentKeysAccumulateSameKeyReplaysDifferentPayloadConflicts",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac04AuditFailureAndStaleSessionRollBackEverything",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac03InvalidReferencesDatesAndDuplicatesChangeNothing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac01AccountantCreatesAndRecordsAtomicallyWithRedactedAuditAndNoDebt",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.ContributionUiMySqlIT",
+          "cases": [
+            {
+              "name": "adminReadsButDirectServiceAndUiDenyWritesResidentAndAbsentDenyReads",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "createRecordAndLostResponseRetryHaveOneDatabaseRowAndAudit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "realAuditFailureRollsBackAndUiRetainsSameRetryKey",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "audit-mysql": {
+      "exit": 0,
+      "selector": "AuditLogMySqlIT",
+      "schema": "po_us010_audit_reg_test",
+      "totals": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 11.1,
+      "suites": [
+        {
+          "suite": "com.bluemoon.services.AuditLogMySqlIT",
+          "cases": [
+            {
+              "name": "duplicateHouseholdWritesNoAuditRow",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac05AuditFailureRollsTheBusinessWriteBack",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "replayedPaymentRequestWritesNoSecondAuditRow",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac01HouseholdCreateAndUpdateLogSessionActorActionObjectAndBeforeAfter",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "auditRowsAreAppendOnly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "productionWiringAuditsFeeCategoryAndRateWritesOnce",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac02AccountantCannotReadLog",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac03FilterByUserAndBangkokDaysNewestFirstWithPaging",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac06ResidentAndHeadChangeStoreNoFullNameBirthDateOrCccd",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "billing-mysql": {
+      "exit": 0,
+      "selector": "BillingMySqlIT",
+      "schema": "po_us010_billing_reg_test",
+      "totals": {
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 37.1,
+      "suites": [
+        {
+          "suite": "com.bluemoon.dao.BillingMySqlIT",
+          "cases": [
+            {
+              "name": "br02RealLookupAsksForConfirmationOnlyAfterBilling",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "differentPeriodsDoNotBlockOrDeadlockEachOtherAtRepositoryLevel",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "closedPeriodNeverChangesWhenInputsChangeLater",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rateStartingExactlyOnFirstDayApplies",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "knownGapSnapshotImmutabilityIsApplicationLevelOnly",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingRateRollsBackEverythingAndReleasesTheKey",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "waiterBecomesDuplicateWhenTheHolderCommits",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "nothingToBillWritesNothing",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ac01EndToEndOnRealMySql",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "zeroTotalHouseholdIsSkippedAndCountedOnTheMySqlPeriod",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "unknownCreatorFailsClosedWithoutPartialData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "apartmentHistoryReadsOnlyTheStoredSnapshot",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ratesCreatedThroughTheRealUs006DaoAreBilled",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "lockWaitTimeoutIsBusyAndTheRequestSucceedsOnceTheLockIsReleased",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "inputsChangingWhileGeneratingNeverProduceAnInternallyInconsistentInvoice",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "initialCategoryRateIsUsedByPreviewAndIssuedSnapshotSurvivesRateChanges",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "householdsAndResidentsAfterPeriodEndAreExcluded",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "previewWritesNothingAndExistingPreviewIsTheStoredSnapshot",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "conThieuIsGeneratedFromPayments",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "billingInputsAgreeWithTheUs006EffectiveRateQuery",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "inactiveAndVoluntaryFeesAreNotBilled",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "apartmentHistoryShowsCommittedPaymentStateAndKeepsTheSnapshot",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseRejectsInvalidRows",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rateInForceAtFirstDayOfPeriodIsUsed",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "vacantApartmentIsStillChargedManagementAndService",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "readEndpointsListAndGet",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "migrationIsIdempotentAndCreatesTheThreeTables",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "failureWhileWritingLinesRollsBackPeriodAndInvoices",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "manyThreadsGeneratingTheSamePeriodProduceExactlyOne",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "restrictForeignKeysProtectBilledData",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "secondGenerateIsDuplicateAndAddsNothing",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "receipt-mysql": {
+      "exit": 0,
+      "selector": "ReceiptMySqlIT",
+      "schema": "po_us010_receipt_reg_test",
+      "totals": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 13.2,
+      "suites": [
+        {
+          "suite": "com.bluemoon.dao.ReceiptMySqlIT",
+          "cases": [
+            {
+              "name": "overpaymentPersistsCreditAtomically",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "commitReplyLostIsNotRetriedAndIntentCanBeReconciled",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "partialThenFullAc01Ac02AndSnapshotNeverChanges",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "eightSameIntentRequestsProduceOneReceipt",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "migrationCanRepeatAndDatabaseRejectsFractionalMoneyAndMissingInvoice",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "concurrentFullSettlementRefusesSecondPaymentAndRbacStillApplies",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "eightDistinctPaymentsDoNotLoseUpdates",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rollbackAfterRealSurplusWriteLeavesNoCreditOrReceipt",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "productionLockWaitReturnsBusyAndNeverLeavesPartialPayment",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateAndPayloadConflictCreateNoExtraReceipt",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "rollbackAfterRealInvoiceUpdateLeavesNoReceiptOrPaidAmount",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "household-mysql": {
+      "exit": 0,
+      "selector": "HouseholdMySqlIT",
+      "schema": "po_us010_house_reg_test",
+      "totals": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 8.3,
+      "suites": [
+        {
+          "suite": "com.bluemoon.dao.HouseholdMySqlIT",
+          "cases": [
+            {
+              "name": "updatingWithIdenticalValuesStillReportsFound",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateApartmentIsReportedAsSoCanHo",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "updateChangesApartmentAndHouseholdTogether",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "serviceOnRealDatabaseCoversAcceptanceCriteria",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "migrationAndSeedCanBeReappliedWithoutDuplicates",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "duplicateHouseholdCodeIsReportedAsMaHoAndRollsBackTheApartment",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "householdCannotExistWithoutItsApartment",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "injectionStringsAreTreatedAsLiterals",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "listIsSortedAndFilteredAndEmptyIsEmptyList",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "seedMatchesSrsScenarios",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "insertThenReadBackBothWays",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseConstraintsBackUpTheServiceRules",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "candidate-auth": {
+      "exit": 1,
+      "selector": "AuthMySqlIT",
+      "schema": "po_us010_candidate_auth_test",
+      "totals": {
+        "tests": 5,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 7.8,
+      "suites": [
+        {
+          "suite": "com.bluemoon.services.AuthMySqlIT",
+          "cases": [
+            {
+              "name": "jdbcLoginLockPersistsAcrossServicesAndExpiresAtDeadline",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseRowLockPreventsLostUpdatesAcrossConnections",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "preparedLookupTreatsInjectionAsLiteralUsername",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "transactionalFailureRollsBackFailureCounter",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "schemaAndSeedCanBeReappliedAndSrsAdminCanLogin",
+              "status": "FAIL",
+              "message": "expected: <Admin> but was: <Ban Quản Trị Hệ Thống>"
+            }
+          ]
+        }
+      ]
+    },
+    "integrated-auth": {
+      "exit": 0,
+      "selector": "AuthMySqlIT,AuthServiceTest,AuthenticationContractTest,RoleBasedAuthorizationServiceTest",
+      "schema": "po_us010_integrated_auth_test",
+      "totals": {
+        "tests": 141,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 27.3,
+      "suites": [
+        {
+          "suite": "com.bluemoon.integration.AuthenticationContractTest",
+          "cases": [
+            {
+              "name": "mockCanCreateEveryFailureStatusButCannotProduceInconsistentSuccess",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "mockCanBeInjectedWithoutDatabaseOrRealServiceConstruction",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.AuthMySqlIT",
+          "cases": [
+            {
+              "name": "jdbcLoginLockPersistsAcrossServicesAndExpiresAtDeadline",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "schemaAndSeedCanBeReappliedAndStoredAdminCanLogin",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "databaseRowLockPreventsLostUpdatesAcrossConnections",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "preparedLookupTreatsInjectionAsLiteralUsername",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "srsAdminDisplayNameFixtureIsPreservedBySeedAndLogin",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "transactionalFailureRollsBackFailureCounter",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.AuthServiceTest",
+          "cases": [
+            {
+              "name": "databaseFailureClearsEarlierSessionAndDoesNotExposeSqlOrSecrets",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingAndMalformedInputsNeverQueryDatabase",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "everyDefinedRoleCanAuthenticateWithoutChangingRole",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "srsLocksOnSixthConsecutiveFailureAndExpiresAtExactlyFiveMinutes",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "commitFailureDoesNotPublishAnAuthenticatedSession",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidStoredHashIsSystemErrorAndCredentialToStringIsRedacted",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "administrativeLockWithoutDeadlineDoesNotAutoUnlock",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "wrongPasswordAfterLockExpiresStartsNewStreak",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "wrongPasswordAndUnknownAccountHaveSameErrorAndNoIdentity",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "passwordIsNotTrimmed",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "successfulLoginBreaksConsecutiveFailureStreak",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "validLoginPublishesSafeGlobalSessionAndLogoutClearsIt",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        },
+        {
+          "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+          "cases": [
+            {
+              "name": "nullPermissionAndNullOrBlankApartmentAlwaysDeny",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "productionConstructorReadsRealSessionAfterEveryRoleChangeAndLogout",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "ownershipGuardStopsFakeDaoReadOnForeignApartmentOrResolverFailure",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "expectedMatrixCoversExactlyAllPermissions",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleGuardStopsFakeDaoOperationEvenIfUiAllowsButton",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[12]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[13]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[14]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[15]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[16]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[17]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[18]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[19]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[20]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[21]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[22]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[23]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[24]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[25]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[26]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[27]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[28]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[29]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[30]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[31]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[32]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[33]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[34]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[35]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[36]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[37]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[38]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[39]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[40]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[41]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[42]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[43]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[44]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[45]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[46]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[47]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[48]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[49]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[50]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[51]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[52]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[53]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[54]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[55]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[56]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[57]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[58]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[59]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[60]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[61]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[62]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[63]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[64]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[65]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[66]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[67]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[68]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[69]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[70]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[71]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[72]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[73]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[74]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[75]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[76]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[77]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[78]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[79]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[80]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[81]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[82]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[83]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[84]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "roleOnlyPermissionsNeverConsultOwnership",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "absentResolverAndMissingLinkDenyWithMatchingGuard",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[1]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[2]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[3]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[4]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[5]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[6]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[7]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[8]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[9]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[10]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[11]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[12]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[13]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[14]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[15]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[16]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[17]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[18]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[19]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[20]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[21]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[22]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[23]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[24]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[25]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[26]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[27]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[28]",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "residentScopeUsesTrustedUserIdAndExactApartmentAndCannotBypassOwnership",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "resolverFailureDeniesAndDoesNotLeakSensitiveDetailsOrCause",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    },
+    "dao-mysql-final": {
+      "exit": 0,
+      "selector": "ContributionMySqlIT",
+      "schema": "bluemoon_us010_dao_test",
+      "totals": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "suite": "com.bluemoon.dao.ContributionMySqlIT",
+          "cases": [
+            {
+              "name": "createRecordListAndNoBillingSideEffects",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "concurrentDifferentAmountsWithSameIdConflictAndDistinctKeysRemainLegitimate",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "exactFieldMoneyAndInclusiveDateBoundariesRoundTrip",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "missingSessionAuditFailsAndCallerRollsBack",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "retryConflictAndCampaignUniqueness",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "invalidReferencesDatesAndAuditFailureLeaveNoContribution",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "concurrentSameIntentCommitsOneRowAndOneAudit",
+              "status": "PASS",
+              "message": null
+            },
+            {
+              "name": "callerRollbackRevertsBothBusinessAndRealAudit",
+              "status": "PASS",
+              "message": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

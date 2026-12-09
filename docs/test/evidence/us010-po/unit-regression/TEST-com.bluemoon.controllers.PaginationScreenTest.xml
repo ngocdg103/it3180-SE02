@@ -1,0 +1,4 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.PaginationScreenTest" time="2.466" tests="2" errors="0" skipped="0" failures="0">
+  <testcase name="residentSearchPagesRetainQueryAndResetOnEdit" classname="com.bluemoon.controllers.PaginationScreenTest" time="1.103" />
+  <testcase name="householdRefreshClampsAndFilterResets" classname="com.bluemoon.controllers.PaginationScreenTest" time="1.358" />
+</testsuite>

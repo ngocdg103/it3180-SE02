@@ -1,0 +1,14 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.HouseholdMySqlIT" time="2.995" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="updatingWithIdenticalValuesStillReportsFound" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.309" />
+  <testcase name="duplicateApartmentIsReportedAsSoCanHo" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.235" />
+  <testcase name="updateChangesApartmentAndHouseholdTogether" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.233" />
+  <testcase name="serviceOnRealDatabaseCoversAcceptanceCriteria" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.265" />
+  <testcase name="migrationAndSeedCanBeReappliedWithoutDuplicates" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.216" />
+  <testcase name="duplicateHouseholdCodeIsReportedAsMaHoAndRollsBackTheApartment" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.202" />
+  <testcase name="householdCannotExistWithoutItsApartment" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.177" />
+  <testcase name="injectionStringsAreTreatedAsLiterals" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.177" />
+  <testcase name="listIsSortedAndFilteredAndEmptyIsEmptyList" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.187" />
+  <testcase name="seedMatchesSrsScenarios" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.174" />
+  <testcase name="insertThenReadBackBothWays" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.195" />
+  <testcase name="databaseConstraintsBackUpTheServiceRules" classname="com.bluemoon.dao.HouseholdMySqlIT" time="0.171" />
+</testsuite>

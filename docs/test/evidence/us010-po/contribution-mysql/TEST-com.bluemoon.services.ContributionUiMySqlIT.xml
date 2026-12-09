@@ -1,0 +1,9 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ContributionUiMySqlIT" time="3.514" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="adminReadsButDirectServiceAndUiDenyWritesResidentAndAbsentDenyReads" classname="com.bluemoon.services.ContributionUiMySqlIT" time="2.142">
+    <system-err>Dec 09, 2026 11:39:05 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="createRecordAndLostResponseRetryHaveOneDatabaseRowAndAudit" classname="com.bluemoon.services.ContributionUiMySqlIT" time="0.288" />
+  <testcase name="realAuditFailureRollsBackAndUiRetainsSameRetryKey" classname="com.bluemoon.services.ContributionUiMySqlIT" time="0.225" />
+</testsuite>

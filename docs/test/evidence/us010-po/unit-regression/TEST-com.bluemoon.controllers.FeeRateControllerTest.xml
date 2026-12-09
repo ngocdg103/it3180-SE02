@@ -1,0 +1,22 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.FeeRateControllerTest" time="1.436" tests="20" errors="0" skipped="0" failures="0">
+  <testcase name="loadFailureIsGenericAndRefreshRecovers" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.085" />
+  <testcase name="errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[1]" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.114" />
+  <testcase name="errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[2]" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.08" />
+  <testcase name="errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[3]" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.066" />
+  <testcase name="errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[4]" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.094" />
+  <testcase name="errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[5]" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.066" />
+  <testcase name="errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[6]" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.06" />
+  <testcase name="successAppendsHistoryAndDuplicateRetainsInputAndShowsDateError" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.061" />
+  <testcase name="deniedSessionNeverStartsTasksAndModuleCloseDuringLoadDropsUiCallback" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.083" />
+  <testcase name="lifecycleRejectsOffFxThread" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.047" />
+  <testcase name="initialHistoryAndEffectivePriceUseServiceOffFxThreadAndStoppedTypeIsReadOnly" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.05" />
+  <testcase name="invalidPriceDateAndLongNoteReachFieldErrorsWithoutInsert" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.057" />
+  <testcase name="busySettlesOnServiceFailureAndRejectedSubmission" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.05" />
+  <testcase name="slowWriteDoesNotBlockFxOrDoubleSubmitAndCloseDropsCallback" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.057" />
+  <testcase name="moduleEmbedsInSceneAndClosesWithoutOwningStageOrScene" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.047" />
+  <testcase name="viewOnlyPermissionHidesCreateWhileHistoryRemainsAvailable" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.062" />
+  <testcase name="busyStaysTrueAcrossChainedLoadsAndQueuedRefreshes" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.053" />
+  <testcase name="logoutDuringPendingReadDoesNotPublishHistory" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.042" />
+  <testcase name="selectionChangeDiscardsStaleHistoryAndLogoutDiscardsPendingData" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.05" />
+  <testcase name="residentAndNoSessionHideCreateAndNeverCallRepositories" classname="com.bluemoon.controllers.FeeRateControllerTest" time="0.084" />
+</testsuite>

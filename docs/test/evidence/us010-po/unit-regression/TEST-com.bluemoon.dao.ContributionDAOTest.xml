@@ -1,0 +1,6 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.ContributionDAOTest" time="0.039" tests="4" errors="0" skipped="0" failures="0">
+  <testcase name="campaignFieldBoundaries" classname="com.bluemoon.dao.ContributionDAOTest" time="0.008" />
+  <testcase name="refusesAutocommitAndWrongIsolationBeforeAnySqlOrAudit" classname="com.bluemoon.dao.ContributionDAOTest" time="0.02" />
+  <testcase name="moneyIsExactWholeVndWithExplicitStorageCapacity" classname="com.bluemoon.dao.ContributionDAOTest" time="0.002" />
+  <testcase name="payerNoteAndRequiredReferenceBoundaries" classname="com.bluemoon.dao.ContributionDAOTest" time="0.001" />
+</testsuite>

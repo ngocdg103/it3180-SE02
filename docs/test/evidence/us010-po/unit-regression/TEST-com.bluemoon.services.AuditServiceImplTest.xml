@@ -1,0 +1,8 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.AuditServiceImplTest" time="0.034" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="ac02NoSessionIsDenied" classname="com.bluemoon.services.AuditServiceImplTest" time="0.003" />
+  <testcase name="databaseFailureIsASystemErrorNotAnEmptyList" classname="com.bluemoon.services.AuditServiceImplTest" time="0.003" />
+  <testcase name="ac02NonAdminIsDeniedBeforeAnyRead(Role)[1]" classname="com.bluemoon.services.AuditServiceImplTest" time="0.005" />
+  <testcase name="ac02NonAdminIsDeniedBeforeAnyRead(Role)[2]" classname="com.bluemoon.services.AuditServiceImplTest" time="0.002" />
+  <testcase name="ac03ReversedDateRangeIsAValidationError" classname="com.bluemoon.services.AuditServiceImplTest" time="0.001" />
+  <testcase name="invalidPagingIsAValidationError" classname="com.bluemoon.services.AuditServiceImplTest" time="0.001" />
+</testsuite>
