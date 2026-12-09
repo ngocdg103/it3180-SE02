@@ -1,8 +1,8 @@
-# US-010 UI / proposed Service contract
+# US-010 UI / adopted Dev-3 Service contract
 
-Dev-2 WBS 2.2.1.2.2. Stacked on #62 exact `59707daadfbd3acd63e482601e03bcc3b25e9976`, main `b12f081`. [Dev-2 DTO ACK on #62](https://github.com/ngocdg103/it3180-SE02/pull/62#issuecomment-7555923254). DAO is unchanged. Public ContributionService/ContributionResult are proposed interfaces/DTO only; **Dev-3 ACK and implementation are pending**.
+Dev-2 WBS 2.2.1.2.2. Stacked on Service #64 `78d39f1acb19a1a681f06b1aeed29b9620e3248f`, which depends on DAO #62 `59707daadfbd3acd63e482601e03bcc3b25e9976`; main `b12f081`. [Dev-2 DTO ACK](https://github.com/ngocdg103/it3180-SE02/pull/62#issuecomment-7555923254) and [Service compatibility ACK](https://github.com/ngocdg103/it3180-SE02/pull/64#issuecomment-7556306638). Adopted Dev-3 ContributionService/ContributionResult byte-for-byte; no DAO/Service/Auth/RBAC implementation changes by Dev-2. Initial fake-Service proposal is superseded by the published Dev-3 contract.
 
-## Signatures for Dev-3
+## Adopted signatures
 
 ```java
 ContributionResult<ContributionCampaign> createCampaign(ContributionCampaign campaign);
@@ -11,7 +11,7 @@ ContributionResult<List<ContributionCampaign>> listCampaigns();
 ContributionResult<List<Contribution>> listContributions(String campaignCode);
 ```
 
-Result statuses SUCCESS/VALIDATION_ERROR/DUPLICATE/NOT_FOUND/REQUEST_CONFLICT/DENIED/SYSTEM_ERROR. No unsafe exception text is displayed. SUCCESS means committed and returns the exact persisted payload; Recorded includes replayed and the original stored Contribution. definitiveNoWrite=true only after proven rollback/no write, never for an uncertain commit/transport error. It permits explicit new operation only if this logical operation has never had an unknown outcome. Later rejection of one retry cannot resolve an earlier uncertain commit. Service must guard ACCOUNTANT writes, ADMIN/ACCOUNTANT reads, RESIDENT/no session denied before all DAO access and retain valid session through audit/commit. Controller role visibility is not authoritative RBAC.
+Result fields: status/data/definitiveNoWrite/fieldErrors, statuses SUCCESS/VALIDATION_ERROR/DUPLICATE/NOT_FOUND/REQUEST_CONFLICT/DENIED/SYSTEM_ERROR. UI shows fixed safe messages, not exception text. SUCCESS means committed and returns the exact persisted payload; Recorded includes replayed and the original stored Contribution. definitiveNoWrite=true only after proven rollback/no write, never for an uncertain commit/transport error. It permits explicit new operation only if this logical operation has never had an unknown outcome. Later rejection of one retry cannot resolve an earlier uncertain commit. Service guards ACCOUNTANT writes, ADMIN/ACCOUNTANT reads and session-through-commit; Controller role visibility is not authoritative RBAC. UI tests use the adopted result constructor/factories without changing Dev-3 API.
 
 ## DTO/validation compatibility
 
@@ -29,4 +29,4 @@ All Service calls run on worker Task; late responses are dropped after dispose/s
 
 ## Integration gate
 
-Dev-3 WBS 2.2.1.2.3 must ACK or amend signatures, implement Service authorization/validation and caller-owned READ_COMMITTED transaction with SessionAuditTrail from #62. No real Service US-010 has been handed off at implementation time; fake-Service tests are not integration acceptance. PO should independently test four confirmed AC on a resulting integrated SHA and isolated TEST. Do not merge or claim US DONE from component tests.
+Dev-3 WBS 2.2.1.2.3 delivered Service #64 during this task. Integration adopted it unchanged, resolved only the two add/add proposal-contract files to exact upstream content, and added UI tests against the real implementation. Three UI→Service→DAO→MySQL cases now PASS within the 210-test final selection: create/read-back plus lost-response same-key replay (one row/one audit), ADMIN/RESIDENT/no-session boundaries, and audit-failure rollback. This is developer integration evidence, not PO acceptance. Keep Draft for dependency/review/PO gates; no production navigation or code merge performed by Dev-2.
