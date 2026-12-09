@@ -7,7 +7,7 @@ Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. 
 | US-003 | Must | dòng 7, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-003-S2-AC01..06 — CONFIRMED | 2.1.1.1.1, 2.1.1.2.1, 2.1.1.2.2, 2.1.1.2.3, 2.1.1.3.1, 2.1.1.3.2, 2.1.1.4.1 | D-US-003: PO APPROVED 08/12/2026 | READY nghiệp vụ / BLOCKED implementation: chờ Lead duyệt cập nhật + merge |
 | US-004 | Must | dòng 8, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-004-S2-AC01..09 — CONFIRMED | 2.1.2.1.1, 2.1.2.2.1, 2.1.2.2.2, 2.1.2.2.3, 2.1.2.3.1, 2.1.2.3.2, 2.1.2.4.1 | D-US-004: PO APPROVED 08/12/2026 | READY nghiệp vụ / BLOCKED implementation: chờ Lead duyệt cập nhật + merge |
 | US-010 | Should | dòng 14, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-010-S2-AC01..04 — PROPOSED | 2.2.1.1.1, 2.2.1.2.1, 2.2.1.2.2, 2.2.1.2.3, 2.2.1.3.1, 2.2.1.3.2, 2.2.1.4.1 | D-US-010; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
-| US-013 | Must | dòng 17, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-013-S2-AC01..04 — PROPOSED | 2.3.1.1.1, 2.3.1.2.1, 2.3.1.2.2, 2.3.1.2.3, 2.3.1.3.1, 2.3.1.3.2, 2.3.1.4.1 | D-US-013; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
+| US-013 | Must | dòng 17, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-013-S2-AC01..04 — CONFIRMED PO | 2.3.1.1.1, 2.3.1.2.1, 2.3.1.2.2, 2.3.1.2.3, 2.3.1.3.1, 2.3.1.3.2, 2.3.1.4.1 | D-US-013-MUST | READY nghiệp vụ; BLOCKED implementation chờ Lead review/merge |
 | US-015 | Should | dòng 19, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-015-S2-AC01..04 — PROPOSED | 2.4.1.1.1, 2.4.1.2.1, 2.4.1.2.2, 2.4.1.2.3, 2.4.1.3.1, 2.4.1.3.2, 2.4.1.4.1 | D-US-015; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-016 | Must | dòng 20, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-016-S2-AC01..04 — PROPOSED | 2.4.2.1.1, 2.4.2.2.1, 2.4.2.2.2, 2.4.2.2.3, 2.4.2.3.1, 2.4.2.3.2, 2.4.2.4.1 | D-US-016; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-017 | Should | dòng 21, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-017-S2-AC01..04 — PROPOSED | 2.4.3.1.1, 2.4.3.2.1, 2.4.3.2.2, 2.4.3.2.3, 2.4.3.3.1, 2.4.3.3.2, 2.4.3.4.1 | D-US-017; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
@@ -53,3 +53,11 @@ Baseline main `ef524f611603f23f2f879d6680f32651134bdad8`; PR #48 head `cf883b197
 | S2-HEAD-02 | US-004 AC15/16/17 | US-003 AC04/05; US-004 AC04/05/08/10 | READY nghiệp vụ PO; BLOCKED implementation phần bổ sung chờ Lead/merge |
 
 Tổng AC sau bổ sung: US-003 7; US-004 18; US-019 11 (36 AC trong ba US). Đây là số yêu cầu, không phải số test PASS. AC12 dữ liệu thật chưa có bằng chứng BQT; kết quả SYNTHETIC_TEST_ONLY không thay thế nghiệm thu thật. Không tạo bằng chứng BQT trong nhiệm vụ này. WBS ownership giữ nguyên; US-016 và retention cụ thể vẫn PENDING. Các bảng gate phía trên là lịch sử các vòng duyệt trước; gate ở đây chỉ áp dụng phần bổ sung mới.
+
+## US-013 parallel lane — 09/12/2026
+
+| US / AC | Quyết định | Gate | Evidence |
+|---|---|---|---|
+| US-013 AC01..04 | CONFIRMED PO, D-US-013-MUST, phê duyệt hội thoại “Duyệt gói Must US-013” | READY nghiệp vụ; BLOCKED implementation chờ Lead review/merge baseline | Test plan đã chuẩn bị; acceptance NOT RUN — chưa có PR code bàn giao |
+
+Giữ ưu tiên Must. Dev-2 2.3.1.2.1–2, Dev-3 2.3.1.2.3; PO independent acceptance theo chỉ thị Lead mới, không sửa WBS hoặc trùng lane QA cũ. Thu hồi session đa máy/tiến trình PENDING Lead; local-process invalidation thuộc gói đã duyệt. US-015/010 vẫn PROPOSED cho đến quyết định riêng. Các gate/số tổng cũ ở trên là lịch sử trước bổ sung US-013.
