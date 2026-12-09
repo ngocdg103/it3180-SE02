@@ -11,7 +11,9 @@ public enum AuditAction {
     FEE_RATE_CREATE("FEE_RATE"),
     BILLING_PERIOD_CREATE("BILLING_PERIOD"),
     PAYMENT_RECORD("RECEIPT"),
-    DATA_BACKUP("BACKUP"), DATA_RESTORE("BACKUP");
+    DATA_BACKUP("BACKUP"), DATA_RESTORE("BACKUP"),
+    /** US-011 HTML notice export (AC09): STARTED before the file, SUCCESS/FAILED after. */
+    NOTICE_EXPORT("NOTICE");
 
     private final String objectType;
 

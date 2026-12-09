@@ -6,12 +6,11 @@ import com.bluemoon.models.Permission;
 import com.bluemoon.services.AccessDeniedException;
 import com.bluemoon.services.AuthorizationService;
 import com.bluemoon.services.BillingService;
+import com.bluemoon.services.NoticeExportService;
 import com.bluemoon.services.NoticeFormatter;
 import com.bluemoon.services.NoticeService;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.YearMonth;
@@ -48,6 +47,7 @@ import javafx.stage.Window;
 
 /**
  * US-011 screen: view the fee notice of each household and export printable HTML (per notice or the whole period).
+ * Export goes only through NoticeExportService (US-019 AC09 audit around the file write); this class writes no file.
  * It shows stored US-007 invoices only (NoticeService), never recomputes money, and sends nothing to residents.
  * Service and file writes run off the FX thread; after dispose no callback touches the screen.
  */
@@ -61,6 +61,7 @@ public final class NoticeController {
     static final String BANK_REQUIRED = "Vui lòng nhập thông tin tài khoản nhận (ngân hàng, số tài khoản, chủ tài khoản)!";
 
     private final NoticeService notices;
+    private final NoticeExportService exporter;
     private final BillingService billing;
     private final AuthorizationService authorization;
     private final Clock clock;
@@ -82,15 +83,17 @@ public final class NoticeController {
     @FXML private Label periodError, bankError, messageLabel;
     @FXML private ProgressIndicator loadingIndicator;
 
-    public NoticeController(NoticeService notices, BillingService billing, AuthorizationService authorization,
-                            Clock clock, Supplier<Window> owner) {
-        this(notices, billing, authorization, clock, defaultExecutor(), true, name -> choose(owner, name));
+    public NoticeController(NoticeService notices, NoticeExportService exporter, BillingService billing,
+                            AuthorizationService authorization, Clock clock, Supplier<Window> owner) {
+        this(notices, exporter, billing, authorization, clock, defaultExecutor(), true, name -> choose(owner, name));
     }
 
     /** Test seam. */
-    NoticeController(NoticeService notices, BillingService billing, AuthorizationService authorization, Clock clock,
-                     Executor executor, boolean ownsExecutor, FileSelector selector) {
+    NoticeController(NoticeService notices, NoticeExportService exporter, BillingService billing,
+                     AuthorizationService authorization, Clock clock, Executor executor, boolean ownsExecutor,
+                     FileSelector selector) {
         this.notices = Objects.requireNonNull(notices);
+        this.exporter = Objects.requireNonNull(exporter);
         this.billing = Objects.requireNonNull(billing);
         this.authorization = Objects.requireNonNull(authorization);
         this.clock = Objects.requireNonNull(clock);
@@ -182,10 +185,10 @@ public final class NoticeController {
                 : "thong-bao-" + chosen.get(0).maThongBao() + ".html";
         Optional<Path> path = selector.choose(name);
         if (path.isEmpty()) { message("Đã hủy xuất."); return; }
-        String html = NoticeFormatter.html(chosen, bankField.getText());
-        run(() -> { Files.writeString(path.get(), html, StandardCharsets.UTF_8); return chosen.size(); },
-                count -> message("Đã xuất " + count + " thông báo ra " + path.get()),
-                failure -> message("Không ghi được tệp. Vui lòng chọn vị trí khác."));
+        String bank = bankField.getText();
+        run(() -> exporter.export(chosen, bank, path.get(), all), result -> message(result.isSuccess()
+                        ? "Đã xuất " + result.data().orElseThrow() + " thông báo ra " + path.get() : result.message()),
+                this::failed);
     }
 
     private void updateControls() {
