@@ -6,9 +6,9 @@ Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. 
 |---|---|---|---|---|---|---|
 | US-003 | Must | dòng 7, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-003-S2-AC01..06 — CONFIRMED | 2.1.1.1.1, 2.1.1.2.1, 2.1.1.2.2, 2.1.1.2.3, 2.1.1.3.1, 2.1.1.3.2, 2.1.1.4.1 | D-US-003: PO APPROVED 08/12/2026 | READY nghiệp vụ / BLOCKED implementation: chờ Lead duyệt cập nhật + merge |
 | US-004 | Must | dòng 8, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-004-S2-AC01..09 — CONFIRMED | 2.1.2.1.1, 2.1.2.2.1, 2.1.2.2.2, 2.1.2.2.3, 2.1.2.3.1, 2.1.2.3.2, 2.1.2.4.1 | D-US-004: PO APPROVED 08/12/2026 | READY nghiệp vụ / BLOCKED implementation: chờ Lead duyệt cập nhật + merge |
-| US-010 | Should | dòng 14, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-010-S2-AC01..04 — PROPOSED | 2.2.1.1.1, 2.2.1.2.1, 2.2.1.2.2, 2.2.1.2.3, 2.2.1.3.1, 2.2.1.3.2, 2.2.1.4.1 | D-US-010; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
+| US-010 | Should | dòng 14, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-010-S2-AC01..04 — CONFIRMED PO | 2.2.1.1.1, 2.2.1.2.1, 2.2.1.2.2, 2.2.1.2.3, 2.2.1.3.1, 2.2.1.3.2, 2.2.1.4.1 | D-US-010; D-SOURCE/D-CONTRACT | READY nghiệp vụ; BLOCKED chờ Lead/merge/dependencies |
 | US-013 | Must | dòng 17, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-013-S2-AC01..04 — CONFIRMED PO | 2.3.1.1.1, 2.3.1.2.1, 2.3.1.2.2, 2.3.1.2.3, 2.3.1.3.1, 2.3.1.3.2, 2.3.1.4.1 | D-US-013-MUST | READY nghiệp vụ; BLOCKED implementation chờ Lead review/merge |
-| US-015 | Should | dòng 19, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-015-S2-AC01..04 — PROPOSED | 2.4.1.1.1, 2.4.1.2.1, 2.4.1.2.2, 2.4.1.2.3, 2.4.1.3.1, 2.4.1.3.2, 2.4.1.4.1 | D-US-015; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
+| US-015 | Should | dòng 19, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-015-S2-AC01..04 — CONFIRMED PO | 2.4.1.1.1, 2.4.1.2.1, 2.4.1.2.2, 2.4.1.2.3, 2.4.1.3.1, 2.4.1.3.2, 2.4.1.4.1 | D-US-015; D-SOURCE/D-CONTRACT | READY nghiệp vụ; BLOCKED chờ Lead/merge/dependencies |
 | US-016 | Must | dòng 20, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-016-S2-AC01..04 — PROPOSED | 2.4.2.1.1, 2.4.2.2.1, 2.4.2.2.2, 2.4.2.2.3, 2.4.2.3.1, 2.4.2.3.2, 2.4.2.4.1 | D-US-016; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-017 | Should | dòng 21, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-017-S2-AC01..04 — PROPOSED | 2.4.3.1.1, 2.4.3.2.1, 2.4.3.2.2, 2.4.3.2.3, 2.4.3.3.1, 2.4.3.3.2, 2.4.3.4.1 | D-US-017; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-019 | Must | dòng 23, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-019-S2-AC01..07 — CONFIRMED | 2.3.2.1.1, 2.3.2.2.1, 2.3.2.2.2, 2.3.2.2.3, 2.3.2.2.4, 2.3.2.3.1, 2.3.2.3.2, 2.3.2.4.1 | D-US-019: PO APPROVED 08/12/2026 | READY nghiệp vụ / BLOCKED implementation: chờ Lead duyệt cập nhật + merge |
@@ -61,3 +61,16 @@ Tổng AC sau bổ sung: US-003 7; US-004 18; US-019 11 (36 AC trong ba US). Đ�
 | US-013 AC01..04 | CONFIRMED PO, D-US-013-MUST, phê duyệt hội thoại “Duyệt gói Must US-013” | READY nghiệp vụ; BLOCKED implementation chờ Lead review/merge baseline | Test plan đã chuẩn bị; acceptance NOT RUN — chưa có PR code bàn giao |
 
 Giữ ưu tiên Must. Dev-2 2.3.1.2.1–2, Dev-3 2.3.1.2.3; PO independent acceptance theo chỉ thị Lead mới, không sửa WBS hoặc trùng lane QA cũ. Thu hồi session đa máy/tiến trình PENDING Lead; local-process invalidation thuộc gói đã duyệt. US-015/010 vẫn PROPOSED cho đến quyết định riêng. Các gate/số tổng cũ ở trên là lịch sử trước bổ sung US-013.
+
+## Readiness P1 — US-010 / US-015, 09/12/2026
+
+| US | AC | Nguồn phê duyệt | Gate |
+|---|---|---|---|
+| US-010 | AC01..04 CONFIRMED PO | “Duyệt phạm vi US-010”, PO Đỗ Gia Ngọc 09/12/2026 | Ưu tiên mở kế tiếp; BLOCKED code trước Lead review/merge baseline |
+| US-015 | AC01..04 CONFIRMED PO | “Duyệt phạm vi US-015”, PO Đỗ Gia Ngọc 09/12/2026 | BLOCKED code trước dependency US-003/004 + Lead review/merge baseline |
+
+Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must hoặc đổi owner. Bảng/dòng draft cũ là lịch sử, decisions mới ở section này và SRS có ưu tiên cho hai US.
+
+## Final execution compatibility — #40 / #41
+
+[Mapping](us010-us015-contract-compatibility.md) tại head #40 5233bfc / #41 736b8a0: US-010 AC01..04 CONFIRMED PO cho scope create/record/list, không sửa/hủy; US-015 AC01..04 CONFIRMED PO cho current snapshot, không age/as-of/export. Cột UI/DTO, transaction/schema agreement cần Lead/Dev chốt contract; nếu thêm age group hoặc business scope ngoài gói đã duyệt phải có quyết định riêng. Giữ BLOCKED implementation tới Lead merge baseline và đủ dependency WBS. Không có independent code acceptance PASS được tạo trong vòng tài liệu này.
