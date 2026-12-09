@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-09",
+  "reviewed_head": "9c43c09c51aef406bb1bce1f596f67a59343e537",
+  "source_commit": "93942d6caf267b9215233db0ac4e926b7fc298be",
+  "manifest_id": "SAMPLE-TRACKED-SEED-93942d6",
+  "mysql": "8.4.0",
+  "runner": "Windows Python subprocess mysql.exe; same git-show bytes/order/utf8mb4/CREATE DATABASE as shell recipe; shell script itself not executed",
+  "checksum_tool": "DatasetCandidateTool from exact PR54 checkout, compiled -DskipTests test-compile; no test suite executed",
+  "server_isolation": "new portable MySQL datadir, loopback 33320; two independent fresh schemas on same instance (not two servers)",
+  "db_authentication": "random task-specific root/reader credentials; reader SELECT only; no demo/prod DB credential reuse",
+  "source_application_credentials": "3 demo account hashes intentionally in pinned seed.sql; not used to connect; acceptance decision pending",
+  "source_files": [
+    {
+      "file": "database/schema.sql",
+      "sha256": "e4062662c19a88ba89c198ffa2c9c21df87970ed4b4b24fa4d895513a6159917"
+    },
+    {
+      "file": "database/seed.sql",
+      "sha256": "0862eea8a8a42c1ad6d6826b2d5ef712d241ec95cd8f6d4349f22faeb3ff8c8c"
+    },
+    {
+      "file": "database/migrations/us001_household_apartment.sql",
+      "sha256": "76a1debcdd0565a7eafbd17c3825352f785b8649ddfa6a4b133aee5d5f6bf12f"
+    },
+    {
+      "file": "database/migrations/us001_seed.sql",
+      "sha256": "f0c64eaed90f98fc08243aa30c5e42906812645d8ef02c7a66d0e2723ed08dcd"
+    },
+    {
+      "file": "database/migrations/us002_residents.sql",
+      "sha256": "dd8330c20fb01782825264128e319c05408ada02cf2b453454feaa402456e44f"
+    },
+    {
+      "file": "database/migrations/us002_seed.sql",
+      "sha256": "da78ea6ff763f188ddd666661a947a1545e23c3b0d841a7ae1543da6828f8a7a"
+    },
+    {
+      "file": "database/migrations/us005_fee_types.sql",
+      "sha256": "4c609d7a9a40cf2802e01d3983cb53cac0660ccbb2bd0671cfb910d43b9f7ceb"
+    },
+    {
+      "file": "database/migrations/us006_fee_rates.sql",
+      "sha256": "8ed32e5ea279db17aa88df42b81ba3fe4bee53beb640db058d209d438c5178cc"
+    },
+    {
+      "file": "database/migrations/us007_billing.sql",
+      "sha256": "8b1a44b07eb7ce8d4cdc4a9e435be443bed24e82acbeaa65241dcfa4c1e7a279"
+    },
+    {
+      "file": "database/migrations/us008_receipts.sql",
+      "sha256": "1ba127451c7ce991abf500012385e686e4ec34c1fbce0a55e828015058ccc12f"
+    },
+    {
+      "file": "database/migrations/us003_resident_version.sql",
+      "sha256": "a4c307a74319afb331f0b3ae67559a287ee3c42c90adb72e2096ca4fcc91b982"
+    },
+    {
+      "file": "database/migrations/us019_audit_log.sql",
+      "sha256": "c35c5b546b7378a4dd849eb17490226fe350e8e947ee3b9bb1f45cd6e4e931be"
+    }
+  ],
+  "runs": [
+    {
+      "database": "po_ds54_build1_test",
+      "status": "MATCH",
+      "checksums": {
+        "users": "71c4f26e38b6a825d9ce34f6ad13bc5a2bed7265930af3e8f71bd02cd294c64b",
+        "apartments": "5e4b565891654f0cc693af0b0d5b40766ae08401b99a09f8a8973d856d4a9a16",
+        "households": "b084b46454628a93ca08131bbd6c8b778b3a2bd46bcc356edb4e3e353f3cbff1",
+        "residents": "b96beeca53e5868fe2b9e8033fa91d83a9a2eadb0d762297aff604b2a45eed55",
+        "fee_types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fee_rates": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "billing_periods": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invoices": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invoice_lines": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "phieu_thu": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "apartment_credit": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "output_sha256": "2f84aae6bf57276fe83d996ae78d1df3fc9335e86b4b1f96c54f907654835f57",
+      "rows_columns": [
+        [
+          "users",
+          "3",
+          "8"
+        ],
+        [
+          "apartments",
+          "6",
+          "4"
+        ],
+        [
+          "households",
+          "6",
+          "3"
+        ],
+        [
+          "residents",
+          "5",
+          "9"
+        ],
+        [
+          "fee_types",
+          "0",
+          "6"
+        ],
+        [
+          "fee_rates",
+          "0",
+          "5"
+        ],
+        [
+          "billing_periods",
+          "0",
+          "8"
+        ],
+        [
+          "invoices",
+          "0",
+          "11"
+        ],
+        [
+          "invoice_lines",
+          "0",
+          "8"
+        ],
+        [
+          "phieu_thu",
+          "0",
+          "10"
+        ],
+        [
+          "apartment_credit",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    {
+      "database": "po_ds54_build2_test",
+      "status": "MATCH",
+      "checksums": {
+        "users": "71c4f26e38b6a825d9ce34f6ad13bc5a2bed7265930af3e8f71bd02cd294c64b",
+        "apartments": "5e4b565891654f0cc693af0b0d5b40766ae08401b99a09f8a8973d856d4a9a16",
+        "households": "b084b46454628a93ca08131bbd6c8b778b3a2bd46bcc356edb4e3e353f3cbff1",
+        "residents": "b96beeca53e5868fe2b9e8033fa91d83a9a2eadb0d762297aff604b2a45eed55",
+        "fee_types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fee_rates": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "billing_periods": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invoices": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invoice_lines": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "phieu_thu": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "apartment_credit": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "output_sha256": "2f84aae6bf57276fe83d996ae78d1df3fc9335e86b4b1f96c54f907654835f57",
+      "rows_columns": [
+        [
+          "users",
+          "3",
+          "8"
+        ],
+        [
+          "apartments",
+          "6",
+          "4"
+        ],
+        [
+          "households",
+          "6",
+          "3"
+        ],
+        [
+          "residents",
+          "5",
+          "9"
+        ],
+        [
+          "fee_types",
+          "0",
+          "6"
+        ],
+        [
+          "fee_rates",
+          "0",
+          "5"
+        ],
+        [
+          "billing_periods",
+          "0",
+          "8"
+        ],
+        [
+          "invoices",
+          "0",
+          "11"
+        ],
+        [
+          "invoice_lines",
+          "0",
+          "8"
+        ],
+        [
+          "phieu_thu",
+          "0",
+          "10"
+        ],
+        [
+          "apartment_credit",
+          "0",
+          "2"
+        ]
+      ]
+    }
+  ],
+  "reproducibility": "PASS",
+  "dataset_approval": "PENDING PO/Lead; no confirmed_by or approval_ref fabricated",
+  "bqt_evidence": "NONE; synthetic only"
+}
