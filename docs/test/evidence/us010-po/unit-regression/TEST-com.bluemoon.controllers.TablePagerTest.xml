@@ -1,0 +1,5 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.TablePagerTest" time="0.063" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="boundariesDirectJumpAndMutation" classname="com.bluemoon.controllers.TablePagerTest" time="0.027" />
+  <testcase name="sortingCoversAllPagesAndUsesPrimaryKeyForTies" classname="com.bluemoon.controllers.TablePagerTest" time="0.013" />
+  <testcase name="manyPagesUseBoundedWindowAndFirstLastNavigation" classname="com.bluemoon.controllers.TablePagerTest" time="0.008" />
+</testsuite>

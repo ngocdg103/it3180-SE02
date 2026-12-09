@@ -1,0 +1,12 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.AppShellTest" time="13.071" tests="10" errors="0" skipped="0" failures="0">
+  <testcase name="loginSuccessWithoutAuthenticatedSessionCannotEnterDashboard" classname="com.bluemoon.controllers.AppShellTest" time="1.881" />
+  <testcase name="moduleFactoryFailureIsSanitizedAndRetryable" classname="com.bluemoon.controllers.AppShellTest" time="1.253" />
+  <testcase name="moduleTransitionsPreserveMaximizedAndRestoredGeometry" classname="com.bluemoon.controllers.AppShellTest" time="1.363" />
+  <testcase name="loginModuleHomeLogoutPreserveSceneAndReleaseListeners" classname="com.bluemoon.controllers.AppShellTest" time="1.048" />
+  <testcase name="permissionRevokedAfterMenuRenderIsRechecked" classname="com.bluemoon.controllers.AppShellTest" time="0.819" />
+  <testcase name="feeCreateThroughShellUsesRealServiceAndBlocksExitUntilWriteCompletes" classname="com.bluemoon.controllers.AppShellTest" time="3.362" />
+  <testcase name="windowCloseBlockedWhileBusyThenClosesModuleAndClearsSession" classname="com.bluemoon.controllers.AppShellTest" time="0.484" />
+  <testcase name="actualProductionModulesHandleUnavailableDatabaseAndSwitchCleanly" classname="com.bluemoon.controllers.AppShellTest" time="1.635" />
+  <testcase name="residentVisibilityAndDirectOpenDeniedBeforeFactory" classname="com.bluemoon.controllers.AppShellTest" time="0.576" />
+  <testcase name="accountChangedAfterLoginCannotOpenProtectedModule" classname="com.bluemoon.controllers.AppShellTest" time="0.609" />
+</testsuite>

@@ -1,0 +1,5 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ResidentSearchUiTest" time="0.802" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="closeDisablesOldHandlersAndIgnoresLateResult" classname="com.bluemoon.controllers.ResidentSearchUiTest" time="0.28" />
+  <testcase name="unexpectedErrorDoesNotLeakAndAllowsRetry" classname="com.bluemoon.controllers.ResidentSearchUiTest" time="0.292" />
+  <testcase name="blockingSearchIsOffFxAndDuplicateEnterCannotSubmitAgain" classname="com.bluemoon.controllers.ResidentSearchUiTest" time="0.214" />
+</testsuite>

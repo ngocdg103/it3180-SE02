@@ -1,0 +1,12 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.NoticeExportServiceTest" time="0.09" tests="10" errors="0" skipped="0" failures="0">
+  <testcase name="ioFailureIsAuditedAsFailedAndLeavesNoFile(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.007" />
+  <testcase name="exportOneWritesStartedBeforeTheFileAndSuccessAfter(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.017" />
+  <testcase name="exportAllWritesEveryNoticeAndAuditsThePeriod(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.015" />
+  <testcase name="resultAuditFailureIsNeverReportedAsSuccess(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.006" />
+  <testcase name="failedAuditAfterIoErrorStillReportsTheIoErrorAndLeavesOnlyStarted(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.008" />
+  <testcase name="deniedRolesAndNoSessionWriteNoAuditAndNoFile(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.005" />
+  <testcase name="invalidRequestsWriteNothing(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.004" />
+  <testcase name="ioFailureOnAnExistingTargetDoesNotReplaceIt(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.009" />
+  <testcase name="auditPayloadHasNoHtmlNamesBankOrPath(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.006" />
+  <testcase name="intentAuditFailureWritesNoFileAndKeepsAnExistingOne(Path)" classname="com.bluemoon.services.NoticeExportServiceTest" time="0.008" />
+</testsuite>

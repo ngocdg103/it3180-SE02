@@ -1,0 +1,20 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.BillingCalculatorTest" time="0.029" tests="18" errors="0" skipped="0" failures="0">
+  <testcase name="snapshotCarriesRateEffectiveDateAndInputs" classname="com.bluemoon.services.BillingCalculatorTest" time="0.002" />
+  <testcase name="ac01P1204" classname="com.bluemoon.services.BillingCalculatorTest" time="0.003" />
+  <testcase name="extremeAreaAndPeopleStayExact" classname="com.bluemoon.services.BillingCalculatorTest" time="0.0" />
+  <testcase name="vacantWithoutResidentsHasNoWarning" classname="com.bluemoon.services.BillingCalculatorTest" time="0.0" />
+  <testcase name="emptyHouseholdPaysManagementAndServiceButNoSanitation" classname="com.bluemoon.services.BillingCalculatorTest" time="0.0" />
+  <testcase name="noHouseholdsMeansNoChargesAndNoMissing" classname="com.bluemoon.services.BillingCalculatorTest" time="0.002" />
+  <testcase name="missingOrInvalidAreaSkipsOnlyThatHousehold" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="pricesComeFromInputsNotFromConstants" classname="com.bluemoon.services.BillingCalculatorTest" time="0.0" />
+  <testcase name="fixedFeeUsesQuantityOne" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="householdsAreIndependentAndKeepInputOrder" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="voluntaryFeeNeverBecomesALine" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="vacantApartmentWithResidentsWarnsButStillCountsResidents" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="zeroTotalHouseholdIsSkippedNotBilled" classname="com.bluemoon.services.BillingCalculatorTest" time="0.002" />
+  <testcase name="resultListsAreImmutable" classname="com.bluemoon.services.BillingCalculatorTest" time="0.002" />
+  <testcase name="roundsEachLineHalfUp" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="halfUpBoundaryJustBelowAndAtHalf" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="missingRateAbortsWholePeriodAndListsCodes" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+  <testcase name="invoiceIdAndDueDateFollowThePeriod" classname="com.bluemoon.services.BillingCalculatorTest" time="0.001" />
+</testsuite>

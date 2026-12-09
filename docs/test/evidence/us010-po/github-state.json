@@ -1,0 +1,47 @@
+{
+  "prs": [
+    {
+      "status": "pending",
+      "status_count": 0,
+      "draft": true,
+      "mergeable": true,
+      "pr": 62,
+      "reviews": [],
+      "author": "nqminhh-1711",
+      "check_count": 0,
+      "state": "open",
+      "base": "main",
+      "head": "59707daadfbd3acd63e482601e03bcc3b25e9976",
+      "mergeable_state": "clean"
+    },
+    {
+      "status": "pending",
+      "status_count": 0,
+      "draft": true,
+      "mergeable": true,
+      "pr": 64,
+      "reviews": [],
+      "author": "bbnahihi",
+      "check_count": 0,
+      "state": "open",
+      "base": "feature/us010-dao-implementation",
+      "head": "78d39f1acb19a1a681f06b1aeed29b9620e3248f",
+      "mergeable_state": "clean"
+    },
+    {
+      "status": "pending",
+      "status_count": 0,
+      "draft": true,
+      "mergeable": true,
+      "pr": 63,
+      "reviews": [],
+      "author": "NHGVinh",
+      "check_count": 0,
+      "state": "open",
+      "base": "feature/s2-us010-service",
+      "head": "80f1b206b6e72d4c538d2e5c4273c49eebdaba80",
+      "mergeable_state": "clean"
+    }
+  ],
+  "main": "d1d277b0e77b420ada401759262ed5274124de4c"
+}

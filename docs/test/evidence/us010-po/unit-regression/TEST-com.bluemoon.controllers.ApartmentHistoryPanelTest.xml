@@ -1,0 +1,10 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ApartmentHistoryPanelTest" time="0.534" tests="4" errors="0" skipped="0" failures="0">
+  <testcase name="disposeDuringLoadClearsBusyAndIgnoresLateResult" classname="com.bluemoon.controllers.ApartmentHistoryPanelTest" time="0.323">
+    <system-err>Dec 09, 2026 11:37:47 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="emptyAndDatabaseErrorCanRetryWithoutLeakingSql" classname="com.bluemoon.controllers.ApartmentHistoryPanelTest" time="0.037" />
+  <testcase name="revokedPermissionDiscardsCompletedResult" classname="com.bluemoon.controllers.ApartmentHistoryPanelTest" time="0.03" />
+  <testcase name="residentDeniedBeforeServiceCall" classname="com.bluemoon.controllers.ApartmentHistoryPanelTest" time="0.008" />
+</testsuite>

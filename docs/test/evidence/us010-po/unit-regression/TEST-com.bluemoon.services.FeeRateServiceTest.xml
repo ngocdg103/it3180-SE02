@@ -1,0 +1,37 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.FeeRateServiceTest" time="0.057" tests="35" errors="0" skipped="0" failures="0">
+  <testcase name="resultDefensivelyCopiesFieldErrors" classname="com.bluemoon.services.FeeRateServiceTest" time="0.002" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[1]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[2]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.0" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[3]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.002" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[4]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[5]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[6]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[7]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[8]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[9]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.0" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[1]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.0" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[2]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[3]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[4]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[5]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.0" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[6]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[7]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[8]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[9]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.0" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[10]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[11]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[12]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="invalidPricesAreFieldErrorsBeforeIo(String)[13]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.0" />
+  <testcase name="readFailuresNeverBecomeEmptySuccessAndAdapterPreservesEffectiveDate" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="selectorsIncludeStoppedMandatoryAndExcludeVoluntaryWithoutExtraCategoryPermission" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="readContentionIsBusyAndNotMissingRate(int)[1]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.002" />
+  <testcase name="readContentionIsBusyAndNotMissingRate(int)[2]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="readsValidateAndReturnImmutableHistoryAndMissingRateAsSuccessEmpty" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="roleMatrixProtectsAllOperationsAndAdapter(Role)[1]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.003" />
+  <testcase name="roleMatrixProtectsAllOperationsAndAdapter(Role)[2]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="roleMatrixProtectsAllOperationsAndAdapter(Role)[3]" classname="com.bluemoon.services.FeeRateServiceTest" time="0.002" />
+  <testcase name="adapterRejectsInvalidRequestBeforeRepository" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="noSessionDeniesBeforeInvalidInputAndSessionIsNeverCached" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="nullFormInvalidCodeDateAndNoteAreReportedTogether" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+  <testcase name="creationIsAppendOnlyAndKeepsExactDecimalDateAndUnicode" classname="com.bluemoon.services.FeeRateServiceTest" time="0.001" />
+</testsuite>
