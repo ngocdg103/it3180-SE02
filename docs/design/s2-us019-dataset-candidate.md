@@ -146,16 +146,35 @@ Vì sao cần sửa:
 
 Thứ tự được chọn là thêm hai file vào cuối, để không đổi các bước sẵn có.
 
-## 7. Câu hỏi cho PO/Lead (chưa tự quyết)
+## 7. Quyết định của Lead (09/12/2026) và giới hạn sử dụng
 
-1. Có chấp nhận các user TEST-only khóa (mục 4) thay `seed.sql` trong dataset không? Phương án khác là `users` rỗng; khi đó checksum = `e3b0c442…` và cần candidate mới.
-2. Candidate chỉ có căn hộ/hộ/nhân khẩu; các bảng phí, hóa đơn, phiếu thu rỗng. Như vậy có đủ cho nghiệm thu AC04/AC11 không, hay cần thêm seed tĩnh (SQL tổng hợp, không qua Service) trong một candidate mới?
-3. ACK đề xuất sửa tài liệu ở mục 6.
+Lead chấp thuận về **định hướng**. Đây không phải merge approval, không phải registry approval, không phải nghiệm thu US-019.
+
+1. Dùng 3 user TEST-only (LOCKED, không đăng nhập được, mục 4) thay `seed.sql`.
+2. Bảy bảng tài chính rỗng (`fee_types`, `fee_rates`, `billing_periods`, `invoices`, `invoice_lines`, `phieu_thu`, `apartment_credit`) được chấp nhận **chỉ cho kiểm chứng provenance AC11**.
+
+**Giới hạn:** dataset này chỉ chứng minh fingerprint/provenance của một DB TEST tối thiểu. **Không** chứng minh:
+- đủ dữ liệu nghiệp vụ;
+- restore có hóa đơn/phiếu thu (AC04);
+- dữ liệu BQT thật.
+
+Không dùng cho demo đăng nhập, vì không có tài khoản đăng nhập được. Cần thêm dữ liệu tài chính thì lập candidate mới.
+
+Còn mở: ACK của owner cho đề xuất sửa tài liệu ở mục 6.
 
 ## 8. Quy trình duyệt (theo handoff PR #51 mục 2)
 
-1. PO/Lead tự dựng lại bằng script ở đúng `source_commit`.
-2. So 11 checksum với mục 2 và xác nhận TEST-only.
-3. Mở **một PR riêng** (stack trên #43) thêm entry, có `confirmed_by` và `approval_ref` thật. Lead review trước khi merge.
+#43 đã merge vào main (`396b648`). PR registry approval mở **riêng, từ main**.
+
+`source_commit` `0900c5a` chỉ nằm trên nhánh #54. 11/12 file recipe trên main có byte giống hệt; chỉ `database/test-env/sample_users_test_only.sql` chưa có trên main. Để `git show 0900c5a:<path>` dùng được từ main, #54 phải merge bằng **merge commit**, không squash/rebase. Nếu Lead chọn cách khác, cần candidate mới với `source_commit` trên main.
+
+Các bước:
+1. PO/Lead tự dựng lại `SAMPLE-TESTONLY-0900c5a` bằng script ở đúng `source_commit`, rồi chạy `DatasetCandidateTool`.
+2. So 12 SHA-256 nguồn (mục 1) và 11 checksum (mục 2); xác nhận 3 user LOCKED, không đăng nhập được.
+3. PR riêng từ main: thêm entry mục 3 vào `approved-datasets.properties`, có `confirmed_by` và `approval_ref` thật, rồi tính `manifest_sha256`. Lead review trước khi merge.
+
+Bằng chứng hiện có:
+- Dev-3, 2 lượt v2 (mục 2), cộng lượt thứ 3 ngày 09/12 (`ds_v2c_test`, MySQL 8.4.13): 11/11 checksum khớp. Đăng nhập: 3 user `ACCOUNT_LOCKED`; `admin`/`accountant`/`resident` với mật khẩu README → `INVALID_CREDENTIALS`. Checksum không đổi sau các lần thử.
+- PO PR #57: xác minh **v1** `SAMPLE-TRACKED-SEED-93942d6` (head `9c43c09`), 2 lượt khớp 12/12 nguồn và 11/11 bảng. 10 bảng ngoài `users` trùng checksum v2. **`users` v2 (`73e750e7…`) và file `sample_users_test_only.sql` chưa có kiểm chứng độc lập của PO.**
 
 Dev-3 không tạo entry, người duyệt hay `approval_ref`. Nếu đổi dữ liệu hoặc recipe thì phải lập candidate mới.
