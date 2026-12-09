@@ -1,6 +1,7 @@
 package com.bluemoon.controllers;
 
 import com.bluemoon.config.DatabaseConnection;
+import com.bluemoon.dao.AuditLogDAO;
 import com.bluemoon.dao.BillingDAO;
 import com.bluemoon.dao.ResidentDAO;
 import com.bluemoon.models.Permission;
@@ -8,9 +9,11 @@ import com.bluemoon.models.Resident;
 import com.bluemoon.services.AuthorizationService;
 import com.bluemoon.services.BillingService;
 import com.bluemoon.services.BillingServiceImpl;
+import com.bluemoon.services.NoticeExportService;
 import com.bluemoon.services.NoticeService;
 import com.bluemoon.services.NoticeServiceImpl;
 import com.bluemoon.services.RoleBasedAuthorizationService;
+import com.bluemoon.services.SessionAuditTrail;
 import com.bluemoon.views.DashboardModule;
 import com.bluemoon.views.ModuleRegistration;
 import java.time.Clock;
@@ -45,8 +48,9 @@ public final class NoticeModule implements DashboardModule {
         var residents = new ResidentDAO(connections);
         NoticeService notices = new NoticeServiceImpl(billing,
                 maHo -> residents.findHead(maHo).map(Resident::hoTen), authorization, Clock.systemUTC());
+        var exporter = new NoticeExportService(authorization, new AuditLogDAO(connections)::append, new SessionAuditTrail());
         var window = new AtomicReference<Parent>();
-        var controller = new NoticeController(notices, billing, authorization, Clock.systemUTC(), () -> {
+        var controller = new NoticeController(notices, exporter, billing, authorization, Clock.systemUTC(), () -> {
             var root = window.get();
             return root == null || root.getScene() == null ? null : root.getScene().getWindow();
         });
@@ -63,9 +67,9 @@ public final class NoticeModule implements DashboardModule {
     }
 
     /** Test seam over real services. */
-    static NoticeModule over(NoticeService notices, BillingService billing, AuthorizationService authorization,
-                             Clock clock, NoticeController.FileSelector selector) {
-        return new NoticeModule(new NoticeController(notices, billing, authorization, clock,
+    static NoticeModule over(NoticeService notices, NoticeExportService exporter, BillingService billing,
+                             AuthorizationService authorization, Clock clock, NoticeController.FileSelector selector) {
+        return new NoticeModule(new NoticeController(notices, exporter, billing, authorization, clock,
                 java.util.concurrent.Executors.newSingleThreadExecutor(job -> {
                     var thread = new Thread(job, "test-notice"); thread.setDaemon(true); return thread;
                 }), true, selector));
