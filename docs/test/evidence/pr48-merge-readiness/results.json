@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-09 Asia/Saigon",
+  "tested_commit": "b33920c5fe32f9671d7f1138e0a8367ddac7063a",
+  "qa_previous_head": "0ce5f749949b9f28398dae8a931b7eb80da1ad3e",
+  "base": "396b648e9e84ae270233e7038d84b8e86a3d0696",
+  "command": "mvn '-Dtest=ResidenceCandidatesMySqlIT,ResidenceCompletionMySqlIT,ResidenceHeadReconciliationMySqlIT,ResidenceMySqlIT,ResidentUpdateMySqlIT,ResidenceSyntheticBoundaryTest,SessionAuditTrailTest,ResidentServiceTest,ResidentSearchServiceTest,BillingServiceTest,BillingCalculatorTest,ProductionNavigationTest' test",
+  "environment": "JDK 17.0.17; Maven 3.9.9; MySQL 8.4.0; fresh isolated bluemoon_pr48_finalize_1209_test; SYNTHETIC_TEST_ONLY",
+  "run": 257,
+  "passed": 257,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+      "run": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidenceSyntheticBoundaryTest",
+      "run": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidentUpdateMySqlIT",
+      "run": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "run": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "run": 47,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "run": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "run": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "run": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "run": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentSearchServiceTest",
+      "run": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "run": 57,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "run": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "ac12": "PARTIAL/BLOCKED: real BQT evidence unavailable",
+  "ci": "No GitHub check runs/status contexts configured or reported; no CI PASS claimed"
+}
