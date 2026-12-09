@@ -87,7 +87,7 @@ Mutation: bỏ điều kiện khóa nút "Xác nhận đính chính" thì 4 test
 | AC09 | khóa form khi thiếu `RESIDENT_PROFILE_UPDATE` | PASS |
 | AC10 | form theo allowlist (loại đúng, ngày, hộ nguồn/đích, lý do), điền sẵn từ dòng gốc; chủ hộ chọn theo từng hộ ở bước preview; gửi `previewCorrection` rồi `correct`, không bao giờ `record(DINH_CHINH)` | PASS |
 | AC11 | "Đăng ký cư dân mới" gọi `register()` một lần, một UUID mỗi hộp thoại | PASS |
-| AC12 | banner từ `verification(id)`; MÔ PHỎNG/chưa xác minh màu cảnh báo; chỉ `fieldErrors[baseline]` là chưa xác minh | PARTIAL: UI PASS; chưa có dữ liệu BQT thật |
+| AC12 | banner từ `verification(id)`; MÔ PHỎNG/chưa xác minh màu cảnh báo; chỉ `fieldErrors[baseline]` là chưa xác minh | PASS chức năng trên dữ liệu `SYNTHETIC_TEST_ONLY`. Chưa có dữ liệu BQT thật: fixture mô phỏng **không** phải bằng chứng BQT |
 | AC13 | ACCOUNTANT chỉ xem, nút đăng ký khóa; caller không có quyền thấy thông báo từ chối | PASS |
 | AC14 | **đính chính:** ô chọn chỉ chứa `eligibleReplacementHeads` của Service, không chọn sẵn; không có ứng viên thì báo và không cho gửi. **Ghi biến động thường:** ô chọn còn liệt kê mọi thành viên khác, Service từ chối người không hợp lệ | PARTIAL: đính chính PASS; biến động thường **BLOCKED** chờ Dev-2 `headCandidates` (Lead đã duyệt hướng, chưa có trong `0ab5a44`) |
 | AC15 | preview hiển thị trước/sau theo replay của Service | PASS (dev; replay và thứ tự cùng ngày do Dev-2 test) |
@@ -111,5 +111,5 @@ Mutation: bỏ điều kiện khóa nút "Xác nhận đính chính" thì 4 test
 **Còn mở:**
 1. **Dev-2:** `headCandidates` cho luồng `record` (AC14 phần biến động thường). Lead đã duyệt hướng ở #38.
 2. **Dev-2:** thông báo `reconciliation`/preview đang bằng tiếng Anh ("Stale household members or versions; reload.", "Correction preview unavailable."); UI hiển thị nguyên văn.
-3. **PO/BQT:** dữ liệu BASELINE thật (AC12).
+3. **PO/BQT:** dữ liệu BASELINE thật (AC12). UI đã PASS chức năng trên fixture mô phỏng; nghiệm thu với dữ liệu BQT thật chờ PO.
 4. **Chưa có:** ô hộ đích dạng danh sách chọn; điều hướng production (chưa bật).
