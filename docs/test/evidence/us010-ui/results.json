@@ -1,0 +1,125 @@
+{
+  "code_sha": "4a7dc0dfe8fe77749b6a008d1222aa271d61d40e",
+  "service_dependency": "78d39f1acb19a1a681f06b1aeed29b9620e3248f",
+  "dao_dependency": "59707daadfbd3acd63e482601e03bcc3b25e9976",
+  "main": "b12f081d9831823a1bdecda6a2cdd13f1f4b11c8",
+  "environment": "Windows/JDK17.0.17/Maven3.9.9/MySQL8.4.0; isolated synthetic bluemoon_us010_ui_1209_test; private credentials outside git",
+  "final": {
+    "run": 210,
+    "passed": 210,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "suite": "com.bluemoon.controllers.AppShellTest",
+        "run": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.controllers.LoginUiTest",
+        "run": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.controllers.NoticeControllerTest",
+        "run": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+        "run": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.dao.ContributionDAOTest",
+        "run": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.integration.AuthenticationContractTest",
+        "run": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.AuthServiceTest",
+        "run": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ContributionServiceMySqlIT",
+        "run": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ContributionServiceTest",
+        "run": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ContributionUiMySqlIT",
+        "run": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ContributionUiTest",
+        "run": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+        "run": 121,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.SessionAuditTrailTest",
+        "run": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "real_ui_service_dao_mysql": {
+    "run": 3,
+    "passed": 3,
+    "cases": [
+      "create/read-back + response lost after commit then same UUID retry, one row and audit",
+      "ADMIN reads/write deny; RESIDENT/no session read deny",
+      "audit failure rollback; UI retry retains UUID"
+    ]
+  },
+  "prior_component_runs": {
+    "selection": 178,
+    "final_ui_rerun": 12,
+    "overlap": true
+  },
+  "initial_integration_failure": "A no-write draft persisted between test suites sharing fixture identity71; fixture now explicitly clears proven-no-write operation before dispose. No Service/DAO/assertion change. Initial integration log retained.",
+  "acceptance": "PO NOT RUN; developer integration PASS only",
+  "ack": "Dev-2 DTO and Service compatibility ACK comments; no reciprocal signoff fabricated",
+  "limits": "same-process pending draft only; single active writer component; no durable restart/cross-device recovery claim"
+}
