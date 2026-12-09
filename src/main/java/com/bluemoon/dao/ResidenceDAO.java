@@ -71,13 +71,56 @@ public final class ResidenceDAO {
     public ResidentResult<ResidenceChange> confirmBaseline(long id,ResidenceStatus status,Instant now)throws SQLException{
         return invalid("baseline","Cần ResidenceBaselineForm kèm bằng chứng BQT; không tự suy đoán prior-status.");
     }
+    public ResidentResult<List<Long>> headCandidates(long id,ResidenceEventType type,LocalDate day)throws SQLException {
+        return transaction((c,actor)->{
+            var initial=ResidentUpdateDAO.read(c,id,false).orElse(null);if(initial==null)return missing();
+            if(!lockHouseholds(c,List.of(initial.resident().maHo())))return missing();
+            var current=ResidentUpdateDAO.read(c,id,true).orElse(null);
+            if(!initial.equals(current))return invalid(ResidenceErrors.VERSION,ResidenceErrors.STALE);
+            var resident=current.resident();
+            var state=ResidenceTimeline.current(c,id,true);
+            if(state==null)return invalid("baseline","Chưa có lịch sử được xác minh.");
+            if(!resident.isHead()||!type.headLeaves()||!state.after().allowedEvents().contains(type))
+                return invalid("loai_su_kien","Sự kiện không cần hoặc không cho phép thay chủ hộ.");
+            if(day.isBefore(state.row().event().ngayHieuLuc()))return invalid("ngay_hieu_luc","Ngày hiệu lực sai thứ tự lịch sử.");
+            var effective=day.atStartOfDay(ZONE).toInstant();
+            var last=state.row().event();
+            if(last.loaiSuKien()==ResidenceEventType.BASELINE&&effective.isBefore(last.recordedAt()))effective=last.recordedAt();
+            var result=new ArrayList<Long>();
+            try(var s=c.prepareStatement("SELECT ma_nhan_khau FROM residents WHERE ma_ho=? AND ma_nhan_khau<>? ORDER BY ma_nhan_khau")) {
+                s.setString(1,resident.maHo());s.setLong(2,id);
+                try(var rows=s.executeQuery()){while(rows.next()) {
+                    long candidate=rows.getLong(1);
+                    if(!ResidenceHeadEligibility.blocked(c,candidate,resident.maHo(),effective))result.add(candidate);
+                }}
+            }
+            return ResidentResult.success("Đã tải người thay chủ hộ đủ điều kiện.",List.copyOf(result));
+        });
+    }
     public ResidentResult<ResidenceChange> record(ResidenceChangeForm f,LocalDate day,Instant now)throws SQLException{
         return transaction((c,actor)->{
+            var expected=new TreeMap<Long,ResidentSnapshot>();
+            var ids=new TreeSet<Long>(f.expectedVersions().keySet());ids.add(f.maNhanKhau());if(f.maChuHoMoi()!=null)ids.add(f.maChuHoMoi());
+            for(long id:ids){
+                var snapshot=ResidentUpdateDAO.read(c,id,false).orElse(null);
+                if(snapshot==null)return id==f.maNhanKhau()?missing():invalid(ResidenceErrors.ELIGIBILITY,ResidenceErrors.INELIGIBLE);
+                expected.put(id,snapshot);
+            }
+            if(f.maChuHoMoi()!=null&&!expected.get(f.maChuHoMoi()).resident().maHo().equals(expected.get(f.maNhanKhau()).resident().maHo()))
+                return invalid(ResidenceErrors.ELIGIBILITY,ResidenceErrors.INELIGIBLE);
             var initial=resident(c,f.maNhanKhau());if(initial==null)return missing();
             String destination=f.loaiSuKien().needsTargetHousehold()?f.maHoDich():initial.maHo();
             if(destination==null||destination.isBlank())return invalid("ma_ho_dich","Vui lòng chọn hộ đích.");
             var households=new TreeSet<>(List.of(initial.maHo(),destination));
             if(!lockHouseholds(c,households))return invalid("ma_ho_dich","Không tìm thấy hộ đích.");
+            var versions=new HashMap<Long,Long>();
+            for(var entry:expected.entrySet()) {
+                var locked=ResidentUpdateDAO.read(c,entry.getKey(),true).orElse(null);
+                if(!entry.getValue().equals(locked)||
+                    (f.expectedVersions().containsKey(entry.getKey())&&f.expectedVersions().get(entry.getKey())!=locked.version()))
+                    return invalid(ResidenceErrors.VERSION,ResidenceErrors.STALE);
+                versions.put(entry.getKey(),locked.version());
+            }
             var r=resident(c,f.maNhanKhau());
             if(!r.maHo().equals(initial.maHo()))return invalid("ma_ho_dich","Hồ sơ vừa đổi hộ. Vui lòng tải lại.");
             var state=ResidenceTimeline.current(c,f.maNhanKhau(),true);if(state==null)return invalid("baseline","Chưa có lịch sử được xác minh.");
@@ -99,7 +142,7 @@ public final class ResidenceDAO {
                 s.setString(1,destination);try(var rows=s.executeQuery()){rows.next();if("CAN_HO_TRONG".equals(rows.getString(1)))return invalid("ma_ho_dich","Căn hộ đích đang trống.");}
             }
             boolean leaves=event.headLeaves()&&r.isHead();
-            if(f.maChuHoMoi()!=null&&ResidenceHeadEligibility.blocked(c,f.maChuHoMoi(),r.maHo(),effective))return invalid("eligibility","Replacement head requires verified present residence at replacement and final replay.");
+            if(f.maChuHoMoi()!=null&&ResidenceHeadEligibility.blocked(c,f.maChuHoMoi(),r.maHo(),effective))return invalid("eligibility",com.bluemoon.services.ResidenceErrors.INELIGIBLE);
             Long replacement=null;
             if(leaves){
                 var remaining=new ArrayList<Long>();
@@ -120,16 +163,23 @@ public final class ResidenceDAO {
             }
             if("CHU_HO".equals(relation)&&(!r.isHead()||!destination.equals(r.maHo()))
                 &&after!=ResidenceStatus.THUONG_TRU&&after!=ResidenceStatus.TAM_TRU)
-                return invalid("eligibility","A new household head must be present with verified history.");
+                return invalid("eligibility",com.bluemoon.services.ResidenceErrors.INELIGIBLE);
             // Demote source first before promoting replacement, preserving the unique head key.
-            try(var s=c.prepareStatement("UPDATE residents SET quan_he_chu_ho='KHAC' WHERE ma_nhan_khau=?")){s.setLong(1,r.maNhanKhau());s.executeUpdate();}
-            if(replacement!=null)try(var s=c.prepareStatement("UPDATE residents SET quan_he_chu_ho='CHU_HO' WHERE ma_nhan_khau=?")){s.setLong(1,replacement);s.executeUpdate();}
-            try(var s=c.prepareStatement("UPDATE residents SET ma_ho=?,quan_he_chu_ho=? WHERE ma_nhan_khau=?")){s.setString(1,destination);s.setString(2,relation);s.setLong(3,r.maNhanKhau());s.executeUpdate();}
+            if(!updateVersioned(c,r.maNhanKhau(),r.maHo(),"KHAC",versions))return invalid(ResidenceErrors.VERSION,ResidenceErrors.STALE);
+            if(replacement!=null&&!updateVersioned(c,replacement,r.maHo(),"CHU_HO",versions))return invalid(ResidenceErrors.VERSION,ResidenceErrors.STALE);
+            if(!updateVersioned(c,r.maNhanKhau(),destination,relation,versions))return invalid(ResidenceErrors.VERSION,ResidenceErrors.STALE);
             if(leaves)audit.record(c,AuditAction.HOUSEHOLD_HEAD_CHANGE,r.maHo(),Map.of("ma_ho",r.maHo(),"ma_chu_ho_cu",r.maNhanKhau()),replacement==null?Map.of("ma_ho",r.maHo()):Map.of("ma_ho",r.maHo(),"ma_chu_ho_moi",replacement));
             if("CHU_HO".equals(relation)&&(!r.isHead()||!destination.equals(r.maHo())))audit.record(c,AuditAction.HOUSEHOLD_HEAD_CHANGE,destination,null,Map.of("ma_ho",destination,"ma_chu_ho_moi",r.maNhanKhau()));
             if(after==ResidenceStatus.THUONG_TRU||after==ResidenceStatus.TAM_TRU)present=after;
             return append(c,actor,r.maNhanKhau(),event,day,effective,before,after,present,r.maHo(),destination,f.ghiChu(),now);
         });
+    }
+    private boolean updateVersioned(Connection c,long id,String household,String relation,Map<Long,Long> versions)throws SQLException {
+        try(var s=c.prepareStatement("UPDATE residents SET ma_ho=?,quan_he_chu_ho=? WHERE ma_nhan_khau=? AND version=?")) {
+            s.setString(1,household);s.setString(2,relation);s.setLong(3,id);s.setLong(4,versions.get(id));
+            if(s.executeUpdate()!=1)return false;
+        }
+        versions.put(id,ResidentUpdateDAO.read(c,id,true).orElseThrow().version());return true;
     }
     ResidentResult<ResidenceChange> append(Connection c,Account actor,long id,ResidenceEventType event,LocalDate day,Instant effective,ResidenceStatus before,ResidenceStatus after,ResidenceStatus present,String source,String target,String note,Instant now)throws SQLException{
         try(var s=c.prepareStatement("INSERT INTO residence_changes(ma_nhan_khau,loai_su_kien,ngay_hieu_luc,effective_at,trang_thai_truoc,trang_thai_sau,previous_present_status,ma_ho_nguon,ma_ho_dich,ghi_chu,recorded_at,recorded_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",Statement.RETURN_GENERATED_KEYS)){
