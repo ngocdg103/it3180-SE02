@@ -1,0 +1,96 @@
+{
+  "code_sha": "fac209455cadab062ed6c8794f3caf54c97ddf16",
+  "dao_dependency": "59707daadfbd3acd63e482601e03bcc3b25e9976",
+  "main": "b12f081d9831823a1bdecda6a2cdd13f1f4b11c8",
+  "environment": "Windows, JDK17.0.17, Maven3.9.9, Enforcer enabled",
+  "regression": {
+    "run": 178,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "suite": "com.bluemoon.controllers.AppShellTest",
+        "run": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.controllers.LoginUiTest",
+        "run": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.controllers.NoticeControllerTest",
+        "run": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+        "run": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.dao.ContributionDAOTest",
+        "run": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.integration.AuthenticationContractTest",
+        "run": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.AuthServiceTest",
+        "run": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ContributionUiTest",
+        "run": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+        "run": 109,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.SessionAuditTrailTest",
+        "run": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "final_ui_after_label_loading_adjustments": {
+    "run": 12,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "overlaps_regression": true
+  },
+  "initial_failure": "Read exception retained old rows; fixed by clearing before dispatch. Initial log retained.",
+  "integration": "NOT RUN; no real Dev-3 ContributionService handed off or connected",
+  "acceptance": "NOT RUN; PO independent integrated AC01–04 pending",
+  "draft_retention": "Same-process memory, per account; no process restart/cross-device recovery claim",
+  "ack": "Dev-2 DTO ACK posted; Dev-3 Service ACK pending"
+}
