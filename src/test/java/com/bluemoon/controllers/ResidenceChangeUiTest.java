@@ -47,6 +47,8 @@ class ResidenceChangeUiTest {
     private final List<ResidenceCorrectionForm> previews = new CopyOnWriteArrayList<>();
     private volatile Function<ResidenceCorrectionForm, ResidentResult<ResidenceCorrectionPreview>> previewRule;
     private volatile Function<ResidenceCorrectionForm, ResidentResult<ResidenceChange>> corrector;
+    private final List<String> candidateCalls = new CopyOnWriteArrayList<>();
+    private volatile Function<Long, ResidentResult<List<Long>>> candidates; // AC14 record path
     private ResidenceChangeController controller;
     private Stage stage;
     private volatile boolean busy;
@@ -78,6 +80,10 @@ class ResidenceChangeUiTest {
         @Override public ResidentResult<ResidenceChange> record(ResidenceChangeForm form) {
             recorded.add(form);
             return recorder.apply(form);
+        }
+        @Override public ResidentResult<List<Long>> headCandidates(long id, ResidenceEventType type, String day) {
+            candidateCalls.add(id + "/" + type.name() + "/" + day);
+            return candidates.apply(id);
         }
         @Override public ResidentResult<ResidenceCorrectionPreview> previewCorrection(ResidenceCorrectionForm form) {
             previews.add(form);
@@ -118,6 +124,7 @@ class ResidenceChangeUiTest {
         previewRule = form -> ResidentResult.success("ok", new ResidenceCorrectionPreview(List.of(new ResidenceCorrectionPreview.Household(HOUSE,
                 snapshots(HEAD, WIFE, SON), after(1, 2, 3), 1L, List.of(2L, 3L)))));
         registrar = form -> ResidentResult.failure(ResidentResult.Status.SYSTEM_ERROR, "not scripted", Map.of());
+        candidates = id -> ResidentResult.success("Đã tải người thay chủ hộ đủ điều kiện.", List.of(2L, 3L));
         recorder = form -> ResidentResult.success("Đã ghi nhận biến động cư trú.",
                 event(99, form.maNhanKhau(), form.loaiSuKien(), "2026-12-01", ResidenceStatus.THUONG_TRU, ResidenceStatus.DA_CHUYEN_DI));
         fx(() -> {
@@ -209,7 +216,9 @@ class ResidenceChangeUiTest {
         recorder = form -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Dữ liệu không hợp lệ.",
                 Map.of("ma_chu_ho_moi", "Hộ còn người: phải chọn chủ hộ thay thế."));
         select(HEAD);
-        fx(() -> { eventBox().setValue(ResidenceEventType.CHUYEN_DI); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 6, 1)); click("recordResidenceChange"); });
+        fx(() -> { eventBox().setValue(ResidenceEventType.CHUYEN_DI); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2025, 6, 1)); });
+        until(() -> !busy && !replacementBox().getItems().isEmpty()); // the form is locked while candidates load
+        fx(() -> click("recordResidenceChange"));
         answer(ButtonType.OK);
         until(() -> !busy && !text("residenceError_ma_chu_ho_moi").isEmpty());
         fx(() -> {
@@ -257,10 +266,10 @@ class ResidenceChangeUiTest {
             assertFalse(replacementBox().isDisabled());
             assertTrue(node("residenceNewStatus").isDisabled());
             ((TextField) node("residenceTarget")).setText("HK-0508");
-            replacementBox().setValue(WIFE);
             ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1));
-            click("recordResidenceChange");
         });
+        until(() -> !busy && !replacementBox().getItems().isEmpty());
+        fx(() -> { replacementBox().setValue(WIFE); click("recordResidenceChange"); });
         household.remove(HEAD);
         answer(ButtonType.OK);
         until(() -> !busy && members().getItems().size() == 2);
@@ -283,7 +292,73 @@ class ResidenceChangeUiTest {
         fx(() -> {
             eventBox().setValue(ResidenceEventType.TAM_VANG); assertTrue(replacementBox().isDisabled());
             eventBox().setValue(ResidenceEventType.MAT); assertFalse(replacementBox().isDisabled());
-            assertEquals(List.of(WIFE, SON), replacementBox().getItems());
+            assertTrue(replacementBox().getItems().isEmpty()); // nothing until the date is known
+            ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1));
+        });
+        until(() -> !busy && !replacementBox().getItems().isEmpty());
+        fx(() -> assertEquals(List.of(WIFE, SON), replacementBox().getItems()));
+    }
+
+    /** AC14 record path: only headCandidates() are offered, never preselected, reloaded when the event or date changes. */
+    @Test void recordOffersOnlyServiceCandidatesAndReloadsThemWhenInputsChange() throws Exception {
+        candidates = id -> ResidentResult.success("Đã tải người thay chủ hộ đủ điều kiện.", List.of(3L)); // WIFE is TAM_VANG
+        select(HEAD);
+        fx(() -> { eventBox().setValue(ResidenceEventType.MAT); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1)); });
+        until(() -> !busy && !replacementBox().getItems().isEmpty());
+        fx(() -> {
+            assertEquals(List.of(SON), replacementBox().getItems());
+            assertNull(replacementBox().getValue());
+            assertEquals("", text("residenceCandidatesHint"));
+            replacementBox().setValue(SON);
+            ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 2));
+            assertNull(replacementBox().getValue()); // the old pick is void for a new date
+        });
+        until(() -> !busy && !replacementBox().getItems().isEmpty());
+        fx(() -> eventBox().setValue(ResidenceEventType.CHUYEN_DI));
+        until(() -> !busy && !replacementBox().getItems().isEmpty());
+        assertEquals(List.of("1/MAT/2026-12-01", "1/MAT/2026-12-02", "1/CHUYEN_DI/2026-12-02"), candidateCalls);
+        select(SON);
+        fx(() -> { eventBox().setValue(ResidenceEventType.CHUYEN_DI); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1)); });
+        assertEquals(3, candidateCalls.size()); // not a head: no candidate lookup
+    }
+
+    @Test void recordWithoutEligibleCandidateSaysSoAndOffersNobody() throws Exception {
+        candidates = id -> ResidentResult.success("Đã tải người thay chủ hộ đủ điều kiện.", List.of());
+        select(HEAD);
+        fx(() -> { eventBox().setValue(ResidenceEventType.CHUYEN_DI); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1)); });
+        until(() -> !busy && !text("residenceCandidatesHint").isEmpty());
+        fx(() -> {
+            assertTrue(replacementBox().getItems().isEmpty());
+            assertTrue(text("residenceCandidatesHint").startsWith("Không có người đủ điều kiện thay chủ hộ."));
+        });
+    }
+
+    @Test void candidateLookupErrorsAreShownInVietnamese() throws Exception {
+        candidates = id -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, "Chưa có lịch sử được xác minh.",
+                Map.of(ResidenceErrors.BASELINE, "Chưa có lịch sử được xác minh."));
+        select(HEAD);
+        fx(() -> { eventBox().setValue(ResidenceEventType.MAT); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1)); });
+        until(() -> !busy && !text("residenceFormMessage").isEmpty());
+        fx(() -> { assertEquals("Chưa có lịch sử được xác minh.", text("residenceFormMessage")); assertTrue(replacementBox().getItems().isEmpty()); });
+    }
+
+    /** AC14/AC05: a stale version keeps the input, shows the Vietnamese message, voids the pick and reloads candidates. */
+    @Test void staleVersionOnRecordKeepsInputAndReloadsCandidates() throws Exception {
+        recorder = form -> ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR, ResidenceErrors.STALE,
+                Map.of(ResidenceErrors.VERSION, ResidenceErrors.STALE));
+        select(HEAD);
+        fx(() -> { eventBox().setValue(ResidenceEventType.MAT); ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1)); });
+        until(() -> !busy && !replacementBox().getItems().isEmpty());
+        candidates = id -> ResidentResult.success("Đã tải người thay chủ hộ đủ điều kiện.", List.of(2L)); // SON's status changed meanwhile
+        fx(() -> { replacementBox().setValue(SON); click("recordResidenceChange"); });
+        answer(ButtonType.OK);
+        until(() -> !busy && candidateCalls.size() == 2 && replacementBox().getItems().equals(List.of(WIFE)));
+        fx(() -> {
+            assertEquals(3L, recorded.get(0).maChuHoMoi());
+            assertEquals(ResidenceErrors.STALE, text("residenceFormMessage"));
+            assertNull(replacementBox().getValue());
+            assertEquals(ResidenceEventType.MAT, eventBox().getValue()); // input kept
+            assertEquals(LocalDate.of(2026, 12, 1), ((DatePicker) node("residenceDate")).getValue());
         });
     }
 
@@ -635,8 +710,11 @@ class ResidenceChangeUiTest {
         fx(() -> {
             eventBox().setValue(ResidenceEventType.CHUYEN_HO);
             ((TextField) node("residenceTarget")).setText("HK-0508");
-            replacementBox().setValue(WIFE);
             ((DatePicker) node("residenceDate")).setValue(LocalDate.of(2026, 12, 1));
+        });
+        until(() -> !busy && !replacementBox().getItems().isEmpty());
+        fx(() -> {
+            replacementBox().setValue(WIFE);
             ((Label) node("residenceError_ma_chu_ho_moi")).setText("Ví dụ lỗi từ Service: hộ còn người, phải chọn chủ hộ thay thế.");
             com.bluemoon.views.TableFill.watch(controller.view());
         });
