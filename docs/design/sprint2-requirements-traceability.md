@@ -53,3 +53,15 @@ Baseline main `ef524f611603f23f2f879d6680f32651134bdad8`; PR #48 head `cf883b197
 | S2-HEAD-02 | US-004 AC15/16/17 | US-003 AC04/05; US-004 AC04/05/08/10 | READY nghiệp vụ PO; BLOCKED implementation phần bổ sung chờ Lead/merge |
 
 Tổng AC sau bổ sung: US-003 7; US-004 18; US-019 11 (36 AC trong ba US). Đây là số yêu cầu, không phải số test PASS. AC12 dữ liệu thật chưa có bằng chứng BQT; kết quả SYNTHETIC_TEST_ONLY không thay thế nghiệm thu thật. Không tạo bằng chứng BQT trong nhiệm vụ này. WBS ownership giữ nguyên; US-016 và retention cụ thể vẫn PENDING. Các bảng gate phía trên là lịch sử các vòng duyệt trước; gate ở đây chỉ áp dụng phần bổ sung mới.
+
+## QA follow-up / provenance — 09/12/2026
+
+Main đã đối chiếu: `93942d6caf267b9215233db0ac4e926b7fc298be`. [Bàn giao owner, recipe và evidence gaps](us019-ac09-dataset-provenance-handoff.md). Trạng thái QA là theo báo cáo được giao, không phải rerun do PO.
+
+| AC | Hiện trạng | Owner / việc cần làm | Gate |
+|---|---|---|---|
+| US-019 AC09 | Export HTML US-011 có; chưa audit | Dev-3 tích hợp audit 2.3.2.2.3 + UI 1.3.1.2.2; Dev-1 Service/composition 1.3.1.2.3 | FAIL / NOT IMPLEMENTED; cần code + QA đúng SHA |
+| US-019 AC11 | QA reported code provenance PASS; chưa approved dataset | Dev-3 2.3.2.2.4 chuẩn bị recipe/manifest/checksum; PO/Lead duyệt candidate trước PR entry riêng | BLOCKED nghiệm thu approved dataset; không tự ký registry fixture |
+| US-004 AC12 | Synthetic tests có; chưa chứng cứ BQT thật | PO/Lead theo dõi với giảng viên; Dev/QA giữ nhãn synthetic | PARTIAL / BLOCKED dữ liệu thật; chưa có waiver |
+
+SRS/AC không sửa hoặc bỏ. Không thay WBS ownership, không tự tạo BQT evidence. US-016 và retention cụ thể vẫn PENDING.
