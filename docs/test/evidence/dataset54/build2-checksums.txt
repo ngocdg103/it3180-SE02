@@ -1,0 +1,22 @@
+# users rows=3 columns=8
+SAMPLE-TRACKED-SEED-93942d6.users.sha256=71c4f26e38b6a825d9ce34f6ad13bc5a2bed7265930af3e8f71bd02cd294c64b
+# apartments rows=6 columns=4
+SAMPLE-TRACKED-SEED-93942d6.apartments.sha256=5e4b565891654f0cc693af0b0d5b40766ae08401b99a09f8a8973d856d4a9a16
+# households rows=6 columns=3
+SAMPLE-TRACKED-SEED-93942d6.households.sha256=b084b46454628a93ca08131bbd6c8b778b3a2bd46bcc356edb4e3e353f3cbff1
+# residents rows=5 columns=9
+SAMPLE-TRACKED-SEED-93942d6.residents.sha256=b96beeca53e5868fe2b9e8033fa91d83a9a2eadb0d762297aff604b2a45eed55
+# fee_types rows=0 columns=6
+SAMPLE-TRACKED-SEED-93942d6.fee_types.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# fee_rates rows=0 columns=5
+SAMPLE-TRACKED-SEED-93942d6.fee_rates.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# billing_periods rows=0 columns=8
+SAMPLE-TRACKED-SEED-93942d6.billing_periods.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# invoices rows=0 columns=11
+SAMPLE-TRACKED-SEED-93942d6.invoices.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# invoice_lines rows=0 columns=8
+SAMPLE-TRACKED-SEED-93942d6.invoice_lines.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# phieu_thu rows=0 columns=10
+SAMPLE-TRACKED-SEED-93942d6.phieu_thu.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# apartment_credit rows=0 columns=2
+SAMPLE-TRACKED-SEED-93942d6.apartment_credit.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
