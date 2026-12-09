@@ -14,7 +14,7 @@ final class ResidenceReconciliation {
     record Result(String error,ResidenceCorrectionPreview preview) { }
     static Result reconcile(Connection c,ResidenceDAO dao,long correctedId,List<ResidenceTimeline.State> replay,
             Set<String> households,ResidenceCorrectionForm form,Instant effective,boolean previewOnly)throws SQLException {
-        if(form.replacementHead()!=null)return new Result("Use explicit confirmations for every affected household.",null);
+        if(form.replacementHead()!=null)return new Result("Cần xác nhận rõ ràng cho từng hộ bị ảnh hưởng.",null);
         var before=new TreeMap<String,List<ResidentSnapshot>>();
         var snapshots=new TreeMap<Long,ResidentSnapshot>();
         var timelines=new HashMap<Long,List<ResidenceTimeline.State>>();
@@ -25,13 +25,13 @@ final class ResidenceReconciliation {
                     long id=r.getLong(1);var snapshot=ResidentUpdateDAO.read(c,id,true).orElseThrow();
                     members.add(snapshot);snapshots.put(id,snapshot);
                     var states=id==correctedId?replay:ResidenceTimeline.replay(ResidenceTimeline.load(c,id,true));
-                    if(states.isEmpty())return new Result("Missing verified residence history.",null);
+                    if(states.isEmpty())return new Result("Thiếu lịch sử cư trú đã xác minh.",null);
                     timelines.put(id,states);
                 }}
             }
             before.put(household,List.copyOf(members));
         }
-        if(!snapshots.containsKey(correctedId))return new Result("Resident membership changed; reload.",null);
+        if(!snapshots.containsKey(correctedId))return new Result(com.bluemoon.services.ResidenceErrors.STALE,null);
         var heads=new TreeMap<String,Long>();
         var prior=ResidenceTimeline.current(c,correctedId,true);
         var finalState=replay.get(replay.size()-1);
@@ -46,7 +46,7 @@ final class ResidenceReconciliation {
                 // Preserve a current eligible head; never restore a historical head automatically.
                 if(entry.getValue().resident().isHead()&&household.equals(entry.getValue().resident().maHo())
                     &&ResidenceHeadEligibility.present(state,household)) {
-                    if(keep!=null)return new Result("Multiple current heads.",null);
+                    if(keep!=null)return new Result("Hộ đang có nhiều chủ hộ. Vui lòng kiểm tra lại.",null);
                     keep=entry.getKey();
                 }
             }
@@ -68,21 +68,21 @@ final class ResidenceReconciliation {
         var preview=new ResidenceCorrectionPreview(previews);
         if(previewOnly)return new Result(null,preview);
         if(requiresConfirmation||!form.householdConfirmations().isEmpty()) {
-            if(!form.householdConfirmations().keySet().equals(households))return new Result("Confirm before/after for every affected household.",null);
+            if(!form.householdConfirmations().keySet().equals(households))return new Result("Vui lòng xác nhận trước và sau cho tất cả hộ bị ảnh hưởng.",null);
             for(var household:households) {
                 var confirmation=form.householdConfirmations().get(household);
-                if(!confirmation.confirmed())return new Result("Explicit ADMIN confirmation required.",null);
+                if(!confirmation.confirmed())return new Result("Cần quản trị viên xác nhận rõ ràng.",null);
                 var expected=confirmation.expectedMembers();
                 if(expected.size()!=before.get(household).size()||!new HashSet<>(expected).equals(new HashSet<>(before.get(household))))
-                    return new Result("Stale household members or versions; reload.",null);
+                    return new Result(com.bluemoon.services.ResidenceErrors.STALE,null);
                 Long selected=confirmation.selectedHead(),keep=heads.get(household);
-                if(keep!=null&&!keep.equals(selected))return new Result("Preserve the current eligible head.",null);
+                if(keep!=null&&!keep.equals(selected))return new Result("Phải giữ chủ hộ hiện tại còn đủ điều kiện.",null);
                 boolean nonempty=timelines.values().stream().map(v->v.get(v.size()-1)).anyMatch(v->household.equals(v.household())
                     &&v.after()!=ResidenceStatus.DA_MAT&&v.after()!=ResidenceStatus.DA_CHUYEN_DI);
-                if(!nonempty) {if(selected!=null)return new Result("Empty household must have no head.",null);}
+                if(!nonempty) {if(selected!=null)return new Result("Hộ không còn thành viên phải để trống chủ hộ.",null);}
                 else if(selected==null||!timelines.containsKey(selected)
                     ||(keep==null&&!ResidenceHeadEligibility.eligible(timelines.get(selected),household,effective)))
-                    return new Result("Replacement must be verified and present at replacement and final replay.",null);
+                    return new Result(com.bluemoon.services.ResidenceErrors.INELIGIBLE,null);
                 heads.put(household,selected);
             }
         }

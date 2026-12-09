@@ -59,6 +59,7 @@ public final class ResidenceChangeController implements AutoCloseable {
     private final TextField target = new TextField(), note = new TextField();
     private final ComboBox<ResidenceStatus> newStatus = new ComboBox<>();
     private final ComboBox<Resident> replacement = new ComboBox<>();
+    private final Label candidatesHint = new Label();
     private final GridPane form = new GridPane();
     private final Map<String, Label> errors = new LinkedHashMap<>();
     private ResidenceHistory loaded;
@@ -183,6 +184,10 @@ public final class ResidenceChangeController implements AutoCloseable {
             if (event.getValue() == ResidenceEventType.DINH_CHINH && picked != null) prefillCorrection(picked);
             refreshForm();
         });
+        event.valueProperty().addListener((o, a, b) -> loadCandidates());
+        date.valueProperty().addListener((o, a, b) -> loadCandidates());
+        candidatesHint.setId("residenceCandidatesHint"); candidatesHint.setWrapText(true); candidatesHint.setStyle("-fx-text-fill: #B54708;");
+        candidatesHint.managedProperty().bind(candidatesHint.textProperty().isNotEmpty());
         form.setHgap(12); form.setVgap(4);
         var labels = new ColumnConstraints(); labels.setMinWidth(170);
         var inputs = new ColumnConstraints(); inputs.setHgrow(Priority.ALWAYS);
@@ -194,7 +199,7 @@ public final class ResidenceChangeController implements AutoCloseable {
         row("ma_ho_nguon", "Hộ nguồn", source, 8);
         row("ma_ho_dich", "Hộ chuyển đến / hộ đích", target, 10);
         row("trang_thai_moi", "Trạng thái khi chuyển đến", newStatus, 12);
-        row("ma_chu_ho_moi", "Chủ hộ thay thế", replacement, 14);
+        row("ma_chu_ho_moi", "Chủ hộ thay thế", new VBox(2, replacement, candidatesHint), 14);
         row("ghi_chu", "Ghi chú / lý do", note, 16);
         submit.setId("recordResidenceChange"); submit.getStyleClass().add("primary-button");
         submit.setOnAction(e -> confirm());
@@ -308,9 +313,7 @@ public final class ResidenceChangeController implements AutoCloseable {
             history.getItems().setAll(loaded.events());
             historyEmpty.setText("Chưa có biến động nào được ghi nhận.");
             event.getItems().setAll(loaded.trangThaiHienTai().allowedEvents());
-            replacement.getItems().setAll(members.getItems().stream()
-                    .filter(r -> r.maNhanKhau() != resident.maNhanKhau()).toList());
-            refreshForm();
+            refreshForm(); // the replacement list comes from headCandidates() once event and date are chosen (AC14)
         });
     }
 
@@ -354,6 +357,31 @@ public final class ResidenceChangeController implements AutoCloseable {
         if (loaded != null && !canRecord) { message.setText("Chỉ ADMIN được ghi nhận biến động cư trú."); }
     }
 
+    /**
+     * AC14, record path: only Service headCandidates() are offered, never preselected, reloaded whenever the event or
+     * date changes. The list is advisory: record() rechecks eligibility and versions under locks.
+     */
+    private void loadCandidates() {
+        replacement.setValue(null);
+        replacement.getItems().clear();
+        candidatesHint.setText("");
+        var type = event.getValue();
+        var day = date.getValue();
+        if (busy || loaded == null || type == null || day == null || type == ResidenceEventType.DINH_CHINH || !type.headLeaves()
+                || !loaded.resident().isHead() || !authorization.canAccess(Permission.RESIDENT_PROFILE_UPDATE)) return;
+        var who = loaded.resident().maNhanKhau();
+        run(() -> residence.headCandidates(who, type, day.toString()), result -> {
+            status.setText(result.message());
+            if (loaded == null || loaded.resident().maNhanKhau() != who || event.getValue() != type || !day.equals(date.getValue())) return;
+            if (!result.isSuccess()) { message.setText(withUnplacedErrors(result, errors)); return; }
+            var ids = result.data().orElseThrow();
+            var offered = members.getItems().stream().filter(r -> ids.contains(r.maNhanKhau())).toList();
+            replacement.getItems().setAll(offered);
+            if (offered.size() < ids.size()) candidatesHint.setText("Danh sách thành viên đã thay đổi. Bấm \"Tải lại\" để xem người thay chủ hộ.");
+            else if (ids.isEmpty()) candidatesHint.setText("Không có người đủ điều kiện thay chủ hộ. Chỉ ghi được nếu sau sự kiện hộ không còn ai cư trú.");
+        });
+    }
+
     private ResidenceChangeForm readForm() {
         var type = event.getValue();
         return new ResidenceChangeForm(loaded.resident().maNhanKhau(), type,
@@ -362,6 +390,8 @@ public final class ResidenceChangeController implements AutoCloseable {
                 newStatus.isDisabled() ? null : newStatus.getValue(),
                 replacement.isDisabled() || replacement.getValue() == null ? null : replacement.getValue().maNhanKhau(),
                 null, note.getText()); // corrections go through correct(), never record(DINH_CHINH)
+        // ponytail: no expectedVersions, #48 has no resident-version read for the UI (ResidentUpdateService.get is US-003 #49).
+        // record() still rechecks versions under locks; send them once #49 is composed so edits before the request are caught.
     }
 
     private ResidenceCorrectionForm readCorrection(ResidenceChange original) {
@@ -563,6 +593,9 @@ public final class ResidenceChangeController implements AutoCloseable {
             message.setText(withUnplacedErrors(result, errors));
             if (!result.isSuccess()) {
                 refreshForm();
+                // stale version or a changed status: the old pick is void, reload candidates so the ADMIN re-chooses
+                if (!replacement.isDisabled() && result.fieldErrors().keySet().stream()
+                        .anyMatch(k -> k.equals(ResidenceErrors.VERSION) || k.equals(ResidenceErrors.ELIGIBILITY) || k.equals("ma_chu_ho_moi"))) loadCandidates();
                 return;
             }
             notice = result.message();
