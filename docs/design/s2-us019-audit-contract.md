@@ -143,5 +143,5 @@ Allowlist `SessionAuditTrail.PLAIN` (mã, số tiền, ngày nghiệp vụ, tr�
 2. Ghi audit khi thao tác **thành công** khớp BR "thao tác ghi thành công"; đăng nhập/thao tác bị từ chối không ghi.
 3. Retention/purge: SRS ghi rõ PENDING → giữ vĩnh viễn, không có API xóa.
 4. 3 permission mới trong ma trận US-018: SRS chốt "chỉ ADMIN"; tên permission là đề xuất → Lead/Dev-1 xác nhận.
-5. Xuất thông báo phí HTML (US-011, Sprint 1) có thuộc "xuất dữ liệu nhạy cảm" không? Chưa ghi audit cho tới khi PO/Lead xác nhận.
+5. ~~Xuất thông báo phí HTML (US-011) có thuộc "xuất dữ liệu nhạy cảm" không?~~ Đã chốt ở #52 (AC09): có audit, xem mục 3b/3c. Còn mở: đánh dấu "đã đối soát" trong audit (mục 3c bước 4) chờ PO.
 6. Chưa tích hợp vì code chưa có: US-003 sửa nhân khẩu (Dev-2 DAO/Dev-1 Service), US-004 biến động (Dev-2), US-013 profile/mật khẩu/quyền (D-US-013 PENDING), US-017 xuất dữ liệu (D-US-017 PENDING). Chủ US gọi API mục 3.
