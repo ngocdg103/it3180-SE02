@@ -74,6 +74,9 @@ class ResidenceCandidatesMySqlIT extends ResidenceHeadReconciliationMySqlIT {
     }
     @Test void candidateValidationAndRbac()throws Exception {
         var before=database();assertFalse(service.headCandidates(head,ResidenceEventType.BASELINE,"2026-12-04").isSuccess());
+        var missingReplacement=service.record(form(head,ResidenceEventType.CHUYEN_DI,"2026-12-04",null,Long.MAX_VALUE));
+        assertEquals(ResidentResult.Status.VALIDATION_ERROR,missingReplacement.status());
+        assertEquals(ResidenceErrors.INELIGIBLE,missingReplacement.fieldErrors().get("eligibility"));
         assertFalse(service.headCandidates(head,ResidenceEventType.MAT,"bad").isSuccess());
         assertFalse(service.headCandidates(head,ResidenceEventType.MAT,"2026-12-09").isSuccess());
         assertFalse(service.headCandidates(member,ResidenceEventType.MAT,"2026-12-04").isSuccess());

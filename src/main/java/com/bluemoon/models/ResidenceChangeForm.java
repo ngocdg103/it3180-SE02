@@ -5,7 +5,9 @@ package com.bluemoon.models;
  * ResidentForm. Optional fields are null when not used:
  * maHoDich (CHUYEN_HO, CHUYEN_DEN), trangThaiMoi (CHUYEN_DEN: THUONG_TRU or TAM_TRU),
  * maChuHoMoi (head leaves a household that keeps members), correctsEventId (DINH_CHINH).
- * fieldErrors keys: loai_su_kien, ngay_hieu_luc, ma_ho_dich, trang_thai_moi, ma_chu_ho_moi, dinh_chinh, ghi_chu.
+ * expectedVersions optionally pins the leaving/replacement resident snapshots read by the UI.
+ * fieldErrors also include eligibility, baseline and version; any refusal saves nothing.
+ * Other keys: loai_su_kien, ngay_hieu_luc, ma_ho_dich, trang_thai_moi, ma_chu_ho_moi, dinh_chinh, ghi_chu.
  */
 public record ResidenceChangeForm(long maNhanKhau, ResidenceEventType loaiSuKien, String ngayHieuLuc,
                                   String maHoDich, ResidenceStatus trangThaiMoi, Long maChuHoMoi,
