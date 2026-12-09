@@ -1,0 +1,16 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.AppShellTest" time="15.175" tests="10" errors="0" skipped="0" failures="0">
+  <testcase name="loginSuccessWithoutAuthenticatedSessionCannotEnterDashboard" classname="com.bluemoon.controllers.AppShellTest" time="2.103">
+    <system-err>Dec 09, 2026 11:07:39 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="moduleFactoryFailureIsSanitizedAndRetryable" classname="com.bluemoon.controllers.AppShellTest" time="1.296" />
+  <testcase name="moduleTransitionsPreserveMaximizedAndRestoredGeometry" classname="com.bluemoon.controllers.AppShellTest" time="1.338" />
+  <testcase name="loginModuleHomeLogoutPreserveSceneAndReleaseListeners" classname="com.bluemoon.controllers.AppShellTest" time="0.894" />
+  <testcase name="permissionRevokedAfterMenuRenderIsRechecked" classname="com.bluemoon.controllers.AppShellTest" time="0.727" />
+  <testcase name="feeCreateThroughShellUsesRealServiceAndBlocksExitUntilWriteCompletes" classname="com.bluemoon.controllers.AppShellTest" time="4.065" />
+  <testcase name="windowCloseBlockedWhileBusyThenClosesModuleAndClearsSession" classname="com.bluemoon.controllers.AppShellTest" time="0.523" />
+  <testcase name="actualProductionModulesHandleUnavailableDatabaseAndSwitchCleanly" classname="com.bluemoon.controllers.AppShellTest" time="2.213" />
+  <testcase name="residentVisibilityAndDirectOpenDeniedBeforeFactory" classname="com.bluemoon.controllers.AppShellTest" time="0.436" />
+  <testcase name="accountChangedAfterLoginCannotOpenProtectedModule" classname="com.bluemoon.controllers.AppShellTest" time="0.603" />
+</testsuite>

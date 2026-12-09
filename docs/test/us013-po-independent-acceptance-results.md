@@ -1,5 +1,7 @@
 # US-013 — PO independent acceptance AC01–AC04
 
+> Historical verdict tại head 5554229. Xem [final retest sau issue #66](us013-po-final-retest.md) cho head bd5550e; không dùng FAIL cũ làm trạng thái bản fix.
+
 Ngày 09/12/2026. **Verdict: FAIL — không đề xuất merge #60/#61 ở head hiện tại.** Đây là PO chạy độc lập, không dùng kết quả Dev làm acceptance; không merge code, không bật production hoặc ghi US DONE.
 
 ## Baseline / scope / dependency

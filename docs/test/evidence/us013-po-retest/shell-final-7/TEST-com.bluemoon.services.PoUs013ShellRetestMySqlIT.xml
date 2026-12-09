@@ -1,0 +1,13 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="9.615" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="S01_renameHomeModuleAndRenameInsideModulePreserveNavigation" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="3.022">
+    <system-err>Dec 09, 2026 11:11:38 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="S03_sameUserReloginHasDifferentSessionOldDashboardRejected" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="1.342" />
+  <testcase name="S05_idOrUsernameReplacementCannotReuseBoundSession" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="0.858" />
+  <testcase name="S06_listenerUnsubscribesAndQueuedRefreshCannotTouchClosedView" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="0.656" />
+  <testcase name="S04_roleChangeRejectedByRefreshAndOldShell" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="0.324" />
+  <testcase name="S02_passwordClearsSessionAndOldShellCannotOpenModule" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="1.094" />
+  <testcase name="S07_badObserverDoesNotBreakPublicationOrBypassIdentityGuard" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="0.544" />
+</testsuite>

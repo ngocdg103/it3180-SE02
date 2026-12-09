@@ -1,0 +1,21 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="24.887" tests="15" errors="0" skipped="0" failures="0">
+  <testcase name="P01_allRolesViewOwnSqlIdentityWithoutSecrets" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="1.019">
+    <system-err>Dec 09, 2026 11:06:16 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="P02_renameRefreshesExistingDashboardAndPreservesNavigation" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="3.078" />
+  <testcase name="P03_forgedUsernameRoleAndImmutableInputsDenied" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.412" />
+  <testcase name="P04_nameBlankAndOneFiftyFiftyOneBoundaries" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.49" />
+  <testcase name="P05_passwordBcryptCost12LogoutAndOldNewLogin" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="2.499" />
+  <testcase name="P06_badPasswordFieldsHaveNoSideEffects" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.814" />
+  <testcase name="P07_passwordCharacterAndUtf8ByteBoundaries" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="4.464" />
+  <testcase name="P08_passwordWhitespaceIsNotTrimmed" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="1.612" />
+  <testcase name="P09_absentSessionAndLockedAccountCannotWrite" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.585" />
+  <testcase name="P10_concurrentSameVersionCommitsExactlyOne" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.087" />
+  <testcase name="P11_realAuditInsertThenExceptionRollsBackEverything" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.572" />
+  <testcase name="P12_logoutCannotBeUndoneByDelayedProfileCommit" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.087" />
+  <testcase name="P13_auditActorAndRedactionMatchSqlWithoutSecrets" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.753" />
+  <testcase name="P14_realAuthSixthFailureAndExpiryRegression" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="0.355" />
+  <testcase name="P15_realUiAsyncNoDoubleSubmitAndPasswordNavigatesLogin" classname="com.bluemoon.services.PoUs013AcceptanceMySqlIT" time="4.6" />
+</testsuite>

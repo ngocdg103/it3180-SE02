@@ -1,0 +1,9 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="10.868" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="S01_renameHomeModuleAndRenameInsideModulePreserveNavigation" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="1.291" />
+  <testcase name="S03_sameUserReloginHasDifferentSessionOldDashboardRejected" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="0.858" />
+  <testcase name="S05_idOrUsernameReplacementCannotReuseBoundSession" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="1.104" />
+  <testcase name="S06_listenerUnsubscribesAndQueuedRefreshCannotTouchClosedView" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="2.929" />
+  <testcase name="S04_roleChangeRejectedByRefreshAndOldShell" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="1.841" />
+  <testcase name="S02_passwordClearsSessionAndOldShellCannotOpenModule" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="1.248" />
+  <testcase name="S07_badObserverDoesNotBreakPublicationOrBypassIdentityGuard" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="1.326" />
+</testsuite>

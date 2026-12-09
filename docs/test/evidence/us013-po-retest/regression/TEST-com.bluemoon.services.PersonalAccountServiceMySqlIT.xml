@@ -1,0 +1,11 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="6.831" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="dev2ControllerOnRealServiceRenamesThenSignsOutAfterPasswordChange" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="0.885" />
+  <testcase name="ac01Ac04RenameRefreshesExistingDashboardAndPreservesHomeThenPasswordChangeLogsOut" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="1.518" />
+  <testcase name="ac04LoginRacingPasswordChangeNeverLeavesASessionAfterACommittedChange" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="1.753" />
+  <testcase name="ac04AuditFailureRollsBackWriteAndNeverPublishesOrSignsOut" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="0.436" />
+  <testcase name="ac03FailedRequestsLeaveHashCountersLockSessionAndAuditUntouched" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="0.371" />
+  <testcase name="ac02PasswordChangeCommitsCost12SignsOutAndOnlyNewPasswordLogsIn" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="1.257" />
+  <testcase name="ac04SameVersionConcurrentRenamesCommitExactlyOnce" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="0.058" />
+  <testcase name="ac04LockedAccountStaleVersionAndLogoutAreRefused" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="0.335" />
+  <testcase name="ac01RenamePersistsRefreshesSessionAndAuditsRedactedActor" classname="com.bluemoon.services.PersonalAccountServiceMySqlIT" time="0.09" />
+</testsuite>
