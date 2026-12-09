@@ -21,14 +21,17 @@ import java.util.*;
 
 public final class DashboardController implements AutoCloseable {
     private final AuthenticationService auth;
-    private final Account account;
+    private final long boundSessionId;
+    private Account account;
     private final Runnable onLogout;
     private final AuthorizationService authorization;
     private final List<ModuleRegistration> modules;
     private final Map<String, Button> buttons = new LinkedHashMap<>();
     private DashboardModule current;
     private String currentId;
-    private boolean opening, closed;
+    private boolean opening;
+    private volatile boolean closed;
+    private AutoCloseable sessionSubscription;
     private final ChangeListener<Boolean> busyListener = (o, old, value) -> refreshBusy();
 
     // ---- Presentation only (no business data): icons, groups, copy for the monthly fee workflow ----
@@ -67,6 +70,7 @@ public final class DashboardController implements AutoCloseable {
     public DashboardController(AuthenticationService auth, Account account, Runnable onLogout,
                                AuthorizationService authorization, List<ModuleRegistration> modules) {
         this.auth = Objects.requireNonNull(auth); this.account = Objects.requireNonNull(account);
+        this.boundSessionId = auth instanceof AuthService ? SessionContext.sessionIdFor(account) : 0L;
         this.onLogout = Objects.requireNonNull(onLogout); this.authorization = Objects.requireNonNull(authorization);
         this.modules = List.copyOf(modules);
     }
@@ -74,6 +78,7 @@ public final class DashboardController implements AutoCloseable {
         greeting.setText(account.hoTen());
         role.setText(roleName());
         avatar.setText(initials(account.hoTen()));
+        sessionSubscription = SessionContext.addListener(this::onSessionChanged);
         if (sidebar.getParent() instanceof Region shell) { // narrow window: sidebar drops to its FXML minWidth
             double wide = sidebar.getPrefWidth(), narrow = sidebar.getMinWidth();
             sidebar.prefWidthProperty().bind(javafx.beans.binding.Bindings
@@ -104,7 +109,38 @@ public final class DashboardController implements AutoCloseable {
         }
         showHome();
     }
-    private boolean authenticated() { return auth.currentUser().filter(account::equals).isPresent(); }
+    private Optional<Account> liveAccount() {
+        return auth instanceof AuthService
+            ? SessionContext.currentAccountForSession(boundSessionId)
+            : auth.currentUser();
+    }
+    private static boolean samePrincipal(Account expected, Account actual) {
+        return expected.userId() == actual.userId()
+            && expected.username().equals(actual.username())
+            && expected.role() == actual.role();
+    }
+    private void syncAccount(Account updated) {
+        if (account.equals(updated)) return;
+        account = updated;
+        greeting.setText(account.hoTen());
+        avatar.setText(initials(account.hoTen()));
+        if (currentId == null) pageTitle.setText("Xin chào, " + account.hoTen());
+    }
+    private boolean authenticated() {
+        var live = liveAccount().filter(candidate -> samePrincipal(account, candidate));
+        if (live.isEmpty()) return false;
+        syncAccount(live.get());
+        return true;
+    }
+    private void onSessionChanged(Optional<Account> ignored) {
+        if (closed) return;
+        if (javafx.application.Platform.isFxApplicationThread()) refreshFromSession();
+        else javafx.application.Platform.runLater(this::refreshFromSession);
+    }
+    private void refreshFromSession() {
+        if (closed) return;
+        liveAccount().filter(candidate -> samePrincipal(account, candidate)).ifPresent(this::syncAccount);
+    }
     public boolean isBusy() { return opening || current != null && current.busyProperty().get(); }
     /** Rechecks session and permission even when invoked without a visible menu button. */
     public void openModule(String id) {
@@ -348,6 +384,11 @@ public final class DashboardController implements AutoCloseable {
     }
     @Override public void close() {
         if (closed) return;
-        closed = true; releaseModule();
+        closed = true;
+        if (sessionSubscription != null) {
+            try { sessionSubscription.close(); } catch (Exception ignored) { }
+            sessionSubscription = null;
+        }
+        releaseModule();
     }
 }
