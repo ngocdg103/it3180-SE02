@@ -1,5 +1,10 @@
 # US-003 AC07 — Dev-1 integration, 2026-12-09
 
+> Follow-up: [final #48 synchronization and QA evidence](../test/us003-pr49-sync48-qa.md)
+> supersedes the old dependency head and pending-ACK statements below. Dev-2 has
+> ACKed the scoped preflight contract; #49 now merges #48 `0ce5f74` and retains
+> the explicit household overload with `ResidenceErrors.INELIGIBLE`.
+
 Branch `integration/s2-us003-prep` / PR #49. Main fetched at `98660ae` contains
 US-003 AC07 and S2-HEAD-01/02 from #50. No PR merge, QA acceptance or DONE claim.
 
