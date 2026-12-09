@@ -20,6 +20,7 @@ class ContributionUiTest {
     static final Clock CLOCK=Clock.fixed(Instant.parse("2026-12-09T05:00:00Z"),ZoneId.of("Asia/Bangkok"));
     static final ContributionCampaign CAMPAIGN=new ContributionCampaign("Ab_1","Đợt đóng góp",LocalDate.of(2026,12,1),LocalDate.of(2026,12,31));
     ContributionController ui;Fake service;
+    static <T> ContributionResult<T> failure(ContributionResult.Status status,boolean definitive){return new ContributionResult<>(status,null,definitive,Map.of());}
     static class Fake implements ContributionService {
         List<ContributionCampaign> campaigns=new ArrayList<>(List.of(CAMPAIGN));
         Map<UUID,Contribution> saved=new LinkedHashMap<>();List<Contribution> calls=new ArrayList<>();
@@ -29,10 +30,10 @@ class ContributionUiTest {
         volatile CountDownLatch entered,release;
         void thread(){assertFalse(Platform.isFxApplicationThread());}
         void pause(){if(entered!=null){entered.countDown();try{release.await(10,TimeUnit.SECONDS);}catch(InterruptedException e){Thread.currentThread().interrupt();}}}
-        public ContributionResult<List<ContributionCampaign>> listCampaigns(){thread();reads.incrementAndGet();pause();return readError?ContributionResult.failure(ContributionResult.Status.SYSTEM_ERROR,false):ContributionResult.success(List.copyOf(campaigns));}
+        public ContributionResult<List<ContributionCampaign>> listCampaigns(){thread();reads.incrementAndGet();pause();return readError?failure(ContributionResult.Status.SYSTEM_ERROR,false):ContributionResult.success(List.copyOf(campaigns));}
         public ContributionResult<List<Contribution>> listContributions(String code){thread();reads.incrementAndGet();if(readError)throw new IllegalStateException("SQL credential private");var list=new ArrayList<>(saved.values());if(duplicateRows&&!list.isEmpty())list.add(list.get(0));return ContributionResult.success(List.copyOf(list));}
         public ContributionResult<ContributionCampaign> createCampaign(ContributionCampaign c){thread();creates.incrementAndGet();campaigns.add(c);if(createUnknown){createUnknown=false;throw new IllegalStateException("commit unknown secret");}return ContributionResult.success(c);}
-        public ContributionResult<Recorded> record(Contribution c){thread();calls.add(c);pause();if(refusal!=null)return ContributionResult.failure(refusal,definitive);boolean replay=saved.putIfAbsent(c.requestId(),c)!=null;
+        public ContributionResult<Recorded> record(Contribution c){thread();calls.add(c);pause();if(refusal!=null)return failure(refusal,definitive);boolean replay=saved.putIfAbsent(c.requestId(),c)!=null;
             if(recordUnknown){recordUnknown=false;throw new IllegalStateException("commit unknown private");}return ContributionResult.success(new Recorded(saved.get(c.requestId()),replay));}
     }
     @BeforeAll static void toolkit()throws Exception{var done=new CompletableFuture<Void>();try{Platform.startup(()->{Platform.setImplicitExit(false);done.complete(null);});}catch(IllegalStateException e){done.complete(null);}done.get(10,TimeUnit.SECONDS);}

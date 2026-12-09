@@ -1,15 +1,27 @@
 package com.bluemoon.services;
 
+import java.util.Map;
 import java.util.Objects;
 
-/** Proposed Service contract. No SQL/exception/PII error text crosses into UI. */
-public record ContributionResult<T>(Status status,T data,boolean definitiveNoWrite) {
+/**
+ * US-010 Service result. SUCCESS carries committed data only. definitiveNoWrite is true only when the Service
+ * proves nothing was committed (refused before commit, or rolled back); false when a commit outcome is unknown,
+ * so the UI must keep the same request UUID/payload and retry or reconcile.
+ */
+public record ContributionResult<T>(Status status, T data, boolean definitiveNoWrite, Map<String, String> fieldErrors) {
     public enum Status { SUCCESS, VALIDATION_ERROR, DUPLICATE, NOT_FOUND, REQUEST_CONFLICT, DENIED, SYSTEM_ERROR }
+
     public ContributionResult {
         Objects.requireNonNull(status);
-        if(status==Status.SUCCESS){Objects.requireNonNull(data);if(definitiveNoWrite)throw new IllegalArgumentException("Success is committed");}
-        else if(data!=null)throw new IllegalArgumentException("Failure cannot carry data");
+        fieldErrors = Map.copyOf(fieldErrors);
+        if ((status == Status.SUCCESS) != (data != null)) throw new IllegalArgumentException("Only success carries data");
+        if (status == Status.SUCCESS && definitiveNoWrite) throw new IllegalArgumentException("Success is not a no-write");
     }
-    public static <T> ContributionResult<T> success(T data){return new ContributionResult<>(Status.SUCCESS,data,false);}
-    public static <T> ContributionResult<T> failure(Status status,boolean definitiveNoWrite){return new ContributionResult<>(status,null,definitiveNoWrite);}
+    public static <T> ContributionResult<T> success(T data) { return new ContributionResult<>(Status.SUCCESS, data, false, Map.of()); }
+    /** Nothing was committed. */
+    static <T> ContributionResult<T> refused(Status status, Map<String, String> fieldErrors) { return new ContributionResult<>(status, null, true, fieldErrors); }
+    static <T> ContributionResult<T> refused(Status status) { return refused(status, Map.of()); }
+    /** Commit outcome unknown: keep the request UUID and payload. */
+    static <T> ContributionResult<T> uncertain() { return new ContributionResult<>(Status.SYSTEM_ERROR, null, false, Map.of()); }
+    public boolean isSuccess() { return status == Status.SUCCESS; }
 }
