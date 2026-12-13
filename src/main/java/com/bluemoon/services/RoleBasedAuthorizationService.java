@@ -94,6 +94,10 @@ public final class RoleBasedAuthorizationService implements AuthorizationService
         matrix.put(AUDIT_LOG_VIEW, admin);
         matrix.put(DATA_BACKUP, admin);
         matrix.put(DATA_RESTORE, admin);
+        // US-010-S2: ADMIN views but never writes; RESIDENT has no access to this module.
+        matrix.put(CONTRIBUTION_VIEW, staff);
+        matrix.put(CONTRIBUTION_CAMPAIGN_CREATE, Set.of(ACCOUNTANT));
+        matrix.put(CONTRIBUTION_RECORD, Set.of(ACCOUNTANT));
         // OWN is deliberately absent: it can never pass a role-only check.
         return Map.copyOf(matrix);
     }
