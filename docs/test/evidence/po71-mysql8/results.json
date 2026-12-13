@@ -1,0 +1,102 @@
+[
+  {
+    "selector": "PersonalAccountMySqlIT",
+    "schema": "po71_personal_test",
+    "sha": "bd5550e24b9cbd42a1a2e4176cb119a9081df83a",
+    "exit": 0,
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "AuthMySqlIT",
+    "schema": "po71_auth_test",
+    "sha": "bd5550e24b9cbd42a1a2e4176cb119a9081df83a",
+    "exit": 1,
+    "tests": 5,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "AuditLogMySqlIT",
+    "schema": "po71_audit_test",
+    "sha": "bd5550e24b9cbd42a1a2e4176cb119a9081df83a",
+    "exit": 0,
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ProductionNavigationMySqlIT",
+    "schema": "po71_navigation_test",
+    "sha": "bd5550e24b9cbd42a1a2e4176cb119a9081df83a",
+    "exit": 0,
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "PoUs013AcceptanceMySqlIT,PoUs013ShellRetestMySqlIT",
+    "schema": "po71_po013_test",
+    "sha": "bd5550e24b9cbd42a1a2e4176cb119a9081df83a",
+    "exit": 1,
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ContributionServiceMySqlIT",
+    "schema": "po71_service010_test",
+    "sha": "80f1b206b6e72d4c538d2e5c4273c49eebdaba80",
+    "exit": 0,
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ContributionUiMySqlIT",
+    "schema": "po71_ui010_test",
+    "sha": "80f1b206b6e72d4c538d2e5c4273c49eebdaba80",
+    "exit": 0,
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "PoUs010AcceptanceMySqlIT",
+    "schema": "po_us010_accept_test",
+    "sha": "80f1b206b6e72d4c538d2e5c4273c49eebdaba80",
+    "exit": 0,
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ContributionMySqlIT",
+    "schema": "bluemoon_us010_dao_test",
+    "sha": "80f1b206b6e72d4c538d2e5c4273c49eebdaba80",
+    "exit": 0,
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "PoUs013AcceptanceMySqlIT,PoUs013ShellRetestMySqlIT",
+    "schema": "po_us013_accept_test",
+    "sha": "bd5550e24b9cbd42a1a2e4176cb119a9081df83a",
+    "exit": 0,
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]

@@ -1,0 +1,9 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ContributionServiceMySqlIT" time="1.891" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="ac04UncertainCommitIsReconciledByOriginalUuidAndRetryNeverDuplicates" classname="com.bluemoon.services.ContributionServiceMySqlIT" time="0.57" />
+  <testcase name="ac04AdminReadsOnlyResidentAndNoSessionAreDenied" classname="com.bluemoon.services.ContributionServiceMySqlIT" time="0.03" />
+  <testcase name="ac02ConcurrentRetriesOfOneUuidWriteOnce" classname="com.bluemoon.services.ContributionServiceMySqlIT" time="0.087" />
+  <testcase name="ac02DifferentKeysAccumulateSameKeyReplaysDifferentPayloadConflicts" classname="com.bluemoon.services.ContributionServiceMySqlIT" time="0.114" />
+  <testcase name="ac04AuditFailureAndStaleSessionRollBackEverything" classname="com.bluemoon.services.ContributionServiceMySqlIT" time="0.08" />
+  <testcase name="ac03InvalidReferencesDatesAndDuplicatesChangeNothing" classname="com.bluemoon.services.ContributionServiceMySqlIT" time="0.076" />
+  <testcase name="ac01AccountantCreatesAndRecordsAtomicallyWithRedactedAuditAndNoDebt" classname="com.bluemoon.services.ContributionServiceMySqlIT" time="0.066" />
+</testsuite>
