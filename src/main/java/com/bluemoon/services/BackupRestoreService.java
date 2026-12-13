@@ -185,9 +185,11 @@ public final class BackupRestoreService {
         var manifest = readManifest(directory);
         var id = manifest.getProperty("backup_id", "");
         var provenance = approved(manifest.getProperty("provenance.manifest_id"));
+        var approvalRef = manifest.getProperty("provenance.approval_ref");
         if (!provenance.sourceCommit().equals(manifest.getProperty("provenance.source_commit"))
                 || !provenance.manifestSha256().equals(manifest.getProperty("provenance.manifest_sha256"))
                 || !provenance.confirmedBy().equals(manifest.getProperty("provenance.confirmed_by"))
+                || approvalRef == null || approvalRef.isBlank() || !provenance.approvalRef().equals(approvalRef)
                 || DATASET_TABLES.stream().anyMatch(t -> !provenance.checksums().get(t).equals(manifest.getProperty(t + ".sha256")))) {
             throw new Refused("Bản sao lưu không khớp bộ dữ liệu mẫu đã phê duyệt " + provenance.manifestId() + ".");
         }
