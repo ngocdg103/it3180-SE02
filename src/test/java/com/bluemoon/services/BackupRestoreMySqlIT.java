@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
@@ -45,7 +46,7 @@ class BackupRestoreMySqlIT {
             "database/migrations/us001_household_apartment.sql", "database/migrations/us002_residents.sql",
             "database/migrations/us005_fee_types.sql", "database/migrations/us006_fee_rates.sql",
             "database/migrations/us007_billing.sql", "database/migrations/us008_receipts.sql",
-            "database/migrations/us019_audit_log.sql");
+            "database/migrations/us003_resident_version.sql", "database/migrations/us019_audit_log.sql");
     private static final String RESTORE_DB = "bluemoon_restore_test";
     private static final String USER = "bm_backup_it";
     private static final String PASSWORD = "It-" + UUID.randomUUID();
@@ -73,16 +74,31 @@ class BackupRestoreMySqlIT {
         config = DatabaseConfig.load();
         admin = new DatabaseConnection(config);
         try (var c = admin.getConnection()) { sourceDb = c.getCatalog(); }
-        assertTrue(sourceDb.endsWith("_test"));
+        assertDisposableTestDb(sourceDb);
         adminTarget = new DatabaseConnection(config.withUrl(url(RESTORE_DB)));
         var limited = config.withAccount(USER, PASSWORD);
         source = new DatabaseConnection(limited);
         target = new DatabaseConnection(limited.withUrl(url(RESTORE_DB)));
-        apply(admin, MIGRATIONS);
         sql(admin, "DROP USER IF EXISTS '" + USER + "'@'%'");
         sql(admin, "CREATE USER '" + USER + "'@'%' IDENTIFIED BY '" + PASSWORD + "'");
         for (var db : List.of(sourceDb, RESTORE_DB)) {   // \\_ : a literal underscore, not a GRANT wildcard
             sql(admin, "GRANT SELECT, INSERT ON `" + db.replace("_", "\\_") + "`.* TO '" + USER + "'@'%'");
+        }
+    }
+
+    private static void assertDisposableTestDb(String name) {
+        assertNotNull(name, "Disposable *_test schema only");
+        var lower = name.toLowerCase(Locale.ROOT);
+        assertTrue(lower.endsWith("_test"), "Disposable *_test schema only: " + name);
+        assertFalse(lower.contains("demo") || lower.contains("prod"), "Never run on demo/prod: " + name);
+    }
+
+    private static void recreateDatabase(DatabaseConnection db, String name) throws SQLException {
+        assertDisposableTestDb(name);
+        try (var c = db.getConnection(); var s = c.createStatement()) {
+            assertTrue(c.getCatalog().endsWith("_test"), "Disposable test schema only");
+            s.execute("DROP DATABASE IF EXISTS `" + name + "`");
+            s.execute("CREATE DATABASE `" + name + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
         }
     }
 
@@ -99,11 +115,11 @@ class BackupRestoreMySqlIT {
 
     /** The tracked SAMPLE marker script, with the session variables it expects filled in. */
     private static void markSample(DatabaseConnection db, String id, String commit, String sha, String by) throws Exception {
-        var text = Files.readString(Path.of(MARK_SAMPLE)).replaceAll("(?m)^\\s*--.*$", "");
+        var text = Files.readString(Path.of(MARK_SAMPLE), StandardCharsets.UTF_8).replaceAll("(?m)^\\s*--.*$", "");
         for (var value : new String[][] {{"@manifest_id", id}, {"@source_commit", commit}, {"@manifest_sha256", sha}, {"@confirmed_by", by}}) {
             text = text.replace(value[0], value[1] == null ? "NULL" : "'" + value[1].replace("'", "''") + "'");
         }
-        for (var command : text.split(";")) { if (!command.isBlank()) { sql(db, command); } }
+        executeScriptInSingleSession(db, text);
     }
 
     private void markSample(DatabaseConnection db) throws Exception { markSample(db, FIXTURE_ID, FIXTURE_COMMIT, fixtureSha, FIXTURE_BY); }
@@ -115,9 +131,29 @@ class BackupRestoreMySqlIT {
     }
 
     static void apply(DatabaseConnection db, List<String> files) throws Exception {
-        for (var path : files) {
-            var text = Files.readString(Path.of(path)).replaceAll("(?m)^\\s*--.*$", "");
-            for (var command : text.split(";")) { if (!command.isBlank()) { sql(db, command); } }
+        try (var c = db.getConnection()) {
+            assertTrue(c.getCatalog().endsWith("_test"), "Disposable test schema only");
+            try (var s = c.createStatement()) {
+                s.execute("SET NAMES utf8mb4");
+                for (var path : files) {
+                    var text = Files.readString(Path.of(path), StandardCharsets.UTF_8).replaceAll("(?m)^\\s*--.*$", "");
+                    for (var command : text.split(";")) {
+                        if (!command.isBlank()) { s.execute(command); }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void executeScriptInSingleSession(DatabaseConnection db, String script) throws SQLException {
+        try (var c = db.getConnection()) {
+            assertTrue(c.getCatalog().endsWith("_test"), "Disposable test schema only");
+            try (var s = c.createStatement()) {
+                s.execute("SET NAMES utf8mb4");
+                for (var command : script.split(";")) {
+                    if (!command.isBlank()) { s.execute(command); }
+                }
+            }
         }
     }
 
@@ -136,11 +172,8 @@ class BackupRestoreMySqlIT {
     }
 
     @BeforeEach void sampleDataAndCleanTarget() throws Exception {
-        sql(admin, "TRUNCATE TABLE audit_logs");
-        for (var table : List.of("phieu_thu", "apartment_credit", "invoice_lines", "invoices", "billing_periods",
-                "residents", "households", "apartments", "fee_rates", "fee_types", "users")) {
-            sql(admin, "DELETE FROM " + table);
-        }
+        recreateDatabase(admin, sourceDb);
+        apply(admin, MIGRATIONS);
         apply(admin, List.of("database/seed.sql", "database/migrations/us001_seed.sql", "database/migrations/us002_seed.sql"));
         sql(admin, "INSERT INTO users(id,username,password_hash,ho_ten,role) VALUES"
                 + "(91,'backup-admin','$2a$10$notARealHashButLooksLikeOne000000000000000000000000000','Backup Admin','ADMIN'),"
@@ -162,15 +195,14 @@ class BackupRestoreMySqlIT {
                 new Household("HK-2001", "P2001", LocalDate.of(2025, 1, 1))));
 
         policy = new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB), temp.resolve("approved-datasets.properties"));
+        fixtureChecksums.clear();
         try (var c = admin.getConnection()) {
             for (var table : BackupRestoreService.DATASET_TABLES) { fixtureChecksums.put(table, BackupRestoreService.checksum(c, table)); }
         }
         fixtureSha = approve(fixtureChecksums, FIXTURE_BY, FIXTURE_REF);
-        sql(admin, "DROP TABLE IF EXISTS bluemoon_environment");
         markSample(admin);
 
-        sql(admin, "DROP DATABASE IF EXISTS " + RESTORE_DB);
-        sql(admin, "CREATE DATABASE " + RESTORE_DB + " CHARACTER SET utf8mb4");
+        recreateDatabase(admin, RESTORE_DB);
         apply(adminTarget, MIGRATIONS);
         apply(adminTarget, List.of(MARK_TARGET));
         service = service(source, policy);
@@ -179,9 +211,11 @@ class BackupRestoreMySqlIT {
     @AfterEach void logout() { SessionContext.clear(); }
 
     @AfterAll static void cleanup() throws Exception {
-        sql(admin, "DROP DATABASE IF EXISTS " + RESTORE_DB);
-        for (var table : List.of("phieu_thu", "apartment_credit", "bluemoon_environment")) { sql(admin, "DROP TABLE IF EXISTS " + table); }
-        sql(admin, "DROP USER IF EXISTS '" + USER + "'@'%'");
+        if (admin != null) {
+            sql(admin, "DROP DATABASE IF EXISTS `" + RESTORE_DB + "`");
+            recreateDatabase(admin, sourceDb);
+            sql(admin, "DROP USER IF EXISTS '" + USER + "'@'%'");
+        }
     }
 
     private long audits(String action) throws SQLException {
@@ -487,5 +521,59 @@ class BackupRestoreMySqlIT {
         manifest.setProperty("provenance.manifest_sha256", approve(changed, FIXTURE_BY, FIXTURE_REF));
         try (var out = Files.newBufferedWriter(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) { manifest.store(out, null); }
         assertRestoreRefused(service, dir, target, "không khớp bộ dữ liệu mẫu đã phê duyệt");
+    }
+
+    // ---- Test-harness isolation regressions (schema parity + clean rebuild after prior suite state) ----
+
+    @Test void fixtureSchemaIncludesResidentVersionAndMatchesRestoreTarget() throws Exception {
+        try (var src = source.getConnection(); var dst = target.getConnection()) {
+            var sourceResidentColumns = BackupRestoreService.columns(src, "residents");
+            var targetResidentColumns = BackupRestoreService.columns(dst, "residents");
+            assertTrue(sourceResidentColumns.contains("version"), "source residents must include us003 version column");
+            assertTrue(targetResidentColumns.contains("version"), "restore target residents must include us003 version column");
+            for (var table : BackupRestoreService.TABLES) {
+                assertEquals(BackupRestoreService.columns(src, table), BackupRestoreService.columns(dst, table),
+                        "Source and restore target columns must match for " + table);
+            }
+        }
+        // Clean rebuild resets AUTO_INCREMENT and leaves no leftover rows from any earlier suite.
+        assertEquals(5, count(source, "SELECT COUNT(*) FROM users"));
+        assertEquals(0, count(source, "SELECT COUNT(*) FROM users WHERE username = 'sampleadmin'"));
+        assertEquals(1, count(source, "SELECT MIN(ma_nhan_khau) FROM residents"));
+        assertEquals(5, count(source, "SELECT MAX(ma_nhan_khau) FROM residents"));
+    }
+
+    @Test void setupIsolatesDirtySourceSchemaFkChildrenAndLeftoverRowsFromPriorSuite() throws Exception {
+        // Simulate leftover state from a prior suite (e.g., ApprovedDatasetV2MySqlIT + US-004 append-only FK child
+        // + schema drift + extra rows + different marker).
+        sql(admin, "ALTER TABLE residents ADD COLUMN prior_suite_extra_col INT NULL");
+        sql(admin, "CREATE TABLE prior_suite_fk_child ("
+                + "id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, "
+                + "ma_nhan_khau BIGINT NOT NULL, "
+                + "CONSTRAINT fk_prior_suite_resident FOREIGN KEY (ma_nhan_khau) REFERENCES residents (ma_nhan_khau))");
+        sql(admin, "CREATE TRIGGER trg_prior_suite_no_delete BEFORE DELETE ON prior_suite_fk_child FOR EACH ROW "
+                + "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'append-only prior suite table'");
+        sql(admin, "INSERT INTO prior_suite_fk_child(ma_nhan_khau) SELECT ma_nhan_khau FROM residents ORDER BY ma_nhan_khau LIMIT 1");
+        sql(admin, "INSERT INTO users(username,password_hash,ho_ten,role,trang_thai) "
+                + "VALUES('sampleadmin','!test-only-no-login','Prior Suite User','ADMIN','LOCKED')");
+        sql(admin, "INSERT INTO apartments(so_can_ho,tang,dien_tich,trang_thai) VALUES('P2998',29,99.00,'CAN_HO_TRONG')");
+        sql(admin, "UPDATE bluemoon_environment SET manifest_id = 'SAMPLE-TESTONLY-0900c5a'");
+
+        // Re-running fixture setup must completely rebuild a clean source and restore target with matching schema.
+        sampleDataAndCleanTarget();
+
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.TABLES "
+                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'prior_suite_fk_child'"));
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.COLUMNS "
+                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'residents' AND COLUMN_NAME = 'prior_suite_extra_col'"));
+        assertEquals(0, count(source, "SELECT COUNT(*) FROM users WHERE username = 'sampleadmin'"));
+        assertEquals(0, count(source, "SELECT COUNT(*) FROM apartments WHERE so_can_ho = 'P2998'"));
+        assertEquals(1, count(source, "SELECT MIN(ma_nhan_khau) FROM residents"));
+
+        var dir = temp.resolve("bk-after-dirty");
+        var backup = service.backup(dir);
+        var restored = service.restore(dir, target);
+        assertEquals(backup.rows(), restored.rows());
+        assertEquals(5, count(target, "SELECT COUNT(*) FROM residents"));
     }
 }
