@@ -17,14 +17,25 @@ import java.util.List;
 public final class ProductionModules {
     private ProductionModules() { }
     public static List<ModuleRegistration> create(DatabaseConnection connections) {
+        return createModules(connections, new com.bluemoon.dao.ResidentUpdateDAO(
+                connections, new com.bluemoon.services.SessionAuditTrail()));
+    }
+
+    /** Explicit repository injection for composition tests and alternate deployment wiring. */
+    public static List<ModuleRegistration> createWithResidentUpdates(DatabaseConnection connections,
+            com.bluemoon.dao.ResidentUpdateRepository updates) {
+        return createModules(connections, java.util.Objects.requireNonNull(updates));
+    }
+
+    private static List<ModuleRegistration> createModules(DatabaseConnection connections,
+            com.bluemoon.dao.ResidentUpdateRepository updates) {
         // US-019: every writer DAO gets the session audit trail (audit row in the same transaction).
         var audit = new com.bluemoon.services.SessionAuditTrail();
         return List.of(
             new ModuleRegistration("households", "Hộ gia đình / Căn hộ", Permission.HOUSEHOLD_VIEW,
                 () -> new HouseholdNavigator(new HouseholdServiceImpl(new HouseholdDAO(connections, audit),
                     new BillingDAO(connections)),
-                    new com.bluemoon.services.ResidentServiceImpl(new com.bluemoon.dao.ResidentDAO(connections, audit),
-                        new HouseholdDAO(connections),new com.bluemoon.services.RoleBasedAuthorizationService(null)),
+                    residents(connections, audit, updates),
                     new com.bluemoon.services.ResidentSearchServiceImpl(new com.bluemoon.dao.ResidentDAO(connections),
                         new com.bluemoon.services.RoleBasedAuthorizationService(null)),
                     new com.bluemoon.services.BillingServiceImpl(new BillingDAO(connections, audit),
@@ -39,5 +50,14 @@ public final class ProductionModules {
             com.bluemoon.controllers.AuditLogModule.registration(connections),
             new ModuleRegistration("debt", "Báo cáo công nợ", Permission.DEBT_REPORT_VIEW,
                 () -> DebtModule.open(connections)));
+    }
+
+    private static com.bluemoon.services.ResidentService residents(DatabaseConnection connections,
+            com.bluemoon.dao.AuditTrail audit, com.bluemoon.dao.ResidentUpdateRepository updates) {
+        var authorization = new com.bluemoon.services.RoleBasedAuthorizationService(null);
+        var creation = new com.bluemoon.services.ResidentServiceImpl(
+                new com.bluemoon.dao.ResidentDAO(connections, audit), new HouseholdDAO(connections), authorization);
+        return updates == null ? creation : new com.bluemoon.services.ResidentUpdateServiceImpl(
+                creation, updates, authorization);
     }
 }
