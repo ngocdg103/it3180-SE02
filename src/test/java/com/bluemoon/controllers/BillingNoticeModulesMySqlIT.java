@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.bluemoon.config.DatabaseConfig;
 import com.bluemoon.config.DatabaseConnection;
+import com.bluemoon.dao.AuditLogDAO;
 import com.bluemoon.dao.BillingDAO;
 import com.bluemoon.dao.ResidentDAO;
 import com.bluemoon.models.MonthlyCharge;
@@ -12,8 +13,10 @@ import com.bluemoon.models.Resident;
 import com.bluemoon.models.Role;
 import com.bluemoon.services.BillingServiceImpl;
 import com.bluemoon.services.FeeCategorySessionFixture;
+import com.bluemoon.services.NoticeExportService;
 import com.bluemoon.services.NoticeServiceImpl;
 import com.bluemoon.services.RoleBasedAuthorizationService;
+import com.bluemoon.services.SessionAuditTrail;
 import com.bluemoon.views.DashboardModule;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -55,7 +58,7 @@ import org.junit.jupiter.api.io.TempDir;
 @EnabledIfEnvironmentVariable(named = "BLUEMOON_MYSQL_TEST", matches = "1")
 @Timeout(120)
 class BillingNoticeModulesMySqlIT {
-    private static final List<String> MY_TABLES = List.of("invoice_lines", "invoices", "billing_periods", "fee_rates");
+    private static final List<String> MY_TABLES = List.of("audit_logs", "invoice_lines", "invoices", "billing_periods", "fee_rates");
     private static final AtomicInteger CCCD = new AtomicInteger();
     private static DatabaseConnection connections;
     private DashboardModule module;
@@ -84,7 +87,8 @@ class BillingNoticeModulesMySqlIT {
         }
         for (String file : List.of("database/schema.sql", "database/migrations/us001_household_apartment.sql",
                 "database/migrations/us002_residents.sql", "database/migrations/us005_fee_types.sql",
-                "database/migrations/us006_fee_rates.sql", "database/migrations/us007_billing.sql")) {
+                "database/migrations/us006_fee_rates.sql", "database/migrations/us007_billing.sql",
+                "database/migrations/us019_audit_log.sql")) {
             script(file);
         }
         sql("INSERT IGNORE INTO users (id, username, password_hash, ho_ten, role) "
@@ -224,7 +228,9 @@ class BillingNoticeModulesMySqlIT {
         var notices = new NoticeServiceImpl(billing, maHo -> residents.findHead(maHo).map(Resident::hoTen), auth,
                 Clock.systemUTC());
         var file = dir.resolve("notice.html");
-        module = fx(() -> NoticeModule.over(notices, billing, auth, Clock.systemUTC(), name -> Optional.of(file)));
+        var exporter = new NoticeExportService(auth, new AuditLogDAO(connections)::append, new SessionAuditTrail());
+        String snapshot = snapshot();
+        module = fx(() -> NoticeModule.over(notices, exporter, billing, auth, Clock.systemUTC(), name -> Optional.of(file)));
         until(this::idle);
         click("loadButton");
         until(() -> idle() && !this.<ListView<String>>node("apartmentList").getItems().isEmpty());
@@ -238,6 +244,70 @@ class BillingNoticeModulesMySqlIT {
         click("exportAllButton");
         until(() -> text("messageLabel").contains("Đã xuất 1 thông báo"));
         assertTrue(Files.readString(file).contains("TỔNG TIỀN PHẢI NỘP: 1.384.000 VNĐ"));
+        // US-019-S2-AC09 on real MySQL: intent then result, session actor, codes only, invoices untouched.
+        assertEquals(List.of("STARTED|71|ACCOUNTANT|NOTICE|" + currentPeriod(), "SUCCESS|71|ACCOUNTANT|NOTICE|" + currentPeriod()),
+                rows("SELECT CONCAT_WS('|', outcome, actor_user_id, actor_role, object_type, object_id) FROM audit_logs "
+                        + "WHERE action = 'NOTICE_EXPORT' ORDER BY id"));
+        for (String payload : rows("SELECT CAST(after_data AS CHAR) FROM audit_logs")) {
+            assertTrue(payload.contains("\"pham_vi\": \"ALL\"") && payload.contains("\"so_thong_bao\": \"1\""), payload);
+            for (String leak : List.of("<", "Nguyen", "BQT", "STK", "notice.html", "1.384.000")) {
+                assertFalse(payload.contains(leak), "audit leaks " + leak);
+            }
+        }
+        assertEquals(snapshot, snapshot(), "export never changes the issued invoice snapshot");
+
+        // Intent audit cannot be written (table unavailable): no file, existing file kept, no false success.
+        Files.writeString(file, "OLD");
+        sql("RENAME TABLE audit_logs TO audit_logs_off");
+        try {
+            click("exportAllButton");
+            until(() -> idle() && text("messageLabel").contains("Không ghi được nhật ký xuất dữ liệu"));
+        } finally {
+            sql("RENAME TABLE audit_logs_off TO audit_logs");
+        }
+        assertEquals("OLD", Files.readString(file));
+        assertEquals(2, count("audit_logs"));
+        assertEquals(snapshot, snapshot());
+    }
+
+    @Test void exportBoundaryOnRealMySqlAuditsOneNoticeAndDeniesResident(@TempDir Path dir) throws Exception {
+        module = billingOverRealDatabase();
+        until(this::idle);
+        click("previewButton");
+        until(() -> idle() && !this.<TableView<MonthlyCharge>>node("chargeTable").getItems().isEmpty());
+        click("generateButton");
+        until(() -> idle() && text("bannerLabel").contains("đã phát hành"));
+        fx(() -> { module.close(); return null; });
+        var exporter = new NoticeExportService(new RoleBasedAuthorizationService(null),
+                new AuditLogDAO(connections)::append, new SessionAuditTrail());
+        var slips = new NoticeServiceImpl(new BillingServiceImpl(new BillingDAO(connections),
+                new RoleBasedAuthorizationService(null), Clock.systemUTC()), maHo -> Optional.empty(),
+                new RoleBasedAuthorizationService(null), Clock.systemUTC()).getNotices(currentPeriod()).data().orElseThrow();
+        var target = dir.resolve("one.html");
+        assertTrue(exporter.export(slips, "BQT", target, false).isSuccess());
+        assertEquals(List.of("STARTED", "SUCCESS"), rows("SELECT outcome FROM audit_logs ORDER BY id"));
+        FeeCategorySessionFixture.use(Role.RESIDENT);
+        assertThrows(com.bluemoon.services.AccessDeniedException.class,
+                () -> exporter.export(slips, "BQT", target.resolveSibling("denied.html"), false));
+        assertFalse(Files.exists(target.resolveSibling("denied.html")));
+        assertEquals(2, count("audit_logs"), "denied export writes no audit row");
+    }
+
+    private static List<String> rows(String query) throws Exception {
+        var out = new java.util.ArrayList<String>();
+        try (var c = connections.getConnection(); var s = c.createStatement(); var r = s.executeQuery(query)) {
+            while (r.next()) { out.add(r.getString(1)); }
+        }
+        return out;
+    }
+
+    /** Every stored invoice/line value, ordered: any change to the issued snapshot changes this text. */
+    private static String snapshot() throws Exception {
+        return rows("SELECT CONCAT_WS('|', i.ma_hoa_don, i.ky_thu, i.ma_ho, i.so_can_ho, i.dien_tich, i.so_nhan_khau, i.tong_tien, "
+                + "i.da_thanh_toan, i.trang_thai, i.han_nop, i.created_at, l.ma_loai_thu, l.ten_loai_thu, l.phuong_thuc_tinh, "
+                + "l.so_luong, l.don_gia, l.ngay_ap_dung_gia, l.thanh_tien) "
+                + "FROM invoices i JOIN invoice_lines l ON l.ma_hoa_don = i.ma_hoa_don ORDER BY i.ma_hoa_don, l.ma_loai_thu")
+                .toString();
     }
 
     @Test void noticeRefusesAPeriodThatWasNeverGenerated() throws Exception {

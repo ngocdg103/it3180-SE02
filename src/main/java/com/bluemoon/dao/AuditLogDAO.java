@@ -59,6 +59,25 @@ public final class AuditLogDAO {
         }
     }
 
+    /**
+     * STARTED rows of {@code action} written before {@code startedBefore} whose request_id has no SUCCESS/FAILED row
+     * (US-019 AC09 reconciliation; read-only). A STARTED row without request_id is listed too.
+     */
+    // ponytail: JSON scan without index, fine for audit volumes of this app; add a generated column if it grows.
+    public List<AuditEntry> unfinished(AuditAction action, Instant startedBefore) throws SQLException {
+        try (var connection = connections.getConnection(); var statement = connection.prepareStatement(
+                "SELECT " + COLUMNS + " FROM audit_logs s WHERE s.action = ? AND s.outcome = 'STARTED' "
+                + "AND s.occurred_at < ? AND NOT EXISTS (SELECT 1 FROM audit_logs r WHERE r.action = s.action "
+                + "AND r.outcome IN ('SUCCESS', 'FAILED') AND JSON_UNQUOTE(JSON_EXTRACT(r.after_data, '$.request_id')) "
+                + "= JSON_UNQUOTE(JSON_EXTRACT(s.after_data, '$.request_id'))) ORDER BY s.occurred_at, s.id")) {
+            statement.setString(1, action.name());
+            statement.setObject(2, LocalDateTime.ofInstant(startedBefore, ZoneOffset.UTC));
+            var items = new ArrayList<AuditEntry>();
+            try (var rows = statement.executeQuery()) { while (rows.next()) { items.add(map(rows)); } }
+            return items;
+        }
+    }
+
     /** Filters are optional; the caller (AuditServiceImpl) has already validated range and paging. */
     public AuditPage search(String actorUsername, LocalDate fromDate, LocalDate toDate, int page, int pageSize)
             throws SQLException {

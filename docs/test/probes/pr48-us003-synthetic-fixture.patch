@@ -38,7 +38,7 @@ index c1a7e83..4f4dbae 100644
 +++ b/src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java
 @@ -1,6 +1,8 @@
  package com.bluemoon.services;
- 
+
  import com.bluemoon.dao.*;
 +import com.bluemoon.models.*;
 +import static org.junit.jupiter.api.Assertions.*;

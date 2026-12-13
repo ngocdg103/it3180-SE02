@@ -32,7 +32,8 @@ public final class SessionAuditTrail implements AuditTrail {
             "don_gia", "ngay_ap_dung",
             "ky_thu", "han_nop", "so_hoa_don", "so_ho_bo_qua", "tong_tien",
             "ma_phieu_thu", "ma_hoa_don", "so_tien_nop", "ngay_nop", "hinh_thuc", "request_id",
-            "backup_id", "co_so_du_lieu", "so_bang", "so_dong", "checksum", "loi");
+            "backup_id", "co_so_du_lieu", "so_bang", "so_dong", "checksum", "loi",
+            "pham_vi", "so_thong_bao", "ma_thong_bao");
 
     private final Supplier<Optional<Account>> session;
     private final Clock clock;

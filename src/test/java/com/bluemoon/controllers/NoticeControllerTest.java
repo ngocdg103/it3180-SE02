@@ -6,21 +6,27 @@ import com.bluemoon.dao.BillingInputs;
 import com.bluemoon.dao.BillingInputs.FeeInput;
 import com.bluemoon.dao.BillingInputs.HouseholdInput;
 import com.bluemoon.models.ApartmentStatus;
+import com.bluemoon.models.AuditEntry;
+import com.bluemoon.models.AuditOutcome;
 import com.bluemoon.models.AppliedRate;
 import com.bluemoon.models.ChargeMethod;
 import com.bluemoon.models.Role;
 import com.bluemoon.services.BillingServiceImpl;
 import com.bluemoon.services.FeeCategorySessionFixture;
+import com.bluemoon.services.NoticeExportService;
 import com.bluemoon.services.NoticeServiceImpl;
 import com.bluemoon.services.RoleBasedAuthorizationService;
+import com.bluemoon.services.SessionAuditTrail;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
@@ -44,6 +50,8 @@ class NoticeControllerTest {
     private NoticeModule module;
     private volatile Optional<Path> chosen = Optional.empty();
     private volatile String chosenName = "";
+    private final List<AuditEntry> audit = new CopyOnWriteArrayList<>();
+    private volatile boolean auditDown;
 
     @BeforeAll static void toolkit() throws Exception {
         var ready = new CompletableFuture<Void>();
@@ -90,7 +98,11 @@ class NoticeControllerTest {
         var auth = new RoleBasedAuthorizationService(null);
         var billing = new BillingServiceImpl(repository, auth, CLOCK);
         var notices = new NoticeServiceImpl(billing, maHo -> Optional.of("Chủ hộ " + maHo), auth, CLOCK);
-        module = fx(() -> NoticeModule.over(notices, billing, auth, CLOCK, name -> { chosenName = name; return chosen; }));
+        var exporter = new NoticeExportService(auth, entry -> {
+            if (auditDown) { throw new SQLException("audit down"); }
+            audit.add(entry);
+        }, new SessionAuditTrail());
+        module = fx(() -> NoticeModule.over(notices, exporter, billing, auth, CLOCK, name -> { chosenName = name; return chosen; }));
         until(this::idle);
     }
 
@@ -160,6 +172,7 @@ class NoticeControllerTest {
         assertTrue(html.contains("Ngân hàng &lt;X&gt; - STK 123 - BQT"));
         assertFalse(html.contains("<X>"));
         assertTrue(html.contains("1.384.000 VNĐ") && html.contains("TB-202611-P1101"));
+        assertEquals(List.of(AuditOutcome.STARTED, AuditOutcome.SUCCESS), audit.stream().map(AuditEntry::outcome).toList());
     }
 
     @Test void exportOneUsesTheSelectedNoticeAndCancelWritesNothing(@TempDir Path dir) throws Exception {
@@ -171,6 +184,7 @@ class NoticeControllerTest {
         chosen = Optional.empty();
         click("exportOneButton");
         until(() -> text("messageLabel").contains("Đã hủy xuất"));
+        assertTrue(audit.isEmpty(), "cancel = no export, no audit");
         chosen = Optional.of(dir.resolve("one.html"));
         click("exportOneButton");
         until(() -> text("messageLabel").contains("Đã xuất 1 thông báo"));
@@ -187,6 +201,19 @@ class NoticeControllerTest {
         chosen = Optional.of(dir.resolve("missing-folder").resolve("x.html"));
         click("exportAllButton");
         until(() -> text("messageLabel").contains("Không ghi được tệp"));
+    }
+
+    @Test void ac09AuditDownShowsTheErrorAndWritesNoFile(@TempDir Path dir) throws Exception {
+        seedGeneratedPeriod();
+        open(Role.ACCOUNTANT);
+        loadPeriod("2026-11");
+        type("bankField", "BQT - 123");
+        auditDown = true;
+        chosen = Optional.of(dir.resolve("all.html"));
+        click("exportAllButton");
+        until(() -> text("messageLabel").contains("Không ghi được nhật ký xuất dữ liệu"));
+        assertFalse(text("messageLabel").contains("Đã xuất"));
+        assertFalse(Files.exists(chosen.get()));
     }
 
     @Test void residentAndNoSessionSeeNothingAndCannotLoad() throws Exception {

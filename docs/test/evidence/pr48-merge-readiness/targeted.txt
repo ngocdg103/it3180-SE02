@@ -1,0 +1,75 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 182 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\s2-us004-residence-backend\src\test\resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 82 source files with javac [debug release 17] to target\test-classes
+[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.controllers.ProductionNavigationTest
+mvn.cmd : Dec 09, 2026 5:28:21 PM com.sun.javafx.application.PlatformImpl startup
+At line:2 char:247
++ ... OLATED='1'; & 'V:/it3180-SE02/.tools/maven/apache-maven-3.9.9/bin/mvn ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Dec 09, 2026 5:...ormImpl startup:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4b53f538'
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.532 s -- in com.bluemoon.controllers.ProductionNavigationTest
+[INFO] Running com.bluemoon.dao.ResidenceSyntheticBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.148 s -- in com.bluemoon.dao.ResidenceSyntheticBoundaryTest
+[INFO] Running com.bluemoon.dao.ResidentUpdateMySqlIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.222 s -- in com.bluemoon.dao.ResidentUpdateMySqlIT
+[INFO] Running com.bluemoon.services.BillingCalculatorTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.bluemoon.services.BillingCalculatorTest
+[INFO] Running com.bluemoon.services.BillingServiceTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.137 s -- in com.bluemoon.services.BillingServiceTest
+[INFO] Running com.bluemoon.services.ResidenceCandidatesMySqlIT
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.24 s -- in com.bluemoon.services.ResidenceCandidatesMySqlIT
+[INFO] Running com.bluemoon.services.ResidenceCompletionMySqlIT
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 31.45 s -- in com.bluemoon.services.ResidenceCompletionMySqlIT
+[INFO] Running com.bluemoon.services.ResidenceHeadReconciliationMySqlIT
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.36 s -- in com.bluemoon.services.ResidenceHeadReconciliationMySqlIT
+[INFO] Running com.bluemoon.services.ResidenceMySqlIT
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.26 s -- in com.bluemoon.services.ResidenceMySqlIT
+[INFO] Running com.bluemoon.services.ResidentSearchServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.bluemoon.services.ResidentSearchServiceTest
+[INFO] Running com.bluemoon.services.ResidentServiceTest
+[INFO] Tests run: 57, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.bluemoon.services.ResidentServiceTest
+[INFO] Running com.bluemoon.services.SessionAuditTrailTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.bluemoon.services.SessionAuditTrailTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 257, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:19 min
+[INFO] Finished at: 2026-12-09T17:30:09+07:00
+[INFO] ------------------------------------------------------------------------

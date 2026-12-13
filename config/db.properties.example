@@ -11,3 +11,8 @@ db.password=
 # BLUEMOON_DB_URL, BLUEMOON_DB_USERNAME and BLUEMOON_DB_PASSWORD
 # override individual properties. Connections are not pooled.
 
+
+# US-019 backup/restore only (fail-closed; leave empty on demo/production):
+# app.environment=TEST                       (BLUEMOON_APP_ENV)
+# backup.test-databases=a_test,b_test        (BLUEMOON_TEST_DATABASES)
+# backup.dataset-registry=database/test-env/approved-datasets.properties   (BLUEMOON_DATASET_REGISTRY)

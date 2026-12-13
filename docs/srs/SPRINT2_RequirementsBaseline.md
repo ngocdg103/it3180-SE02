@@ -2,7 +2,7 @@
 
 Ngày: 08/12/2026. Baseline đọc: `86d84517da2e1aa68bce1f01e99b9b968d014981`. Trạng thái: **REVIEW REQUIRED**, US-003/004/019 đã được PO phê duyệt nghiệp vụ; còn chờ Lead duyệt cập nhật và merge trước implementation.
 
-CONFIRMED = yêu cầu chính thức/SRS hoặc quyết định đã chốt có nguồn; PROPOSED = phương án trình PO/Lead, chưa duyệt; PENDING = thiếu nguồn/quyết định. WBS chỉ xác nhận phạm vi kế hoạch, ưu tiên và ownership; không biến mô tả task thành SRS đã được phê duyệt. US-003/004/019 là CONFIRMED theo phê duyệt PO; chín US còn lại vẫn PROPOSED/PENDING.
+CONFIRMED = yêu cầu chính thức/SRS hoặc quyết định đã chốt có nguồn; PROPOSED = phương án trình PO/Lead, chưa duyệt; PENDING = thiếu nguồn/quyết định. WBS chỉ xác nhận phạm vi kế hoạch, ưu tiên và ownership; không biến mô tả task thành SRS đã được phê duyệt. US-003/004/019 và US-013 Must là CONFIRMED theo phê duyệt PO; các US còn lại vẫn PROPOSED/PENDING.
 
 Nguồn: [inventory](../design/sprint2-requirements-inventory.md), [Decision Log](../design/sprint2-decision-log.md), [RTM](../design/sprint2-requirements-traceability.md), [WBS ownership](../design/sprint2-wbs-ownership.md).
 
@@ -142,65 +142,92 @@ Các AC đã CONFIRMED phía trên giữ nguyên. BR chi tiết và approval t�
 - **BR S2-019-08 [CONFIRMED PO]:** Chỉ DB test cô lập tạo từ schema/seed/dataset tổng hợp tracked, có commit nguồn, manifest và người xác nhận. Cấm bản sao production kể cả anonymized, credential thật và dữ liệu cư dân thật. File tracked hoặc suffix _test đơn lẻ không đủ chứng minh nguồn mẫu.
 - **US-019-S2-AC11 [CONFIRMED PO; chờ Lead/merge]:** Given nguồn backup, When xác minh điều kiện dữ liệu mẫu, Then chỉ chấp nhận DB test cô lập từ schema/seed/dataset tổng hợp tracked có commit nguồn, manifest, người xác nhận; thiếu provenance, dữ liệu thật, secret hoặc bản sao production/anonymized production bị từ chối trước backup.
 
-## US-010 — Đóng góp tự nguyện
+## US-010 — Đóng góp tự nguyện (Should)
 
-- **Mục tiêu / phạm vi kế hoạch:** Đóng góp tự nguyện; Danh sách đợt đóng góp; form ghi nhận từng hộ. WBS `02 THEO USER STORY!B14:J14`; ưu tiên **Should** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ACCOUNTANT ghi nhận, ADMIN xem — đề xuất cần duyệt
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Đợt đóng góp, hộ, số tiền, ngày, ghi chú; xuất tổng từng đợt. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Chọn/tạo đợt; ghi đóng góp tự nguyện; tổng hợp
-- **Business rules / quyết định mở:** Không đóng không tạo công nợ; cho số tiền khác nhau. PENDING: cho 0 hay chỉ không tạo bản ghi, sửa/hủy, trùng giao dịch, quyền và ngày
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-005/008/018/019, US-020. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-010`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED PO — Đỗ Gia Ngọc, 09/12/2026**, nguồn hội thoại: “Duyệt phạm vi US-010”. READY nghiệp vụ, chờ Lead review/merge baseline và dependencies trước implementation.
 
-### AC đề xuất — chờ PO/Lead duyệt
+Actor/RBAC: ACCOUNTANT tạo đợt/ghi nhận; ADMIN và ACCOUNTANT xem; RESIDENT không thao tác. Không đổi quyền ghi phiếu thu US-008.
 
-- **US-010-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When chọn/tạo đợt; ghi đóng góp tự nguyện; tổng hợp, Then kết quả đóng góp tự nguyện khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-010-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-010-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-010-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+Input/output/validation: Đợt: mã duy nhất bất biến, tối đa 20 ký tự chữ/số/_/-; tên không rỗng tối đa 100; ngày bắt đầu/kết thúc hợp lệ, bắt đầu <= kết thúc. Giao dịch: hộ và đợt tồn tại; ngày nộp trong khoảng đợt, không sau hôm nay; tiền VNĐ nguyên >0; người nộp không rỗng <=100; ghi chú <=255; request ID chống trùng.
 
-## US-013 — Tài khoản cá nhân
+BR/exception: Có thể không đóng, nhiều lần và mức khác nhau; không phát sinh nợ bắt buộc. Cùng request ID/payload trả cùng kết quả, không ghi trùng; cùng ID khác payload bị từ chối. Ghi contribution và audit redacted nguyên tử; lỗi rollback. Không sửa/xóa/hủy đợt hoặc giao dịch đã ghi ở lượt này. Danh sách đợt/chi tiết khoản đóng thuộc US-010, báo cáo tổng hợp US-020 riêng.
 
-- **Mục tiêu / phạm vi kế hoạch:** Tài khoản cá nhân; Trang hồ sơ; form đổi mật khẩu. WBS `02 THEO USER STORY!B17:J17`; ưu tiên **Must** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** Người có session chỉ thao tác tài khoản của mình — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Thông tin profile được phép sửa, mật khẩu hiện tại/mới/xác nhận; trả profile an toàn. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Xem hồ sơ; nhập thay đổi hoặc xác minh mật khẩu cũ rồi đổi mật khẩu
-- **Business rules / quyết định mở:** Không lộ mật khẩu theo WBS; kế thừa BCrypt/Service guard EP06. PENDING field profile, độ mạnh mật khẩu, đổi role bị cấm, logout các phiên và lockout
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-012/018/019. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-013`. Các AC dưới đây chưa là hợp đồng triển khai.
+Preconditions: session và quyền hợp lệ, baseline đã merge, schema/dependencies sẵn sàng. Main flow: chọn filter/đợt/hộ → nhập dữ liệu nếu chức năng ghi → validate và guard → Service/DAO → refresh kết quả; lỗi validation/quyền/DB/audit hiển thị an toàn, không báo success giả.
 
-### AC đề xuất — chờ PO/Lead duyệt
+Dependency/gate: US-001 household đã có, US-018 và audit backend main. Không chờ US-003/004 hoặc dataset #54. US-010 có thể mở tiếp sớm nhất sau Lead review/merge baseline.
 
-- **US-013-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When xem hồ sơ; nhập thay đổi hoặc xác minh mật khẩu cũ rồi đổi mật khẩu, Then kết quả tài khoản cá nhân khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-013-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-013-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-013-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+Ownership WBS giữ nguyên: Dev-1 DAO 2.2.1.2.1; Dev-2 UI 2.2.1.2.2; Dev-3 Service/integration 2.2.1.2.3. QA theo WBS, PO independent acceptance cho US mới theo lane Lead giao; không đổi workbook.
 
-## US-015 — Thống kê cư dân
+### AC cuối cùng — CONFIRMED PO, chờ Lead/merge
 
-- **Mục tiêu / phạm vi kế hoạch:** Thống kê cư dân; Bộ lọc thống kê và bảng số lượng. WBS `02 THEO USER STORY!B19:J19`; ưu tiên **Should** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ADMIN/ACCOUNTANT xem — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Bộ lọc cư dân, ngày chốt, nhóm thống kê; xuất danh sách và số lượng. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Chọn filter; truy vấn thống kê; đối chiếu danh sách
-- **Business rules / quyết định mở:** PENDING định nghĩa đang ở/tạm trú/vắng, tuổi tính tại ngày nào, nhóm giới tính/độ tuổi và quyền xem
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-002/003/004/018. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-015`. Các AC dưới đây chưa là hợp đồng triển khai.
+- **US-010-S2-AC01 [CONFIRMED PO; chờ Lead/merge]:** Given ACCOUNTANT, When tạo đợt và ghi khoản đóng hợp lệ theo field/rule, Then đọc lại DB và danh sách/chi tiết đúng; contribution và audit commit nguyên tử, không tạo nợ bắt buộc. Hộ không đóng không có khoản nợ tự sinh.
+- **US-010-S2-AC02 [CONFIRMED PO; chờ Lead/merge]:** Given cùng hộ/đợt có nhiều khoản với request ID khác nhau, When ghi hợp lệ, Then lưu các mức đóng khác nhau; retry cùng ID/payload không nhân đôi, cùng ID khác payload bị từ chối.
+- **US-010-S2-AC03 [CONFIRMED PO; chờ Lead/merge]:** Given thiếu/sai code/name/date/household/amount/payer/note, When lưu, Then báo lỗi và DB giữ nguyên; test tiền 0/âm/lẻ, giới hạn 20/100/255, ngày ngoài đợt hoặc sau hôm nay. Không sửa/xóa/hủy đợt/giao dịch đã ghi.
+- **US-010-S2-AC04 [CONFIRMED PO; chờ Lead/merge]:** Given role không đủ quyền/không session, stale hoặc lỗi audit/transaction, When gọi Service, Then không ghi hoặc rollback toàn bộ, không lộ PII/secret trong log và không success giả; ADMIN được xem nhưng không ghi, RESIDENT không xem/ghi qua module này.
 
-### AC đề xuất — chờ PO/Lead duyệt
+Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/negative/RBAC/boundary và dependency/dry merge; không dùng Dev tests làm acceptance hoặc tự đánh dấu DONE trước code main.
 
-- **US-015-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When chọn filter; truy vấn thống kê; đối chiếu danh sách, Then kết quả thống kê cư dân khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-015-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-015-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-015-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+
+Đối chiếu contract draft và gate cuối: [#40/#41 compatibility](../design/us010-us015-contract-compatibility.md). Không triển khai update/cancel hoặc age/as-of chỉ vì xuất hiện trong draft; scope PO đã duyệt ở trên giữ nguyên.
+
+## US-013 — Quản lý hồ sơ tài khoản cá nhân (Must)
+
+**CONFIRMED PO — Đỗ Gia Ngọc, 09/12/2026**, nguồn: trả lời “Duyệt gói Must US-013” trong hội thoại Requirements & Parallel Acceptance Lane. READY nghiệp vụ; BLOCKED implementation chờ Lead review/merge baseline này. Không chờ các US khác hoặc dataset.
+
+### Actor, dữ liệu và phạm vi
+
+ADMIN/ACCOUNTANT/RESIDENT chỉ xem/sửa chính tài khoản xác định bằng userId session, không tin userId/username/role do caller gửi. Xem ID, username, họ tên, role, trạng thái; chỉ sửa họ tên không rỗng, tối đa 50 ký tự. ID/username/role/trạng thái bất biến. Không thêm email/avatar/reset-password/quản lý người khác. Account data trả ra không có password_hash hoặc bí mật.
+
+Đổi mật khẩu nhập hiện tại/mới/xác nhận; không trim mật khẩu. Mới tối thiểu 6 ký tự theo chuẩn Auth hiện có, tối đa 72 byte UTF-8, khác mật khẩu cũ và khớp xác nhận. Băm BCrypt cost 12; không lưu plaintext. Sai mật khẩu hiện tại không đổi counter/lock đăng nhập US-012; không gọi AuthService.login() để kiểm vì hàm đó xóa session và cập nhật lock state.
+
+### Preconditions / flows / lỗi
+
+Session hợp lệ, account tồn tại và không bị khóa, đọc phiên bản trước sửa. Xem hồ sơ → sửa tên hoặc nhập đủ ba field mật khẩu → kiểm quyền/validation/phiên bản → transaction cập nhật + audit redacted → commit → cập nhật session/UI. Không có session, account khóa, input sai, tài khoản khác, stale hoặc lỗi DB/audit: từ chối; không ghi dở dang hoặc ghi đè. Không tiết lộ SQL/secret trên UI.
+
+Profile thành công refresh tên session sau commit, ID/role không đổi. Mật khẩu thành công xóa session của **tiến trình hiện tại**, quay Login; mật khẩu cũ không đăng nhập được, mới đăng nhập được. Audit cùng transaction, trước/sau field được phép và metadata đổi mật khẩu, không password/hash/tên đầy đủ theo US-019. Lỗi rollback không công bố session mới hoặc báo thành công giả. Cần phối hợp thay đổi session và Auth đồng thời để callback cũ không khôi phục session đã logout; chi tiết khóa/version do Dev-3 đề xuất Lead review.
+
+**PENDING Lead:** thu hồi phiên ở tiến trình/máy khác chưa có hạ tầng. Không cam kết global invalidation, không mở rộng token/session-store/reset flow trong Must này nếu chưa có quyết định mới. Thời hạn retention và US-016 không bị thay đổi.
+
+Dependencies: Auth/Session US-012, RBAC US-018, audit backend US-019 đã có trên main; không phụ thuộc BQT/ResidenceChange hay approved dataset #43/#54.
+
+Ownership WBS giữ nguyên: Dev-2 DAO 2.3.1.2.1 + UI 2.3.1.2.2; Dev-3 Service/integration 2.3.1.2.3; Dev-1 sửa lỗi 2.3.1.3.2. PO independent acceptance là lane được Lead giao ngày 09/12/2026, không sửa owner QA trong workbook.
+
+### AC cuối cùng — CONFIRMED PO, chờ Lead/merge
+
+- **US-013-S2-AC01 [CONFIRMED PO; chờ Lead/merge]:** Given từng role ADMIN/ACCOUNTANT/RESIDENT có session hợp lệ, When xem hồ sơ và lưu họ tên hợp lệ của chính mình, Then đọc lại DB có tên mới, session/UI refresh sau commit; ID/username/role/trạng thái không đổi, không trả hash/secret. Caller chọn tài khoản khác hoặc field bất biến bị từ chối không ghi.
+- **US-013-S2-AC02 [CONFIRMED PO; chờ Lead/merge]:** Given account đang hoạt động, When nhập đúng mật khẩu hiện tại, mới đạt min 6 ký tự/max 72 byte UTF-8, khác cũ và xác nhận khớp, Then commit BCrypt cost 12 + audit an toàn, xóa session tiến trình hiện tại, quay Login; cũ không login được, mới login được. Không trim các field password.
+- **US-013-S2-AC03 [CONFIRMED PO; chờ Lead/merge]:** Given thiếu/sai dữ liệu, When lưu tên rỗng/>50 hoặc mật khẩu thiếu/sai hiện tại/quá ngắn/>72 byte/giống cũ/xác nhận lệch, Then lỗi field/generic an toàn, hồ sơ/hash/counter/lock/session không bị thay đổi bởi request thất bại; không ghi audit thành công giả. Tên 50 ký tự và mật khẩu đúng 72 byte được chấp nhận nếu các điều kiện còn lại đạt.
+- **US-013-S2-AC04 [CONFIRMED PO; chờ Lead/merge]:** Given thiếu session/account khóa, request stale, xung đột đồng thời hoặc lỗi transaction/audit, When gọi Service trực tiếp hay từ UI, Then từ chối/rollback cả nghiệp vụ và audit, không công bố session mới hoặc success giả. Xác thực/lockout/logout và quyền dùng chung US-012/018 vẫn đúng; callback cũ không khôi phục session sau đổi mật khẩu/logout.
+
+Nghiệm thu: [PO independent acceptance plan](../test/us013-po-independent-acceptance.md), đúng SHA code bàn giao, DB TEST cô lập, bằng chứng riêng cho từng AC; không dùng Dev tests PASS làm PO acceptance PASS hoặc tự đánh dấu DONE trước code main.
+
+## US-015 — Thống kê cư dân (Should)
+
+**CONFIRMED PO — Đỗ Gia Ngọc, 09/12/2026**, nguồn hội thoại: “Duyệt phạm vi US-015”. READY nghiệp vụ, chờ Lead review/merge baseline và dependencies trước implementation.
+
+Actor/RBAC: ADMIN/ACCOUNTANT chỉ đọc; RESIDENT không xem thống kê toàn tòa.
+
+Input/output/validation: Filter hộ, tầng, trạng thái cư trú, giới tính; output count và danh sách. Thời điểm là lúc truy vấn, không hồi tố; không thêm tuổi hoặc export trong lượt này.
+
+BR/exception: Count/list dùng cùng snapshot và filter; mỗi cư dân đếm một lần. Mặc định THUONG_TRU/TAM_TRU; TAM_VANG/DA_CHUYEN_DI/DA_MAT phải chọn filter rõ. Không có dữ liệu trả 0/list rỗng. Trạng thái/lịch sử không xác minh phải báo chưa đủ dữ liệu, không đoán hoặc báo 0. Không ghi dữ liệu.
+
+Preconditions: session và quyền hợp lệ, baseline đã merge, schema/dependencies sẵn sàng. Main flow: chọn filter/đợt/hộ → nhập dữ liệu nếu chức năng ghi → validate và guard → Service/DAO → refresh kết quả; lỗi validation/quyền/DB/audit hiển thị an toàn, không báo success giả.
+
+Dependency/gate: US-003/004 cập nhật/biến động và nguồn trạng thái đã xác minh; US-018. Giữ dependency WBS, BLOCKED implementation tới khi dependencies phù hợp và baseline được Lead duyệt/merge; không dùng thống kê row-count Sprint 1 để lách lịch sử.
+
+Ownership WBS giữ nguyên: Dev-1 DAO 2.4.1.2.1; Dev-2 UI 2.4.1.2.2; Dev-3 Service/integration 2.4.1.2.3. QA theo WBS, PO independent acceptance cho US mới theo lane Lead giao; không đổi workbook.
+
+### AC cuối cùng — CONFIRMED PO, chờ Lead/merge
+
+- **US-015-S2-AC01 [CONFIRMED PO; chờ Lead/merge]:** Given ADMIN/ACCOUNTANT và nguồn trạng thái xác minh, When xem thống kê mặc định hoặc theo hộ/tầng/trạng thái/giới tính, Then count bằng số cư dân duy nhất trong list cùng snapshot/filter; default chỉ THUONG_TRU/TAM_TRU, trạng thái khác phải chọn rõ.
+- **US-015-S2-AC02 [CONFIRMED PO; chờ Lead/merge]:** Given không có cư dân khớp filter và nguồn đủ tin cậy, When truy vấn, Then count 0 và list rỗng, không báo lỗi hệ thống; thiếu xác minh trạng thái/lịch sử phải trả chưa đủ dữ liệu, không trả 0 giả.
+- **US-015-S2-AC03 [CONFIRMED PO; chờ Lead/merge]:** Given filter sai hoặc ngoài dữ liệu hợp lệ, When gửi request, Then lỗi validation rõ, không truy vấn gây lộ dữ liệu; không ghi bất kỳ dữ liệu nghiệp vụ nào.
+- **US-015-S2-AC04 [CONFIRMED PO; chờ Lead/merge]:** Given RESIDENT hoặc thiếu session, When gọi thống kê trực tiếp, Then Service deny trước data access; ADMIN/ACCOUNTANT không được gọi flow này để sửa dữ liệu. Không có hồi tố, tuổi hoặc export trong scope này.
+
+Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/negative/RBAC/boundary và dependency/dry merge; không dùng Dev tests làm acceptance hoặc tự đánh dấu DONE trước code main.
+
+
+Đối chiếu contract draft và gate cuối: [#40/#41 compatibility](../design/us010-us015-contract-compatibility.md). Không triển khai update/cancel hoặc age/as-of chỉ vì xuất hiện trong draft; scope PO đã duyệt ở trên giữ nguyên.
 
 ## US-016 — Báo cáo thu phí/công nợ
 
