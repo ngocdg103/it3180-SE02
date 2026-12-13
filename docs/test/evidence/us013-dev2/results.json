@@ -1,0 +1,74 @@
+{
+  "code_sha": "b8c9472984d7d89938e26f8a70ee9aa0e91f8c38",
+  "baseline": "b12f081d9831823a1bdecda6a2cdd13f1f4b11c8",
+  "environment": "Java17.0.17/Maven3.9.9/MySQL8.4.0; isolated synthetic *_test schemas; private credentials outside git",
+  "passed_selection": 154,
+  "suites": [
+    {
+      "run": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suite": "com.bluemoon.controllers.LoginUiTest"
+    },
+    {
+      "run": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suite": "com.bluemoon.integration.AuthenticationContractTest"
+    },
+    {
+      "run": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suite": "com.bluemoon.services.AuthServiceTest"
+    },
+    {
+      "run": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suite": "com.bluemoon.services.PersonalAccountMySqlIT"
+    },
+    {
+      "run": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suite": "com.bluemoon.services.PersonalAccountUiTest"
+    },
+    {
+      "run": 109,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest"
+    },
+    {
+      "run": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suite": "com.bluemoon.services.SessionAuditTrailTest"
+    }
+  ],
+  "auth_mysql_regression": {
+    "candidate": {
+      "run": 5,
+      "passed": 4,
+      "failures": 1
+    },
+    "unmodified_main": {
+      "run": 5,
+      "passed": 4,
+      "failures": 1
+    },
+    "failure": "AuthMySqlIT:68 expects Admin but tracked seed uses Ban Quản Trị Hệ Thống"
+  },
+  "initial_ui_fixture_error": "Scene already had this root; fixed screenshot fixture; final seven UI tests PASS",
+  "contract_ack": "REQUESTED_NOT_RECEIVED",
+  "ac01_to_ac04_acceptance": "NOT RUN; Dev-3 Service/Auth/session integration and PO independent testing pending",
+  "cross_device_revocation": "Not implemented or claimed"
+}
