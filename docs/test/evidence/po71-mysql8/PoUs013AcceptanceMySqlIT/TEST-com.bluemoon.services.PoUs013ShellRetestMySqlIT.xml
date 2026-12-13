@@ -1,0 +1,10 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="0.008" tests="1" errors="0" skipped="0" failures="1">
+  <testcase name="" classname="com.bluemoon.services.PoUs013ShellRetestMySqlIT" time="0.008">
+    <failure message="expected: &lt;po_us013_accept_test&gt; but was: &lt;po71_po013_test&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;po_us013_accept_test&gt; but was: &lt;po71_po013_test&gt;
+	at com.bluemoon.services.PoUs013AcceptanceMySqlIT.init(PoUs013AcceptanceMySqlIT.java:37)
+	at com.bluemoon.services.PoUs013ShellRetestMySqlIT.setup(PoUs013ShellRetestMySqlIT.java:23)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+</testsuite>

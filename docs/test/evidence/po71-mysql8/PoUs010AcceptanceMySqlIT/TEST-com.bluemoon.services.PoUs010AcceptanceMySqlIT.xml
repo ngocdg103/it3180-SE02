@@ -1,0 +1,21 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="7.889" tests="15" errors="0" skipped="0" failures="0">
+  <testcase name="P02_ac02MultipleContributionsUuidReplayConflict" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="2.05">
+    <system-err>Dec 13, 2026 3:20:59 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="P15_ac02ConcurrentSameUuidOneRowOneAudit" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.077" />
+  <testcase name="P01_ac01UiCreateReadRecordAtomicAuditAndNoBilling" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.462" />
+  <testcase name="P10_ac04SessionSwitchBeforeServiceDispatchDeniesWithoutWrite" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.188" />
+  <testcase name="P11_ac04CommittedOldActorResponseNotPublishedToNewSession" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.197" />
+  <testcase name="P13_ac04SessionReplacedInsideWriteRollsBackRowAndAudit" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.067" />
+  <testcase name="P06_ac03UiMoneyValidationNoWriteOrAudit" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.345" />
+  <testcase name="P04_ac02UnknownCommitLandedKeepsFullPayloadAcrossCloseAndRetry" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.325" />
+  <testcase name="P12_ac04RealAuditSqlFailureRollsBackCampaignContributionAndRedactsUi" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.197" />
+  <testcase name="P03_ac02DoubleClickLoadingAndFxResponsive" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.139" />
+  <testcase name="P09_ac04RolesUiAndServiceReadWriteMatrix" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.369" />
+  <testcase name="P14_ac04EmptyReadErrorSessionChangeAndNoUiThreadBlock" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.277" />
+  <testcase name="P07_ac03MissingReferencesDatesAndDuplicateNoSideEffects" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.296" />
+  <testcase name="P05_ac02UnknownCommitNotLandedRetriesSameUuidOnce" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.13" />
+  <testcase name="P08_ac03CampaignAndPayerNoteBoundaries" classname="com.bluemoon.services.PoUs010AcceptanceMySqlIT" time="0.372" />
+</testsuite>

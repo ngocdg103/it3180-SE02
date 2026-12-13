@@ -1,0 +1,10 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.ContributionMySqlIT" time="1.025" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="createRecordListAndNoBillingSideEffects" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.253" />
+  <testcase name="concurrentDifferentAmountsWithSameIdConflictAndDistinctKeysRemainLegitimate" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.063" />
+  <testcase name="exactFieldMoneyAndInclusiveDateBoundariesRoundTrip" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.04" />
+  <testcase name="missingSessionAuditFailsAndCallerRollsBack" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.027" />
+  <testcase name="retryConflictAndCampaignUniqueness" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.042" />
+  <testcase name="invalidReferencesDatesAndAuditFailureLeaveNoContribution" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.059" />
+  <testcase name="concurrentSameIntentCommitsOneRowAndOneAudit" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.031" />
+  <testcase name="callerRollbackRevertsBothBusinessAndRealAudit" classname="com.bluemoon.dao.ContributionMySqlIT" time="0.027" />
+</testsuite>

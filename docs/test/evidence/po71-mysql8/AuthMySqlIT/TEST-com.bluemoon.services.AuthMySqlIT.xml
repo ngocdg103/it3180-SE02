@@ -1,0 +1,20 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.AuthMySqlIT" time="1.425" tests="5" errors="0" skipped="0" failures="1">
+  <testcase name="jdbcLoginLockPersistsAcrossServicesAndExpiresAtDeadline" classname="com.bluemoon.services.AuthMySqlIT" time="0.55" />
+  <testcase name="databaseRowLockPreventsLostUpdatesAcrossConnections" classname="com.bluemoon.services.AuthMySqlIT" time="0.059" />
+  <testcase name="preparedLookupTreatsInjectionAsLiteralUsername" classname="com.bluemoon.services.AuthMySqlIT" time="0.025" />
+  <testcase name="transactionalFailureRollsBackFailureCounter" classname="com.bluemoon.services.AuthMySqlIT" time="0.029" />
+  <testcase name="schemaAndSeedCanBeReappliedAndSrsAdminCanLogin" classname="com.bluemoon.services.AuthMySqlIT" time="0.331">
+    <failure message="expected: &lt;Admin&gt; but was: &lt;Ban Qu&#7843;n Tr&#7883; H&#7879; Th&#7889;ng&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;Admin&gt; but was: &lt;Ban Qu&#7843;n Tr&#7883; H&#7879; Th&#7889;ng&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.AuthMySqlIT.schemaAndSeedCanBeReappliedAndSrsAdminCanLogin(AuthMySqlIT.java:68)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+</testsuite>
