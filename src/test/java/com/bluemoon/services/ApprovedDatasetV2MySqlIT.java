@@ -392,7 +392,8 @@ class ApprovedDatasetV2MySqlIT {
                 new String[] {"provenance.manifest_id", "SAMPLE-TRACKED-SEED-93942d6", "chưa được phê duyệt"},
                 new String[] {"provenance.source_commit", "a".repeat(40), "không khớp bộ dữ liệu mẫu đã phê duyệt"},
                 new String[] {"provenance.manifest_sha256", "b".repeat(64), "không khớp bộ dữ liệu mẫu đã phê duyệt"},
-                new String[] {"provenance.confirmed_by", "Other Person", "không khớp bộ dữ liệu mẫu đã phê duyệt"})) {
+                new String[] {"provenance.confirmed_by", "Other Person", "không khớp bộ dữ liệu mẫu đã phê duyệt"},
+                new String[] {"provenance.approval_ref", "https://invalid.example/forged-approval", "không khớp bộ dữ liệu mẫu đã phê duyệt"})) {
             var edited = new Properties();
             edited.putAll(original);
             edited.setProperty(mutation[0], mutation[1]);
@@ -401,6 +402,87 @@ class ApprovedDatasetV2MySqlIT {
             }
             assertRestoreRefused(service, dir, target, mutation[2]);
         }
+    }
+
+    @Test void negativeBackupManifestApprovalRefInvalidOrMismatchedRefusedAndValidPasses() throws Exception {
+        var dir = temp.resolve("bk-approval-ref");
+        var backupReport = service.backup(dir);
+        sql(admin, "TRUNCATE TABLE audit_logs");
+
+        var original = new Properties();
+        try (Reader in = Files.newBufferedReader(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) {
+            original.load(in);
+        }
+        var backupFilesBefore = listFileNames(dir);
+        long totalAuditsBefore = count(source, "SELECT COUNT(*) FROM audit_logs");
+
+        // 1. Missing provenance.approval_ref key.
+        var missing = new Properties();
+        missing.putAll(original);
+        missing.remove("provenance.approval_ref");
+        writeManifest(dir, missing);
+        assertRestoreRefusedNoSideEffects(service, dir, target, backupFilesBefore, totalAuditsBefore);
+
+        // 2. Empty, whitespace-only, forged valid URL, and valid-URL-with-surrounding-whitespace.
+        for (var badRef : List.of(
+                "",
+                "   \t  ",
+                "https://invalid.example/forged-approval",
+                " " + APPROVAL_REF + " ")) {
+            var edited = new Properties();
+            edited.putAll(original);
+            edited.setProperty("provenance.approval_ref", badRef);
+            writeManifest(dir, edited);
+            assertRestoreRefusedNoSideEffects(service, dir, target, backupFilesBefore, totalAuditsBefore);
+        }
+
+        // 3. Replaced with another approved candidate's approval_ref from a multi-entry registry.
+        var otherCandidateId = "SAMPLE-OTHER-CANDIDATE";
+        var otherApprovalRef = "https://github.com/ngocdg103/it3180-SE02/blob/"
+                + "d5afc08cadda5c6a514c36f08775c4ac029f521d/docs/design/sprint2-decision-log.md#other-candidate";
+        var multiRegistry = ApprovedDatasetRegistryTest.loadTrackedRegistry();
+        multiRegistry.setProperty(otherCandidateId + ".source_commit", SOURCE_COMMIT);
+        multiRegistry.setProperty(otherCandidateId + ".confirmed_by", CONFIRMED_BY);
+        multiRegistry.setProperty(otherCandidateId + ".approval_ref", otherApprovalRef);
+        EXPECTED_TABLE_SHA256.forEach((t, sha) -> multiRegistry.setProperty(otherCandidateId + "." + t + ".sha256", sha));
+        var multiPolicy = new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB), writeTempRegistry(multiRegistry));
+        var multiService = service(source, multiPolicy);
+
+        var swappedRef = new Properties();
+        swappedRef.putAll(original);
+        swappedRef.setProperty("provenance.approval_ref", otherApprovalRef);
+        writeManifest(dir, swappedRef);
+        assertRestoreRefusedNoSideEffects(multiService, dir, target, backupFilesBefore, totalAuditsBefore);
+
+        // 4. Exact matching approval_ref -> restore PASS.
+        writeManifest(dir, original);
+        var restored = service.restore(dir, target);
+        assertEquals(backupReport.rows(), restored.rows());
+        assertEquals(3, count(target, "SELECT COUNT(*) FROM users"));
+        assertEquals(5, count(target, "SELECT COUNT(*) FROM residents"));
+        assertEquals(1, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'STARTED'"));
+        assertEquals(1, count(source, "SELECT COUNT(*) FROM audit_logs WHERE action = 'DATA_RESTORE' AND outcome = 'SUCCESS'"));
+    }
+
+    private static void writeManifest(Path dir, Properties props) throws Exception {
+        try (Writer out = Files.newBufferedWriter(dir.resolve("manifest.properties"), StandardCharsets.UTF_8)) {
+            props.store(out, null);
+        }
+    }
+
+    private static Set<String> listFileNames(Path dir) throws Exception {
+        try (var stream = Files.list(dir)) {
+            return stream.map(p -> p.getFileName().toString()).collect(java.util.stream.Collectors.toSet());
+        }
+    }
+
+    private void assertRestoreRefusedNoSideEffects(BackupRestoreService s, Path dir, DatabaseConnection into,
+                                                   Set<String> expectedFiles, long expectedTotalAudits) throws Exception {
+        assertRestoreRefused(s, dir, into, "không khớp bộ dữ liệu mẫu đã phê duyệt");
+        assertEquals(expectedTotalAudits, count(source, "SELECT COUNT(*) FROM audit_logs"),
+                "Refused restore must not alter audit_logs");
+        assertEquals(expectedFiles, listFileNames(dir),
+                "Refused restore must not create extra files in backup directory");
     }
 
     @Test void negativeRegistryMissingMissingConfirmerMissingApprovalRefOrTamperedRefused() throws Exception {
