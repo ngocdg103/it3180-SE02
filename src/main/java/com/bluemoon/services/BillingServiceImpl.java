@@ -246,6 +246,9 @@ public final class BillingServiceImpl implements BillingService {
     }
 
     private static <T> BillingResult<T> systemOrBusy(Exception failure) {
+        if (failure instanceof com.bluemoon.dao.BaselineUnavailableException) {
+            return fieldFailure(Status.VALIDATION_ERROR,"Lịch sử nhân khẩu tại cutoff chưa xác minh.","baseline","Cần bằng chứng BASELINE hợp lệ tại cutoff Asia/Bangkok.");
+        }
         if (failure instanceof SQLException sql && (sql.getErrorCode() == LOCK_WAIT_TIMEOUT
                 || sql.getErrorCode() == DEADLOCK)) {
             return busy();

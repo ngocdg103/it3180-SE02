@@ -1,0 +1,74 @@
+{
+  "baseline": "98660ae81895d2e213e56f156649dd5a1370e075",
+  "reviewed_pr49": "06a9d2f6e160798e92afb69ab9516fac22091325",
+  "implementation": "d2dbc0d",
+  "composition": "5d85b33",
+  "evidence": "SYNTHETIC_TEST_ONLY",
+  "ac12": "PARTIAL/BLOCKED",
+  "backend": {
+    "suites": [
+      {
+        "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.dao.ResidentUpdateMySqlIT",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.dao.ResidenceSyntheticBoundaryTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.SessionAuditTrailTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "total": 89
+  },
+  "preflight": {
+    "suites": [
+      {
+        "suite": "com.bluemoon.services.ResidentEligibilityMySqlIT",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ResidentUpdateIntegratedMySqlIT",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "total": 69
+  }
+}
