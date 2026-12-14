@@ -2,11 +2,17 @@ package com.bluemoon.services;
 
 import com.bluemoon.models.Account;
 import com.bluemoon.models.Role;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /** BR-20: application-wide desktop session, with no password data. */
 public final class SessionContext {
     private static Account currentUser;
+    private static long currentSessionId;
+    private static long nextSessionId;
+    private static final CopyOnWriteArrayList<Consumer<Optional<Account>>> listeners = new CopyOnWriteArrayList<>();
 
     private SessionContext() { }
 
@@ -19,6 +25,79 @@ public final class SessionContext {
         return currentUser.role();
     }
 
-    static synchronized void setCurrentUser(Account account) { currentUser = account; }
-    static synchronized void clear() { currentUser = null; }
+    /**
+     * Atomically captures the active local-process session id when the live session equals {@code expected};
+     * returns {@code -1} otherwise. New logins/logouts advance the id; in-place profile refreshes preserve it.
+     */
+    public static synchronized long sessionIdFor(Account expected) {
+        if (expected == null || currentUser == null || !currentUser.equals(expected)) {
+            return -1L;
+        }
+        return currentSessionId;
+    }
+
+    /** Returns the active account only if {@code expectedSessionId} is still the live login session. */
+    public static synchronized Optional<Account> currentAccountForSession(long expectedSessionId) {
+        if (expectedSessionId <= 0L || currentUser == null || currentSessionId != expectedSessionId) {
+            return Optional.empty();
+        }
+        return Optional.of(currentUser);
+    }
+
+    /** Subscribes to session lifecycle/profile updates. Close the returned handle to unsubscribe. */
+    public static AutoCloseable addListener(Consumer<Optional<Account>> listener) {
+        Objects.requireNonNull(listener);
+        listeners.add(listener);
+        return () -> listeners.remove(listener);
+    }
+
+    static void setCurrentUser(Account account) {
+        Optional<Account> snapshot;
+        synchronized (SessionContext.class) {
+            currentUser = account;
+            currentSessionId = account == null ? 0L : ++nextSessionId;
+            snapshot = Optional.ofNullable(currentUser);
+        }
+        notifyListeners(snapshot);
+    }
+
+    /**
+     * Publishes an updated Account snapshot for the same active session after a committed own-profile update.
+     * Preserves the session id and refuses stale/cleared sessions or identity/role changes.
+     */
+    static boolean refreshCurrentUser(Account expectedCurrent, Account updated) {
+        Optional<Account> snapshot;
+        synchronized (SessionContext.class) {
+            if (expectedCurrent == null || updated == null || currentUser != expectedCurrent) {
+                return false;
+            }
+            if (currentUser.userId() != updated.userId()
+                    || !currentUser.username().equals(updated.username())
+                    || currentUser.role() != updated.role()) {
+                throw new IllegalStateException("Profile refresh cannot change account identity or role");
+            }
+            currentUser = updated;
+            snapshot = Optional.of(updated);
+        }
+        notifyListeners(snapshot);
+        return true;
+    }
+
+    static void clear() {
+        synchronized (SessionContext.class) {
+            currentUser = null;
+            currentSessionId = 0L;
+        }
+        notifyListeners(Optional.empty());
+    }
+
+    private static void notifyListeners(Optional<Account> snapshot) {
+        for (var listener : listeners) {
+            try {
+                listener.accept(snapshot);
+            } catch (RuntimeException ignored) {
+                // Observer errors must not break post-commit session publication.
+            }
+        }
+    }
 }

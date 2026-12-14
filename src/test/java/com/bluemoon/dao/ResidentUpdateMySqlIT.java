@@ -28,9 +28,23 @@ class ResidentUpdateMySqlIT {
     static void sql(String text) throws Exception { try(var c=db.getConnection();var s=c.createStatement()) { s.execute(text); } }
     static long scalar(String text) throws Exception {try(var c=db.getConnection();var s=c.createStatement();var r=s.executeQuery(text)) {r.next();return r.getLong(1);} }
     @BeforeEach void seed() throws Exception {
+        // Only this opt-in disposable schema: clear append-only child fixtures before parent rows.
+        sql("DROP TABLE IF EXISTS residence_baseline_evidence");
+        sql("DROP TABLE IF EXISTS residence_registration_requests");
+        try(var c=db.getConnection();var tables=c.getMetaData().getTables(c.getCatalog(),null,"residence_changes",new String[]{"TABLE"})) {
+            if(tables.next())sql("TRUNCATE residence_changes");
+        }
+        script("us004_residence_history.sql");script("us004_completion.sql");
         sql("TRUNCATE audit_logs"); sql("DELETE FROM residents"); sql("DELETE FROM households");sql("DELETE FROM apartments");
         script("us001_seed.sql");script("us002_seed.sql");
         FeeCategorySessionFixture.use(Role.ADMIN);dao=new ResidentUpdateDAO(db,new SessionAuditTrail());
+        var verifier=BaselineEvidenceVerifier.syntheticTestOnly(f->"SYNTHETIC_TEST_ONLY/us003".equals(f.evidenceReference()));
+        var service=new ResidenceServiceImpl(new ResidenceDAO(db,new SessionAuditTrail()),new RoleBasedAuthorizationService(null),
+            java.time.Clock.fixed(java.time.Instant.parse("2026-11-15T00:00:00Z"),ResidenceDAO.ZONE),verifier);
+        for(var household:List.of("HK-1002","HK-0101","HK-0508"))for(var r:new ResidentDAO(db).findByMaHo(household))
+            assertTrue(service.confirmBaseline(new ResidenceBaselineForm(r.maNhanKhau(),ResidenceStatus.THUONG_TRU,ResidenceStatus.THUONG_TRU,
+                "SYNTHETIC_TEST_ONLY/us003","a".repeat(64),"SYNTHETIC_TEST_ONLY",ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY)).isSuccess());
+        sql("TRUNCATE audit_logs");
     }
     @AfterEach void logout() { FeeCategorySessionFixture.use(null); }
     ResidentSnapshot head() throws Exception {return dao.findById(new ResidentDAO(db).findHead("HK-1002").orElseThrow().maNhanKhau()).orElseThrow();}

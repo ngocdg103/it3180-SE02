@@ -1,0 +1,83 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 173 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\s2-us004-residence-backend\src\test\resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 77 source files with javac [debug release 17] to target\test-classes
+[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /V:/it3180-SE02/.worktrees/s2-us004-residence-backend/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.dao.ResidentUpdateMySqlIT
+[ERROR] Tests run: 9, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 4.665 s <<< FAILURE! -- in com.bluemoon.dao.ResidentUpdateMySqlIT
+[ERROR] com.bluemoon.dao.ResidentUpdateMySqlIT.headTransferAndRedactedAudit -- Time elapsed: 1.099 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected type, expected: <com.bluemoon.dao.ResidentUpdateRepository.Updated> but was: <com.bluemoon.dao.ResidentUpdateRepository.Rejected>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertInstanceOf.assertInstanceOf(AssertInstanceOf.java:49)
+	at org.junit.jupiter.api.AssertInstanceOf.assertInstanceOf(AssertInstanceOf.java:31)
+	at org.junit.jupiter.api.Assertions.assertInstanceOf(Assertions.java:3614)
+	at com.bluemoon.dao.ResidentUpdateMySqlIT.headTransferAndRedactedAudit(ResidentUpdateMySqlIT.java:64)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.dao.ResidentUpdateMySqlIT.secondAuditFailureRollsBackBothVersionsAndFirstAudit -- Time elapsed: 0.249 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.sql.SQLException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.bluemoon.dao.ResidentUpdateMySqlIT.secondAuditFailureRollsBackBothVersionsAndFirstAudit(ResidentUpdateMySqlIT.java:77)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   ResidentUpdateMySqlIT.headTransferAndRedactedAudit:64 Unexpected type, expected: <com.bluemoon.dao.ResidentUpdateRepository.Updated> but was: <com.bluemoon.dao.ResidentUpdateRepository.Rejected>
+[ERROR]   ResidentUpdateMySqlIT.secondAuditFailureRollsBackBothVersionsAndFirstAudit:77 Expected java.sql.SQLException to be thrown, but nothing was thrown.
+[INFO]
+[ERROR] Tests run: 9, Failures: 2, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  39.046 s
+[INFO] Finished at: 2026-12-09T00:14:37+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project bluemoon: There are test failures.
+[ERROR]
+[ERROR] See V:\it3180-SE02\.worktrees\s2-us004-residence-backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

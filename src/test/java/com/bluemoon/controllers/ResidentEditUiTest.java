@@ -79,6 +79,14 @@ class ResidentEditUiTest {
         fx(() -> assertEquals("028001000009",((TextField)node("editResidentCccd")).getText()));
         updates.throwFailure = false; fx(() -> click("saveResidentEdit")); until(() -> !busy);
     }
+    @Test void eligibilityRefusalDisplaysServerErrorAndRetainsDraft() throws Exception {
+        updates.failure=ResidentResult.failure(ResidentResult.Status.VALIDATION_ERROR,"Dữ liệu không hợp lệ",
+                Map.of("eligibility","Người thay chưa có lịch sử cư trú đã xác minh"));
+        open();fx(() -> {((TextField)node("editResidentName")).setText("Nguyễn Văn Bình");click("saveResidentEdit");});
+        until(() -> ((Label)node("editResidentError_replacement_head")).getText().contains("xác minh"));
+        fx(() -> assertEquals("Nguyễn Văn Bình",((TextField)node("editResidentName")).getText()));
+        assertEquals(4,updates.sent.expectedVersion());
+    }
     @Test void accountantCannotOpenEditorAndEmptyListHasNoSelection() throws Exception {
         fx(() -> { FeeCategorySessionFixture.use(Role.ACCOUNTANT); click("reloadResidentsButton"); }); until(() -> !busy);
         fx(() -> { assertTrue(node("editResidentButton").isDisabled());

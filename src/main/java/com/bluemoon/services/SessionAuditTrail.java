@@ -27,7 +27,7 @@ public final class SessionAuditTrail implements AuditTrail {
     static final Set<String> PLAIN = Set.of(
             "ma_ho", "so_can_ho", "tang", "dien_tich", "trang_thai", "ngay_nhan_nha",
             "ma_nhan_khau", "gioi_tinh", "quan_he_chu_ho", "ngay_chuyen_den", "ma_chu_ho_cu", "ma_chu_ho_moi",
-            "loai_su_kien", "ngay_hieu_luc", "ma_ho_nguon", "ma_ho_dich",
+            "loai_su_kien", "ngay_hieu_luc", "ma_ho_nguon", "ma_ho_dich", "corrects_event_id",
             "ma_loai_thu", "ten_loai_thu", "loai_thu", "phuong_thuc_tinh", "so_tien_mac_dinh",
             "don_gia", "ngay_ap_dung",
             "ky_thu", "han_nop", "so_hoa_don", "so_ho_bo_qua", "tong_tien",

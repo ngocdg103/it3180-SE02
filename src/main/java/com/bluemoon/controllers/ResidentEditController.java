@@ -55,6 +55,7 @@ public final class ResidentEditController implements AutoCloseable {
             public Resident fromString(String value) { return null; }
         });
         row("replacement_head", "Chủ hộ thay thế (nếu đổi)", replacement, 8);
+        errors.put("eligibility",errors.get("replacement_head"));
         confirm.setId("editResidentConfirm"); form.add(confirm, 1, 10);
         replacement.setOnAction(e -> { replacementSnapshot = null; confirm.setSelected(false); });
         message.setId("editResidentMessage"); message.setWrapText(true); identity.setWrapText(true);

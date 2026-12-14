@@ -1,0 +1,214 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 171 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\s2-us010-ui\src\test\resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 85 source files with javac [debug release 17] to target\test-classes
+[INFO] /V:/it3180-SE02/.worktrees/s2-us010-ui/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /V:/it3180-SE02/.worktrees/s2-us010-ui/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.controllers.AppShellTest
+mvn.cmd : Dec 09, 2026 10:32:08 PM com.sun.javafx.application.PlatformImpl startup
+At line:2 char:205
++ ... L_TEST='1'; & 'V:/it3180-SE02/.tools/maven/apache-maven-3.9.9/bin/mvn ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Dec 09, 2026 10...ormImpl startup:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4b53f538'
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.928 s -- in com.bluemoon.controllers.AppShellTest
+[INFO] Running com.bluemoon.controllers.LoginUiTest
+Issue5 maximized: stage=1936x1056 scene=1920x1017
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.811 s -- in com.bluemoon.controllers.LoginUiTest
+[INFO] Running com.bluemoon.controllers.NoticeControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.795 s -- in com.bluemoon.controllers.NoticeControllerTest
+[INFO] Running com.bluemoon.controllers.ProductionNavigationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.018 s -- in com.bluemoon.controllers.ProductionNavigationTest
+[INFO] Running com.bluemoon.dao.ContributionDAOTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.bluemoon.dao.ContributionDAOTest
+[INFO] Running com.bluemoon.integration.AuthenticationContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.bluemoon.integration.AuthenticationContractTest
+[INFO] Running com.bluemoon.services.AuthServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.042 s -- in com.bluemoon.services.AuthServiceTest
+[INFO] Running com.bluemoon.services.ContributionServiceMySqlIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.007 s -- in com.bluemoon.services.ContributionServiceMySqlIT
+[INFO] Running com.bluemoon.services.ContributionServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.290 s -- in com.bluemoon.services.ContributionServiceTest
+[INFO] Running com.bluemoon.services.ContributionUiMySqlIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.590 s -- in com.bluemoon.services.ContributionUiMySqlIT
+[INFO] Running com.bluemoon.services.ContributionUiTest
+[ERROR] Tests run: 12, Failures: 5, Errors: 4, Skipped: 0, Time elapsed: 5.950 s <<< FAILURE! -- in com.bluemoon.services.ContributionUiTest
+[ERROR] com.bluemoon.services.ContributionUiTest.newRequestAfterCommittedSuccessAllowsLegitimateSecondContribution -- Time elapsed: 0.071 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <2> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.bluemoon.services.ContributionUiTest.newRequestAfterCommittedSuccessAllowsLegitimateSecondContribution(ContributionUiTest.java:59)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.doubleClickAndLoadingDispatchOnlyOnce -- Time elapsed: 5.037 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+	at com.bluemoon.services.ContributionUiTest.doubleClickAndLoadingDispatchOnlyOnce(ContributionUiTest.java:63)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.definitiveFailureNeedsExplicitNewOperationOtherwiseSameKeyRetry -- Time elapsed: 0.026 s <<< ERROR!
+java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.base/java.util.Objects.checkIndex(Objects.java:361)
+	at java.base/java.util.ArrayList.get(ArrayList.java:427)
+	at com.bluemoon.services.ContributionUiTest.definitiveFailureNeedsExplicitNewOperationOtherwiseSameKeyRetry(ContributionUiTest.java:79)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.campaignAndNoteBoundariesMatchDtos -- Time elapsed: 0.044 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.bluemoon.services.ContributionUiTest.campaignAndNoteBoundariesMatchDtos(ContributionUiTest.java:101)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.unresolvedUuidSurvivesCloseAndLaterDefinitiveRetryFailure -- Time elapsed: 0.032 s <<< ERROR!
+java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.base/java.util.Objects.checkIndex(Objects.java:361)
+	at java.base/java.util.ArrayList.get(ArrayList.java:427)
+	at com.bluemoon.services.ContributionUiTest.unresolvedUuidSurvivesCloseAndLaterDefinitiveRetryFailure(ContributionUiTest.java:94)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.recordListAndReplayNeverAppendDuplicateRow -- Time elapsed: 0.030 s <<< ERROR!
+java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.base/java.util.Objects.checkIndex(Objects.java:361)
+	at java.base/java.util.ArrayList.get(ArrayList.java:427)
+	at com.bluemoon.services.ContributionUiTest.recordListAndReplayNeverAppendDuplicateRow(ContributionUiTest.java:54)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.createCampaignAndListWithPreservedCaseCode -- Time elapsed: 0.037 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.bluemoon.services.ContributionUiTest.createCampaignAndListWithPreservedCaseCode(ContributionUiTest.java:50)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.unknownCampaignCreateReconcilesByImmutablePayloadWithoutSecondCreate -- Time elapsed: 0.051 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.bluemoon.services.ContributionUiTest.unknownCampaignCreateReconcilesByImmutablePayloadWithoutSecondCreate(ContributionUiTest.java:84)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ContributionUiTest.validationMoneyDatesUnicodeCodeAndOptionalNote -- Time elapsed: 0.047 s <<< ERROR!
+java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.base/java.util.Objects.checkIndex(Objects.java:361)
+	at java.base/java.util.ArrayList.get(ArrayList.java:427)
+	at com.bluemoon.services.ContributionUiTest.validationMoneyDatesUnicodeCodeAndOptionalNote(ContributionUiTest.java:74)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO] Running com.bluemoon.services.RoleBasedAuthorizationServiceTest
+[INFO] Tests run: 121, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.315 s -- in com.bluemoon.services.RoleBasedAuthorizationServiceTest
+[INFO] Running com.bluemoon.services.SessionAuditTrailTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.bluemoon.services.SessionAuditTrailTest
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   ContributionUiTest.campaignAndNoteBoundariesMatchDtos:101 expected: <1> but was: <0>
+[ERROR]   ContributionUiTest.createCampaignAndListWithPreservedCaseCode:50 expected: <1> but was: <0>
+[ERROR]   ContributionUiTest.doubleClickAndLoadingDispatchOnlyOnce:63 expected: <true> but was: <false>
+[ERROR]   ContributionUiTest.newRequestAfterCommittedSuccessAllowsLegitimateSecondContribution:59 expected: <2> but was: <0>
+[ERROR]   ContributionUiTest.unknownCampaignCreateReconcilesByImmutablePayloadWithoutSecondCreate:84 expected: <1> but was: <0>
+[ERROR] Errors:
+[ERROR]   ContributionUiTest.definitiveFailureNeedsExplicitNewOperationOtherwiseSameKeyRetry:79 � IndexOutOfBounds Index 0 out of bounds for length 0
+[ERROR]   ContributionUiTest.recordListAndReplayNeverAppendDuplicateRow:54 � IndexOutOfBounds Index 0 out of bounds for length 0
+[ERROR]   ContributionUiTest.unresolvedUuidSurvivesCloseAndLaterDefinitiveRetryFailure:94 � IndexOutOfBounds Index 0 out of bounds for length 0
+[ERROR]   ContributionUiTest.validationMoneyDatesUnicodeCodeAndOptionalNote:74 � IndexOutOfBounds Index 0 out of bounds for length 0
+[INFO]
+[ERROR] Tests run: 210, Failures: 5, Errors: 4, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  45.432 s
+[INFO] Finished at: 2026-12-09T22:32:35+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project bluemoon: There are test failures.
+[ERROR]
+[ERROR] See V:\it3180-SE02\.worktrees\s2-us010-ui\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

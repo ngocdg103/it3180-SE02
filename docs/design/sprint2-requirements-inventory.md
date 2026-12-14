@@ -38,3 +38,8 @@ Chỉ Markdown trong docs được thay đổi. Kiểm tra đủ 12 US, đủ 86
 
 
 Cập nhật 08/12/2026: PO đã duyệt cả ba gói US-003/004/019 trong hội thoại. SRS/AC ba US đã chuyển CONFIRMED, READY nghiệp vụ; BLOCKED implementation chờ Lead review cập nhật + merge main. Chín US khác vẫn PROPOSED/PENDING; US-016 chưa giải quyết xung đột. Nội dung inventory ở trên ghi nhận thời điểm baseline ban đầu.
+
+
+## Handoff hiện hành 14/12/2026
+
+Inventory 08/12 phía trên là lịch sử. Xem [handoff nhóm tiếp theo](sprint2-next-us-handoff.md) và trạng thái hiện hành đầu RTM/SRS: US003/019/010/013 DONE theo chỉ đạo Lead, US004 AC12 BLOCKED, US015 IN PROGRESS. US021 CONFIRMED PO chờ Lead merge/contract, US016/017 vẫn PENDING. Không dùng nhận xét source/code cũ để mở lại AC đã được chốt.

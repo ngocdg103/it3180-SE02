@@ -18,7 +18,8 @@ public final class AuthService implements AuthenticationService {
     private static final Duration LOCK_DURATION = Duration.ofMinutes(5);
     private static final String INVALID_MESSAGE = "Tài khoản hoặc mật khẩu không chính xác!";
     private static final String DUMMY_HASH = BCrypt.hashpw(UUID.randomUUID().toString(), BCrypt.gensalt(12));
-    private static final Object AUTH_LOCK = new Object();
+    /** Package-visible so US-013 PersonalAccountServiceImpl shares the same local-process session lock. */
+    static final Object AUTH_LOCK = new Object();
     private final AccountRepository accounts;
     private final Clock clock;
 

@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Proposed handoff to Dev-2 (US-003) and Dev-3 (US-019), not a DAO implementation.
+ * US-003 persistence contract with Dev-2 and Dev-3's transaction-owned audit.
  * apply must lock household before residents, recheck BOTH versions and membership, enforce
  * uniqueness/exactly one head, update both residents, increment versions, and append redacted
  * before/after audit in ONE transaction. Audit failure MUST roll everything back.
@@ -20,6 +20,14 @@ import java.util.Optional;
  */
 public interface ResidentUpdateRepository {
     Optional<ResidentSnapshot> findById(long residentId) throws SQLException;
+
+    enum HeadEligibility { ELIGIBLE, INELIGIBLE, STALE }
+
+    /** Server-side preflight only. apply MUST recheck under its own write transaction.
+     * Legacy adapters fail closed for head transfers until they implement verified eligibility. */
+    default HeadEligibility headEligibility(ResidentSnapshot expected) throws SQLException {
+        return HeadEligibility.INELIGIBLE;
+    }
 
     record UpdateRequest(ResidentSnapshot expected, Resident replacement,
                          ResidentSnapshot replacementHead) { }

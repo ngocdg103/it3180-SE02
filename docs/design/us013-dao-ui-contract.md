@@ -1,0 +1,15 @@
+# US-013 DAO/UI contract — Dev-2 proposal for Dev-3 ACK
+
+Baseline main b12f081 (#55 0046b9e, #56 b12f081), AC01–04 CONFIRMED. WBS Dev-2 2.3.1.2.1–2; Dev-3 2.3.1.2.3. Contract ACK is requested, not presumed.
+
+`PersonalAccountService`: `view()`, `updateName(long expectedVersion, String name)`, `changePassword(PasswordChangeForm)`; no target ID/username/role/status in public forms. Returns `PersonalAccountResult` with safe `PersonalAccountProfile` only. Password form toString is redacted. No JDBC/BCrypt in UI. All calls off FX; controller accepts Service injection and is not registered in ProductionModules.
+
+`PersonalAccountRepository`: `find(long actorId)` safe view and `inTransaction(long actorId, long expectedVersion, Work<T>)`. Service must derive actorId from live session, reject no session/foreign/locked account, coordinate the entire operation with Auth's local-process lock. Callback receives backend-only locked credential snapshot and a writer. Writer changes only name or prehashed password once, increments version via DB trigger and records ACCOUNT_PROFILE_UPDATE / ACCOUNT_PASSWORD_CHANGE on the SAME connection through injected SessionAuditTrail. Exception including audit failure rolls back. No session is published by DAO/UI. Service verifies old/new/confirm (no trim), min6/max72 UTF-8, BCrypt cost12, mismatch/old equality and own-account before writing; no login() reuse or login counter updates. Callback must not catch a writer exception and pretend success; DAO marks writer failed and refuses commit.
+
+Migration `us013_account_version.sql` follows schema.sql; maintenance window, MySQL DDL is not transactional. Trigger increments users.version on every writer including Auth lock/counter changes. Reapply preserves versions. DAO refuses stale/missing/locked before callback; optimistic version predicate remains on write. Service maps to safe errors without SQL details.
+
+Service returns `SUCCESS` only AFTER commit. Profile: publish the exact Account instance in returned profile to SessionContext after commit under the Auth lock. Password: clear local-process session after commit; return SIGNED_OUT, no profile. UI navigates Login only if session is still absent; never clears/restores session itself. Profile/refresh responses are discarded after session identity replacement, disposal or newer request. Password fields clear after completion/disposal, including error.
+
+Dev-3 owns Auth/Session lock coordination, validation and production integration; Dev-2 does not edit AuthService/SessionContext/RBAC matrix or implement Service. All three roles access only self; ACCOUNT_VIEW admin permission is NOT the own-profile permission. No global session store, all-device logout or cross-device revocation is implemented or claimed.
+
+DAO/UI fake-Service tests are component evidence, not integrated AC01–04 acceptance. PO needs real Dev-3 Service wiring, password/Auth concurrency, session-after-commit and independent acceptance on a resulting SHA. Draft PR must remain unmerged pending ACK/integration/review.
