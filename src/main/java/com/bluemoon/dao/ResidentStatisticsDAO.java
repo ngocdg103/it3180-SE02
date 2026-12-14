@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Read-only US-015 aggregation on existing main tables; no lifecycle SQL guessed. */
+/** Read-only US-015 aggregation on the verified US-004 current projection. */
 public final class ResidentStatisticsDAO implements ResidentStatisticsRepository {
     private final DatabaseConnection connections;
     private final VerifiedResidenceSource residence;
 
-    /** Main has no verified lifecycle source: fail closed for any nonempty population. */
+    /** Use merged US-004 verification and effective-history replay by default. */
     public ResidentStatisticsDAO(DatabaseConnection connections) {
-        this(connections, (connection, ids) -> { throw new IncompleteResidenceDataException(); });
+        this(connections, new CurrentVerifiedResidenceSource());
     }
 
     public ResidentStatisticsDAO(DatabaseConnection connections, VerifiedResidenceSource residence) {

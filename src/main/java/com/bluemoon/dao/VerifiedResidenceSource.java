@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Dependency boundary, NOT a US-004 implementation. Adapter must replay approved
+ * Read-only dependency boundary. Adapter must replay approved
  * corrections and verify current status AND residents.ma_ho membership for every
  * supplied identity using only this connection's snapshot. Missing/unverified
  * history must throw or omit its identity; never infer status from row existence.

@@ -1,5 +1,10 @@
 # US-015 DAO implementation handoff — Dev-1
 
+Update 2026-12-14: the adapter is now implemented against merged US-003/004.
+See [current adapter contract](us015-verified-residence-adapter-handoff.md).
+Dependency/blocker descriptions below record the original PR submission only;
+the public filter/result/error API remains unchanged.
+
 Date: 2026-12-13. WBS 2.4.1.2.1. Implementation branch:
 `feature/us015-statistics-dao`, based directly on main
 `d1d277b0e77b420ada401759262ed5274124de4c`.
