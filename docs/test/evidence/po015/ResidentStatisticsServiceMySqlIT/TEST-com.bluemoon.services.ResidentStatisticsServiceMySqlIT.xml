@@ -1,0 +1,12 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ResidentStatisticsServiceMySqlIT" time="8.402" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="snapshotIsolationConcurrencyAndMidQueryLogoutWorkOnRealMySql" classname="com.bluemoon.services.ResidentStatisticsServiceMySqlIT" time="1.355" />
+  <testcase name="ac03InvalidFiltersAndUnknownReferencesReturnValidationErrorWithoutMutatingData" classname="com.bluemoon.services.ResidentStatisticsServiceMySqlIT" time="0.537" />
+  <testcase name="ac02EmptyMatchIsZeroWhileMissingOrUnverifiedHistoryNeverBecomesZero" classname="com.bluemoon.services.ResidentStatisticsServiceMySqlIT" time="0.571" />
+  <testcase name="ac04ResidentAndUnauthenticatedDeniedBeforeOpeningAnyConnection" classname="com.bluemoon.services.ResidentStatisticsServiceMySqlIT" time="0.365" />
+  <testcase name="endToEndRealUiModuleDashboardServiceDaoMySqlLifecycle" classname="com.bluemoon.services.ResidentStatisticsServiceMySqlIT" time="3.517">
+    <system-err>Dec 15, 2026 12:10:27 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="ac01VerifiedProjectionFiltersCorrectionReplayNullCccdAndNoMutation" classname="com.bluemoon.services.ResidentStatisticsServiceMySqlIT" time="1.034" />
+</testsuite>

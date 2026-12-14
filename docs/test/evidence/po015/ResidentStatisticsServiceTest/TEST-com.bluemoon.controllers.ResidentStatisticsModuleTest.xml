@@ -1,0 +1,9 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ResidentStatisticsModuleTest" time="1.973" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="logoutAndSessionReplacementAutoCloseModuleAndDiscardInFlightResult" classname="com.bluemoon.controllers.ResidentStatisticsModuleTest" time="0.606">
+    <system-err>Dec 15, 2026 12:10:39 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="dashboardHostEnforcesRbacNavigationAndLogoutLifecycle" classname="com.bluemoon.controllers.ResidentStatisticsModuleTest" time="0.733" />
+  <testcase name="openRequiresFxThreadAndStaffPermissionWithoutCallingGateway" classname="com.bluemoon.controllers.ResidentStatisticsModuleTest" time="0.007" />
+</testsuite>

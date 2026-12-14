@@ -1,0 +1,57 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="2.438" tests="4" errors="4" skipped="0" failures="0">
+  <testcase name="AC02_verifiedEmptyVersusMissingHistoryNeverFalseZero" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="0.42">
+    <error message="Duplicate entry 'POH1|SYNTHETIC_TEST_ONLY|2000-01-01|NAM' for key 'residents.uq_residents_no_cccd_person'" type="java.sql.SQLIntegrityConstraintViolationException">java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'POH1|SYNTHETIC_TEST_ONLY|2000-01-01|NAM' for key 'residents.uq_residents_no_cccd_person'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:109)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+    <system-err>Dec 15, 2026 12:10:12 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="AC04_denyBeforeDaoForResidentAndLogout" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="0.041">
+    <error message="residence_changes is append-only" type="java.sql.SQLException">java.sql.SQLException: residence_changes is append-only
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="AC01_fourFiltersAndUiSameSnapshot" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="0.019">
+    <error message="residence_changes is append-only" type="java.sql.SQLException">java.sql.SQLException: residence_changes is append-only
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="AC03_invalidFilterAndReadOnly" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="0.026">
+    <error message="residence_changes is append-only" type="java.sql.SQLException">java.sql.SQLException: residence_changes is append-only
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+</testsuite>
