@@ -1,5 +1,23 @@
 # Sprint 2 — SRS/AC baseline trình duyệt
 
+## Trạng thái Sprint 2 — 14/12/2026 (hiện hành)
+
+Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội thoại ngày 14/12/2026; đây là cập nhật trạng thái theo Lead, không phải PO tự tạo QA evidence. Baseline đọc main `1016442c5f04fa01bac8baa03c04a29fb9fcedb2`. Các section cũ có ngày là lịch sử, không mở lại AC đã chốt.
+
+| US | Status | Giới hạn giữ nguyên |
+|---|---|---|
+| US-003 | DONE theo AC | eligibility/lịch sử đã duyệt; không tạo bằng chứng BQT |
+| US-019 | DONE theo AC | TEST-only backup/restore, không production; retention cụ thể vẫn PENDING, không purge; registry gate/provenance theo entry đã duyệt, không coi synthetic là BQT |
+| US-010 | DONE theo AC | create/record/list, không sửa/hủy, không tạo nợ; retry chỉ cùng tiến trình |
+| US-013 | DONE theo AC | own-account, local-process logout; không cam kết session revocation liên máy |
+| US-004 | PARTIAL — AC12 BLOCKED | thiếu bằng chứng BQT thật; không dùng synthetic để đóng AC12 |
+| US-015 | IN PROGRESS | baseline current snapshot, không age/as-of/export; #69 DAO đang mở, không tuyên bố DONE |
+| US-021 | READY nghiệp vụ, BLOCKED implementation chờ Lead review/merge + contract ACK | 4 AC CONFIRMED PO D-NEXT-021; không khai thuế/tự gửi |
+| US-016 | PENDING Lead mapping + quyết định công thức | chưa giải quyết US-016 báo cáo WBS vs phương tiện README; không mở code |
+| US-017 | BLOCKED dữ liệu chia sẻ/Lead review | chưa có receiver/mandate/PII allowlist có căn cứ; không export cư dân |
+
+US-020/022/023 giữ PROPOSED/PENDING, không đổi trạng thái DONE. Các dòng lịch sử “Not Started” trong workbook không dùng làm trạng thái hiện hành. WBS ownership/dependency không đổi.
+
 Ngày: 08/12/2026. Baseline đọc: `86d84517da2e1aa68bce1f01e99b9b968d014981`. Trạng thái: **REVIEW REQUIRED**, US-003/004/019 đã được PO phê duyệt nghiệp vụ; còn chờ Lead duyệt cập nhật và merge trước implementation.
 
 CONFIRMED = yêu cầu chính thức/SRS hoặc quyết định đã chốt có nguồn; PROPOSED = phương án trình PO/Lead, chưa duyệt; PENDING = thiếu nguồn/quyết định. WBS chỉ xác nhận phạm vi kế hoạch, ưu tiên và ownership; không biến mô tả task thành SRS đã được phê duyệt. US-003/004/019 và US-013 Must là CONFIRMED theo phê duyệt PO; các US còn lại vẫn PROPOSED/PENDING.
@@ -289,25 +307,30 @@ Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/
 - **US-020-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
 - **US-020-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
 
-## US-021 — Danh sách loại phí cho thuế
+## US-021 — Danh sách loại phí cho thuế (Should)
 
-- **Mục tiêu / phạm vi kế hoạch:** Danh sách loại phí cho thuế; Bộ lọc loại phí và xuất danh mục. WBS `02 THEO USER STORY!B25:J25`; ưu tiên **Should** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ADMIN/ACCOUNTANT xuất theo quyền được duyệt — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Filter loại phí và ngày hiệu lực, danh mục field chia sẻ; file xuất. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Chọn phạm vi; xem trước; xuất danh mục cho thuế
-- **Business rules / quyết định mở:** PENDING người nhận, mục đích, field, thời điểm hiệu lực, định dạng và quyền; không suy diễn thuế suất hoặc nghiệp vụ khai thuế mới
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-005/006/018/019. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-021`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED PO, 14/12/2026 — D-NEXT-021**, theo ủy quyền “UNLOCK NEXT USER STORIES” trong hội thoại. READY nghiệp vụ; chưa mở code trước Lead review/merge baseline và ACK contract. Không phải chứng nhận pháp lý cho việc gửi dữ liệu tới một cơ quan cụ thể.
 
-### AC đề xuất — chờ PO/Lead duyệt
+### Phạm vi, fields và rule
 
-- **US-021-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When chọn phạm vi; xem trước; xuất danh mục cho thuế, Then kết quả danh sách loại phí cho thuế khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-021-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-021-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-021-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+- ADMIN/ACCOUNTANT xem trước và xuất danh mục; RESIDENT/no session bị từ chối cả UI và Service. Read-only với dữ liệu nghiệp vụ. Không tạo/sửa phí, giá, invoice, payment, contribution hoặc tính/kê khai thuế, thuế suất; không gửi file tự động.
+- Input: ngày hiệu lực bắt buộc, ngày lịch hợp lệ trong MySQL DATE 1000-01-01..9999-12-31; mặc định hôm nay Asia/Bangkok. Filter loại BAT_BUOC/DONG_GOP và trạng thái DANG_AP_DUNG/NGUNG_AP_DUNG hoặc ALL; mặc định ALL loại, DANG_AP_DUNG. Giá trị enum khác bị từ chối. Không suy trạng thái danh mục quá khứ: filter trạng thái hiện tại tại lúc truy vấn; ngày chỉ dùng chọn giá.
+- Người dùng chọn rõ ít nhất một mã trong kết quả trước xuất, không tự export toàn bộ vì chưa chọn; mã đúng US-005/006 `[A-Z0-9_]{1,20}`, trùng lựa chọn khử trùng, mã mất/ngoài filter thì từ chối toàn yêu cầu, không âm thầm bỏ dòng. Sort mã tăng dần. Preview/list và file lấy cùng snapshot/filter/selection; khi refresh nguồn thay đổi phải xem trước/xác nhận lại, không trộn phiên bản.
+- Columns allowlist cố định: maKhoanThu, tenKhoanThu, loai, hinhThuc, trangThaiHienTai, ngayTraCuuGia, donGiaHieuLuc, ngayApDungGia, tinhTrangGia. Nguồn FeeType US-005 và FeeRate US-006; không resident/household/receipt/CCCD/phone/credential hoặc ghi chú tự do. Không dùng soTienMacDinh thay giá.
+- BAT_BUOC: chọn giá có ngayApDung lớn nhất <= ngày tra cứu, Decimal chính xác 2 số lẻ theo US-006, không số thực nhị phân. Thiếu giá: donGia/ngayApDung rỗng và tinhTrangGia=CHUA_CO_GIA, vẫn hiển thị/xuất đúng marker, không 0 hoặc fallback. DONG_GOP: hai field giá rỗng, tinhTrangGia=KHONG_AP_DUNG; không giả định mức đóng bắt buộc. Có giá: tinhTrangGia=CO_GIA.
+- Xuất CSV UTF-8 với header cố định, ngày ISO yyyy-MM-dd, giá thập phân dấu chấm không phân cách hàng nghìn; escape dấu phẩy/quote/newline đúng CSV; text có nguy cơ formula spreadsheet (=,+,-,@ sau whitespace) phải được vô hiệu hóa khi serialize, không đổi dữ liệu DB. Chọn nơi lưu cục bộ; không native PDF/XLSX, email hay API cơ quan thuế.
+- Trước export phải nhập người nhận (tên đơn vị thuế, nonblank <=100 Unicode codepoints) và mục đích (nonblank <=255), xem selection và xác nhận. Chỉ là metadata cho người xuất, không xác nhận một cơ quan thật đã cho phép; không đưa metadata tự do vào CSV/audit. Không đặt tên cơ quan/approval giả. Chia sẻ thực tế ngoài ứng dụng theo phê duyệt của đơn vị, không tự động hóa trong US này.
+- Audit truy vết actor, loại thao tác, thời điểm, outcome và số dòng; không nội dung CSV/PII/free text/đường dẫn đầy đủ. Ý định STARTED phải ghi trước tạo file; audit đầu thất bại thì không xuất. File chỉ publish sau ghi kết quả SUCCESS bền vững; lỗi ghi file/audit cuối phải báo thất bại, không hiển thị success hoặc để file cuối được công bố; dọn file tạm, không thay dữ liệu nghiệp vụ. Session/quyền thay đổi trước publish phải từ chối, không lộ file cho phiên sau. Đây là yêu cầu US-021; không mở lại AC US-019 đã DONE. Mapping action/DTO/file lifecycle cần Lead duyệt trong contract dưới ownership Dev-2, không giao thêm task Dev-3.
+- Invalid input báo lỗi field; không quyền báo DENIED; nguồn/mã mất báo NOT_FOUND; DB/I/O/audit báo lỗi an toàn không SQL/secret. Không có dữ liệu là empty state, không lỗi hoặc báo cáo giá trị 0; không cho xuất khi chưa có dòng chọn. Loading/empty/error rõ, UI worker không chặn FX, không publish response sau dispose/session đổi.
+
+### AC cuối cùng
+
+- **US-021-S2-AC01 [CONFIRMED PO]:** Given ADMIN/ACCOUNTANT, filter/ngày hợp lệ và FeeType/FeeRate fixture, When preview và xác nhận xuất các mã đã chọn, Then chỉ có allowlist/rows đã chọn, giá đúng latest<=date, không fallback, phân biệt thiếu giá/tự nguyện; CSV cùng snapshot và đọc lại khớp, không sửa bảng nghiệp vụ. Test giá đúng ngày, trước/sau giá, thiếu giá, DONG_GOP, trạng thái hiện tại khác ngày tra cứu.
+- **US-021-S2-AC02 [CONFIRMED PO]:** Given ngày/enum/code/selection/người nhận/mục đích sai hoặc nguồn thay đổi, When preview/export, Then validation/NOT_FOUND thích hợp, không xuất một phần hoặc dữ liệu cũ; test code20/21, người nhận100/101, mục đích255/256, blank, mã trùng/mất/ngoài filter, đổi dữ liệu giữa preview và xác nhận. Không thay dữ liệu nghiệp vụ.
+- **US-021-S2-AC03 [CONFIRMED PO]:** Given RESIDENT/no session/session đổi hoặc lỗi DB/file/audit, When gọi Service trực tiếp hoặc UI export, Then deny hoặc fail an toàn, audit đúng actor/outcome redacted, không công bố file chưa đủ gate; test audit đầu/cuối lỗi, I/O lỗi, logout/relogin, escaping/formula text, không SQL/PII/secret leak. ADMIN và ACCOUNTANT cùng được phép, các permission khác không thay đổi.
+- **US-021-S2-AC04 [CONFIRMED PO]:** Given kết quả trống hoặc đang tải/lỗi, When xem danh mục, Then empty/loading/error rõ và không giữ rows cũ hay cho export rỗng; Service/JDBC không chạy FX thread. QA dùng MySQL8 TEST riêng, kiểm DB trước/sau, file và audit, PO nghiệm thu độc lập exact SHA sau tích hợp.
+
+Dependency kỹ thuật tối thiểu: FeeType/Rate US-005/006, Session/RBAC US-012/018, audit US-019, file writer cục bộ. Không phụ thuộc US-015/016/017 hoặc dữ liệu BQT AC12 US-004. WBS 2.4.5.2.1 DAO, .2.2 UI, .2.3 Service/integration đều Dev-2; .3.1 QA; .3.2 fix Dev-1; .4.1 PO. Giữ workbook/ownership. Không coi CONFIRMED PO là Lead approval, test PASS hoặc DONE.
 
 ## US-022 — Phí gửi xe
 
