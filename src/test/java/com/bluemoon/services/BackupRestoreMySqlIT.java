@@ -47,20 +47,18 @@ class BackupRestoreMySqlIT {
             "database/migrations/us005_fee_types.sql", "database/migrations/us006_fee_rates.sql",
             "database/migrations/us007_billing.sql", "database/migrations/us008_receipts.sql",
             "database/migrations/us003_resident_version.sql", "database/migrations/us019_audit_log.sql");
-    private static final String RESTORE_DB = "bluemoon_restore_test";
-    private static final String USER = "bm_backup_it";
-    private static final String PASSWORD = "It-" + UUID.randomUUID();
-    private static final String MARK_SAMPLE = "database/test-env/mark_sample.sql";
-    private static final String MARK_TARGET = "database/test-env/mark_restore_target.sql";
     private static DatabaseConfig config;
-    private static DatabaseConnection admin, adminTarget;   // root: fixtures and the over-privileged case only
-    private static DatabaseConnection source, target;       // least-privilege account used by the service
-    private static String sourceDb;
+    private static OwnedTestDatabaseHarness harness;
+    private static DatabaseConnection admin, adminTarget;   // root on harness-owned DBs only
+    private static DatabaseConnection source, target;       // least-privilege per-run account used by the service
+    private static String sourceDb, restoreDb;
     private static BackupPolicy policy;
     /**
      * AC11 fixture. SYNTHETIC_TEST_ONLY: a registry written to a temp folder for the database this test builds,
      * so the mechanism can be exercised. It is not an approval; the tracked registry has no approved entry.
      */
+    private static final String MARK_SAMPLE = "database/test-env/mark_sample.sql";
+    private static final String MARK_TARGET = "database/test-env/mark_restore_target.sql";
     private static final String FIXTURE_ID = "SYNTHETIC-TEST-ONLY-backup-it";
     private static final String FIXTURE_COMMIT = "0123456789abcdef0123456789abcdef01234567";
     private static final String FIXTURE_BY = "SYNTHETIC_TEST_ONLY (not an approval)";
@@ -72,34 +70,15 @@ class BackupRestoreMySqlIT {
 
     @BeforeAll static void databases() throws Exception {
         config = DatabaseConfig.load();
-        admin = new DatabaseConnection(config);
-        try (var c = admin.getConnection()) { sourceDb = c.getCatalog(); }
-        assertDisposableTestDb(sourceDb);
-        adminTarget = new DatabaseConnection(config.withUrl(url(RESTORE_DB)));
-        var limited = config.withAccount(USER, PASSWORD);
-        source = new DatabaseConnection(limited);
-        target = new DatabaseConnection(limited.withUrl(url(RESTORE_DB)));
-        sql(admin, "DROP USER IF EXISTS '" + USER + "'@'%'");
-        sql(admin, "CREATE USER '" + USER + "'@'%' IDENTIFIED BY '" + PASSWORD + "'");
-        for (var db : List.of(sourceDb, RESTORE_DB)) {   // \\_ : a literal underscore, not a GRANT wildcard
-            sql(admin, "GRANT SELECT, INSERT ON `" + db.replace("_", "\\_") + "`.* TO '" + USER + "'@'%'");
-        }
-    }
-
-    private static void assertDisposableTestDb(String name) {
-        assertNotNull(name, "Disposable *_test schema only");
-        var lower = name.toLowerCase(Locale.ROOT);
-        assertTrue(lower.endsWith("_test"), "Disposable *_test schema only: " + name);
-        assertFalse(lower.contains("demo") || lower.contains("prod"), "Never run on demo/prod: " + name);
-    }
-
-    private static void recreateDatabase(DatabaseConnection db, String name) throws SQLException {
-        assertDisposableTestDb(name);
-        try (var c = db.getConnection(); var s = c.createStatement()) {
-            assertTrue(c.getCatalog().endsWith("_test"), "Disposable test schema only");
-            s.execute("DROP DATABASE IF EXISTS `" + name + "`");
-            s.execute("CREATE DATABASE `" + name + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        }
+        harness = OwnedTestDatabaseHarness.initialize(config, BackupRestoreMySqlIT.class.getName());
+        sourceDb = harness.createOwnedDatabase("bm_bk_src", "SOURCE");
+        restoreDb = harness.createOwnedDatabase("bm_bk_dst", "RESTORE_TARGET");
+        admin = harness.adminConnectionFor(sourceDb);
+        adminTarget = harness.adminConnectionFor(restoreDb);
+        var limitedAccount = harness.createOwnedLimitedUser(List.of(sourceDb, restoreDb));
+        var limited = config.withAccount(limitedAccount.username(), limitedAccount.password());
+        source = new DatabaseConnection(limited.withUrl(harness.urlFor(sourceDb)));
+        target = new DatabaseConnection(limited.withUrl(harness.urlFor(restoreDb)));
     }
 
     /** Writes the temp registry with one entry and returns its manifest checksum. */
@@ -172,7 +151,7 @@ class BackupRestoreMySqlIT {
     }
 
     @BeforeEach void sampleDataAndCleanTarget() throws Exception {
-        recreateDatabase(admin, sourceDb);
+        harness.recreateOwnedDatabase(sourceDb);
         apply(admin, MIGRATIONS);
         apply(admin, List.of("database/seed.sql", "database/migrations/us001_seed.sql", "database/migrations/us002_seed.sql"));
         sql(admin, "INSERT INTO users(id,username,password_hash,ho_ten,role) VALUES"
@@ -194,7 +173,7 @@ class BackupRestoreMySqlIT {
                 new Apartment("P2001", 20, new BigDecimal("66.00"), ApartmentStatus.DANG_O),
                 new Household("HK-2001", "P2001", LocalDate.of(2025, 1, 1))));
 
-        policy = new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB), temp.resolve("approved-datasets.properties"));
+        policy = new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, restoreDb), temp.resolve("approved-datasets.properties"));
         fixtureChecksums.clear();
         try (var c = admin.getConnection()) {
             for (var table : BackupRestoreService.DATASET_TABLES) { fixtureChecksums.put(table, BackupRestoreService.checksum(c, table)); }
@@ -202,7 +181,7 @@ class BackupRestoreMySqlIT {
         fixtureSha = approve(fixtureChecksums, FIXTURE_BY, FIXTURE_REF);
         markSample(admin);
 
-        recreateDatabase(admin, RESTORE_DB);
+        harness.recreateOwnedDatabase(restoreDb);
         apply(adminTarget, MIGRATIONS);
         apply(adminTarget, List.of(MARK_TARGET));
         service = service(source, policy);
@@ -211,10 +190,18 @@ class BackupRestoreMySqlIT {
     @AfterEach void logout() { SessionContext.clear(); }
 
     @AfterAll static void cleanup() throws Exception {
-        if (admin != null) {
-            sql(admin, "DROP DATABASE IF EXISTS `" + RESTORE_DB + "`");
-            recreateDatabase(admin, sourceDb);
-            sql(admin, "DROP USER IF EXISTS '" + USER + "'@'%'");
+        if (harness != null) {
+            try {
+                harness.cleanupOwnedResources();
+            } finally {
+                harness = null;
+                admin = null;
+                adminTarget = null;
+                source = null;
+                target = null;
+                sourceDb = null;
+                restoreDb = null;
+            }
         }
     }
 
@@ -357,23 +344,22 @@ class BackupRestoreMySqlIT {
         service.backup(dir);
         sql(admin, "TRUNCATE TABLE audit_logs");
         // Even when misconfigured as trusted and marked, demo/prod names are refused; an unlisted DB is refused too.
-        for (var name : List.of("bm_it_demo_test", "bm_it_production_test", "bm_it_unlisted_test")) {
-            var trusted = name.contains("unlisted") ? policy
-                    : new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, RESTORE_DB, name), policy.datasetRegistry());
-            sql(admin, "DROP DATABASE IF EXISTS " + name);
-            sql(admin, "CREATE DATABASE " + name + " CHARACTER SET utf8mb4");
+        for (var prefix : List.of("bm_bk_demo", "bm_bk_production", "bm_bk_unlisted")) {
+            var name = harness.createOwnedNegativeGuardDatabase(prefix, "GUARD_NEG");
+            var trusted = prefix.contains("unlisted") ? policy
+                    : new BackupPolicy(BackupPolicy.TEST, Set.of(sourceDb, restoreDb, name), policy.datasetRegistry());
             try {
                 // root connection: the scope check comes before the account check, so the refusal is for the name.
-                var db = new DatabaseConnection(config.withUrl(url(name)));
+                var db = harness.adminConnectionFor(name);
                 markSample(db);
                 assertBackupRefused(service(db, trusted), "không thuộc phạm vi test");
                 sql(db, "DROP TABLE bluemoon_environment");
                 apply(db, List.of(MARK_TARGET));
                 assertRestoreRefused(service(source, trusted), dir, db, "không thuộc phạm vi test");
                 assertEquals(0, count(db, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() "
-                        + "AND TABLE_NAME <> 'bluemoon_environment'"));
+                        + "AND TABLE_NAME NOT IN ('bluemoon_environment', '" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "')"));
             } finally {
-                sql(admin, "DROP DATABASE IF EXISTS " + name);
+                harness.dropOwnedDatabase(name);
             }
         }
     }
@@ -575,5 +561,182 @@ class BackupRestoreMySqlIT {
         var restored = service.restore(dir, target);
         assertEquals(backup.rows(), restored.rows());
         assertEquals(5, count(target, "SELECT COUNT(*) FROM residents"));
+    }
+
+    // ---- PR #72 security guard tests: provable ownership, no blind _test drops, safe failed-setup cleanup ----
+
+    @Test void guardRefusesDroppingPreExistingTestDatabaseAndPreservesItsData() throws Exception {
+        // Create an independent pre-existing *_test DB owned by another harness instance (simulating another suite/owner).
+        var foreignOwner = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.other.ForeignSuite");
+        String foreignDb = foreignOwner.createOwnedDatabase("bm_bk_preexist", "FOREIGN");
+        var foreignConn = foreignOwner.adminConnectionFor(foreignDb);
+        try {
+            sql(foreignConn, "CREATE TABLE sentinel_data (id INT PRIMARY KEY, note VARCHAR(50))");
+            sql(foreignConn, "INSERT INTO sentinel_data VALUES (1, 'must-not-be-dropped')");
+
+            // Even though foreignDb ends in _test, our harness MUST refuse drop, recreate, or adopting its name.
+            assertThrows(SecurityException.class, () -> harness.dropOwnedDatabase(foreignDb));
+            assertThrows(SecurityException.class, () -> harness.recreateOwnedDatabase(foreignDb));
+            assertThrows(SQLException.class,
+                    () -> harness.createOwnedDatabaseExact(foreignDb, "COLLISION", false, null));
+            assertFalse(harness.ownedDatabaseNames().contains(foreignDb));
+
+            // Pre-existing DB and its data must remain 100% intact.
+            assertEquals(1, count(foreignConn, "SELECT COUNT(*) FROM sentinel_data WHERE note = 'must-not-be-dropped'"));
+        } finally {
+            foreignOwner.cleanupOwnedResources();
+        }
+    }
+
+    @Test void guardRefusesDroppingSharedConfiguredDatabaseAndLeavesItUntouched() throws Exception {
+        String configuredDb = harness.protectedConfiguredDb();
+        assertNotEquals(configuredDb, sourceDb, "Owned source DB must never reuse the shared configured DB");
+        assertNotEquals(configuredDb, restoreDb, "Owned restore DB must never reuse the shared configured DB");
+        assertFalse(harness.ownedDatabaseNames().contains(configuredDb));
+
+        // Any attempt to drop, recreate, or register the configured/shared DB must be refused.
+        assertThrows(SecurityException.class, () -> harness.dropOwnedDatabase(configuredDb));
+        assertThrows(SecurityException.class, () -> harness.recreateOwnedDatabase(configuredDb));
+        assertThrows(SecurityException.class,
+                () -> harness.createOwnedDatabaseExact(configuredDb, "SHARED", false, null));
+
+        // Put a sentinel table in the configured/shared DB and verify rebuilding our fixture never touches it.
+        var sharedConn = new DatabaseConnection(config);
+        String sentinelTable = "bm_shared_sentinel_" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        sql(sharedConn, "CREATE TABLE `" + sentinelTable + "` (id INT PRIMARY KEY)");
+        try {
+            sql(sharedConn, "INSERT INTO `" + sentinelTable + "` VALUES (42)");
+            sampleDataAndCleanTarget();
+            assertEquals(1, count(sharedConn, "SELECT COUNT(*) FROM `" + sentinelTable + "` WHERE id = 42"));
+        } finally {
+            sql(sharedConn, "DROP TABLE IF EXISTS `" + sentinelTable + "`");
+        }
+    }
+
+    @Test void guardRefusesWrongOwnershipTokenClassDatabaseNameServerUuidOrMissingTable() throws Exception {
+        var testHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.GuardProbeIT");
+        String probeDb = testHarness.createOwnedDatabase("bm_bk_probe", "PROBE");
+        var probeConn = testHarness.adminConnectionFor(probeDb);
+        try {
+            sql(probeConn, "CREATE TABLE probe_sentinel (id INT PRIMARY KEY)");
+            sql(probeConn, "INSERT INTO probe_sentinel VALUES (7)");
+
+            // 1) Wrong run_token (simulating another run's ownership record).
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET run_token = '" + "f".repeat(64) + "'");
+            assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
+            assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+
+            // 2) Wrong harness_class.
+            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET harness_class = 'com.other.Class'");
+            assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
+            assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+
+            // 3) Wrong database_name (simulating a database cloned/copied from an owned DB).
+            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET database_name = 'cloned_other_test'");
+            assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
+            assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+
+            // 4) Wrong server_uuid.
+            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET server_uuid = '00000000-0000-0000-0000-000000000000'");
+            assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
+            assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+
+            // 5) Missing ownership table.
+            sql(probeConn, "DROP TABLE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "`");
+            assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
+            assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+
+            // Restore legitimate ownership so cleanup succeeds cleanly through the verified guard.
+            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+        } finally {
+            testHarness.cleanupOwnedResources();
+        }
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + probeDb + "'"));
+    }
+
+    @Test void guardRefusesInvalidConfigurationAndPreExistingCreateCollision() throws Exception {
+        // Misconfigured non-_test catalog (mysql system DB) must fail closed before any DDL.
+        var badConfig = config.withUrl(config.url().replaceFirst("/[^/?]+(\\?|$)", "/mysql$1"));
+        assertThrows(SecurityException.class,
+                () -> OwnedTestDatabaseHarness.initialize(badConfig, BackupRestoreMySqlIT.class.getName()));
+
+        // Demo/prod-named catalog must fail closed even if it ends with _test.
+        var demoName = harness.createOwnedNegativeGuardDatabase("bm_bk_demo_cfg", "CFG_NEG");
+        try {
+            var demoConfig = config.withUrl(harness.urlFor(demoName));
+            assertThrows(SecurityException.class,
+                    () -> OwnedTestDatabaseHarness.initialize(demoConfig, BackupRestoreMySqlIT.class.getName()));
+        } finally {
+            harness.dropOwnedDatabase(demoName);
+        }
+    }
+
+    @Test void guardCleanupDoesNothingDestructiveAfterMidwaySetupFailure() throws Exception {
+        // 1) Failure during CREATE DATABASE collision on a pre-existing DB: cleanup must NOT drop it.
+        var ownerA = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.SetupFailOwnerA");
+        String existingDb = ownerA.createOwnedDatabase("bm_bk_midfail", "EXISTING");
+        var existingConn = ownerA.adminConnectionFor(existingDb);
+        var failingHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.SetupFailRunner");
+        try {
+            sql(existingConn, "CREATE TABLE keep_me (id INT PRIMARY KEY)");
+            sql(existingConn, "INSERT INTO keep_me VALUES (99)");
+
+            assertThrows(SQLException.class,
+                    () -> failingHarness.createOwnedDatabaseExact(existingDb, "SHOULD_FAIL", false, null));
+            assertTrue(failingHarness.ownedDatabaseNames().isEmpty());
+            assertNull(failingHarness.ownedUserName());
+
+            // Cleanup after failed setup must perform zero destructive drops and leave existingDb untouched.
+            failingHarness.cleanupOwnedResources();
+            assertEquals(1, count(existingConn, "SELECT COUNT(*) FROM keep_me WHERE id = 99"));
+        } finally {
+            ownerA.cleanupOwnedResources();
+        }
+
+        // 2) Failure midway AFTER CREATE DATABASE but BEFORE ownership stamping completes:
+        //    the unconfirmed database is NOT registered as owned, so cleanupOwnedResources() refuses to blindly drop it.
+        var midwayHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.MidwayStampFail");
+        String unconfirmedDb = "bm_bk_unstamped_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12) + "_test";
+        try {
+            assertThrows(SQLException.class, () -> midwayHarness.createOwnedDatabaseExact(
+                    unconfirmedDb, "UNCONFIRMED", false,
+                    dbName -> { throw new SQLException("simulated failure before ownership stamp"); }));
+            assertFalse(midwayHarness.ownedDatabaseNames().contains(unconfirmedDb));
+
+            // Cleanup must NOT drop unconfirmedDb because ownership was never confirmed.
+            midwayHarness.cleanupOwnedResources();
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + unconfirmedDb + "'"));
+            assertThrows(SecurityException.class, () -> midwayHarness.dropOwnedDatabase(unconfirmedDb));
+        } finally {
+            // Remove the deliberately unconfirmed fixture schema created by this test only.
+            sql(admin, "DROP DATABASE IF EXISTS `" + unconfirmedDb + "`");
+        }
+    }
+
+    @Test void guardPartialMultiDbSetupOnlyCleansConfirmedOwnedDatabase() throws Exception {
+        var preExistingOwner = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.PartialPreExisting");
+        String preExistingSecondDb = preExistingOwner.createOwnedDatabase("bm_bk_partial2", "FOREIGN");
+        var partialHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.PartialRunner");
+        String firstOwnedDb = null;
+        try {
+            firstOwnedDb = partialHarness.createOwnedDatabase("bm_bk_partial1", "OWNED_1");
+            assertEquals(List.of(firstOwnedDb), partialHarness.ownedDatabaseNames());
+
+            // Second DB creation fails because preExistingSecondDb already exists.
+            assertThrows(SQLException.class,
+                    () -> partialHarness.createOwnedDatabaseExact(preExistingSecondDb, "OWNED_2", false, null));
+            assertEquals(List.of(firstOwnedDb), partialHarness.ownedDatabaseNames());
+
+            // Cleanup drops ONLY firstOwnedDb (confirmed owned) and preserves preExistingSecondDb and configuredDb.
+            partialHarness.cleanupOwnedResources();
+            assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + firstOwnedDb + "'"));
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + preExistingSecondDb + "'"));
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + harness.protectedConfiguredDb() + "'"));
+        } finally {
+            preExistingOwner.cleanupOwnedResources();
+        }
     }
 }
