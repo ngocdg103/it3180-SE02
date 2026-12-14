@@ -1,0 +1,11 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.081" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="logoutOrSessionReplacementMidQueryDeniesResultWhileSameSessionRenameStillSucceeds" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.006" />
+  <testcase name="malformedOrDuplicateDaoSnapshotFailsClosedAsIncompleteData" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.003" />
+  <testcase name="emptyVerifiedSnapshotReturnsZeroWhileIncompleteValidationAndSqlErrorsNeverReturnZero" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.005" />
+  <testcase name="defenseInDepthDeniesResidentEvenWithPermissiveAuthorizationStub" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.016" />
+  <testcase name="rbacAllowsAdminAndAccountantAndDeniesResidentAndNoSessionBeforeDao" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.003" />
+  <testcase name="authorizationExceptionMapsToDeniedWithoutCallingDao" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.015" />
+  <testcase name="concurrentRequestsReturnIndependentSnapshotsWithoutCrossContamination" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.007" />
+  <testcase name="customSessionSupplierSupportsZeroContextAuthorizationTests" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.015" />
+  <testcase name="filterMappingCoversDefaultCombinedAndAllFiveExplicitStatusesInOneDaoCall" classname="com.bluemoon.services.ResidentStatisticsServiceTest" time="0.004" />
+</testsuite>

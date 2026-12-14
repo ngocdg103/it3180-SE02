@@ -1,0 +1,112 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 213 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory C:\Users\ThinkPad\.codex\worktrees\po-us015\it3180-SE02\src\test\resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 112 source files with javac [debug release 17] to target\test-classes
+[INFO] /C:/Users/ThinkPad/.codex/worktrees/po-us015/it3180-SE02/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/ThinkPad/.codex/worktrees/po-us015/it3180-SE02/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.services.PoUs015AcceptanceMySqlIT
+Dec 15, 2026 12:10:12 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+[ERROR] Tests run: 4, Failures: 0, Errors: 4, Skipped: 0, Time elapsed: 2.438 s <<< FAILURE! -- in com.bluemoon.services.PoUs015AcceptanceMySqlIT
+[ERROR] com.bluemoon.services.PoUs015AcceptanceMySqlIT.AC02_verifiedEmptyVersusMissingHistoryNeverFalseZero -- Time elapsed: 0.420 s <<< ERROR!
+java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'POH1|SYNTHETIC_TEST_ONLY|2000-01-01|NAM' for key 'residents.uq_residents_no_cccd_person'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:109)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.PoUs015AcceptanceMySqlIT.AC04_denyBeforeDaoForResidentAndLogout -- Time elapsed: 0.041 s <<< ERROR!
+java.sql.SQLException: residence_changes is append-only
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.PoUs015AcceptanceMySqlIT.AC01_fourFiltersAndUiSameSnapshot -- Time elapsed: 0.019 s <<< ERROR!
+java.sql.SQLException: residence_changes is append-only
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.PoUs015AcceptanceMySqlIT.AC03_invalidFilterAndReadOnly -- Time elapsed: 0.026 s <<< ERROR!
+java.sql.SQLException: residence_changes is append-only
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.sql(PoUs015AcceptanceMySqlIT.java:6)
+	at com.bluemoon.services.PoUs015AcceptanceMySqlIT.seed(PoUs015AcceptanceMySqlIT.java:8)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Errors:
+[ERROR]   PoUs015AcceptanceMySqlIT.seed:8->sql:6 » SQL residence_changes is append-only
+[ERROR]   PoUs015AcceptanceMySqlIT.seed:8->sql:6 » SQLIntegrityConstraintViolation Duplicate entry 'POH1|SYNTHETIC_TEST_ONLY|2000-01-01|NAM' for key 'residents.uq_residents_no_cccd_person'
+[ERROR]   PoUs015AcceptanceMySqlIT.seed:8->sql:6 » SQL residence_changes is append-only
+[ERROR]   PoUs015AcceptanceMySqlIT.seed:8->sql:6 » SQL residence_changes is append-only
+[INFO]
+[ERROR] Tests run: 4, Failures: 0, Errors: 4, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  35.215 s
+[INFO] Finished at: 2026-12-15T00:10:14+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project bluemoon:
+[ERROR]
+[ERROR] See C:\Users\ThinkPad\.codex\worktrees\po-us015\it3180-SE02\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

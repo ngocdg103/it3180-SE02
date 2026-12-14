@@ -1,0 +1,5 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.ResidentStatisticsDAOTest" time="0.024" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="conjunctionEmptyAndBoundaries" classname="com.bluemoon.dao.ResidentStatisticsDAOTest" time="0.012" />
+  <testcase name="defaultCountsOnlyPresentAndExplicitStatusIncludesOthers" classname="com.bluemoon.dao.ResidentStatisticsDAOTest" time="0.004" />
+  <testcase name="missingNullAndDuplicateCannotProduceFalseTotalsEvenWhenFilteredOut" classname="com.bluemoon.dao.ResidentStatisticsDAOTest" time="0.002" />
+</testsuite>

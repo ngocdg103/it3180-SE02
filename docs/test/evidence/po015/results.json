@@ -1,0 +1,42 @@
+[
+  {
+    "selector": "PoUs015AcceptanceMySqlIT",
+    "schema": "po015_accept_test",
+    "sha": "8d878b53aebb20f32f0fe6acc58fa9b539531e88",
+    "exit": 1,
+    "tests": 4,
+    "failures": 0,
+    "errors": 4,
+    "skipped": 0
+  },
+  {
+    "selector": "ResidentStatisticsServiceMySqlIT",
+    "schema": "po015_integration_test",
+    "sha": "8d878b53aebb20f32f0fe6acc58fa9b539531e88",
+    "exit": 0,
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ResidentStatisticsServiceTest,ResidentStatisticsDAOTest,ResidentStatisticsUiTest,ResidentStatisticsModuleTest,RoleBasedAuthorizationServiceTest",
+    "schema": "po015_regression_test",
+    "sha": "8d878b53aebb20f32f0fe6acc58fa9b539531e88",
+    "exit": 0,
+    "tests": 142,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "PoUs015AcceptanceMySqlIT",
+    "schema": "po015_accept_test",
+    "sha": "8d878b53aebb20f32f0fe6acc58fa9b539531e88",
+    "exit": 0,
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]

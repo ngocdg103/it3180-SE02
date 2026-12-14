@@ -1,0 +1,10 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="3.661" tests="4" errors="0" skipped="0" failures="0">
+  <testcase name="AC02_verifiedEmptyVersusMissingHistoryNeverFalseZero" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="1.238">
+    <system-err>Dec 15, 2026 12:11:26 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="AC04_denyBeforeDaoForResidentAndLogout" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="0.325" />
+  <testcase name="AC01_fourFiltersAndUiSameSnapshot" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="0.716" />
+  <testcase name="AC03_invalidFilterAndReadOnly" classname="com.bluemoon.services.PoUs015AcceptanceMySqlIT" time="0.246" />
+</testsuite>

@@ -92,3 +92,8 @@ Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must ho�
 ## Final execution compatibility — #40 / #41
 
 [Mapping](us010-us015-contract-compatibility.md) tại head #40 5233bfc / #41 736b8a0: US-010 AC01..04 CONFIRMED PO cho scope create/record/list, không sửa/hủy; US-015 AC01..04 CONFIRMED PO cho current snapshot, không age/as-of/export. Cột UI/DTO, transaction/schema agreement cần Lead/Dev chốt contract; nếu thêm age group hoặc business scope ngoài gói đã duyệt phải có quyết định riêng. Giữ BLOCKED implementation tới Lead merge baseline và đủ dependency WBS. Không có independent code acceptance PASS được tạo trong vòng tài liệu này.
+
+
+## US015 independent acceptance — 15/12/2026
+
+AC01..04 PASS trên candidate PR76 `8d878b53aebb20f32f0fe6acc58fa9b539531e88`, MySQL8.4 TEST riêng; [evidence](../test/us015-po-independent-acceptance.md). Giữ IN PROGRESS trước merge/review gates, không DONE. Legacy thiếu BQT vẫn fail closed, không thống kê0; US004 AC12 tiếp tục BLOCKED, không dùng synthetic làm BQT. Không thay AC.
