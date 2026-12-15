@@ -92,3 +92,8 @@ Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must ho�
 ## Final execution compatibility — #40 / #41
 
 [Mapping](us010-us015-contract-compatibility.md) tại head #40 5233bfc / #41 736b8a0: US-010 AC01..04 CONFIRMED PO cho scope create/record/list, không sửa/hủy; US-015 AC01..04 CONFIRMED PO cho current snapshot, không age/as-of/export. Cột UI/DTO, transaction/schema agreement cần Lead/Dev chốt contract; nếu thêm age group hoặc business scope ngoài gói đã duyệt phải có quyết định riêng. Giữ BLOCKED implementation tới Lead merge baseline và đủ dependency WBS. Không có independent code acceptance PASS được tạo trong vòng tài liệu này.
+
+
+## US021 PO acceptance — 15/12/2026
+
+Candidate #78 `3771ffce9f3c0efae954fbb09c0006a763dc2176`: AC01 PASS, AC02 PASS, AC03 FAIL against current SRS (published file remains after final audit failure), AC04 PASS. [Independent evidence](../test/us021-po-independent-acceptance.md). REJECT acceptance pending Lead reconcile SRS vs publish/reconciliation handoff; không thay AC hoặc DONE.

@@ -1,0 +1,25 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.FeeCatalogServiceTest" time="3.971" tests="19" errors="0" skipped="0" failures="0">
+  <testcase name="sameBytesDifferentIdentityOrDisappearedPublishedFileStayUnknown" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.599" />
+  <testcase name="logoutOrCloseImmediatelyBeforeRenamePreventsPublish" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.13" />
+  <testcase name="staleGuessedRevokedAndReloggedTokensCannotPublish" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.007" />
+  <testcase name="permissionAndDiskFailureAtNativePublishNeverReportSuccess" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.164" />
+  <testcase name="privateStageAndTamperedPayloadNeverPublishOrDeleteUnknownFiles" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.087" />
+  <testcase name="laterPreviewRevokesOldTokenAndLateJdbcResponseCannotResurrectIt" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.014" />
+  <testcase name="denyBeforeRepositoryJournalAuditAndFilesForResidentOrNoSession" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.0" />
+  <testcase name="finalAuditFailureAndCommitAckLossRetainPublishedFileAndRetryAuditIdempotently" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.193" />
+  <testcase name="intentCommitAckLossAndMissingAuditEvidenceDoNotInventPublication" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.127" />
+  <testcase name="everyCrashWindowRecoversOrReportsUncertaintyNeverRepublishes" classname="com.bluemoon.services.FeeCatalogServiceTest" time="1.19" />
+  <testcase name="targetRaceAndUnsupportedAtomicRenameFailClosed" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.184" />
+  <testcase name="randomAndForeignServiceTokensAreRejectedBeforeRevalidationAuditOrFilesystem" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.015" />
+  <testcase name="lostJournalWithUnfinishedAuditIsUnknownAndBlocksFreshDestination" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.064" />
+  <testcase name="everyIoFailureWindowReturnsSystemErrorAndNeverDeletesPublishedFile" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.776" />
+  <testcase name="auditFailureAfterPublishAndLogoutDoesNotAttributeToNextActor" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.089" />
+  <testcase name="missingSelectionIsAtomicAndExistingTargetNeverOverwritten" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.011" />
+  <testcase name="initialAuditFailureCreatesNoStageAndRecoveryFailsWithoutPublishing" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.037" />
+  <testcase name="bothStaffRolesUseRealBytesAndOneUseToken" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.166" />
+  <testcase name="directFxCallsCannotPerformJdbcAuditOrFileIo" classname="com.bluemoon.services.FeeCatalogServiceTest" time="0.096">
+    <system-err>Dec 15, 2026 11:03:14 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4bb4de6a'
+</system-err>
+  </testcase>
+</testsuite>

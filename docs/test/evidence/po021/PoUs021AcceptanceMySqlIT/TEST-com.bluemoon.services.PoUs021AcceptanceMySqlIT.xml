@@ -1,0 +1,19 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PoUs021AcceptanceMySqlIT" time="2.519" tests="5" errors="0" skipped="0" failures="1">
+  <testcase name="AC01_pricesMissingVoluntaryCsvAndAudit" classname="com.bluemoon.services.PoUs021AcceptanceMySqlIT" time="1.417" />
+  <testcase name="AC02_staleInputSelection" classname="com.bluemoon.services.PoUs021AcceptanceMySqlIT" time="0.067" />
+  <testcase name="AC03_finalAuditFailureMustNotPublishPerConfirmedSrs" classname="com.bluemoon.services.PoUs021AcceptanceMySqlIT" time="0.163">
+    <failure message="Confirmed SRS: no final published CSV when final audit fails; implementation handoff proposes reconciliation instead ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Confirmed SRS: no final published CSV when final audit fails; implementation handoff proposes reconciliation instead ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+	at com.bluemoon.services.PoUs021AcceptanceMySqlIT.AC03_finalAuditFailureMustNotPublishPerConfirmedSrs(PoUs021AcceptanceMySqlIT.java:13)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="AC04_emptyPreviewNoRows" classname="com.bluemoon.services.PoUs021AcceptanceMySqlIT" time="0.034" />
+  <testcase name="AC03_rolesLogoutAndExistingTarget" classname="com.bluemoon.services.PoUs021AcceptanceMySqlIT" time="0.036" />
+</testsuite>

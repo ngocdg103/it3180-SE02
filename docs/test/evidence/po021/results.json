@@ -1,0 +1,42 @@
+[
+  {
+    "selector": "PoUs021AcceptanceMySqlIT",
+    "schema": "po021_accept_test",
+    "sha": "3771ffce9f3c0efae954fbb09c0006a763dc2176",
+    "exit": 1,
+    "tests": 5,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "FeeCatalogServiceMySqlIT",
+    "schema": "bm_us021svc_po_test",
+    "sha": "3771ffce9f3c0efae954fbb09c0006a763dc2176",
+    "exit": 0,
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "FeeCatalogMySqlIT",
+    "schema": "bm_us021_po_test",
+    "sha": "3771ffce9f3c0efae954fbb09c0006a763dc2176",
+    "exit": 0,
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "FeeCatalogTest,FeeCatalogCsvTest,FeeCatalogServiceTest,FeeCatalogUiTest",
+    "schema": "po021_regression_test",
+    "sha": "3771ffce9f3c0efae954fbb09c0006a763dc2176",
+    "exit": 0,
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]
