@@ -106,3 +106,18 @@ Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must ho�
 | US021 AC03-R1 + related delivery BR | PROPOSED, NOT CONFIRMED | Need Lead explicit ACK/reference + baseline merge + real implementation/QA/PO retest |
 
 [Full wording, thresholds and testable rules](us021-managed-export-po-proposal.md). #78 prototype35215fd is TEST-only evaluation, not production approval. US021 stays not DONE; no ownership change; US016/017 and US004 BQT limits unchanged.
+
+
+## US021 AC03-R1 finalization — current status 15/12/2026
+
+Nguồn ACK: Lead chỉ thị “FINALIZE US-021 AC03-R1 BASELINE”, reviewed head84604891fc6d376a06b575d5eb932452a099b813, trong hội thoại. D-ME-01/02/03/05 ACK; D-ME-04 CONDITIONAL ACK; R1 ACK IN PRINCIPLE, NOT CONFIRMED. Các section PROPOSED trước là lịch sử đề xuất, không phủ nhận ACK mới.
+
+| Mapping | Wording / cases | Evidence/gate |
+|---|---|---|
+| AC03-R1 creation/rollback/UNKNOWN | ME-T01..04 | NOT RUN; artifact/state/SUCCESS transaction, no false delivery success |
+| AC03-R1 role/revocation/isolation | ME-T05/06/12 | NOT RUN; TF01/06 PENDING, same-process class không đủ isolation |
+| AC03-R1 capacity/TTL/quota/delete | ME-T07..10 | NOT RUN; TF02..05 PENDING, D-ME04 có điều kiện |
+| AC03-R1 delivery và AC04 UI | ME-T11/13 | NOT RUN; TF06 PENDING, created khác downloaded/saved |
+| AC01/02 regression | ME-T13 + ME-T07 | Data/filter/stale scope giữ, regression revision chưa PASS |
+
+[Normative proposal/AC/cases/gates](us021-managed-export-po-proposal.md). Baseline READY FOR REVIEW, implementation/CONFIRM BLOCKED tới evidence TF01..06 + Lead final gate + baseline merge. Không tự thay current AC03 hoặc #79 FAIL; US021 chưa DONE.

@@ -1,6 +1,6 @@
 # US-021 AC03 managed export — PO proposal, 15/12/2026
 
-**PROPOSED — NOT CONFIRMED. Lead ACK required before changing the confirmed contract or production implementation.** PO Đỗ Gia Ngọc thực hiện chỉ thị “P0 DECISION US-021 AC03 EXPORT CONTRACT” trong hội thoại 15/12/2026. Chỉ thị cho phép đề xuất cụ thể, không phải phê duyệt các thay đổi bên dưới. Không sửa code, không merge, không đổi WBS/DONE hoặc đổi verdict #79.
+**READY FOR REVIEW — Lead policy ACK recorded; AC03-R1 NOT CONFIRMED. Technical feasibility/final gate BLOCKED pending evidence and baseline merge.** PO Đỗ Gia Ngọc thực hiện chỉ thị “P0 DECISION US-021 AC03 EXPORT CONTRACT” trong hội thoại 15/12/2026. Chỉ thị cho phép đề xuất cụ thể, không phải phê duyệt các thay đổi bên dưới. Không sửa code, không merge, không đổi WBS/DONE hoặc đổi verdict #79.
 
 ## Nguồn đã đối chiếu và kết luận
 
@@ -74,7 +74,7 @@ Request UUID/fingerprint phải bền vững phía service; local UI mất draft
 
 ## Wording revision có thể kiểm thử
 
-**US-021-S2-AC03-R1 [PROPOSED, replaces AC03 only after explicit Lead ACK + baseline merge]:**
+**US-021-S2-AC03-R1 [WORDING READY; ACK IN PRINCIPLE; NOT CONFIRMED — pending technical conditions, Lead final gate and baseline merge]:**
 
 Given ADMIN/ACCOUNTANT hợp lệ, preview còn hiệu lực và selection/metadata hợp lệ trong giới hạn; When yêu cầu tạo managed export với request UUID và fingerprint; Then nguồn được revalidate, immutable artifact/state và creation SUCCESS commit cùng transaction; chỉ receipt committed được báo “Đã tạo bản xuất”, không có public path/direct table access. Given lỗi artifact/SUCCESS hoặc rollback/crash-before-commit, Then gateway không trả bytes và không SUCCESS creation. Given commit chưa xác định, Then UNKNOWN và resolve/retry cùng UUID, không tạo mới tự động; khác fingerprint CONFLICT; resolve committed trả receipt cũ, known failed không tái sử dụng.
 
@@ -91,8 +91,52 @@ Given artifact quá1000 rows/4194304 bytes/quota hoặc actor/global concurrency
 
 ## Lead ACK và gate triển khai
 
-Đề nghị Lead phê duyệt **trọn gói D-ME-01..05 + AC03-R1 + BR delta**, ghi người phê duyệt thật/ngày/comment URL hoặc commit review; hiện tất cả ACK fields là **PENDING, chưa có reference**. Có thể approve/reject từng D-ME nhưng production contract chưa mở nếu gói không nhất quán.
+Lead Dev đã ACK D-ME-01/02/03/05, ACK D-ME-04 có điều kiện capacity/isolation, ACK AC03-R1 về nguyên tắc. Nguồn: chỉ thị “FINALIZE US-021 AC03-R1 BASELINE” trong hội thoại ngày15/12/2026, chỉ rõ reviewed head84604891fc6d376a06b575d5eb932452a099b813. Không tự tạo tên người ký/GitHub review reference; chưa có final gate/approval kỹ thuật hoặc xác nhận merge. Các phần đề xuất trước trong tài liệu là rationale chính sách, trạng thái hiện hành theo bản ghi ACK này. Production contract chưa mở và AC03-R1 chưa CONFIRMED.
 
 Lead cần ACK riêng deployment feasibility: service/backend identity giữ DB credentials ngoài desktop người dùng, không raw DB/BLOB/filename bypass, auth session trusted, private storage/network, quota/concurrency/cleanup ownership và capacity test MySQL packet/LOB/memory. Same-process Java gateway trên cùng OS account không đủ boundary. HTTP/backend adapter chưa có trong prototype; không tự giao thêm backend task/owner hoặc hạ tầng production ngoài WBS. Nếu cần thêm deployment scope/WBS thì Lead quyết định trước, giữ BLOCKED phần đó. Đề xuất số liệu quota/TTL không là chứng cứ capacity đã test.
 
 Owner giữ Dev2 2.4.5.2.3 implementation/integration, QA .3.1, fix Dev1 .3.2, PO .4.1. Quyền chuẩn bị proposal không là quyền đổi WBS hay tự giao Dev3. Sau ACK thật và merge baseline mới, Dev2 mới chốt contract/migration/adapter và triển khai theo nhiệm vụ Lead; QA/PO kiểm độc lập trên MySQL8 + gateway thật với failures/crash/resource bounds. Prototype35215fd không tự trở thành production hay PASS; #79 FAIL trên3771ffc giữ nguyên. Không merge #78, bật production hoặc tuyên bố US021 DONE qua PR tài liệu này.
+
+
+## Finalization — acceptance mapping và điều kiện đóng gate
+
+### Wording định lượng bổ sung cho AC03-R1 (cùng revision, không thêm US/AC mới)
+
+- Given một request được chấp nhận, When commit artifact/state/SUCCESS thành công, Then chỉ “Đã tạo bản xuất”/receipt được trả; không báo đã tải/lưu. Given download bị hủy hoặc response hoàn tất nhưng không có local-save confirmation, Then không có thông báo đã lưu máy; artifact SUCCESS không bị đổi nghĩa.
+- Given 1000 rows và encoded CSV4194304 bytes, When các giới hạn khác còn đủ, Then được nhận;1001 rows hoặc4194305 bytes bị từ chối trước artifact/SUCCESS. Không truncate output. MiB là1048576 bytes; row count không gồm header.
+- Given quota reserved+stored actor16777216 bytes/global268435456 bytes, When request mới làm tổng đúng trần, Then được nhận nếu concurrency còn slot; vượt1 byte thì capacity error. Actor2 simultaneous creates hoặc global9th create trả busy, không insert duplicate/reservation vượt trần. Giải phóng slot/reservation sau kết quả terminal đã xác minh, không suy rollback từ timeout.
+- Given artifact committed tại T UTC, expires_at=T+24h, When time>=expires_at, Then deny bytes dù cleanup chưa chạy; trước mốc và đủ guard thì tải được. Scheduled cleanup tối đa mỗi15min phải thử xử lý payload eligible, không tự mở lại artifact khi cleanup lỗi. Payload expired/revoked còn lưu vẫn tính quota. AuditLog/UUID tombstone không purge theo TTL.
+- Given người tạo xóa trong phiên tạo hoặc ADMIN quản trị revoke/delete theo D-ME-04, When deletion transaction+audit commit, Then payload không còn tải được, creation audit/ledger còn nguyên. Audit delete lỗi rollback/no success. Unknown/in-flight request phải resolve/lock trước cleanup, không bị job sweep đoán FAILED.
+
+### Acceptance cases bắt buộc (NOT RUN — chỉ hoàn thiện baseline)
+
+| ID | Mapping | Setup / action | Expected kiểm chứng |
+|---|---|---|---|
+| ME-T01 | AC03-R1 creation, AC01 | Preview/selection hợp lệ; commit | Artifact, COMMITTED và1 SUCCESS cùng visibility; bytes/digest/count/chín cột đúng; receipt không nói local-save |
+| ME-T02 | AC03-R1 rollback | Inject lỗi insert artifact hoặc SUCCESS, rollback và crash trước commit | Không gateway bytes, không committed SUCCESS; chỉ FAILED sau rollback đã chứng minh; bảng phí/giá bất biến |
+| ME-T03 | AC03-R1 UNKNOWN | Commit đã xảy ra nhưng reply mất, hoặc timeout chưa biết commit | UNKNOWN; same UUID/fingerprint resolve receipt cũ hoặc pending; không second artifact/SUCCESS; fingerprint khác CONFLICT |
+| ME-T04 | AC03-R1 restart/concurrency | Crash after intent/during transaction/after commit;2 callers cùng ID | Reconcile durable truth, không auto-new ID/republish; không duplicate hoặc false FAILED từ một lần read-miss |
+| ME-T05 | AC03-R1 authorization | ADMIN/ACCOUNTANT owner; RESIDENT/no session/foreign actor/role change | Chỉ owner+original-login đủ quyền nhận bytes; UUID không là quyền truy cập; ADMIN không có quyền đọc foreign payload |
+| ME-T06 | AC03-R1 revocation | Logout/relogin cùng user, process restart, revoke trước trả hoặc giữa chunks | Phiên mới không tải cũ, metadata-only resolve; phần chưa gửi bị dừng; không claim thu hồi bytes đã gửi |
+| ME-T07 | AC03-R1 capacity, AC02 | Row1000/1001; byte4194304/4194305; actor/global quota đúng/vượt1 | Accept đúng biên nếu slot đủ, reject trước SUCCESS khi vượt; không truncate, không buffer nguồn vô hạn; reservation atomic |
+| ME-T08 | AC03-R1 concurrency, AC04 | Một actor2 jobs, global9 jobs; rollback/timeout | Slot vượt bị busy; UI off-FX; known-terminal release, UNKNOWN không tự giải phóng quota chưa xác minh |
+| ME-T09 | AC03-R1 retention | Server clock T+24h-1unit và đúng T+24h; cleanup chưa chạy/lỗi | Expiry đúng mốc deny độc lập job; retry cleanup không resurrect; quota đúng bytes còn lưu |
+| ME-T10 | AC03-R1 cleanup/delete | Owner delete, ADMIN revoke, actor không quyền, audit-delete fail, unresolved intent | Đúng quyền và audit nguyên tử, rollback khi audit fail; không sweep unknown; creation/download audit+UUID ledger không bị purge |
+| ME-T11 | AC03-R1 delivery, AC04 | DOWNLOAD_STARTED fail; disconnect; response completion/audit cuối lỗi; OS cancel | Không bytes nếu audit đầu fail; không false downloaded/saved; creation SUCCESS vẫn nói artifact commit; retry download không tạo export mới |
+| ME-T12 | AC03-R1 isolation | Desktop credential/raw DB/BLOB/direct filename attempt; forged session; tamper digest/state | Không bypass gateway; deny trước bytes; không rò SQL/secret/PII; security test trên deployment boundary thật, không chỉ injected class |
+| ME-T13 | AC01/02/04 regression | Giá/CSV/filter/stale/selection; UI preview→created→download/unknown/expired | Giữ snapshot/chín cột/marker/formula protection, stale phải preview lại; không thêm thuế/công nợ; không kế thừa PASS từ prototype |
+
+### Technical feasibility register — PENDING, không giả tạo evidence
+
+| Gate | Evidence phải có trước Lead final gate | Hiện trạng |
+|---|---|---|
+| TF-01 boundary/isolation | Deployment diagram + identities/grants; desktop không có credential đọc artifact tables; không file path bypass; trusted auth/session + gateway transport; ME-T12 trên topology thật | PENDING: prototype test Java class và TEST credentials không chứng minh boundary này |
+| TF-02 memory/encoding | Bounded source query/encoding/download, row/byte caps trong lúc xử lý; heap measurement với8 jobs, JDBC buffers/defensive copies; backpressure/cancel | PENDING: prototype buffer nhiều copies;4MiB*8=32MiB chỉ payload thô, không phải total heap/capacity evidence |
+| TF-03 DB capacity | max_allowed_packet, BLOB/storage type, driver/server timeout, redo/binlog/storage headroom cho4MiB/transaction; observed commit latency/error path, no silent truncation | PENDING: MEDIUMBLOB prototype capacity không chứng nhận packet/transaction/backend nguồn lực |
+| TF-04 quota/concurrency | DB/service-level atomic reservation và slot control, concurrent tests actor/global limits, rollback/UNKNOWN recovery;256MiB payload quota cộng metadata/index/binlog/retained ledger | PENDING: cap payload không tương đương tổng DB disk cap; cần resource plan và thử nghiệm |
+| TF-05 cleanup/operator | Service identity/job ownership/monitoring, server UTC clock, expiry independent cleanup, deletion transaction/audit và unknown-request locking; fault/restart tests | PENDING: prototype chưa có TTL/purge API/production scheduler; AuditLog retention vẫn riêng và chưa chốt |
+| TF-06 UI/gateway adapter | Backend download adapter/session propagation, response status/delivery audit, CSV save/cancel UX và inability-to-confirm-local-save messages | PENDING: prototype chưa có HTTP/production adapter/controller contract mới |
+
+Các con số D-ME-04 được Lead ACK **có điều kiện**, không tăng/giảm âm thầm để code chạy. Nếu TF evidence không đáp ứng, Dev2 trình Lead lựa chọn capacity/deployment hoặc chỉnh limit qua change request; PO không tự CONFIRM/đổi AC. Hạ tầng/backend/task mới ngoài WBS chỉ Lead được điều phối; giữ owner hiện có, không tự giao Dev3.
+
+**Đề xuất baseline: READY FOR REVIEW về wording/chính sách; BLOCKED technical feasibility và CONFIRM/production implementation.** Sau TF-01..06 evidence thực, Lead final ACK tại HEAD cụ thể và baseline merge, mới ghi CONFIRMED bằng cập nhật có căn cứ; merge một PR proposal đơn thuần không tự gỡ gate. Acceptance cases ở trên chưa chạy, prototype/evidence#79 không được relabel PASS. #79 FAIL và contract hiện hành giữ nguyên đến khi revision chính thức được thay thế; production managed export phải được QA/PO retest sau triển khai.
