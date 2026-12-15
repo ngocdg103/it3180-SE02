@@ -1,8 +1,15 @@
 # US-021 AC03 P0 — BLOCKED: publication protocol decision
 
-Status: **AC03 FAIL / NOT READY FOR RETEST**, 15/12/2026. This document is evidence
-and an unapproved architecture proposal under the task's fallback condition; it
-does not change SRS/AC, production code or approve a weaker acceptance criterion.
+Status: **Filesystem API AC03 FAIL / NOT READY FOR PRODUCT RETEST**, 15/12/2026.
+This document preserves the initial evidence and proposal under the task's
+fallback condition. Direction approval and the subsequent executable prototype
+are recorded below; SRS/AC and production contract are not changed.
+
+**Subsequent Lead decision in this task:** managed artifact/gateway direction is
+approved for design/prototype evaluation. [Executable DB prototype and remaining
+production-contract decisions](us021-managed-export-prototype.md) now exist in
+test source only. The old filesystem API still fails; this status is not a claim
+that the prototype direction or PO/QA acceptance was rejected.
 
 Baseline #78 `3771ffce9f3c0efae954fbb09c0006a763dc2176`; PO #79
 `e57ea6a9f9c39cb7050be1660337782f36bff5cc`: AC01/02/04 PASS, AC03 FAIL.
@@ -77,7 +84,7 @@ Do not silently introduce Transactional NTFS: Microsoft recommends alternatives
 to an API platform that may be unavailable in future Windows versions; see
 [Microsoft guidance](https://learn.microsoft.com/en-us/windows/win32/fileio/deprecation-of-txf).
 
-## Concrete design for Lead evaluation — not authorized/implemented
+## Concrete design — subsequently authorized for isolated prototype evaluation
 
 Use a Service-owned export repository and access gateway as the publication
 boundary rather than an arbitrary filesystem path:
@@ -97,7 +104,7 @@ boundary rather than an arbitrary filesystem path:
    that an arbitrary local save completed. No automatic retry or overwrite.
 
 This changes the local-path/output and audit-event semantics and needs Lead/PO
-decision before implementation/acceptance. It is not asserted to satisfy the
+decision before production implementation/acceptance. It is not asserted to satisfy the
 unchanged local-file contract automatically. A gateway in the same OS account
 with a supposedly private folder is insufficient against that account reading
 the folder directly; isolation requires an actual service boundary/access model.

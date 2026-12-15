@@ -5,6 +5,11 @@ FOR RETEST; no production repair yet.** Sections below describe that implementat
 not SRS compliance. See [strict regression and protocol decision](us021-ac03-publication-decision.md).
 AC01/02/04 PO PASS do not imply overall acceptance.
 
+Lead subsequently authorized a managed artifact/gateway prototype. See
+[transaction/API design](us021-managed-export-prototype.md) and
+[MySQL prototype evidence](../verification/us021-managed-export-prototype-evidence.md).
+It is not a replacement production contract or a fix to the API described below.
+
 WBS `2.4.5.2.3`, authorized by Lead in the current task, based on #75
 `d4f7e0d421c8863e0cd3d5116979555a4a96451f` and baseline #73 main
 `8b983fdc8c54edefe6c43279bd8b6798655294cc`. No WBS/AC expansion, billing/debt

@@ -1,0 +1,12 @@
+{
+  "selector": "ManagedFeeCatalogExportPrototypeMySqlIT",
+  "schema": "bm_us021svc_gateway_final_test",
+  "exit": 0,
+  "counts": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 15
+  }
+}

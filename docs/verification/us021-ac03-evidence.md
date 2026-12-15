@@ -5,6 +5,11 @@ FAIL-before/PASS-after repair is claimed. No merge.** This fulfills the task's
 explicit fallback: retain the strict failing test, prove why the current
 architecture cannot satisfy all invariants, and present a concrete design for Lead.
 
+Lead subsequently selected managed artifact/gateway evaluation and authorized an
+isolated prototype. Its final [15/15 MySQL technical tests](us021-managed-export-prototype-evidence.md)
+PASS; that does not repair or reclassify the four filesystem API failures below.
+Product contract decisions remain pending; prototype is ready for QA review.
+
 ## Baselines and source
 
 Fetched #78 `3771ffce9f3c0efae954fbb09c0006a763dc2176` and PO #79
