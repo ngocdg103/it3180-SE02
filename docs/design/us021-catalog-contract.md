@@ -1,5 +1,13 @@
 # US-021 Dev-2 catalog contract — proposed integration ACK
 
+> Current integration ACK (15/12/2026): Lead authorized WBS 2.4.5.2.3 and the
+> CSV/token/RBAC principles. The new instruction explicitly supersedes the older
+> SUCCESS-before-rename proposal below: SUCCESS is now strictly AFTER verified
+> publication. Request journal/reconciliation distinguishes completed, failed and
+> unknown requests. Current implementation, safety boundaries and QA handoff:
+> [Service/export handoff](us021-service-export-handoff.md). The draft proposals
+> below describe the earlier #75 increment, not an active pre-publication audit rule.
+
 Baseline #73 merged as `8b983fdc8c54edefe6c43279bd8b6798655294cc` on
 2026-12-14, reviewed PO head `cc6562e6445ed619db57695a9e62e5f16ececad0`.
 SRS US-021 AC01–04 are CONFIRMED; no implementation/QA/PO acceptance is implied.

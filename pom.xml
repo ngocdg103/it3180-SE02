@@ -11,6 +11,9 @@
         <bluemoon.cssfx>false</bluemoon.cssfx>
     </properties>
     <dependencies>
+        <!-- US-021: native atomic no-replace rename; Java ATOMIC_MOVE may replace an existing target. -->
+        <dependency><groupId>net.java.dev.jna</groupId><artifactId>jna</artifactId><version>5.16.0</version></dependency>
+        <dependency><groupId>org.apache.commons</groupId><artifactId>commons-csv</artifactId><version>1.13.0</version><scope>test</scope></dependency>
         <dependency><groupId>org.openjfx</groupId><artifactId>javafx-controls</artifactId><version>${javafx.version}</version></dependency>
         <dependency><groupId>org.openjfx</groupId><artifactId>javafx-fxml</artifactId><version>${javafx.version}</version></dependency>
         <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><version>8.4.0</version></dependency>

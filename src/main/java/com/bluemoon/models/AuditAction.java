@@ -15,6 +15,8 @@ public enum AuditAction {
     DATA_BACKUP("BACKUP"), DATA_RESTORE("BACKUP"),
     /** US-011 HTML notice export (AC09): STARTED before the file, SUCCESS/FAILED after. */
     NOTICE_EXPORT("NOTICE"),
+    /** US-021 only: intent before staging, SUCCESS strictly after verified publication. */
+    FEE_CATALOG_EXPORT("FEE_CATALOG"),
     ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT");
 
     private final String objectType;
