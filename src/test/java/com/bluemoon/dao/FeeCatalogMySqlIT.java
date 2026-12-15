@@ -129,4 +129,86 @@ class FeeCatalogMySqlIT {
         assertEquals("Phí thử CAT021_A",find(snapshot,"CAT021_A").tenKhoanThu());assertEquals(new BigDecimal("20.20"),find(snapshot,"CAT021_A").donGiaHieuLuc());
         assertThrows(FeeCatalogRepository.StaleCatalogException.class,()->dao.selectedIfUnchanged(snapshot,List.of("CAT021_A")));
     }
+
+    @Test void versionCutoverReturnsMatchingDateAndNeverDuplicatesCategory() throws Exception {
+        for(var date:List.of(DAY.minusDays(1),DAY,DAY.plusYears(1).minusDays(1),DAY.plusYears(1))){
+            var snapshot=dao.preview(all(date));
+            assertEquals(CODES.size(),snapshot.rows().size());
+            var row=find(snapshot,"CAT021_A");
+            var expected=date.isBefore(DAY)?LocalDate.of(2026,1,1):date.isBefore(DAY.plusYears(1))?DAY:DAY.plusYears(1);
+            assertEquals(expected,row.ngayApDungGia());
+            assertEquals(new BigDecimal(date.isBefore(DAY)?"10.10":date.isBefore(DAY.plusYears(1))?"20.20":"30.30"),row.donGiaHieuLuc());
+        }
+    }
+    @Test void futureOnlyRateIsMissingUntilItsExactStart() throws Exception {
+        rate("CAT021_MISS","0.01",DAY.plusDays(1));
+        var row=find(dao.preview(all(DAY)),"CAT021_MISS");
+        assertEquals(PriceState.CHUA_CO_GIA,row.tinhTrangGia());assertNull(row.donGiaHieuLuc());assertNull(row.ngayApDungGia());
+        assertEquals(new BigDecimal("0.01"),find(dao.preview(all(DAY.plusDays(1))),"CAT021_MISS").donGiaHieuLuc());
+    }
+    @Test void repeatedReadsAndRevalidationAreValueStable() throws Exception {
+        var before=database();var preview=dao.preview(all(DAY));
+        for(int i=0;i<5;i++){
+            assertEquals(preview,dao.preview(all(DAY)));
+            assertEquals(preview.select(List.of("CAT021_B","CAT021_A")),dao.selectedIfUnchanged(preview,List.of("CAT021_B","CAT021_A","CAT021_B")));
+        }
+        assertEquals(before,database());
+    }
+    @Test void newBackdatedVersionInvalidatesPreview() throws Exception {
+        var preview=dao.preview(all(DAY.minusDays(1)));
+        rate("CAT021_A","17.17",DAY.minusDays(2));
+        assertThrows(FeeCatalogRepository.StaleCatalogException.class,()->dao.selectedIfUnchanged(preview,List.of("CAT021_A")));
+    }
+    @Test void deletingEffectiveVersionInvalidatesPreviewAndExposesPriorVersion() throws Exception {
+        var preview=dao.preview(all(DAY));
+        sql("DELETE FROM fee_rates WHERE ma_loai_thu=? AND ngay_ap_dung=?","CAT021_A",DAY);
+        assertThrows(FeeCatalogRepository.StaleCatalogException.class,()->dao.selectedIfUnchanged(preview,List.of("CAT021_A")));
+        assertEquals(new BigDecimal("10.10"),find(dao.preview(all(DAY)),"CAT021_A").donGiaHieuLuc());
+    }
+    @Test void unselectedProjectedChangeStillInvalidatesWholeSnapshot() throws Exception {
+        var preview=dao.preview(all(DAY));
+        sql("UPDATE fee_types SET phuong_thuc_tinh='THEO_NHAN_KHAU' WHERE ma_loai_thu=?","CAT021_B");
+        assertThrows(FeeCatalogRepository.StaleCatalogException.class,()->dao.selectedIfUnchanged(preview,List.of("CAT021_A")));
+    }
+    @Test void selectedCategoryLeavingCurrentStatusFilterIsNotFound() throws Exception {
+        var preview=dao.preview(new Filter(DAY,null,FeeStatus.DANG_AP_DUNG));
+        sql("UPDATE fee_types SET trang_thai='NGUNG_AP_DUNG' WHERE ma_loai_thu=?","CAT021_A");
+        assertThrows(SelectionNotFoundException.class,()->dao.selectedIfUnchanged(preview,List.of("CAT021_A","CAT021_B")));
+        assertEquals(FeeStatus.NGUNG_AP_DUNG,find(dao.preview(all(DAY)),"CAT021_A").trangThaiHienTai());
+    }
+    @Test void irrelevantFutureRateAndFreeNoteDoNotInvalidateCutoff() throws Exception {
+        var preview=dao.preview(all(DAY));
+        sql("UPDATE fee_rates SET don_gia=44.44,ghi_chu='test note' WHERE ma_loai_thu=? AND ngay_ap_dung>?","CAT021_A",DAY);
+        sql("UPDATE fee_types SET so_tien_mac_dinh=888 WHERE ma_loai_thu=?","CAT021_A");
+        assertEquals(preview.select(List.of("CAT021_A")),dao.selectedIfUnchanged(preview,List.of("CAT021_A")));
+    }
+    @Test void invalidOrOutOfFilterSelectionNeverReturnsPartialRows() throws Exception {
+        var before=database();var preview=dao.preview(new Filter(DAY,FeeKind.BAT_BUOC,FeeStatus.DANG_AP_DUNG));
+        assertThrows(NullPointerException.class,()->dao.selectedIfUnchanged(preview,null));
+        assertThrows(IllegalArgumentException.class,()->dao.selectedIfUnchanged(preview,List.of()));
+        assertThrows(NullPointerException.class,()->dao.selectedIfUnchanged(preview,Arrays.asList("CAT021_A",null)));
+        for(var codes:List.of(List.of("CAT021_A","bad-code"),List.of("X".repeat(21))))
+            assertThrows(IllegalArgumentException.class,()->dao.selectedIfUnchanged(preview,codes));
+        for(var code:List.of("CAT021_VOL","CAT021_OFF","MISSING"))
+            assertThrows(SelectionNotFoundException.class,()->dao.selectedIfUnchanged(preview,List.of("CAT021_A",code)));
+        assertEquals(before,database());
+    }
+    @Test void mysqlRejectsNullAndDuplicateRateKeysWithoutChangingQuery() throws Exception {
+        var before=database();var preview=dao.preview(all(DAY));
+        assertThrows(SQLException.class,()->rate("CAT021_A","99.99",DAY));
+        for(var column:List.of("ma_loai_thu","don_gia","ngay_ap_dung"))
+            assertThrows(SQLException.class,()->sql("UPDATE fee_rates SET "+column+"=NULL WHERE ma_loai_thu=?","CAT021_A"));
+        assertThrows(SQLException.class,()->rate("MISSING","1.00",DAY));
+        assertThrows(SQLException.class,()->rate("CAT021_MISS","0.00",DAY));
+        assertThrows(SQLException.class,()->rate("CAT021_MISS","-0.01",DAY));
+        assertEquals(preview,dao.preview(all(DAY)));assertEquals(before,database());
+    }
+    @Test void mysqlRejectsNullDuplicateAndInconsistentCategories() throws Exception {
+        var before=database();
+        assertThrows(SQLException.class,()->sql("INSERT INTO fee_types SELECT * FROM fee_types WHERE ma_loai_thu=?","CAT021_A"));
+        for(var column:List.of("ten_loai_thu","loai_thu","phuong_thuc_tinh","trang_thai"))
+            assertThrows(SQLException.class,()->sql("UPDATE fee_types SET "+column+"=NULL WHERE ma_loai_thu=?","CAT021_A"));
+        assertThrows(SQLException.class,()->sql("UPDATE fee_types SET phuong_thuc_tinh='TU_NGUYEN' WHERE ma_loai_thu=?","CAT021_A"));
+        assertEquals(before,database());
+    }
 }
