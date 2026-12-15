@@ -1,0 +1,80 @@
+[
+  {
+    "label": "units",
+    "selector": "FeeCatalogTest,FeeCatalogCsvTest,FeeCatalogServiceTest,FeeCatalogUiTest,AuthServiceTest,AuthenticationContractTest,RoleBasedAuthorizationServiceTest,PersonalAccountServiceTest,SessionAuditTrailTest,FeeTypeDAOTest,FeeTypeServiceTest,FeeRateDAOTest,FeeRateServiceTest,AuditLogControllerTest",
+    "schema": "bm_us021_integrated_units_test",
+    "exit": 0,
+    "counts": {
+      "tests": 276,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 276
+    }
+  },
+  {
+    "label": "catalog_dao",
+    "selector": "FeeCatalogMySqlIT",
+    "schema": "bm_us021_integrated_catalog_dao_test",
+    "exit": 0,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 6
+    }
+  },
+  {
+    "label": "catalog_e2e",
+    "selector": "FeeCatalogServiceMySqlIT",
+    "schema": "bm_us021svc_integrated_catalog_e2e_test",
+    "exit": 0,
+    "counts": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 8
+    }
+  },
+  {
+    "label": "auth",
+    "selector": "AuthMySqlIT",
+    "schema": "bm_us021_integrated_auth_test",
+    "exit": 0,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 6
+    }
+  },
+  {
+    "label": "us005",
+    "selector": "FeeTypeMySqlIT",
+    "schema": "bm_us021_integrated_us005_test",
+    "exit": 0,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 6
+    }
+  },
+  {
+    "label": "us006",
+    "selector": "FeeRateMySqlIT",
+    "schema": "bm_us021_integrated_us006_test",
+    "exit": 0,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 6
+    }
+  }
+]

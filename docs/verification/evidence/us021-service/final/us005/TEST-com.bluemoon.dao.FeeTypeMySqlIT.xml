@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.FeeTypeMySqlIT" time="1.178" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="lifecycleDuplicateFilterAndNoHardDelete" classname="com.bluemoon.dao.FeeTypeMySqlIT" time="0.307" />
+  <testcase name="createInitialHistoryDuplicateAndAppendPreserveFirstPrice" classname="com.bluemoon.dao.FeeTypeMySqlIT" time="0.187" />
+  <testcase name="constraintsProtectDirectJdbcWritesAndRollback" classname="com.bluemoon.dao.FeeTypeMySqlIT" time="0.143" />
+  <testcase name="categoryWriteFailureLeavesNoOrphanRate" classname="com.bluemoon.dao.FeeTypeMySqlIT" time="0.078" />
+  <testcase name="initialRateWriteFailureRollsBackNewCategory" classname="com.bluemoon.dao.FeeTypeMySqlIT" time="0.082" />
+  <testcase name="failureAfterBothInsertsRollsBackBoth" classname="com.bluemoon.dao.FeeTypeMySqlIT" time="0.079" />
+</testsuite>

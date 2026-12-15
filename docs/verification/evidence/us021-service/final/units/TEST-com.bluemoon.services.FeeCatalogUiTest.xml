@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.FeeCatalogUiTest" time="1.386" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="closeWhileLoadingNeverPublishesResponse" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.099" />
+  <testcase name="previewUsesDefaultAndExportCarriesExactExplicitSnapshotSelection" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.061" />
+  <testcase name="cancelFileOrConfirmationCreatesNoExportRequest" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.055" />
+  <testcase name="adminCanPreviewAndEmptyDoesNotEnableExport" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.046" />
+  <testcase name="invalidDateAndMetadataNeverDispatchAnExport" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.831" />
+  <testcase name="filterChangesInvalidateRowsAndSelection" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.067" />
+  <testcase name="residentAndMissingSessionCannotCallGateway" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.067" />
+  <testcase name="sourceChangedAndErrorsClearOldRowsAndDoNotLeakDetails" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.126" />
+  <testcase name="loadingPreventsDoubleSubmitAndSameActorReloginDiscardsResponse" classname="com.bluemoon.services.FeeCatalogUiTest" time="0.028" />
+</testsuite>
