@@ -613,7 +613,7 @@ class BackupRestoreMySqlIT {
         }
     }
 
-    @Test void guardRefusesWrongOwnershipTokenClassDatabaseNameServerUuidOrMissingTable() throws Exception {
+    @Test void guardRefusesWrongOwnershipTokenClassDatabaseNameServerUuidNonceStatusOrMissingTable() throws Exception {
         var testHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.GuardProbeIT");
         String probeDb = testHarness.createOwnedDatabase("bm_bk_probe", "PROBE");
         var probeConn = testHarness.adminConnectionFor(probeDb);
@@ -621,39 +621,65 @@ class BackupRestoreMySqlIT {
             sql(probeConn, "CREATE TABLE probe_sentinel (id INT PRIMARY KEY)");
             sql(probeConn, "INSERT INTO probe_sentinel VALUES (7)");
 
+            String origToken;
+            String origNonce;
+            try (var c = probeConn.getConnection();
+                 var s = c.createStatement();
+                 var rs = s.executeQuery("SELECT run_token, ownership_nonce FROM `"
+                         + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` WHERE id = 1")) {
+                assertTrue(rs.next());
+                origToken = rs.getString(1);
+                origNonce = rs.getString(2);
+            }
+
             // 1) Wrong run_token (simulating another run's ownership record).
             sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET run_token = '" + "f".repeat(64) + "'");
             assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
             assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET run_token = '" + origToken + "'");
 
-            // 2) Wrong harness_class.
-            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+            // 2) Wrong ownership_nonce (simulating a recreated/replaced DB reusing run_token).
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET ownership_nonce = '" + "e".repeat(64) + "'");
+            assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
+            assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET ownership_nonce = '" + origNonce + "'");
+
+            // 3) Wrong status (PROVISIONING instead of CONFIRMED).
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET status = 'PROVISIONING'");
+            assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
+            assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET status = 'CONFIRMED'");
+
+            // 4) Wrong harness_class.
             sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET harness_class = 'com.other.Class'");
             assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
             assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET harness_class = '" + testHarness.ownerClass() + "'");
 
-            // 3) Wrong database_name (simulating a database cloned/copied from an owned DB).
-            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+            // 5) Wrong database_name (simulating a database cloned/copied from an owned DB).
             sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET database_name = 'cloned_other_test'");
             assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
             assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET database_name = '" + probeDb + "'");
 
-            // 4) Wrong server_uuid.
-            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+            // 6) Wrong server_uuid.
             sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET server_uuid = '00000000-0000-0000-0000-000000000000'");
             assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
             assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
+            sql(probeConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET server_uuid = '" + testHarness.serverUuid() + "'");
 
-            // 5) Missing ownership table.
-            sql(probeConn, "DROP TABLE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "`");
+            // 7) Missing ownership table (temporarily renamed aside so no unguarded DROP or blind restamp is used).
+            sql(probeConn, "RENAME TABLE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` TO `"
+                    + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "_bak`");
             assertThrows(SecurityException.class, () -> testHarness.dropOwnedDatabase(probeDb));
             assertEquals(1, count(probeConn, "SELECT COUNT(*) FROM probe_sentinel"));
-
-            // Restore legitimate ownership so cleanup succeeds cleanly through the verified guard.
-            testHarness.restampOwnedMetadataForTestCleanup(probeDb);
+            assertFalse(testHarness.manualCleanupNotices().isEmpty());
+            sql(probeConn, "RENAME TABLE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "_bak` TO `"
+                    + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "`");
         } finally {
             testHarness.cleanupOwnedResources();
         }
+        assertTrue(testHarness.manualCleanupNotices().isEmpty());
         assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + probeDb + "'"));
     }
 
@@ -674,8 +700,8 @@ class BackupRestoreMySqlIT {
         }
     }
 
-    @Test void guardCleanupDoesNothingDestructiveAfterMidwaySetupFailure() throws Exception {
-        // 1) Failure during CREATE DATABASE collision on a pre-existing DB: cleanup must NOT drop it.
+    @Test void guardCleanupDoesNothingDestructiveAfterCollisionOrMidwaySetupFailure() throws Exception {
+        // 1) Failure during CREATE DATABASE collision on a pre-existing DB: finally cleanup must NOT drop it.
         var ownerA = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.SetupFailOwnerA");
         String existingDb = ownerA.createOwnedDatabase("bm_bk_midfail", "EXISTING");
         var existingConn = ownerA.adminConnectionFor(existingDb);
@@ -684,36 +710,50 @@ class BackupRestoreMySqlIT {
             sql(existingConn, "CREATE TABLE keep_me (id INT PRIMARY KEY)");
             sql(existingConn, "INSERT INTO keep_me VALUES (99)");
 
-            assertThrows(SQLException.class,
-                    () -> failingHarness.createOwnedDatabaseExact(existingDb, "SHOULD_FAIL", false, null));
-            assertTrue(failingHarness.ownedDatabaseNames().isEmpty());
-            assertNull(failingHarness.ownedUserName());
-
-            // Cleanup after failed setup must perform zero destructive drops and leave existingDb untouched.
-            failingHarness.cleanupOwnedResources();
+            try {
+                assertThrows(SQLException.class,
+                        () -> failingHarness.createOwnedDatabaseExact(existingDb, "SHOULD_FAIL", false, null));
+                assertTrue(failingHarness.ownedDatabaseNames().isEmpty());
+                assertNull(failingHarness.ownedUserName());
+                assertTrue(failingHarness.manualCleanupNotices().isEmpty());
+            } finally {
+                // Zero unguarded DROP DATABASE: finally runs only the verified harness cleanup.
+                failingHarness.cleanupOwnedResources();
+            }
             assertEquals(1, count(existingConn, "SELECT COUNT(*) FROM keep_me WHERE id = 99"));
         } finally {
             ownerA.cleanupOwnedResources();
         }
 
-        // 2) Failure midway AFTER CREATE DATABASE but BEFORE ownership stamping completes:
-        //    the unconfirmed database is NOT registered as owned, so cleanupOwnedResources() refuses to blindly drop it.
-        var midwayHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.MidwayStampFail");
-        String unconfirmedDb = "bm_bk_unstamped_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12) + "_test";
+        // 2) Failure midway AFTER PROVISIONING ownership stamp but BEFORE CONFIRMED registration:
+        //    not usable via owned APIs, dropOwnedDatabase refuses, and cleanupOwnedResources() verifies
+        //    the cryptographic PROVISIONING proof under lock before dropping (zero unguarded DROP DATABASE).
+        var midwayHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.MidwayConfirmFail");
+        String provisionalDb = "bm_bk_prov_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12) + "_test";
         try {
             assertThrows(SQLException.class, () -> midwayHarness.createOwnedDatabaseExact(
-                    unconfirmedDb, "UNCONFIRMED", false,
-                    dbName -> { throw new SQLException("simulated failure before ownership stamp"); }));
-            assertFalse(midwayHarness.ownedDatabaseNames().contains(unconfirmedDb));
+                    provisionalDb, "MIDWAY", false, null,
+                    dbName -> { throw new SQLException("simulated midway failure before confirmation"); }));
+            assertFalse(midwayHarness.ownedDatabaseNames().contains(provisionalDb));
+            assertThrows(SecurityException.class, () -> midwayHarness.adminConnectionFor(provisionalDb));
+            assertThrows(SecurityException.class, () -> midwayHarness.dropOwnedDatabase(provisionalDb));
+            assertEquals(1, midwayHarness.manualCleanupNotices().size());
 
-            // Cleanup must NOT drop unconfirmedDb because ownership was never confirmed.
-            midwayHarness.cleanupOwnedResources();
-            assertEquals(1, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + unconfirmedDb + "'"));
-            assertThrows(SecurityException.class, () -> midwayHarness.dropOwnedDatabase(unconfirmedDb));
+            // Tampering with PROVISIONING ownership causes cleanup to fail closed (preserve DB).
+            var provConn = new DatabaseConnection(config.withUrl(midwayHarness.urlFor(provisionalDb)));
+            sql(provConn, "RENAME TABLE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` TO `"
+                    + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "_bak`");
+            assertThrows(SecurityException.class, midwayHarness::cleanupOwnedResources);
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + provisionalDb + "'"));
+
+            // Restore the original PROVISIONING proof so verified cleanup can drop it without any unguarded DROP.
+            sql(provConn, "RENAME TABLE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "_bak` TO `"
+                    + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "`");
         } finally {
-            // Remove the deliberately unconfirmed fixture schema created by this test only.
-            sql(admin, "DROP DATABASE IF EXISTS `" + unconfirmedDb + "`");
+            midwayHarness.cleanupOwnedResources();
         }
+        assertTrue(midwayHarness.manualCleanupNotices().isEmpty());
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + provisionalDb + "'"));
     }
 
     @Test void guardPartialMultiDbSetupOnlyCleansConfirmedOwnedDatabase() throws Exception {
@@ -737,6 +777,266 @@ class BackupRestoreMySqlIT {
             assertEquals(1, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + harness.protectedConfiguredDb() + "'"));
         } finally {
             preExistingOwner.cleanupOwnedResources();
+        }
+    }
+
+    @Test void guardRefusesDroppingReplacedOrAlteredUserAccount() throws Exception {
+        // Reproduces Lead P1 probe: create harness user, replace same username/host with different credentials,
+        // invoke cleanup -> must fail closed and preserve the replacement account (zero unguarded DROP USER).
+        var originalHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.UserOwnerOriginal");
+        var replacementHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.UserOwnerReplacement");
+        String origDb = originalHarness.createOwnedDatabase("bm_bk_uorig", "UORIG");
+        String replDb = replacementHarness.createOwnedDatabase("bm_bk_urepl", "UREPL");
+        OwnedTestDatabaseHarness.OwnedUser origUser = null;
+        OwnedTestDatabaseHarness.OwnedUser replUser = null;
+        String savedOrigUsername = null;
+        boolean renamedAside = false;
+        try {
+            origUser = originalHarness.createOwnedLimitedUser(List.of(origDb));
+            savedOrigUsername = origUser.username() + "_b";
+
+            // Move original account aside with RENAME USER so a brand-new replacement account takes the exact
+            // same username/host with different credentials and ownership, without any unguarded DROP USER.
+            sql(admin, "RENAME USER '" + origUser.username() + "'@'%' TO '" + savedOrigUsername + "'@'%'");
+            renamedAside = true;
+            replUser = replacementHarness.createOwnedLimitedUserExact(origUser.username(), List.of(replDb));
+            assertNotEquals(origUser.password(), replUser.password());
+
+            // Original harness cleanup MUST refuse to drop the replacement account (fail-closed)
+            // while still safely dropping its own genuinely-owned origDb.
+            assertThrows(SecurityException.class, originalHarness::cleanupOwnedResources);
+            assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + origDb + "'"));
+            final String origUsername = origUser.username();
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + origUsername + "' AND Host = '%'"),
+                    "Replacement account MUST be preserved");
+            assertTrue(originalHarness.manualCleanupNotices().stream()
+                    .anyMatch(n -> "USER".equals(n.resourceType()) && n.resourceName().equals(origUsername + "@%")));
+
+            // Verify replacement account still authenticates cleanly with its own credentials.
+            var replConn = new DatabaseConnection(config.withUrl(replacementHarness.urlFor(replDb))
+                    .withAccount(replUser.username(), replUser.password()));
+            try (var c = replConn.getConnection()) {
+                assertEquals(replDb, c.getCatalog());
+            }
+        } finally {
+            // 1) Replacement harness drops the replacement account & replDb via its own verified ownership guard.
+            replacementHarness.cleanupOwnedResources();
+            // 2) Restore original account and let originalHarness drop it via its own verified ownership guard.
+            if (renamedAside && origUser != null) {
+                sql(admin, "RENAME USER '" + savedOrigUsername + "'@'%' TO '" + origUser.username() + "'@'%'");
+            }
+            originalHarness.cleanupOwnedResources();
+        }
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + origUser.username() + "'"));
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + savedOrigUsername + "'"));
+    }
+
+    @Test void guardPartialCreateUserWithFailedGrantTracksAndCleansUpSafely() throws Exception {
+        // 1) Reproduces Lead P2 probe: administrative test account with CREATE USER but WITHOUT GRANT OPTION.
+        //    CREATE USER succeeds, GRANT throws, ownership is already recorded before GRANT, and cleanup removes
+        //    the created user cleanly with zero leak.
+        var fixtureHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.PartialGrantFixture");
+        OwnedTestDatabaseHarness.OwnedUser limitedAdmin = null;
+        OwnedTestDatabaseHarness limitedHarness = null;
+        String partialUser = null;
+        String limitedDb = null;
+        try {
+            limitedAdmin = fixtureHarness.createOwnedTestAdminUser(
+                    "bm_bk_lim", "CREATE, DROP, SELECT, INSERT, DELETE, CREATE USER");
+            var limitedCfg = config.withAccount(limitedAdmin.username(), limitedAdmin.password());
+            limitedHarness = OwnedTestDatabaseHarness.initialize(limitedCfg, "com.bluemoon.services.PartialGrantLeadProbe");
+            limitedDb = limitedHarness.createOwnedDatabase("bm_bk_pgrant", "PGRANT");
+
+            final var activeLimitedHarness = limitedHarness;
+            final var activeLimitedDb = limitedDb;
+            assertThrows(SQLException.class,
+                    () -> activeLimitedHarness.createOwnedLimitedUser(List.of(activeLimitedDb)));
+
+            // Proven creation MUST already be recorded before GRANT failed.
+            partialUser = limitedHarness.ownedUserName();
+            assertNotNull(partialUser, "Created user must be recorded immediately after CREATE USER before GRANT");
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + partialUser + "' AND Host = '%'"));
+
+            // Cleanup verifies live credential + USER_ATTRIBUTES ownership and drops both DB and user (0 leak).
+            limitedHarness.cleanupOwnedResources();
+            assertNull(limitedHarness.ownedUserName());
+            assertTrue(limitedHarness.manualCleanupNotices().isEmpty());
+            assertEquals(0, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + partialUser + "'"));
+            assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + limitedDb + "'"));
+        } finally {
+            if (limitedHarness != null) {
+                try { limitedHarness.cleanupOwnedResources(); } catch (Exception ignored) { }
+            }
+            fixtureHarness.cleanupOwnedResources();
+        }
+
+        // 2) Fault-injected GRANT failure on second DB after CREATE USER and first GRANT succeed.
+        var faultHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.PartialGrantFaultProbe");
+        String db1 = null;
+        String db2 = null;
+        String faultUser = null;
+        try {
+            db1 = faultHarness.createOwnedDatabase("bm_bk_gf1", "GF1");
+            db2 = faultHarness.createOwnedDatabase("bm_bk_gf2", "GF2");
+            final String failOnDb = db2;
+            final List<String> dbs = List.of(db1, db2);
+            assertThrows(SQLException.class, () -> faultHarness.createOwnedLimitedUserWithGrantHook(dbs, (u, db) -> {
+                if (failOnDb.equals(db)) {
+                    throw new SQLException("simulated GRANT failure on second DB");
+                }
+            }));
+            faultUser = faultHarness.ownedUserName();
+            assertNotNull(faultUser);
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + faultUser + "' AND Host = '%'"));
+        } finally {
+            faultHarness.cleanupOwnedResources();
+        }
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + faultUser + "'"));
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + db1 + "'"));
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + db2 + "'"));
+
+        // 3) Partial GRANT failure followed by external account replacement -> fail-closed (never blind-drop replacement).
+        var partialReplaceFixture = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.PartialReplaceFixture");
+        var replacementOwner = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.PartialReplacementOwner");
+        String replDb = replacementOwner.createOwnedDatabase("bm_bk_prepl", "PREPL");
+        String targetDb = null;
+        String replacedPartialUser = null;
+        String savedPartialUser = null;
+        boolean renamed = false;
+        try {
+            targetDb = partialReplaceFixture.createOwnedDatabase("bm_bk_ptgt", "PTGT");
+            final List<String> targets = List.of(targetDb);
+            assertThrows(SQLException.class, () -> partialReplaceFixture.createOwnedLimitedUserWithGrantHook(targets, (u, db) -> {
+                throw new SQLException("simulated GRANT failure before replacement");
+            }));
+            replacedPartialUser = partialReplaceFixture.ownedUserName();
+            assertNotNull(replacedPartialUser);
+            savedPartialUser = replacedPartialUser + "_b";
+
+            sql(admin, "RENAME USER '" + replacedPartialUser + "'@'%' TO '" + savedPartialUser + "'@'%'");
+            renamed = true;
+            replacementOwner.createOwnedLimitedUserExact(replacedPartialUser, List.of(replDb));
+
+            assertThrows(SecurityException.class, partialReplaceFixture::cleanupOwnedResources);
+            assertEquals(1, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + replacedPartialUser + "' AND Host = '%'"),
+                    "Replaced account after partial GRANT must NOT be dropped");
+            assertFalse(partialReplaceFixture.manualCleanupNotices().isEmpty());
+        } finally {
+            replacementOwner.cleanupOwnedResources();
+            if (renamed && replacedPartialUser != null) {
+                sql(admin, "RENAME USER '" + savedPartialUser + "'@'%' TO '" + replacedPartialUser + "'@'%'");
+            }
+            partialReplaceFixture.cleanupOwnedResources();
+        }
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + replacedPartialUser + "'"));
+    }
+
+    @Test void guardToctouBoundaryReverificationAndConcurrentLockContentionFailClosed() throws Exception {
+        var raceHarness = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.ToctouRaceProbe");
+        String raceDb = raceHarness.createOwnedDatabase("bm_bk_race", "RACE");
+        var raceConn = raceHarness.adminConnectionFor(raceDb);
+        var replacementOwner = OwnedTestDatabaseHarness.initialize(config, "com.bluemoon.services.UserRaceReplacement");
+        String replDb = replacementOwner.createOwnedDatabase("bm_bk_urace", "URACE");
+        OwnedTestDatabaseHarness.OwnedUser raceUser = null;
+        String savedRaceUser = null;
+        try {
+            sql(raceConn, "CREATE TABLE race_sentinel (id INT PRIMARY KEY)");
+            sql(raceConn, "INSERT INTO race_sentinel VALUES (123)");
+            String origToken;
+            try (var c = raceConn.getConnection();
+                 var s = c.createStatement();
+                 var rs = s.executeQuery("SELECT run_token FROM `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` WHERE id = 1")) {
+                assertTrue(rs.next());
+                origToken = rs.getString(1);
+            }
+
+            // 1) Deterministic DB race probe: ownership mutated on another connection AFTER pre-flight check passes
+            //    and BEFORE destructive boundary executes -> FOR SHARE boundary check catches it and refuses DROP DATABASE.
+            assertThrows(SecurityException.class, () -> raceHarness.dropOwnedDatabaseWithHook(raceDb, dbName -> {
+                sql(raceConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET run_token = '" + "a".repeat(64) + "'");
+            }));
+            assertEquals(1, count(raceConn, "SELECT COUNT(*) FROM race_sentinel WHERE id = 123"));
+            assertTrue(raceHarness.manualCleanupNotices().stream()
+                    .anyMatch(n -> "DATABASE".equals(n.resourceType()) && raceDb.equals(n.resourceName())));
+            sql(raceConn, "UPDATE `" + OwnedTestDatabaseHarness.OWNERSHIP_TABLE + "` SET run_token = '" + origToken + "'");
+
+            // 2) Concurrent DB cleanup / advisory lock contention: another session holds GET_LOCK -> fail-closed.
+            String dbLock = OwnedTestDatabaseHarness.databaseLockName(raceDb);
+            try (var holder = admin.getConnection(); var ps = holder.prepareStatement("SELECT GET_LOCK(?, 0)")) {
+                ps.setString(1, dbLock);
+                try (var rs = ps.executeQuery()) {
+                    assertTrue(rs.next() && rs.getInt(1) == 1);
+                }
+                assertThrows(SecurityException.class, () -> raceHarness.dropOwnedDatabase(raceDb));
+                assertEquals(1, count(raceConn, "SELECT COUNT(*) FROM race_sentinel WHERE id = 123"));
+                try (var rel = holder.prepareStatement("SELECT RELEASE_LOCK(?)")) {
+                    rel.setString(1, dbLock);
+                    rel.executeQuery().close();
+                }
+            }
+
+            // 3) Deterministic USER race probe: user replaced AFTER pre-flight verification and BEFORE DROP USER.
+            raceUser = raceHarness.createOwnedLimitedUser(List.of(raceDb));
+            final String raceUserName = raceUser.username();
+            savedRaceUser = raceUserName + "_b";
+            final String savedName = savedRaceUser;
+
+            // 3a) Concurrent USER advisory lock contention -> fail-closed.
+            String userLock = OwnedTestDatabaseHarness.userLockName(raceUserName, "%");
+            try (var holder = admin.getConnection(); var ps = holder.prepareStatement("SELECT GET_LOCK(?, 0)")) {
+                ps.setString(1, userLock);
+                try (var rs = ps.executeQuery()) {
+                    assertTrue(rs.next() && rs.getInt(1) == 1);
+                }
+                assertThrows(SecurityException.class, () -> raceHarness.dropOwnedUser(raceUserName));
+                assertEquals(1, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + raceUserName + "' AND Host = '%'"));
+                try (var rel = holder.prepareStatement("SELECT RELEASE_LOCK(?)")) {
+                    rel.setString(1, userLock);
+                    rel.executeQuery().close();
+                }
+            }
+
+            // 3b) Account replaced between pre-flight check and destructive boundary -> fail-closed, replacement preserved.
+            //     Prepare an owned replacement user first, then atomically swap usernames inside the TOCTOU window
+            //     using RENAME USER so cleanup happens strictly through each harness's verified ownership guard.
+            var replUser = replacementOwner.createOwnedLimitedUser(List.of(replDb));
+            final String replUserName = replUser.username();
+            final boolean[] didSwap = {false};
+            try {
+                assertThrows(SecurityException.class, () -> raceHarness.dropOwnedUserWithHook(raceUserName, u -> {
+                    sql(admin, "RENAME USER '" + u + "'@'%' TO '" + savedName + "'@'%', '"
+                            + replUserName + "'@'%' TO '" + u + "'@'%'");
+                    didSwap[0] = true;
+                }));
+                assertEquals(1, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + raceUserName + "' AND Host = '%'"),
+                        "Replaced account during TOCTOU window must NOT be dropped");
+                assertTrue(raceHarness.manualCleanupNotices().stream()
+                        .anyMatch(n -> "USER".equals(n.resourceType()) && n.resourceName().equals(raceUserName + "@%")));
+                // Replacement account still authenticates with replacementOwner's credentials under the swapped name.
+                var swappedConn = new DatabaseConnection(config.withUrl(replacementOwner.urlFor(replDb))
+                        .withAccount(raceUserName, replUser.password()));
+                try (var c = swappedConn.getConnection()) {
+                    assertEquals(replDb, c.getCatalog());
+                }
+            } finally {
+                if (didSwap[0]) {
+                    sql(admin, "RENAME USER '" + raceUserName + "'@'%' TO '" + replUserName + "'@'%', '"
+                            + savedName + "'@'%' TO '" + raceUserName + "'@'%'");
+                }
+            }
+        } finally {
+            replacementOwner.cleanupOwnedResources();
+            raceHarness.cleanupOwnedResources();
+        }
+        assertTrue(replacementOwner.manualCleanupNotices().isEmpty());
+        assertTrue(raceHarness.manualCleanupNotices().isEmpty());
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + raceDb + "'"));
+        assertEquals(0, count(admin, "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" + replDb + "'"));
+        if (raceUser != null) {
+            assertEquals(0, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + raceUser.username() + "'"));
+        }
+        if (savedRaceUser != null) {
+            assertEquals(0, count(admin, "SELECT COUNT(*) FROM mysql.user WHERE User = '" + savedRaceUser + "'"));
         }
     }
 }
