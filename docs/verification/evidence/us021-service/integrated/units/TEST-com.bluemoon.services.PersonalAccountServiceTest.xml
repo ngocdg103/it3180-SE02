@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PersonalAccountServiceTest" time="3.596" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="passwordValidationIsByteAwareUntrimmedAndTouchesNothing" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.893" />
+  <testcase name="nameBoundaries" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.001" />
+  <testcase name="writeOrAuditFailureIsSystemErrorWithoutLeakAndNeverPublishesOrSignsOut" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.246" />
+  <testcase name="sessionWhoseIdentityOrRoleDiffersFromStoredRowIsDeniedWithoutWrite" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.493" />
+  <testcase name="wrongCurrentPasswordChangesNothingAndKeepsSession" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.239" />
+  <testcase name="lockedOrStaleRefusalsMapToSafeStatusesAndKeepSession" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.48" />
+  <testcase name="renamePreservesSessionIdNotifiesListenersAndRefusesIdentityOrRoleMutation" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.001" />
+  <testcase name="everyRoleViewsAndRenamesOnlyItsOwnAccountAndSessionGetsTheExactReturnedAccount" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.001" />
+  <testcase name="logoutAndLoginWaitForAnInFlightOperationSoNoStaleSessionIsRepublished" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.204" />
+  <testcase name="noSessionIsDeniedBeforeAnyRepositoryCall" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.284" />
+  <testcase name="successfulPasswordChangeStoresCost12HashThenClearsThisProcessSession" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.745" />
+  <testcase name="ownProfileDoesNotUseAdminAccountViewPermission" classname="com.bluemoon.services.PersonalAccountServiceTest" time="0.001" />
+</testsuite>

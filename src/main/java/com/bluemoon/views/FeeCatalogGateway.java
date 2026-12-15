@@ -5,7 +5,7 @@ import com.bluemoon.models.FeeRate;
 import java.nio.file.Path;
 import java.util.*;
 
-/** Proposed UI/Service boundary. No Service, serializer, file publication or production default here. */
+/** UI boundary implemented by FeeCatalogService. No production menu registration or fake default. */
 public interface FeeCatalogGateway {
     enum Outcome { SUCCESS, VALIDATION_ERROR, NOT_FOUND, STALE_PREVIEW, DENIED, SYSTEM_ERROR }
     record Result<T>(Outcome outcome,T data) {
@@ -29,6 +29,8 @@ public interface FeeCatalogGateway {
         }
     }
     Result<Preview> preview(Filter filter);
+    /** UI cancellation/filter changes revoke this preview, including a worker not yet published. */
+    default void discardPreview(UUID token) { }
     /** SUCCESS only after durable result audit AND publication. Service rechecks session before publishing. */
     Result<Integer> export(ExportRequest request);
 }

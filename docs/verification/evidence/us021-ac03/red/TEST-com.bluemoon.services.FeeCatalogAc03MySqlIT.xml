@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.FeeCatalogAc03MySqlIT" time="3.493" tests="4" errors="0" skipped="0" failures="4">
+  <testcase name="finalAuditTimeoutMustNotPublish" classname="com.bluemoon.services.FeeCatalogAc03MySqlIT" time="0.675">
+    <failure message="CONFIRMED AC03: audit failure must never leave a public CSV ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: CONFIRMED AC03: audit failure must never leave a public CSV ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+	at com.bluemoon.services.FeeCatalogAc03MySqlIT.assertAuditFailureDoesNotPublish(FeeCatalogAc03MySqlIT.java:64)
+	at com.bluemoon.services.FeeCatalogAc03MySqlIT.finalAuditTimeoutMustNotPublish(FeeCatalogAc03MySqlIT.java:72)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+    <system-out>AC03_FACTS mode=timeout outcome=SYSTEM_ERROR public_csv=true observed_before_audit_failure=true journal=PUBLISHED STARTED=1 SUCCESS=0
+</system-out>
+    <system-err>Dec 15, 2026 11:15:22 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4bb4de6a'
+</system-err>
+  </testcase>
+  <testcase name="restartRecoveryCannotUndoEarlierExposure" classname="com.bluemoon.services.FeeCatalogAc03MySqlIT" time="0.328">
+    <failure message="CONFIRMED AC03: later reconciliation cannot undo a file already observed before audit success ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: CONFIRMED AC03: later reconciliation cannot undo a file already observed before audit success ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+	at com.bluemoon.services.FeeCatalogAc03MySqlIT.restartRecoveryCannotUndoEarlierExposure(FeeCatalogAc03MySqlIT.java:80)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+    <system-out>AC03_FACTS mode=before-restart outcome=SYSTEM_ERROR public_csv=true observed_before_audit_failure=true journal=PUBLISHED STARTED=1 SUCCESS=0
+AC03_RECOVERY prior_public=true now_public=true recovered=COMPLETE
+</system-out>
+  </testcase>
+  <testcase name="finalAuditExceptionMustNotPublish" classname="com.bluemoon.services.FeeCatalogAc03MySqlIT" time="0.233">
+    <failure message="CONFIRMED AC03: audit failure must never leave a public CSV ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: CONFIRMED AC03: audit failure must never leave a public CSV ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+	at com.bluemoon.services.FeeCatalogAc03MySqlIT.assertAuditFailureDoesNotPublish(FeeCatalogAc03MySqlIT.java:64)
+	at com.bluemoon.services.FeeCatalogAc03MySqlIT.finalAuditExceptionMustNotPublish(FeeCatalogAc03MySqlIT.java:73)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+    <system-out>AC03_FACTS mode=exception outcome=SYSTEM_ERROR public_csv=true observed_before_audit_failure=true journal=PUBLISHED STARTED=1 SUCCESS=0
+</system-out>
+  </testcase>
+  <testcase name="realMysqlSuccessInsertFailureMustNotPublish" classname="com.bluemoon.services.FeeCatalogAc03MySqlIT" time="0.319">
+    <failure message="CONFIRMED AC03: audit failure must never leave a public CSV ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: CONFIRMED AC03: audit failure must never leave a public CSV ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+	at com.bluemoon.services.FeeCatalogAc03MySqlIT.assertAuditFailureDoesNotPublish(FeeCatalogAc03MySqlIT.java:64)
+	at com.bluemoon.services.FeeCatalogAc03MySqlIT.realMysqlSuccessInsertFailureMustNotPublish(FeeCatalogAc03MySqlIT.java:70)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+    <system-out>AC03_FACTS mode=mysql-refusal outcome=SYSTEM_ERROR public_csv=true observed_before_audit_failure=true journal=PUBLISHED STARTED=1 SUCCESS=0
+</system-out>
+  </testcase>
+</testsuite>

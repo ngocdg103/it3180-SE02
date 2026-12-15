@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.FeeCatalogMySqlIT" time="2.504" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="changedPriceOrMetadataRequiresRepreviewAndDeletedSelectionIsNotFound" classname="com.bluemoon.dao.FeeCatalogMySqlIT" time="0.387" />
+  <testcase name="singleQuerySnapshotSurvivesConcurrentCategoryAndRateCommit" classname="com.bluemoon.dao.FeeCatalogMySqlIT" time="0.249" />
+  <testcase name="missingVoluntaryUnicodeAndExactLargeDecimalNeverFallback" classname="com.bluemoon.dao.FeeCatalogMySqlIT" time="0.235" />
+  <testcase name="currentStatusAndKindFiltersAreConjunctiveAndSorted" classname="com.bluemoon.dao.FeeCatalogMySqlIT" time="0.239" />
+  <testcase name="selectionAndAllBusinessTablesRemainUnchanged" classname="com.bluemoon.dao.FeeCatalogMySqlIT" time="0.243" />
+  <testcase name="exactBeforeAfterAndDateBoundsChooseLatestRate" classname="com.bluemoon.dao.FeeCatalogMySqlIT" time="0.206" />
+</testsuite>

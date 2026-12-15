@@ -1,5 +1,16 @@
 # US-021 Dev-2 catalog contract — proposed integration ACK
 
+> P0 AC03 BLOCKED (15/12/2026). The earlier handoff claim that its publish-before-
+> audit ordering superseded the confirmed SRS is withdrawn. PO #79 reproduced
+> the failure; SRS/AC remain unchanged. Neither ordering nor later reconciliation
+> alone proves all required invariants. See the [decision evidence and proposed
+> architecture](us021-ac03-publication-decision.md). Text below records the #75
+> contract proposal, not approval of the nonconforming #78 implementation.
+
+Lead subsequently selected evaluation of a [managed artifact/gateway prototype](us021-managed-export-prototype.md).
+Its atomic DB boundary is executable in TEST only; replacing local-path UX/audit
+semantics still needs PO/Lead decision before changing the production interface.
+
 Baseline #73 merged as `8b983fdc8c54edefe6c43279bd8b6798655294cc` on
 2026-12-14, reviewed PO head `cc6562e6445ed619db57695a9e62e5f16ececad0`.
 SRS US-021 AC01–04 are CONFIRMED; no implementation/QA/PO acceptance is implied.

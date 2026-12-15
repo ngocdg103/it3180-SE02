@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.AuditLogControllerTest" time="2.053" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="numberedPagingKeepsFiltersAndBackendOrder" classname="com.bluemoon.controllers.AuditLogControllerTest" time="0.456">
+    <system-err>Dec 15, 2026 5:04:16 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4bb4de6a'
+</system-err>
+  </testcase>
+  <testcase name="loadingAndPermissionLossDiscardInFlightResult" classname="com.bluemoon.controllers.AuditLogControllerTest" time="0.031" />
+  <testcase name="validationEmptyAndSystemErrorDoNotDisplayOldRows" classname="com.bluemoon.controllers.AuditLogControllerTest" time="0.098" />
+  <testcase name="deniedRolesNeverReadAndRegistrationUsesAdminPermission" classname="com.bluemoon.controllers.AuditLogControllerTest" time="0.008" />
+  <testcase name="rendersAuditPageForVisualReview" classname="com.bluemoon.controllers.AuditLogControllerTest" time="0.994" />
+</testsuite>

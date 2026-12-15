@@ -1,0 +1,1 @@
+mode=exception outcome=SYSTEM_ERROR public_csv=true observed_before_audit_failure=true journal=PUBLISHED STARTED=1 SUCCESS=0

@@ -84,7 +84,7 @@ public final class FeeCatalogController implements AutoCloseable {
     public Parent view(){return root;}
     public ReadOnlyBooleanProperty busyProperty(){return busy.getReadOnlyProperty();}
     private void controls(){exportButton.setDisable(closed||busy.get()||preview==null||table.getSelectionModel().getSelectedItems().isEmpty());selected.setText("Đã chọn: "+table.getSelectionModel().getSelectedItems().size()+" / "+table.getItems().size());}
-    private void invalidate(){if(busy.get()){++generation;if(task!=null)task.cancel(true);busy.set(false);}preview=null;table.getItems().clear();controls();message.setText("Chọn Xem trước để tải danh mục theo bộ lọc.");}
+    private void invalidate(){if(busy.get()){++generation;if(task!=null)task.cancel(true);busy.set(false);}if(preview!=null)gateway.discardPreview(preview.token());preview=null;table.getItems().clear();controls();message.setText("Chọn Xem trước để tải danh mục theo bộ lọc.");}
     private void deny(){invalidate();recipient.clear();purpose.clear();message.setText("Phiên đăng nhập không có quyền hoặc đã thay đổi. Vui lòng mở lại màn hình.");if(task!=null)task.cancel(true);busy.set(false);root.setDisable(true);}
     private void load(){
         if(closed||busy.get())return;if(!allowed()){deny();return;}invalidate();
@@ -99,7 +99,7 @@ public final class FeeCatalogController implements AutoCloseable {
         Path target=targetChooser.apply(root.getScene()==null?null:root.getScene().getWindow());if(target==null)return;
         var request=new ExportRequest(preview.token(),codes,metadata,target);if(!confirmation.test(request))return;
         if(!allowed()){deny();return;}
-        run(()->gateway.export(request),count->{if(count!=codes.size())throw new IllegalArgumentException("Partial export result");message.setText("Đã xuất "+count+" loại phí đã chọn.");});
+        run(()->gateway.export(request),count->{if(count!=codes.size())throw new IllegalArgumentException("Partial export result");invalidate();message.setText("Đã xuất "+count+" loại phí đã chọn.");});
     }
     private <T> void run(Supplier<Result<T>> operation,Consumer<T> success){
         long request=++generation;busy.set(true);controls();message.setText("Đang xử lý…");
@@ -109,6 +109,6 @@ public final class FeeCatalogController implements AutoCloseable {
         next.setOnFailed(e->{if(!closed&&request==generation){busy.set(false);if(!allowed())deny();else fail(Outcome.SYSTEM_ERROR);controls();}});
         var worker=new Thread(next,"fee-catalog-ui");worker.setDaemon(true);worker.start();
     }
-    private void fail(Outcome outcome){invalidate();message.setText(switch(outcome){case VALIDATION_ERROR->"Dữ liệu nhập không hợp lệ.";case NOT_FOUND->"Mã phí không còn tồn tại hoặc nằm ngoài bộ lọc. Hãy xem trước lại.";case STALE_PREVIEW->"Danh mục đã thay đổi. Hãy xem trước và xác nhận lại.";case DENIED->"Bạn không có quyền thực hiện thao tác này.";default->"Không xử lý được danh mục. Vui lòng thử lại.";});}
+    private void fail(Outcome outcome){invalidate();message.setText(switch(outcome){case VALIDATION_ERROR->"Dữ liệu nhập không hợp lệ.";case NOT_FOUND->"Mã phí không còn tồn tại hoặc nằm ngoài bộ lọc. Hãy xem trước lại.";case STALE_PREVIEW->"Danh mục đã thay đổi. Hãy xem trước và xác nhận lại.";case DENIED->"Bạn không có quyền thực hiện thao tác này.";default->"Chưa xác nhận được kết quả. Hãy kiểm tra tệp và đối soát trước khi xuất lại.";});}
     @Override public void close(){closed=true;++generation;if(task!=null)task.cancel(true);busy.set(false);invalidate();recipient.clear();purpose.clear();root.setDisable(true);try{subscription.close();}catch(Exception ignored){}}
 }
