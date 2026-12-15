@@ -1,0 +1,14 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="12.663" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="realAuditFailureBeforeAndAfterPublishReconcilesIdempotently" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="0.714">
+    <system-err>Dec 15, 2026 11:02:45 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4bb4de6a'
+</system-err>
+  </testcase>
+  <testcase name="actualProcessHaltsReleaseLocksAndRecoverWithoutRepublishing" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="6.309" />
+  <testcase name="realUiToServiceDaoMySqlAndCsv" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="1.491" />
+  <testcase name="laterPriceCommitCannotMixIntoTheFrozenConfirmedCsv" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="0.664" />
+  <testcase name="committedAuditWithLostReplyIsNotDuplicatedOnRecovery" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="0.784" />
+  <testcase name="directRealServiceAllowsBothStaffRolesAndDeniesResidentAndNoSessionBeforeEffects" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="0.378" />
+  <testcase name="actualServiceDaoCsvAndAuditRoundTripDoNotChangeCatalog" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="0.292" />
+  <testcase name="changedEffectivePriceReturnsStaleWithoutFileOrAudit" classname="com.bluemoon.services.FeeCatalogServiceMySqlIT" time="0.101" />
+</testsuite>

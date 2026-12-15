@@ -1,0 +1,7 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.FeeCatalogTest" time="0.26" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="invalidSelectionNeverOpensJdbcAndPortNeverAcceptsFailureData" classname="com.bluemoon.dao.FeeCatalogTest" time="0.142" />
+  <testcase name="defaultsAndStrictFilterValidation" classname="com.bluemoon.dao.FeeCatalogTest" time="0.032" />
+  <testcase name="metadataCountsUnicodeCodepointsRatherThanUtf16Units" classname="com.bluemoon.dao.FeeCatalogTest" time="0.008" />
+  <testcase name="explicitSelectionDeduplicatesSortsAndRejectsWholeInvalidRequest" classname="com.bluemoon.dao.FeeCatalogTest" time="0.01" />
+  <testcase name="priceMarkersAndExactDecimalsCannotInventAZeroPrice" classname="com.bluemoon.dao.FeeCatalogTest" time="0.006" />
+</testsuite>

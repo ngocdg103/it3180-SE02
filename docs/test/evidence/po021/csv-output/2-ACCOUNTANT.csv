@@ -1,0 +1,4 @@
+maKhoanThu,tenKhoanThu,loai,hinhThuc,trangThaiHienTai,ngayTraCuuGia,donGiaHieuLuc,ngayApDungGia,tinhTrangGia
+"PO_A","PO synthetic priced","BAT_BUOC","THEO_CAN_HO","DANG_AP_DUNG","2026-12-15","20.20","2026-12-15","CO_GIA"
+"PO_M","PO missing","BAT_BUOC","THEO_CAN_HO","DANG_AP_DUNG","2026-12-15","","","CHUA_CO_GIA"
+"PO_V","PO voluntary","DONG_GOP","TU_NGUYEN","DANG_AP_DUNG","2026-12-15","","","KHONG_AP_DUNG"
