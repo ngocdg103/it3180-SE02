@@ -332,6 +332,10 @@ Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/
 
 Dependency kỹ thuật tối thiểu: FeeType/Rate US-005/006, Session/RBAC US-012/018, audit US-019, file writer cục bộ. Không phụ thuộc US-015/016/017 hoặc dữ liệu BQT AC12 US-004. WBS 2.4.5.2.1 DAO, .2.2 UI, .2.3 Service/integration đều Dev-2; .3.1 QA; .3.2 fix Dev-1; .4.1 PO. Giữ workbook/ownership. Không coi CONFIRMED PO là Lead approval, test PASS hoặc DONE.
 
+### US021 managed-export change request — PROPOSED, 15/12/2026
+
+**Không thay AC03 CONFIRMED ở trên.** PO đề xuất AC03-R1 và delivery/audit/authorization/retention/failure BR tại [managed export proposal](../design/us021-managed-export-po-proposal.md). Cần Lead ACK thật + merge revision trước CONFIRM/production implementation. Managed gateway khác local-path contract: creation SUCCESS chỉ artifact committed, không download/save success; original-login-only access, TTL24h/quota và UNKNOWN/reconcile policy là đề xuất mới, chưa phê duyệt. AC01/02/04 semantics dữ liệu/filter không đổi; acceptance revision cần retest các ảnh hưởng delivery/UI/limits, không kế thừa PASS cũ. AC03 cũ và rejection #79 vẫn hiệu lực cho đến khi có quyết định thay thế.
+
 ## US-022 — Phí gửi xe
 
 - **Mục tiêu / phạm vi kế hoạch:** Phí gửi xe; Danh sách phương tiện theo hộ, phí theo kỳ. WBS `02 THEO USER STORY!B26:J26`; ưu tiên **Could** (CONFIRMED phân công kế hoạch).

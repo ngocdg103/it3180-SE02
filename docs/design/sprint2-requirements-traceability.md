@@ -92,3 +92,17 @@ Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must ho�
 ## Final execution compatibility — #40 / #41
 
 [Mapping](us010-us015-contract-compatibility.md) tại head #40 5233bfc / #41 736b8a0: US-010 AC01..04 CONFIRMED PO cho scope create/record/list, không sửa/hủy; US-015 AC01..04 CONFIRMED PO cho current snapshot, không age/as-of/export. Cột UI/DTO, transaction/schema agreement cần Lead/Dev chốt contract; nếu thêm age group hoặc business scope ngoài gói đã duyệt phải có quyết định riêng. Giữ BLOCKED implementation tới Lead merge baseline và đủ dependency WBS. Không có independent code acceptance PASS được tạo trong vòng tài liệu này.
+
+
+## US021 managed export revision request — 15/12/2026
+
+| Item | Business status | Implementation / acceptance gate |
+|---|---|---|
+| US021 AC03 existing #73 | CONFIRMED, unchanged | #79 FAIL on3771ffc remains; no retrospective PASS |
+| D-ME-01 delivery / D-ME-02 artifact versus download audit | PROPOSED PO, Lead ACK PENDING | Local-path→managed gateway is real behavior change |
+| D-ME-03 original-session/owner-only access | PROPOSED PO, Lead ACK PENDING | No download after relogin/restart, metadata-only resolve proposed |
+| D-ME-04 capacity/24h TTL/cleanup/delete | PROPOSED PO, Lead ACK PENDING | Artifact TTL only, AuditLog retention still PENDING; no audit purge |
+| D-ME-05 UNKNOWN/idempotency/resolve | PROPOSED PO, Lead ACK PENDING | No false SUCCESS/FAILED, no auto-new request |
+| US021 AC03-R1 + related delivery BR | PROPOSED, NOT CONFIRMED | Need Lead explicit ACK/reference + baseline merge + real implementation/QA/PO retest |
+
+[Full wording, thresholds and testable rules](us021-managed-export-po-proposal.md). #78 prototype35215fd is TEST-only evaluation, not production approval. US021 stays not DONE; no ownership change; US016/017 and US004 BQT limits unchanged.
