@@ -1,6 +1,9 @@
 # US-021 Service/export — Dev-2 technical evidence, 15/12/2026
 
-**Ready for independent QA/PO acceptance; not US-021 DONE. No merge performed.**
+**Historical protocol-test evidence only. PO #79 subsequently found AC03 FAIL;
+readiness is withdrawn. No merge performed.** See [P0 decision and strict red
+regression](../design/us021-ac03-publication-decision.md). Counts below are not
+evidence of AC03 compliance; they include assertions of the rejected behavior.
 Ownership WBS 2.4.5.2.3. Implementation commit `fef574259ce49bf2cc995ce1a38948cf65572916`.
 Base PR #75 `d4f7e0d421c8863e0cd3d5116979555a4a96451f`; baseline #73 merged at
 `8b983fdc8c54edefe6c43279bd8b6798655294cc`. Fetched main
@@ -112,5 +115,6 @@ No production navigation enabled. Stack dependency: #75 first, then Service/expo
 PR after QA technical review and PO exact-HEAD 4-AC acceptance. No self-merge or
 self-approval. QA/PO must rerun against the final Draft PR HEAD, considering both PRs.
 
-No reproduced implementation blocker remains on tested Windows/NTFS/MySQL8 scope.
-Independent QA/PO acceptance and Lead merge remain release gates; US-021 is not DONE.
+PO #79 reproduced a P0 implementation/contract blocker on this same platform:
+public CSV remains on final audit failure. AC03 FAIL, protocol decision required;
+independent QA/PO retest and Lead merge remain release gates. US-021 is not DONE.

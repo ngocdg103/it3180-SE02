@@ -1,4 +1,9 @@
-# US-021 Service/CSV export — Dev-2 handoff
+# US-021 Service/CSV export — historical implementation handoff, AC03 BLOCKED
+
+**P0: PO #79 AC03 FAIL at 3771ffce9f3c0efae954fbb09c0006a763dc2176. NOT READY
+FOR RETEST; no production repair yet.** Sections below describe that implementation,
+not SRS compliance. See [strict regression and protocol decision](us021-ac03-publication-decision.md).
+AC01/02/04 PO PASS do not imply overall acceptance.
 
 WBS `2.4.5.2.3`, authorized by Lead in the current task, based on #75
 `d4f7e0d421c8863e0cd3d5116979555a4a96451f` and baseline #73 main
@@ -6,11 +11,13 @@ WBS `2.4.5.2.3`, authorized by Lead in the current task, based on #75
 changes, tax calculation/filing, automatic delivery or production registration.
 This is implementation for QA/PO review, not US-021 DONE.
 
-## Current contract and API
+## Historical implementation and API at the rejected candidate
 
-The current Lead instruction overrides the earlier #75 draft ordering: audit
-SUCCESS must follow actual verified publication. The old pre-rename SUCCESS
-proposal is not implemented. Recipient/purpose remain confirmation-only metadata.
+The previous implementation put audit SUCCESS after verified publication. Its
+claim that the handoff overrode the confirmed SRS is withdrawn. That ordering
+leaves a public file on audit failure and fails AC03. Recipient/purpose remain
+confirmation-only metadata. A different protocol/visibility boundary needs Lead
+decision; no SRS/AC change is made.
 
 - `new FeeCatalogService(DatabaseConnection, privateJournalRoot)` implements
   `FeeCatalogGateway` and is bound to the constructing login session. Construction
@@ -158,5 +165,5 @@ Merge dependency: #75 first; this Service/export PR is stacked on its exact
 expected HEAD. Keep both unmerged until acceptance/Lead decision. QA Phạm Gia
 Kiên owns technical `.3.1`; Dev-1 Nguyễn Quang Minh fixes `.3.2` findings; PO Đỗ
 Gia Ngọc performs `.4.1`. Dev-2 owns this implementation/handoff, not their signoff.
-No new Lead ACK is requested for the already-authorized implementation; platform
-and physical-failure limits above must remain visible during acceptance.
+A new Lead protocol/visibility decision is required for the P0 blocker. The old
+protocol's passing tests and recovery limits are not grounds to accept AC03.
