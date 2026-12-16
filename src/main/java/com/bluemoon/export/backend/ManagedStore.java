@@ -39,21 +39,23 @@ public final class ManagedStore {
     }
     /** Caller holds MySQL named request lock on this same connection through the common commit. */
     public Entry admit(Connection c,String token,String id,String fingerprint)throws Exception {
+        boolean attempted=false,ended=false;
         c.setAutoCommit(false);
         try{
             var user=auth.require(c,token,true);quotaLock(c);var old=entry(c,id,true);
-            if(old!=null){if(old.actor()!=user.actor()||!old.login().equals(user.login()))throw new Rejected(DENIED);if(!old.fingerprint().equals(fingerprint))throw new Rejected(CONFLICT);c.commit();return old;}
+            if(old!=null){if(old.actor()!=user.actor()||!old.login().equals(user.login()))throw new Rejected(DENIED);if(!old.fingerprint().equals(fingerprint))throw new Rejected(CONFLICT);attempted=true;c.commit();ended=true;return old;}
             try(var q=c.prepareStatement("SELECT COUNT(*),COALESCE(SUM(actor=?),0) FROM requests WHERE state IN ('INTENT','RESERVED')")){
                 q.setLong(1,user.actor());try(var r=q.executeQuery()){r.next();if(r.getInt(1)>=8||r.getInt(2)>=1)throw new Rejected(BUSY);}
             }
             try(var q=c.prepareStatement("INSERT INTO requests(id,actor,login_id,fingerprint,state,epoch) VALUES(?,?,?,?,'INTENT',?)")){
                 q.setString(1,id);q.setLong(2,user.actor());q.setString(3,user.login());q.setString(4,fingerprint);q.setString(5,epoch);q.executeUpdate();
             }
-            audit(c,id,user.actor(),"FEE_CATALOG_EXPORT","STARTED","INTENT",0,"");c.commit();return null;
-        }catch(Exception e){c.rollback();throw e;}finally{c.setAutoCommit(true);}
+            audit(c,id,user.actor(),"FEE_CATALOG_EXPORT","STARTED","INTENT",0,"");attempted=true;c.commit();ended=true;return null;
+        }catch(Exception e){if(attempted)throw new Rejected(UNKNOWN);try{c.rollback();ended=true;}catch(SQLException unresolved){throw new Rejected(UNKNOWN);}throw e;}finally{if(ended)try{c.setAutoCommit(true);}catch(SQLException ignored){}}
     }
     public void reserve(Connection c,String token,String id,ExportCsv.Count count,int rows)throws Exception {
         if(count.bytes()<1||count.bytes()>MAX_BYTES||rows<1||rows>MAX_ROWS)throw new Rejected(CAPACITY);
+        boolean attempted=false,ended=false;
         c.setAutoCommit(false);
         try{
             var user=auth.require(c,token,true);quotaLock(c);var e=entry(c,id,true);
@@ -62,8 +64,8 @@ public final class ManagedStore {
                 q.setLong(1,user.actor());try(var r=q.executeQuery()){r.next();if(r.getLong(1)+count.bytes()>256L*1024*1024||r.getLong(2)+count.bytes()>16L*1024*1024)throw new Rejected(CAPACITY);}
             }
             try(var q=c.prepareStatement("UPDATE requests SET state='RESERVED',byte_count=?,row_count=?,digest=? WHERE id=?")){q.setInt(1,count.bytes());q.setInt(2,rows);q.setString(3,count.digest());q.setString(4,id);q.executeUpdate();}
-            c.commit();
-        }catch(Exception e){c.rollback();throw e;}finally{c.setAutoCommit(true);}
+            attempted=true;c.commit();ended=true;
+        }catch(Exception e){if(attempted)throw new Rejected(UNKNOWN);try{c.rollback();ended=true;}catch(SQLException unresolved){throw new Rejected(UNKNOWN);}throw e;}finally{if(ended)try{c.setAutoCommit(true);}catch(SQLException ignored){}}
     }
     public void commit(Connection c,String token,String id,Payload payload,Checked guard)throws Exception {
         boolean attempted=false,ended=false;

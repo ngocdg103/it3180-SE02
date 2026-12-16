@@ -62,16 +62,18 @@ class ManagedExportMySqlIT {
         var trust=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());trust.init(ks);var ssl=SSLContext.getInstance("TLS");ssl.init(null,trust.getTrustManagers(),null);return ssl;
     }
     static Path java(){return Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java");}
-    Process server(int port,Path log)throws Exception {var p=new ProcessBuilder(java().toString(),"-cp",System.getProperty("java.class.path"),ExportServerMain.class.getName());p.environment().put("ME_PORT",Integer.toString(port));p.redirectErrorStream(true).redirectOutput(log.toFile());var child=p.start();long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(20);while(System.nanoTime()<end){if(Files.exists(log)&&Files.readString(log).contains("MANAGED_EXPORT_READY"))return child;if(!child.isAlive())fail(Files.readString(log));Thread.sleep(50);}child.destroyForcibly();throw new AssertionError("Backend startup timeout");}
+    static final Map<Process,Thread> collectors=new ConcurrentHashMap<>();
+    static void stop(Process child)throws Exception {child.destroy();if(!child.waitFor(10,TimeUnit.SECONDS)){child.destroyForcibly();assertTrue(child.waitFor(10,TimeUnit.SECONDS));}child.getInputStream().close();var reader=collectors.remove(child);if(reader!=null){reader.join(5000);assertFalse(reader.isAlive(),"Backend log collector did not stop");}assertFalse(child.isAlive());}
+    Process server(int port,Path log)throws Exception {var p=new ProcessBuilder(java().toString(),"-cp",System.getProperty("java.class.path"),ExportServerMain.class.getName());p.environment().put("ME_PORT",Integer.toString(port));p.redirectErrorStream(true);var child=p.start();var reader=new Thread(()->{try(var lines=new BufferedReader(new InputStreamReader(child.getInputStream(),java.nio.charset.StandardCharsets.UTF_8))){String line;while((line=lines.readLine())!=null)Files.writeString(log,line+"\n",StandardOpenOption.CREATE,StandardOpenOption.APPEND);}catch(IOException closed){}},"test-backend-log");reader.setDaemon(true);collectors.put(child,reader);reader.start();long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(20);while(System.nanoTime()<end){if(Files.exists(log)&&Files.readString(log).contains("MANAGED_EXPORT_READY"))return child;if(!child.isAlive())fail(Files.readString(log));Thread.sleep(50);}stop(child);throw new AssertionError("Backend startup timeout");}
     @Test void me01_realSeparateHttpsBackendClientCreatesDownloadsAndRestartDeniesOldSession()throws Exception {
         lease.close();lease=null;int port;try(var socket=new java.net.ServerSocket(0)){port=socket.getLocalPort();}Path log=temp.resolve("server.txt");Process child=server(port,log);
         try(var client=new ExportClient(URI.create("https://localhost:"+port),clientTls(),temp.resolve("journal"))){
             var actor=client.login("actor100","fixture-pass");assertEquals(Role.ADMIN,actor.role());var p=client.preview(FILTER);assertEquals(3,p.snapshot().rows().size());var pending=client.pending(p.token(),List.of("A","M","V"),new Metadata("PRIVATE_RECIPIENT","PRIVATE_PURPOSE"));var r=client.create(pending,p.token(),List.of("A","M","V"),new Metadata("PRIVATE_RECIPIENT","PRIVATE_PURPOSE"));assertEquals(SUCCESS,r.outcome());
             assertEquals("COMMITTED",r.data().get("state"));Path target=temp.resolve("chosen.csv");client.download(pending.id(),target);String csv=Files.readString(target);assertTrue(csv.startsWith(ExportCsv.HEADER));assertTrue(csv.contains("20.20"));assertFalse(csv.contains("9999.99"));assertTrue(csv.contains("CHUA_CO_GIA"));assertTrue(csv.contains("KHONG_AP_DUNG"));assertTrue(csv.contains("\"' \t"));assertFalse(csv.contains("PRIVATE_"));assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'",pending.id()));
-            child.destroy();assertTrue(child.waitFor(10,TimeUnit.SECONDS));child=server(port,temp.resolve("restart.txt"));assertThrows(Exception.class,()->client.download(pending.id(),temp.resolve("old.csv")));
+            stop(child);child=server(port,temp.resolve("restart.txt"));assertThrows(Exception.class,()->client.download(pending.id(),temp.resolve("old.csv")));
             client.login("actor100","fixture-pass");assertEquals(SUCCESS,client.resolve(pending).outcome());assertThrows(Exception.class,()->client.download(pending.id(),temp.resolve("new-login.csv")));assertFalse(Files.exists(temp.resolve("old.csv")));assertFalse(Files.exists(temp.resolve("new-login.csv")));
             assertFalse(Files.readString(log).contains("PRIVATE_"));
-        }finally{child.destroy();if(!child.waitFor(10,TimeUnit.SECONDS))child.destroyForcibly();}
+        }finally{stop(child);}
     }
     static <T> T fx(Callable<T> action)throws Exception {
         var ready=new CompletableFuture<Void>();try{javafx.application.Platform.startup(()->{javafx.application.Platform.setImplicitExit(false);ready.complete(null);});}catch(IllegalStateException started){ready.complete(null);}ready.get(10,TimeUnit.SECONDS);
@@ -93,7 +95,7 @@ class ManagedExportMySqlIT {
             fx(()->{assertFalse(((javafx.scene.control.Button)scene.lookup("#catalogDownload")).isDisabled());((javafx.scene.control.Button)scene.lookup("#catalogDownload")).fire();return null;});idle(ui);assertTrue(Files.readString(temp.resolve("ui-chosen.csv")).startsWith(ExportCsv.HEADER));
             fx(()->{((javafx.scene.control.Button)scene.lookup("#catalogDelete")).fire();return null;});idle(ui);assertEquals(0,number("SELECT COUNT(*) FROM chunks"));assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS' AND request_id=?",uiId));
             fx(()->{ui.close();return null;});assertEquals(SUCCESS,client.ownRequests().outcome());adapter.logout();assertEquals(DENIED,client.ownRequests().outcome());
-        }finally{com.bluemoon.services.FeeCategorySessionFixture.use(null);child.destroy();if(!child.waitFor(10,TimeUnit.SECONDS))child.destroyForcibly();}
+        }finally{com.bluemoon.services.FeeCategorySessionFixture.use(null);stop(child);}
     }
     @Test void me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards()throws Exception {
         for(String trigger:List.of("chunks","started","success")){
@@ -230,6 +232,14 @@ class ManagedExportMySqlIT {
         sql(true,"UPDATE sessions SET expires=UTC_TIMESTAMP(6)+INTERVAL 2 DAY WHERE token_hash=?",ExportCsv.hash(token));
         var before=new ManagedStore(at(expiry.minusNanos(1000)),worker::open,auth,lease.epoch);var transfer=before.beginDownload(token,id);before.stream(token,transfer,OutputStream.nullOutputStream());before.finishDownload(transfer,true);
         var boundary=new ManagedStore(at(expiry),worker::open,auth,lease.epoch);assertEquals(EXPIRED,assertThrows(Rejected.class,()->boundary.beginDownload(token,id)).outcome);assertEquals("EXPIRED",boundary.resolve(token,id,null).state());assertTrue(number("SELECT COUNT(*) FROM chunks WHERE request_id=?",id)>0);try(var c=store.open()){assertEquals("COMMITTED",store.entry(c,id,false).state());}
+    }
+
+    static Connection loseCommitReply(Connection connection){return (Connection)java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),new Class<?>[]{Connection.class},(proxy,method,args)->{
+        try{var value=method.invoke(connection,args);if(method.getName().equals("commit"))throw new SQLException("TEST lost commit acknowledgement","08S01");return value;}catch(java.lang.reflect.InvocationTargetException wrapped){throw wrapped.getCause();}
+    });}
+    @Test void me19_intentAndReservationCommitAcknowledgementLossRemainUnknownUntilResolved()throws Exception {
+        String intent=UUID.randomUUID().toString();try(var c=store.open()){ManagedStore.requestLock(c,intent);assertEquals(UNKNOWN,assertThrows(Rejected.class,()->store.admit(loseCommitReply(c),token,intent,"0".repeat(64))).outcome);assertEquals(UNKNOWN,assertThrows(Rejected.class,()->store.resolve(token,intent,null)).outcome);}assertEquals("FAILED",store.resolve(token,intent,null).state());noBytesOrSuccess(intent);
+        String reserved=UUID.randomUUID().toString();try(var c=store.open()){ManagedStore.requestLock(c,reserved);store.admit(c,token,reserved,"0".repeat(64));assertEquals(UNKNOWN,assertThrows(Rejected.class,()->store.reserve(loseCommitReply(c),token,reserved,new ExportCsv.Count(10,"0".repeat(64)),1)).outcome);assertEquals(10,number("SELECT byte_count FROM requests WHERE id=?",reserved));assertEquals(UNKNOWN,assertThrows(Rejected.class,()->store.resolve(token,reserved,null)).outcome);}assertEquals("FAILED",store.resolve(token,reserved,null).state());noBytesOrSuccess(reserved);
     }
 
 }
