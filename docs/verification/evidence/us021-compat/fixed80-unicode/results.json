@@ -1,0 +1,185 @@
+{
+  "source_head": "35215fdbd2cda8d68b0ec5f778884598700e3749",
+  "prototype_sha256": "d14c3017a44fb205a260de5a8371aa839f86da532139b9b6f1c791ade55f39a1",
+  "selector": "ManagedFeeCatalogExportPrototypeMySqlIT",
+  "port": 33480,
+  "schema": "bm_us021svc_compat_6b2b9d2725_test",
+  "schema_collation": "utf8mb4_unicode_ci",
+  "mysql": [
+    "8.0.46",
+    "MySQL Community Server - GPL",
+    "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "utf8mb4",
+    "utf8mb4_0900_ai_ci",
+    16777216,
+    "REPEATABLE-READ",
+    1,
+    1
+  ],
+  "connector": "mysql-connector-j 8.4.0",
+  "jdk": "17.0.17+10",
+  "exit": 0,
+  "seconds": 25.125,
+  "counts": {
+    "PASS": 15,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "tests": [
+    {
+      "name": "downloadErrorIsNotExportDeliverySuccessAndLogoutCannotLeakReturnedBytes",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "rolesPreviewExportDownloadUseExactCsvAndOneCommonCommit",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "concurrentSameIdFromTwoInstancesCommitsOnlyOneArtifactAndSuccess",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "actualCrashesBeforeAfterEveryCommitCheckpointHaveAtomicArtifactAuditState",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "commitFailureAndLostCommitReplyNeverReturnSuccessAndResolveActualState",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "failedOrUnresolvedRequestIdsCannotBeAdoptedByFreshRetry",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "eachPrecommitExceptionOrTimeoutHasNoObservableArtifactOrSuccess",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "directDeniedRolesPerformNoJdbcAndNoRepositoryAccess",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "staleRandomAndMissingSelectionDoNotCreateArtifactsOrSuccess",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "capacityIntegrityAndMissingAuditGateFailClosed",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "retryIdempotencyReturnsSameArtifactAndRejectsDifferentSelection",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "realSuccessAuditInsertFailureRollsBackArtifactAndNeverExposesBytes",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "realArtifactInsertFailureLeavesNoSuccessAuditOrArtifact",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "logoutBeforeCommitRollsBackAndNewLoginCannotReadOldSessionArtifact",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "independentReadCannotSeeArtifactOrSuccessInsideUncommittedTransaction",
+      "status": "PASS",
+      "message": null
+    }
+  ],
+  "columns": [
+    [
+      "audit_logs",
+      "actor_username",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ],
+    [
+      "audit_logs",
+      "actor_role",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ],
+    [
+      "audit_logs",
+      "action",
+      "ascii",
+      "ascii_general_ci"
+    ],
+    [
+      "audit_logs",
+      "object_type",
+      "ascii",
+      "ascii_general_ci"
+    ],
+    [
+      "audit_logs",
+      "object_id",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ],
+    [
+      "audit_logs",
+      "outcome",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ],
+    [
+      "fee_catalog_export_prototype",
+      "request_id",
+      "utf8mb4",
+      "utf8mb4_unicode_ci"
+    ],
+    [
+      "fee_catalog_export_prototype",
+      "session_key",
+      "utf8mb4",
+      "utf8mb4_unicode_ci"
+    ],
+    [
+      "fee_catalog_export_prototype",
+      "state",
+      "utf8mb4",
+      "utf8mb4_unicode_ci"
+    ],
+    [
+      "fee_catalog_export_prototype",
+      "digest",
+      "utf8mb4",
+      "utf8mb4_unicode_ci"
+    ],
+    [
+      "fee_catalog_export_prototype",
+      "fingerprint",
+      "utf8mb4",
+      "utf8mb4_unicode_ci"
+    ]
+  ],
+  "sql_diagnostic": [
+    {
+      "expression": "a.object_id=e.request_id",
+      "error_code": 1267,
+      "message": "Illegal mix of collations (utf8mb4_0900_ai_ci,IMPLICIT) and (utf8mb4_unicode_ci,IMPLICIT) for operation '='"
+    },
+    {
+      "expression": "CAST(a.object_id AS BINARY)=CAST(e.request_id AS BINARY)",
+      "result": 20
+    }
+  ]
+}

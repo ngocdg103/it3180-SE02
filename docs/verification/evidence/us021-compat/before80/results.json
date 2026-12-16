@@ -1,0 +1,73 @@
+{
+  "source_head": "35215fdbd2cda8d68b0ec5f778884598700e3749",
+  "prototype_sha256": "a2ab1d572036ffe2d66d30789f8811e7f5f0a4c5c8dbfad8cb70a56c1252c355",
+  "selector": "ManagedFeeCatalogExportPrototypeMySqlIT",
+  "port": 33480,
+  "schema": "bm_us021svc_compat_2252a0268c_test",
+  "schema_collation": "utf8mb4_0900_ai_ci",
+  "mysql": [
+    "8.0.46",
+    "MySQL Community Server - GPL",
+    "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "utf8mb4",
+    "utf8mb4_0900_ai_ci",
+    16777216,
+    "REPEATABLE-READ"
+  ],
+  "connector": "mysql-connector-j 8.4.0",
+  "jdk": "17.0.17+10",
+  "exit": 1,
+  "seconds": 40.85,
+  "counts": {
+    "PASS": 0,
+    "FAIL": 0,
+    "ERROR": 1,
+    "SKIP": 0
+  },
+  "tests": [
+    {
+      "name": "",
+      "status": "ERROR",
+      "message": "You do not have the SUPER privilege and binary logging is enabled (you *might* want to use the less safe log_bin_trust_function_creators variable)"
+    }
+  ],
+  "columns": [
+    [
+      "audit_logs",
+      "actor_username",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ],
+    [
+      "audit_logs",
+      "actor_role",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ],
+    [
+      "audit_logs",
+      "action",
+      "ascii",
+      "ascii_general_ci"
+    ],
+    [
+      "audit_logs",
+      "object_type",
+      "ascii",
+      "ascii_general_ci"
+    ],
+    [
+      "audit_logs",
+      "object_id",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ],
+    [
+      "audit_logs",
+      "outcome",
+      "utf8mb4",
+      "utf8mb4_0900_ai_ci"
+    ]
+  ],
+  "note": "Fixture BeforeAll error; no 15 scenario execution. Classification corrected from suite XML."
+}

@@ -118,7 +118,10 @@ final class ManagedFeeCatalogExportPrototype implements AutoCloseable {
         }catch(Exception e){return Result.failure(allowed()?Outcome.SYSTEM_ERROR:Outcome.DENIED);}
     }
     private Download read(Connection c,UUID id,boolean includeBytes) throws SQLException {
-        try(var q=c.prepareStatement("SELECT row_count,byte_count,digest,"+(includeBytes?"csv_bytes":"NULL")+" FROM fee_catalog_export_prototype e WHERE request_id=? AND actor_user_id=? AND session_key=? AND state='COMMITTED' AND EXISTS(SELECT 1 FROM audit_logs a WHERE a.action='FEE_CATALOG_EXPORT' AND a.object_id=e.request_id AND a.actor_user_id=e.actor_user_id AND a.outcome='SUCCESS')")){
+        // UUID linkage is exact bytes, independent of schema/table text collation.
+        // audit_logs declares utf8mb4 explicitly; this TEST artifact table inherits
+        // the schema collation, which can differ (1267 on both MySQL 8.0 and 8.4).
+        try(var q=c.prepareStatement("SELECT row_count,byte_count,digest,"+(includeBytes?"csv_bytes":"NULL")+" FROM fee_catalog_export_prototype e WHERE request_id=? AND actor_user_id=? AND session_key=? AND state='COMMITTED' AND EXISTS(SELECT 1 FROM audit_logs a WHERE a.action='FEE_CATALOG_EXPORT' AND CAST(a.object_id AS BINARY)=CAST(e.request_id AS BINARY) AND a.actor_user_id=e.actor_user_id AND a.outcome='SUCCESS')")){
             q.setString(1,id.toString());q.setLong(2,actor.userId());q.setString(3,sessionKey);
             try(var rows=q.executeQuery()){
                 if(!rows.next())return null;var receipt=new Receipt(id,rows.getInt(1),rows.getInt(2),rows.getString(3));

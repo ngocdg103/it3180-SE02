@@ -1,0 +1,8 @@
+{
+  "command": "ME_PORT=33480 python test_mysql.py",
+  "source_head": "1bea0a8a21bbb52a151455a30916b5245a6d0e25",
+  "passes_before_abort": 8,
+  "error_scenario": "eight_concurrent_real_4MiB_commits_memory_sample",
+  "error": "pymysql.err.InternalError: Packet sequence number wrong - got 1 expected 2",
+  "note": "Initial invocation observation from tool transcript; independently reproduced with retained raw log in feasibility80-rerun/run.txt. No complete results.json generated on failure."
+}

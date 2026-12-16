@@ -1,0 +1,20 @@
+{
+  "source_head": "1bea0a8a21bbb52a151455a30916b5245a6d0e25",
+  "source_hashes": {
+    "gateway.py": "6768cf1aa806eafa02324a9a162eaf587ce70cbe3daddb9e2b3ed62c5c868343",
+    "schema.sql": "83b57039c18ca8230104402ca6c0593383bbe7c2ea2f4458d85ca1a33408d686",
+    "test_mysql.py": "706dd2366723a36ec694ffbc483ffe8ec69b67b51da1eb08e13f68750432ac92"
+  },
+  "port": 33480,
+  "exit": 1,
+  "passed_scenarios": [
+    "desktop_raw_sql_payload_audit_ledger_session_denied",
+    "rollback_has_no_payload_or_success",
+    "separate_backend_process_download",
+    "broad_desktop_grant_bypasses_gateway_counterexample",
+    "lost_receipt_retry_uuid_fingerprint_no_duplicate",
+    "forged_foreign_role_logout_relogin_stale",
+    "rows_1000_1001_bytes_4194304_4194305",
+    "real_admission_lock_timeout_no_reservation"
+  ]
+}

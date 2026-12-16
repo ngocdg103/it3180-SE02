@@ -1,0 +1,224 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\us021-compat\src\test\resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT
+Dec 16, 2026 10:22:32 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4bb4de6a'
+[ERROR] Tests run: 15, Failures: 12, Errors: 0, Skipped: 0, Time elapsed: 4.165 s <<< FAILURE! -- in com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.downloadErrorIsNotExportDeliverySuccessAndLogoutCannotLeakReturnedBytes -- Time elapsed: 0.275 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <DENIED> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.downloadErrorIsNotExportDeliverySuccessAndLogoutCannotLeakReturnedBytes(ManagedFeeCatalogExportPrototypeMySqlIT.java:133)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.rolesPreviewExportDownloadUseExactCsvAndOneCommonCommit -- Time elapsed: 0.123 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <SUCCESS> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.rolesPreviewExportDownloadUseExactCsvAndOneCommonCommit(ManagedFeeCatalogExportPrototypeMySqlIT.java:47)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.concurrentSameIdFromTwoInstancesCommitsOnlyOneArtifactAndSuccess -- Time elapsed: 0.128 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <SUCCESS> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.concurrentSameIdFromTwoInstancesCommitsOnlyOneArtifactAndSuccess(ManagedFeeCatalogExportPrototypeMySqlIT.java:108)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.actualCrashesBeforeAfterEveryCommitCheckpointHaveAtomicArtifactAuditState -- Time elapsed: 0.802 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.actualCrashesBeforeAfterEveryCommitCheckpointHaveAtomicArtifactAuditState(ManagedFeeCatalogExportPrototypeMySqlIT.java:152)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.commitFailureAndLostCommitReplyNeverReturnSuccessAndResolveActualState -- Time elapsed: 0.133 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.commitFailureAndLostCommitReplyNeverReturnSuccessAndResolveActualState(ManagedFeeCatalogExportPrototypeMySqlIT.java:91)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.failedOrUnresolvedRequestIdsCannotBeAdoptedByFreshRetry -- Time elapsed: 0.174 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.failedOrUnresolvedRequestIdsCannotBeAdoptedByFreshRetry(ManagedFeeCatalogExportPrototypeMySqlIT.java:171)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.eachPrecommitExceptionOrTimeoutHasNoObservableArtifactOrSuccess -- Time elapsed: 0.123 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.eachPrecommitExceptionOrTimeoutHasNoObservableArtifactOrSuccess(ManagedFeeCatalogExportPrototypeMySqlIT.java:68)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.capacityIntegrityAndMissingAuditGateFailClosed -- Time elapsed: 0.158 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.capacityIntegrityAndMissingAuditGateFailClosed(ManagedFeeCatalogExportPrototypeMySqlIT.java:141)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.retryIdempotencyReturnsSameArtifactAndRejectsDifferentSelection -- Time elapsed: 0.148 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <SUCCESS> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.retryIdempotencyReturnsSameArtifactAndRejectsDifferentSelection(ManagedFeeCatalogExportPrototypeMySqlIT.java:100)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.realSuccessAuditInsertFailureRollsBackArtifactAndNeverExposesBytes -- Time elapsed: 0.382 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.realSuccessAuditInsertFailureRollsBackArtifactAndNeverExposesBytes(ManagedFeeCatalogExportPrototypeMySqlIT.java:59)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.realArtifactInsertFailureLeavesNoSuccessAuditOrArtifact -- Time elapsed: 0.147 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.realArtifactInsertFailureLeavesNoSuccessAuditOrArtifact(ManagedFeeCatalogExportPrototypeMySqlIT.java:63)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.logoutBeforeCommitRollsBackAndNewLoginCannotReadOldSessionArtifact -- Time elapsed: 0.176 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.logoutBeforeCommitRollsBackAndNewLoginCannotReadOldSessionArtifact(ManagedFeeCatalogExportPrototypeMySqlIT.java:116)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.actualCrashesBeforeAfterEveryCommitCheckpointHaveAtomicArtifactAuditState:152 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.capacityIntegrityAndMissingAuditGateFailClosed:141 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.commitFailureAndLostCommitReplyNeverReturnSuccessAndResolveActualState:91 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.concurrentSameIdFromTwoInstancesCommitsOnlyOneArtifactAndSuccess:108 expected: <SUCCESS> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.downloadErrorIsNotExportDeliverySuccessAndLogoutCannotLeakReturnedBytes:133 expected: <DENIED> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.eachPrecommitExceptionOrTimeoutHasNoObservableArtifactOrSuccess:68 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.failedOrUnresolvedRequestIdsCannotBeAdoptedByFreshRetry:171 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.logoutBeforeCommitRollsBackAndNewLoginCannotReadOldSessionArtifact:116 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.realArtifactInsertFailureLeavesNoSuccessAuditOrArtifact:63 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.realSuccessAuditInsertFailureRollsBackArtifactAndNeverExposesBytes:59 expected: <NOT_FOUND> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.retryIdempotencyReturnsSameArtifactAndRejectsDifferentSelection:100 expected: <SUCCESS> but was: <SYSTEM_ERROR>
+[ERROR]   ManagedFeeCatalogExportPrototypeMySqlIT.rolesPreviewExportDownloadUseExactCsvAndOneCommonCommit:47 expected: <SUCCESS> but was: <SYSTEM_ERROR>
+[INFO]
+[ERROR] Tests run: 15, Failures: 12, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.400 s
+[INFO] Finished at: 2026-12-16T10:22:36+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project bluemoon: There are test failures.
+[ERROR]
+[ERROR] See V:\it3180-SE02\.worktrees\us021-compat\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
