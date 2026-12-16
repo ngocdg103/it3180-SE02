@@ -5,6 +5,14 @@ and fixed without changing production/AC. The architecture approval and missing
 integration work remain blockers; an additional Python #82 connection failure on
 8.0.46 is retained, not relabeled PASS.
 
+**Subsequent Lead decision, 16/12/2026:** the Java 8.0.46/8.4.0 matrix below is
+accepted as the compatibility baseline, and the #83 backend/gateway direction is
+approved in principle. Do not wait for additional historical QA logs. Formal
+architecture/AC03-R1 approval and merge of #81 still gate production implementation.
+See the [recorded decision and privilege model](../design/us021-minimal-backend-integration-decision.md).
+The retained Python failure is a separate TEST limitation, not a replacement for
+the selected Java baseline or a newly imposed requirement to use Python.
+
 ## Environment and source
 
 Two independent local TEST instances, distinct processes/datadirs/ports, no shared

@@ -1,14 +1,70 @@
 # US-021 minimal backend integration decision — proposed, 16/12/2026
 
-**Verdict: BLOCKED for Sprint 2 production implementation/release.** The SQL
-compatibility defect is reproducible and fixed in TEST prototype code. A minimum
-integration design is now explicit, but no architecture/deployment approval is
-recorded here. This document neither changes AC/WBS nor authorizes implementation.
+**Verdict: architecture accepted in principle; production implementation/release
+remains gated.** The SQL compatibility defect is reproduced and fixed in TEST
+prototype code. Lead's subsequent decision below accepts this direction in
+principle; formal architecture/AC03-R1 approval and merge of #81 are still required.
+This document does not change AC/WBS or authorize production implementation.
 
 Inputs: #78 `35215fdbd2cda8d68b0ec5f778884598700e3749`, #82
 `1bea0a8a21bbb52a151455a30916b5245a6d0e25`, #81 proposed baseline
 `edc92e47a1076f5c5dc757d4c41253234d5978b1` (still not CONFIRMED).
 See [compatibility evidence](../verification/us021-mysql-compatibility.md).
+
+## Lead decision received after compatibility review
+
+On 16/12/2026, Lead explicitly accepted in principle the trusted managed-export
+backend/gateway direction in #83 and selected its Java MySQL 8.0.46/8.4.0 results
+as the compatibility baseline. Do not wait for further QA logs to prepare this
+work. The unavailable historical QA log is no longer a progress gate. Historical
+failures remain retained; no independent production acceptance is inferred.
+
+Lead requires separate backend credentials, desktop denial of direct artifact
+access, server-owned session/RBAC, CSV artifact + SUCCESS in one transaction,
+no arbitrary filesystem publication, and quota/bounded streaming/UNKNOWN recovery/
+cleanup according to PO proposal #81. All implementation ownership stays with
+Dev-2 under the existing WBS; no work is reassigned to another developer.
+
+This is **in-principle approval**, not the final approval required by the same
+instruction. Production implementation starts only after formal Lead approval of
+architecture and AC03-R1 **and** merge of #81. Live check at receipt: #81 remains
+open/unmerged at `edc92e47a1076f5c5dc757d4c41253234d5978b1`. This decision does
+not authorize this agent to merge #81. Do not enable production navigation or
+declare US-021 DONE. QA/PO independently test the new production implementation
+after those gates and implementation, on its exact HEAD.
+
+The unresolved Python #82 authentication experiment is retained as a separate
+limitation; it does not replace or invalidate Lead's selected **Java** compatibility
+baseline. It is not a requirement to port the Python gateway into production.
+
+## Credential / privilege model to implement after the gate
+
+Use a dedicated managed-export schema on the same MySQL transaction resource as
+its export SUCCESS audit. No second connection, external audit service or
+filesystem commit may substitute for that common transaction.
+
+| Identity | Allowed access | Explicit exclusion |
+|---|---|---|
+| Desktop DB identity and all inherited roles | Only reviewed legacy business grants outside managed schema, if still needed | No managed payload/chunk/descriptor/ledger/session/export-audit table access, privileged definer routine, FILE, grant delegation or admin role. Never receive a backend secret. |
+| Backend create/download runtime | Read bounded catalog source; read trusted session state; SELECT/INSERT managed chunks/descriptors, SELECT/INSERT/UPDATE request ledger/capacity, SELECT/INSERT export audit | No session issuance/role mutation, audit UPDATE/DELETE, schema DDL or GRANT. Payload is immutable after commit; writes are constrained by the request transaction protocol. |
+| Trusted authentication authority | Issue/revoke login capabilities and mutate trusted session/role state | No artifact payload access; client-supplied user/role/session generation is never authoritative. |
+| Backend cleanup/reconciliation worker | SELECT/DELETE expired payload/chunks, controlled ledger/capacity updates, SELECT/INSERT audit, lease inspection | No audit/ledger deletion, no admission of a new request under an unresolved UUID, no payload download endpoint. |
+| Migration/provisioning identity | Create schema/indexes/append-only enforcement and install scoped grants | Offline provisioning only; excluded from runtime and desktop packaging. |
+
+These are separate principals/privilege sets, not separate WBS owners. Backend
+and worker run under protected service identities; secret retrieval and rotation
+are deployment-owned. DB-only SELECT denial tests on both versions already pass;
+deployment verification must additionally test every effective desktop role,
+packaged config/environment, routine bypass, secret ACL and network reachability.
+Do not claim that a Java class or a second process under the workstation user's
+account completes this boundary. Any legacy wildcard grant covering the managed
+schema must be removed before enabling production access.
+
+Implement the #81 policy without silently adjusting limits: 1000 rows/artifact,
+4MiB/artifact, 16MiB/user, 256MiB live store, 1 active create/user, 8 globally,
+payload TTL 24 hours, cleanup every 15 minutes. Retain audit and the request ledger
+needed for reconciliation. Check active original login/RBAC before each unsent
+chunk; a new login gets metadata-only reconciliation, never the old payload.
 
 ## Process and credentials decision required
 
