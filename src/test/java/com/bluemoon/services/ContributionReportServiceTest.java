@@ -17,18 +17,22 @@ class ContributionReportServiceTest {
     private static final ContributionCampaign CAMPAIGN = new ContributionCampaign("C_A", "Test", DAY.withDayOfMonth(1), DAY.withDayOfMonth(31));
     private static final Filter ALL = new Filter("C_A", null, null, null);
     private static Account account(Role role) { return new Account(10, "test", "Test", role); }
-    private static Contribution row(String household, String amount) {
-        return new Contribution(UUID.randomUUID(), "C_A", household, new BigDecimal(amount), DAY, "Test", null);
+    private static com.bluemoon.dao.ContributionReportRepository.DetailRow row(String household, String amount) {
+        return new com.bluemoon.dao.ContributionReportRepository.DetailRow(UUID.randomUUID(), "C_A", household, DAY, new BigDecimal(amount));
     }
     private static ContributionReportServiceImpl service(Repository repository) {
         return new ContributionReportServiceImpl(repository, new RoleBasedAuthorizationService(null),
                 Clock.fixed(Instant.parse("2026-12-16T10:00:00Z"), ZoneOffset.UTC));
     }
+    private static Snapshot snapshot(Filter f, List<com.bluemoon.dao.ContributionReportRepository.DetailRow> rows) {
+        return new Snapshot(CAMPAIGN, rows, f.from() == null ? CAMPAIGN.startsOn() : f.from(),
+                f.to() == null ? CAMPAIGN.endsOn() : f.to(), f.householdCode(), Instant.parse("2026-12-16T03:00:00Z"));
+    }
     @AfterEach void clear() { SessionContext.clear(); }
 
     @Test void rolesAndNoSessionAreCheckedBeforeRepository() {
         AtomicInteger calls = new AtomicInteger();
-        var service = service(f -> { calls.incrementAndGet(); return new Snapshot(CAMPAIGN, List.of()); });
+        var service = service(f -> { calls.incrementAndGet(); return snapshot(f, List.of()); });
         assertEquals(Outcome.DENIED, service.summarizeCampaign(null).outcome());
         SessionContext.setCurrentUser(account(Role.RESIDENT));
         assertEquals(Outcome.DENIED, service.summarizeCampaign(ALL).outcome());
@@ -65,7 +69,7 @@ class ContributionReportServiceTest {
         SessionContext.setCurrentUser(account(Role.ACCOUNTANT));
         AtomicInteger calls = new AtomicInteger();
         var rows = new ArrayList<>(List.of(row("H1", "100000"), row("H1", "250000"), row("H2", "50000")));
-        var result = service(f -> { assertEquals(ALL, f); calls.incrementAndGet(); return new Snapshot(CAMPAIGN, rows); })
+        var result = service(f -> { assertEquals(ALL, f); calls.incrementAndGet(); return snapshot(f, rows); })
                 .summarizeCampaign(ALL);
         rows.clear();
         assertEquals(Outcome.SUCCESS, result.outcome());
@@ -80,7 +84,7 @@ class ContributionReportServiceTest {
 
     @Test void aggregateIsNotLimitedToRowPrecision() {
         SessionContext.setCurrentUser(account(Role.ADMIN));
-        var result = service(f -> new Snapshot(CAMPAIGN, List.of(row("H1", "9999999999999999999"), row("H1", "1"))))
+        var result = service(f -> snapshot(f, List.of(row("H1", "9999999999999999999"), row("H1", "1"))))
                 .summarizeCampaign(ALL);
         assertEquals(new BigDecimal("10000000000000000000"), result.report().total());
     }
@@ -88,7 +92,7 @@ class ContributionReportServiceTest {
     @Test void verifiedEmptyIsSuccessButMissingReconciliationIsIncompleteEvenWithUnmatchedHousehold() {
         SessionContext.setCurrentUser(account(Role.ADMIN));
         Filter h3 = new Filter("C_A", null, null, "H3");
-        var empty = service(f -> new Snapshot(CAMPAIGN, List.of())).summarizeCampaign(h3);
+        var empty = service(f -> snapshot(f, List.of())).summarizeCampaign(h3);
         assertEquals(Outcome.SUCCESS, empty.outcome());
         assertEquals(BigDecimal.ZERO, empty.report().total());
         assertEquals(0, empty.report().count());
@@ -117,18 +121,18 @@ class ContributionReportServiceTest {
     @Test void dateAndHouseholdArePassedUnchangedAndInclusive() {
         SessionContext.setCurrentUser(account(Role.ADMIN));
         var filter = new Filter("C_A", DAY, DAY, "H1");
-        var result = service(f -> { assertEquals(filter, f); return new Snapshot(CAMPAIGN, List.of(row("H1", "1"))); })
+        var result = service(f -> { assertEquals(filter, f); return snapshot(f, List.of(row("H1", "1"))); })
                 .summarizeCampaign(filter);
         assertEquals(Outcome.SUCCESS, result.outcome());
-        assertEquals(Outcome.VALIDATION_ERROR, service(f -> new Snapshot(CAMPAIGN, List.of()))
+        assertEquals(Outcome.VALIDATION_ERROR, service(f -> snapshot(f, List.of()))
                 .summarizeCampaign(new Filter("C_A", DAY.minusMonths(1), DAY, null)).outcome());
     }
 
     @Test void mismatchedOrDuplicatedSnapshotCannotPublishSuccess() {
         SessionContext.setCurrentUser(account(Role.ADMIN));
         var a = row("H1", "1");
-        assertEquals(Outcome.INCOMPLETE_DATA, service(f -> new Snapshot(CAMPAIGN, List.of(a, a))).summarizeCampaign(ALL).outcome());
-        assertEquals(Outcome.INCOMPLETE_DATA, service(f -> new Snapshot(CAMPAIGN, List.of(a)))
+        assertEquals(Outcome.INCOMPLETE_DATA, service(f -> snapshot(f, List.of(a, a))).summarizeCampaign(ALL).outcome());
+        assertEquals(Outcome.INCOMPLETE_DATA, service(f -> snapshot(f, List.of(a)))
                 .summarizeCampaign(new Filter("C_A", null, null, "H2")).outcome());
         assertEquals(Outcome.INCOMPLETE_DATA, service(f -> null).summarizeCampaign(ALL).outcome());
     }
@@ -144,7 +148,7 @@ class ContributionReportServiceTest {
                 try { if (!release.await(5, TimeUnit.SECONDS)) throw new SQLException("timeout"); }
                 catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new SQLException(e); }
                 if (fail) throw new SourceException(SourceFailure.NOT_FOUND);
-                return new Snapshot(CAMPAIGN, List.of(row("H1", "1")));
+                return snapshot(f, List.of(row("H1", "1")));
             });
             var executor = Executors.newSingleThreadExecutor();
             try {
@@ -165,7 +169,7 @@ class ContributionReportServiceTest {
             SessionContext.setCurrentUser(account(Role.ADMIN));
             var result = service(f -> {
                 if (role == null) SessionContext.clear(); else SessionContext.setCurrentUser(account(role));
-                return new Snapshot(CAMPAIGN, List.of());
+                return snapshot(f, List.of());
             }).summarizeCampaign(ALL);
             assertEquals(Outcome.DENIED, result.outcome());
             assertNull(result.report());

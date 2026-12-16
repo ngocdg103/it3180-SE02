@@ -24,6 +24,22 @@ public final class ContributionReportServiceImpl implements ContributionReportSe
         this(repository, new RoleBasedAuthorizationService(null), Clock.system(ZONE));
     }
 
+    /** Adapts the real DAO port without additional reads or reconstructed snapshot timestamps. */
+    public static ContributionReportServiceImpl using(com.bluemoon.dao.ContributionReportRepository repository) {
+        Objects.requireNonNull(repository);
+        return new ContributionReportServiceImpl(filter -> {
+            try {
+                var snapshot = repository.readSnapshot(new com.bluemoon.dao.ContributionReportRepository.Filter(
+                        filter.campaignCode(), filter.from(), filter.to(), filter.householdCode()));
+                if (snapshot == null) throw new SourceException(SourceFailure.INCOMPLETE_DATA);
+                return new Snapshot(snapshot.campaign(), snapshot.details(), snapshot.effectiveFrom(),
+                        snapshot.effectiveTo(), snapshot.householdFilter(), snapshot.asOf());
+            } catch (com.bluemoon.dao.ContributionReportException failure) {
+                throw new SourceException(SourceFailure.valueOf(failure.reason().name()));
+            }
+        });
+    }
+
     ContributionReportServiceImpl(Repository repository, AuthorizationService authorization, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.authorization = Objects.requireNonNull(authorization);
@@ -83,6 +99,10 @@ public final class ContributionReportServiceImpl implements ContributionReportSe
         var campaign = s.campaign();
         if (f.from() != null && (f.from().isBefore(campaign.startsOn()) || f.to().isAfter(campaign.endsOn())))
             return refused(Outcome.VALIDATION_ERROR);
+        if (!s.effectiveFrom().equals(f.from() == null ? campaign.startsOn() : f.from())
+                || !s.effectiveTo().equals(f.to() == null ? campaign.endsOn() : f.to())
+                || !Objects.equals(s.householdFilter(), f.householdCode()))
+            return refused(Outcome.INCOMPLETE_DATA);
         var ids = new HashSet<UUID>();
         var groups = new LinkedHashMap<String, Group>();
         BigDecimal total = BigDecimal.ZERO;
@@ -97,7 +117,11 @@ public final class ContributionReportServiceImpl implements ContributionReportSe
             Group previous = groups.getOrDefault(row.householdCode(), new Group(0, BigDecimal.ZERO));
             groups.put(row.householdCode(), new Group(previous.count() + 1, previous.total().add(row.amount())));
         }
-        return new Result(Outcome.SUCCESS, new Report(campaign, total, s.details().size(), groups, s.details()));
+        var details = s.details().stream().sorted(java.util.Comparator
+                .comparing(com.bluemoon.dao.ContributionReportRepository.DetailRow::paidOn)
+                .thenComparing(row -> row.requestId().toString())).toList();
+        return new Result(Outcome.SUCCESS, new Report(campaign, total, details.size(), groups, details,
+                s.effectiveFrom(), s.effectiveTo(), s.householdFilter(), s.asOf()));
     }
 
     private static Result refused(Outcome outcome) { return new Result(outcome, null); }
