@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.905" tests="1" errors="1" skipped="0" failures="0">
+  <testcase name="" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.905">
+    <error message="You do not have the SUPER privilege and binary logging is enabled (you *might* want to use the less safe log_bin_trust_function_creators variable)" type="java.sql.SQLException">java.sql.SQLException: You do not have the SUPER privilege and binary logging is enabled (you *might* want to use the less safe log_bin_trust_function_creators variable)
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.FeeCatalogServiceMySqlIT.schema(FeeCatalogServiceMySqlIT.java:37)
+	at com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT.schema(ManagedFeeCatalogExportPrototypeMySqlIT.java:27)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+</testsuite>

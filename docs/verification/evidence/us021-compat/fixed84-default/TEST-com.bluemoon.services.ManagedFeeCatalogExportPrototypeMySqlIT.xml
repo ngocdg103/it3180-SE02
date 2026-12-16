@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="10.381" tests="15" errors="0" skipped="0" failures="0">
+  <testcase name="downloadErrorIsNotExportDeliverySuccessAndLogoutCannotLeakReturnedBytes" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.418">
+    <system-err>Dec 16, 2026 10:25:46 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4bb4de6a'
+</system-err>
+  </testcase>
+  <testcase name="rolesPreviewExportDownloadUseExactCsvAndOneCommonCommit" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.272" />
+  <testcase name="concurrentSameIdFromTwoInstancesCommitsOnlyOneArtifactAndSuccess" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.178" />
+  <testcase name="actualCrashesBeforeAfterEveryCommitCheckpointHaveAtomicArtifactAuditState" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="5.24" />
+  <testcase name="commitFailureAndLostCommitReplyNeverReturnSuccessAndResolveActualState" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.315" />
+  <testcase name="failedOrUnresolvedRequestIdsCannotBeAdoptedByFreshRetry" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.348" />
+  <testcase name="eachPrecommitExceptionOrTimeoutHasNoObservableArtifactOrSuccess" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.536" />
+  <testcase name="directDeniedRolesPerformNoJdbcAndNoRepositoryAccess" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.088" />
+  <testcase name="staleRandomAndMissingSelectionDoNotCreateArtifactsOrSuccess" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.17" />
+  <testcase name="capacityIntegrityAndMissingAuditGateFailClosed" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.155" />
+  <testcase name="retryIdempotencyReturnsSameArtifactAndRejectsDifferentSelection" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.187" />
+  <testcase name="realSuccessAuditInsertFailureRollsBackArtifactAndNeverExposesBytes" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.211" />
+  <testcase name="realArtifactInsertFailureLeavesNoSuccessAuditOrArtifact" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.173" />
+  <testcase name="logoutBeforeCommitRollsBackAndNewLoginCannotReadOldSessionArtifact" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.191" />
+  <testcase name="independentReadCannotSeeArtifactOrSuccessInsideUncommittedTransaction" classname="com.bluemoon.services.ManagedFeeCatalogExportPrototypeMySqlIT" time="0.178" />
+</testsuite>

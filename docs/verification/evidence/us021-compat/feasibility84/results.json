@@ -1,0 +1,88 @@
+{
+  "mysql": [
+    "8.4.0",
+    16777216,
+    134217728,
+    104857600,
+    30,
+    60
+  ],
+  "schema": "me_cafcda132d_test",
+  "tests": [
+    {
+      "name": "desktop_raw_sql_payload_audit_ledger_session_denied",
+      "status": "PASS",
+      "seconds": 0.0292
+    },
+    {
+      "name": "rollback_has_no_payload_or_success",
+      "status": "PASS",
+      "seconds": 0.0143
+    },
+    {
+      "name": "separate_backend_process_download",
+      "status": "PASS",
+      "seconds": 0.314
+    },
+    {
+      "name": "broad_desktop_grant_bypasses_gateway_counterexample",
+      "status": "PASS",
+      "seconds": 0.0173
+    },
+    {
+      "name": "lost_receipt_retry_uuid_fingerprint_no_duplicate",
+      "status": "PASS",
+      "seconds": 0.0144
+    },
+    {
+      "name": "forged_foreign_role_logout_relogin_stale",
+      "status": "PASS",
+      "seconds": 0.1076
+    },
+    {
+      "name": "rows_1000_1001_bytes_4194304_4194305",
+      "status": "PASS",
+      "seconds": 6.8742
+    },
+    {
+      "name": "real_admission_lock_timeout_no_reservation",
+      "status": "PASS",
+      "seconds": 1.0507
+    },
+    {
+      "name": "eight_concurrent_real_4MiB_commits_memory_sample",
+      "status": "PASS",
+      "seconds": 39.9333
+    },
+    {
+      "name": "12_simultaneous_same_actor_exactly_1_admitted",
+      "status": "PASS",
+      "seconds": 0.0709
+    },
+    {
+      "name": "global_16_simultaneous_plus_1_existing_exactly_8_total",
+      "status": "PASS",
+      "seconds": 0.4661
+    },
+    {
+      "name": "user_16MiB_global_256MiB_exact_and_plus_one",
+      "status": "PASS",
+      "seconds": 15.9791
+    },
+    {
+      "name": "expiry_cleanup_idempotent_preserves_audit_ledger",
+      "status": "PASS",
+      "seconds": 2.1491
+    }
+  ],
+  "python_traced_peak_bytes": 16823190,
+  "concurrent_memory": {
+    "eight_commit_python_traced_bytes": 134493226
+  },
+  "limitations": [
+    "TEST IPC only; same developer OS account is not a deployment trust boundary",
+    "No network streaming/revocation between chunks; no production auth adapter",
+    "Lost receipt simulated after commit; not network-level ambiguous commit fault",
+    "No 15-minute production scheduler, delete/revoke workflow or catalog/UI regression"
+  ]
+}
