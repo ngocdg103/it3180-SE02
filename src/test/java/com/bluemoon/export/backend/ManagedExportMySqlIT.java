@@ -222,4 +222,14 @@ class ManagedExportMySqlIT {
         sql(false,"UPDATE fee_types SET ten_loai_thu='=1' WHERE ma_loai_thu='A'");var before=request(service,token);sql(false,"UPDATE fee_types SET ten_loai_thu=? WHERE ma_loai_thu='A'","'=1");assertEquals(STALE_PREVIEW,assertThrows(Rejected.class,()->service.create(token,before)).outcome);noBytesOrSuccess(before.get("id"));
     }
 
+    ExportDatabase.Connections at(java.time.Instant instant){return ()->{var c=runtime.open();try(var q=c.prepareStatement("SET timestamp=?")){q.setBigDecimal(1,java.math.BigDecimal.valueOf(instant.getEpochSecond()).add(java.math.BigDecimal.valueOf(instant.getNano(),9)));q.execute();}return c;};}
+    @Test void me18_exactServerTtlMicrosecondBoundaryIndependentOfCleanup()throws Exception {
+        var req=request(service,token);service.create(token,req);String id=req.get("id");java.time.Instant expiry;
+        try(var c=admin(true);var q=c.prepareStatement("SELECT expires,committed FROM requests WHERE id=?")){q.setString(1,id);try(var r=q.executeQuery()){assertTrue(r.next());var e=r.getObject(1,java.time.LocalDateTime.class);var committed=r.getObject(2,java.time.LocalDateTime.class);assertEquals(java.time.Duration.ofHours(24),java.time.Duration.between(committed,e));expiry=e.toInstant(ZoneOffset.UTC);}}
+        // Extend ONLY this fixture's session to isolate payload TTL from the normal 8h session expiry.
+        sql(true,"UPDATE sessions SET expires=UTC_TIMESTAMP(6)+INTERVAL 2 DAY WHERE token_hash=?",ExportCsv.hash(token));
+        var before=new ManagedStore(at(expiry.minusNanos(1000)),worker::open,auth,lease.epoch);var transfer=before.beginDownload(token,id);before.stream(token,transfer,OutputStream.nullOutputStream());before.finishDownload(transfer,true);
+        var boundary=new ManagedStore(at(expiry),worker::open,auth,lease.epoch);assertEquals(EXPIRED,assertThrows(Rejected.class,()->boundary.beginDownload(token,id)).outcome);assertEquals("EXPIRED",boundary.resolve(token,id,null).state());assertTrue(number("SELECT COUNT(*) FROM chunks WHERE request_id=?",id)>0);try(var c=store.open()){assertEquals("COMMITTED",store.entry(c,id,false).state());}
+    }
+
 }
