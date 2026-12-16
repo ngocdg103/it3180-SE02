@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.NoticeControllerTest" time="0.604" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="ac01ShowsTheFullNoticeThatMatchesTheInvoice" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.09" />
+  <testcase name="unwritableTargetShowsAGenericMessage(Path)" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.063" />
+  <testcase name="invalidPeriodTextIsReported" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.059" />
+  <testcase name="exportOneUsesTheSelectedNoticeAndCancelWritesNothing(Path)" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.175" />
+  <testcase name="residentAndNoSessionSeeNothingAndCannotLoad" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.014" />
+  <testcase name="exportNeedsBankInfoThenWritesEscapedPrintableHtml(Path)" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.073" />
+  <testcase name="closeIsIdempotentAndModuleOwnsNoScene" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.025" />
+  <testcase name="periodNotGeneratedIsRefusedWithTheSrsMessage" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.037" />
+  <testcase name="ac09AuditDownShowsTheErrorAndWritesNoFile(Path)" classname="com.bluemoon.controllers.NoticeControllerTest" time="0.057" />
+</testsuite>

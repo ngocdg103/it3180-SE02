@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="34.66" tests="8" errors="1" skipped="0" failures="0">
+  <testcase name="authoritativeDbLockOrRoleChangeImmediatelyDeniesSessionAndRbac" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="2.976" />
+  <testcase name="auditFailureRollsBackPasswordHashVersionAndCoreSessionOnSameConnection" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="2.697" />
+  <testcase name="corePasswordCommitImmediatelyDeniesExistingManagedExportToken" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="3.508" />
+  <testcase name="swallowedAuditFailureStillPoisonsTransactionAndEscapedWriterCannotRun" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="1.89" />
+  <testcase name="separateProtectedServerProcessStartsLogsInAndRestartInvalidatesCoreEpoch(Path)" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="6.456">
+    <error message="Failed to close extension context" type="org.junit.platform.commons.JUnitException">org.junit.platform.commons.JUnitException: Failed to close extension context
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: java.io.IOException: Failed to delete temp directory C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844. The following paths could not be deleted (see suppressed exceptions for details): &lt;root&gt;, auth-server.log
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.stream.SortedOps$RefSortingSink.end(SortedOps.java:395)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:510)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	... 2 more
+	Suppressed: java.nio.file.DirectoryNotEmptyException: C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:272)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+	Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844\auth-server.log: The process cannot access the file because it is being used by another process
+		at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:92)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:275)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2811)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+		Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844\auth-server.log: The process cannot access the file because it is being used by another process
+			... 21 more
+</error>
+  </testcase>
+  <testcase name="concurrentSameVersionMutationsSerializeUnderInnoDbForUpdateWithSingleWinner" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="2.781" />
+  <testcase name="endToEndHttpsWithMySqlVersionTriggerRedactedAuditPerProcessSignOutAndExportStamp" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="4.939" />
+  <testcase name="threeRoleLoginLockoutWrongCurrentAndScopedRoleDenial" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="8.241" />
+</testsuite>
