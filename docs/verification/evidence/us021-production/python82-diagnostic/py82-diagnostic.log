@@ -1,66 +1,131 @@
-desktop_raw_sql_payload_audit_ledger_session_denied PASS
-rollback_has_no_payload_or_success PASS
-separate_backend_process_download PASS
-broad_desktop_grant_bypasses_gateway_counterexample PASS
-lost_receipt_retry_uuid_fingerprint_no_duplicate PASS
-forged_foreign_role_logout_relogin_stale PASS
-rows_1000_1001_bytes_4194304_4194305 PASS
-real_admission_lock_timeout_no_reservation PASS
-{"auth_packet_error": 1159, "sequence": 1, "expected": 2, "seconds": 0.062}
-python : Traceback (most recent call last):
-At line:8 char:1
-+ python .tools/us021-production/diagnose_py82.py *> .tools/us021-produ ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-  File "V:\it3180-SE02\.tools\us021-production\diagnose_py82.py", line 25, in <module>
-    exec(compile(source,str(base/'test_mysql.py'),'exec'),{'__name__':'__main__','__file__':str(base/'test_mysql.py')})
-  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 184, in <module>
-    case('eight_concurrent_real_4MiB_commits_memory_sample',eight_payloads)
-  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 59, in case
-    fn()
-  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 176, in eight_payloads
-    list(pool.map(work,zip(tokens,ids)))
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 619, in 
-result_iterator
-    yield _result_or_cancel(fs.pop())
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 317, in 
-_result_or_cancel
-    return fut.result(timeout)
-           ^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
-    return self.__get_result()
-           ^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in 
-__get_result
-    raise self._exception
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 173, in work
-    g.commit(t,r,data)
-  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\gateway.py", line 59, in commit
-    with connection() as c:
-         ^^^^^^^^^^^^
-  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\gateway.py", line 12, in connection
-    return pymysql.connect(host='127.0.0.1', port=int(os.environ['ME_PORT']),
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 365, in 
-__init__
-    self.connect()
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 681, in 
-connect
-    self._request_authentication()
-  File "V:\it3180-SE02\.tools\us021-production\diagnose_py82.py", line 19, in authenticate
-    try:return auth(self)
-               ^^^^^^^^^^
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 958, in 
-_request_authentication
-    auth_packet = self._read_packet()
-                  ^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 764, in 
-_read_packet
-    raise err.InternalError(
-pymysql.err.InternalError: Packet sequence number wrong - got 1 expected 2
+desktop_raw_sql_payload_audit_ledger_session_denied PASS
+
+rollback_has_no_payload_or_success PASS
+
+separate_backend_process_download PASS
+
+broad_desktop_grant_bypasses_gateway_counterexample PASS
+
+lost_receipt_retry_uuid_fingerprint_no_duplicate PASS
+
+forged_foreign_role_logout_relogin_stale PASS
+
+rows_1000_1001_bytes_4194304_4194305 PASS
+
+real_admission_lock_timeout_no_reservation PASS
+
+{"auth_packet_error": 1159, "sequence": 1, "expected": 2, "seconds": 0.062}
+
+python : Traceback (most recent call last):
+
+At line:8 char:1
+
++ python .tools/us021-production/diagnose_py82.py *> .tools/us021-produ ...
+
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+
+  File "V:\it3180-SE02\.tools\us021-production\diagnose_py82.py", line 25, in <module>
+
+    exec(compile(source,str(base/'test_mysql.py'),'exec'),{'__name__':'__main__','__file__':str(base/'test_mysql.py')})
+
+  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 184, in <module>
+
+    case('eight_concurrent_real_4MiB_commits_memory_sample',eight_payloads)
+
+  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 59, in case
+
+    fn()
+
+  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 176, in eight_payloads
+
+    list(pool.map(work,zip(tokens,ids)))
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 619, in
+
+result_iterator
+
+    yield _result_or_cancel(fs.pop())
+
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 317, in
+
+_result_or_cancel
+
+    return fut.result(timeout)
+
+           ^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+
+    return self.__get_result()
+
+           ^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in
+
+__get_result
+
+    raise self._exception
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
+
+    result = self.fn(*self.args, **self.kwargs)
+
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\test_mysql.py", line 173, in work
+
+    g.commit(t,r,data)
+
+  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\gateway.py", line 59, in commit
+
+    with connection() as c:
+
+         ^^^^^^^^^^^^
+
+  File "V:\it3180-SE02\.tools\us021-compat\feas80-rerun\gateway.py", line 12, in connection
+
+    return pymysql.connect(host='127.0.0.1', port=int(os.environ['ME_PORT']),
+
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 365, in
+
+__init__
+
+    self.connect()
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 681, in
+
+connect
+
+    self._request_authentication()
+
+  File "V:\it3180-SE02\.tools\us021-production\diagnose_py82.py", line 19, in authenticate
+
+    try:return auth(self)
+
+               ^^^^^^^^^^
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 958, in
+
+_request_authentication
+
+    auth_packet = self._read_packet()
+
+                  ^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\Dell\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 764, in
+
+_read_packet
+
+    raise err.InternalError(
+
+pymysql.err.InternalError: Packet sequence number wrong - got 1 expected 2

@@ -38,4 +38,3 @@ finally:
  if a.mode=='timeout60':
   with c.cursor() as q:q.execute('SET GLOBAL connect_timeout=%s',(previous,))
  c.close()
-

@@ -1,0 +1,36 @@
+{
+  "selector": "FeeRateServiceMySqlIT",
+  "mysql": "8.4.0",
+  "tested_head": "d5454d73a9a0352078904cc9601d5c65a137b851",
+  "exit": 0,
+  "counts": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 4
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceMySqlIT",
+      "name": "parentChangedAfterSelectionIsRejectedAndExistingHistoryIsPreserved",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceMySqlIT",
+      "name": "validationAndSessionSecurityDoNotMutateRealDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceMySqlIT",
+      "name": "realDuplicateAndParentPrechecksMapToFieldErrorsWithoutExtraRows",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceMySqlIT",
+      "name": "fourServiceMethodsAndAdapterUseRealDaoWithHistoricalPrices",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 6.468
+}

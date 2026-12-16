@@ -1,0 +1,159 @@
+{
+  "tested_head": "b78338c54b095f8c93184dc43944ab828ee16c40",
+  "integration_tree": "8910e44e5649eed83e75680783356ae3a66f870b",
+  "source_dirty": false,
+  "mysql": "8.4.0",
+  "selector": "ManagedExportMySqlIT,ExportCodecTest",
+  "source": "mep_src_aac40f3a_test",
+  "managed": "mep_store_aac40f3a_test",
+  "exit": 0,
+  "counts": {
+    "tests": 24,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 24
+  },
+  "cases": [
+    {
+      "name": "strictWireRejectsMalformedCountsTrailingAndOversizeBeforeAllocation",
+      "status": "PASS"
+    },
+    {
+      "name": "csvIsUtf8NoBomCrlfNineColumnsAndProtectsFormula",
+      "status": "PASS"
+    },
+    {
+      "name": "fingerprintCanonicalAndMetadataValidation",
+      "status": "PASS"
+    },
+    {
+      "name": "me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale",
+      "status": "PASS"
+    },
+    {
+      "name": "me10_ownerDeleteForeignDenyAdminMetadataRevokeAtomicAudit",
+      "status": "PASS"
+    },
+    {
+      "name": "me01b_realJavaFxViewUsesHttpsOffFxCreatesDownloadsDeletesAndCloses",
+      "status": "PASS"
+    },
+    {
+      "name": "me07_exactByteRowUserGlobalLimitsAndPlusOne",
+      "status": "PASS"
+    },
+    {
+      "name": "me16_completionAuditFailureAndPreFirstChunkRevocationFailClosed",
+      "status": "PASS"
+    },
+    {
+      "name": "me14_sameUuidConcurrentCallerAndResolveFenceCannotPublishTwice",
+      "status": "PASS"
+    },
+    {
+      "name": "me03b_actualHttpsResponseLostAfterCommitResolvesWithoutSecondSuccess",
+      "status": "PASS"
+    },
+    {
+      "name": "me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards",
+      "status": "PASS"
+    },
+    {
+      "name": "me13_stalePreviewMissingSelectionAndSourceBusinessUnchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "me04_realChildCrashesAtFiveTransactionBoundariesAndRestartResolve",
+      "status": "PASS"
+    },
+    {
+      "name": "me01_realSeparateHttpsBackendClientCreatesDownloadsAndRestartDeniesOldSession",
+      "status": "PASS"
+    },
+    {
+      "name": "me18_exactServerTtlMicrosecondBoundaryIndependentOfCleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "me08_atomicSameActorAndGlobalRacesAndEightReal4MiBCommits",
+      "status": "PASS"
+    },
+    {
+      "name": "me19_intentAndReservationCommitAcknowledgementLossRemainUnknownUntilResolved",
+      "status": "PASS"
+    },
+    {
+      "name": "me05_noSessionResidentForeignOwnerAndForgedClaimsDeniedBeforeSource",
+      "status": "PASS"
+    },
+    {
+      "name": "me11_downloadStartAuditFailureAndDisconnectDoNotProduceDeliverySuccess",
+      "status": "PASS"
+    },
+    {
+      "name": "me09_expiryIndependentOfCleanupRetryAuditAndLedgerRetained",
+      "status": "PASS"
+    },
+    {
+      "name": "me15_exactRemainingQuotaFitsAndConcurrentReservationsDoNotOversubscribe",
+      "status": "PASS"
+    },
+    {
+      "name": "me12_scopedDesktopAllDmlAndAuditMutationDeniedDigestTamperFailsClosed",
+      "status": "PASS"
+    },
+    {
+      "name": "me03_lostCommitReplyRetrySameUuidAndDifferentFingerprint",
+      "status": "PASS"
+    },
+    {
+      "name": "me06_revokeBeforeAndBetweenChunksAndLogoutRelogin",
+      "status": "PASS"
+    }
+  ],
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_aac40f3a_test`.`audit_logs` TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_aac40f3a_test`.`backend_epoch` TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_aac40f3a_test`.`capacity` TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_aac40f3a_test`.`chunks` TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_aac40f3a_test`.`download_leases` TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_aac40f3a_test`.`previews` TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_aac40f3a_test`.`requests` TO `mpaac40f3a_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_aac40f3a_test`.`sessions` TO `mpaac40f3a_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_aac40f3a_test`.`audit_logs` TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_aac40f3a_test`.`backend_epoch` TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_aac40f3a_test`.`capacity` TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_aac40f3a_test`.`chunks` TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_aac40f3a_test`.`download_leases` TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_aac40f3a_test`.`previews` TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_aac40f3a_test`.`requests` TO `mpaac40f3a_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_aac40f3a_test`.`sessions` TO `mpaac40f3a_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mpaac40f3a_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_aac40f3a_test`.`backend_epoch` TO `mpaac40f3a_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_aac40f3a_test`.`sessions` TO `mpaac40f3a_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mpaac40f3a_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_aac40f3a_test`.`users` TO `mpaac40f3a_accounts`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mpaac40f3a_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_aac40f3a_test`.`fee_rates` TO `mpaac40f3a_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_aac40f3a_test`.`fee_types` TO `mpaac40f3a_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mpaac40f3a_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_aac40f3a_test`.`fee_rates` TO `mpaac40f3a_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_aac40f3a_test`.`fee_types` TO `mpaac40f3a_desktop`@`127.0.0.1`"
+    ]
+  },
+  "seconds": 194.552
+}

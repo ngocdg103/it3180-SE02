@@ -25,7 +25,7 @@ public final class ExportHttpServer implements AutoCloseable {
         server.setExecutor(pool);server.createContext("/",this::handle);
     }
     public int port(){return server.getAddress().getPort();}
-    public void start(){server.start();scheduler.scheduleWithFixedDelay(()->{try{backend.check();service.store.reconcileAbandoned();service.store.cleanup();}catch(Exception failure){System.err.println("MANAGED_EXPORT_CLEANUP_RETRY");}},0,15,TimeUnit.MINUTES);}
+    public void start(){server.start();scheduler.scheduleAtFixedRate(()->{try{backend.check();service.store.reconcileAbandoned();service.store.cleanup();}catch(Exception failure){System.err.println("MANAGED_EXPORT_CLEANUP_RETRY");}},0,15,TimeUnit.MINUTES);}
     private static String bearer(HttpExchange x)throws Rejected {String h=x.getRequestHeaders().getFirst("Authorization");if(h==null||!h.startsWith("Bearer "))throw new Rejected(DENIED);return h.substring(7);}
     private static void fields(Map<String,String> data,String... allowed)throws Rejected {if(!data.keySet().equals(Set.of(allowed)))throw new Rejected(VALIDATION_ERROR);}
     private void handle(HttpExchange x)throws IOException {
