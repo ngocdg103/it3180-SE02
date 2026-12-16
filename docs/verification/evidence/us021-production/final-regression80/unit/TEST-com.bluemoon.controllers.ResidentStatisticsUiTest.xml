@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ResidentStatisticsUiTest" time="0.29" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="everyExplicitStatusAndLowerFloorBoundaryArePreserved" classname="com.bluemoon.controllers.ResidentStatisticsUiTest" time="0.101" />
+  <testcase name="defaultAndCombinedFiltersUseOneSnapshot" classname="com.bluemoon.controllers.ResidentStatisticsUiTest" time="0.051" />
+  <testcase name="snapshotRejectsDuplicateIdentitiesAndFailurePayloads" classname="com.bluemoon.controllers.ResidentStatisticsUiTest" time="0.015" />
+  <testcase name="emptyIsZeroButIncompleteAndErrorsNeverAre" classname="com.bluemoon.controllers.ResidentStatisticsUiTest" time="0.091" />
+  <testcase name="invalidInputDoesNotCallGateway" classname="com.bluemoon.controllers.ResidentStatisticsUiTest" time="0.016" />
+  <testcase name="loadingPreventsDoubleRequestAndCloseDiscardsResponse" classname="com.bluemoon.controllers.ResidentStatisticsUiTest" time="0.008" />
+</testsuite>

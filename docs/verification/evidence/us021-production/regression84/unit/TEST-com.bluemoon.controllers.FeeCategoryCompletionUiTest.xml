@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.FeeCategoryCompletionUiTest" time="2.314" tests="4" errors="0" skipped="0" failures="0">
+  <testcase name="editsAllowedFieldsKeepsCodeImmutableAndRefreshes" classname="com.bluemoon.controllers.FeeCategoryCompletionUiTest" time="0.591" />
+  <testcase name="revokedPermissionBlocksEditAndDeactivate" classname="com.bluemoon.controllers.FeeCategoryCompletionUiTest" time="0.306" />
+  <testcase name="statusChangeInEditAlsoRequiresConfirmation" classname="com.bluemoon.controllers.FeeCategoryCompletionUiTest" time="0.798" />
+  <testcase name="deactivateRequiresConfirmationCancelDoesNothingThenRefreshes" classname="com.bluemoon.controllers.FeeCategoryCompletionUiTest" time="0.611" />
+</testsuite>

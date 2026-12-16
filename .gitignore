@@ -78,3 +78,7 @@ config/db.properties
 *.env
 .env.*
 
+
+# Python provisioning cache
+__pycache__/
+*.pyc

@@ -1,0 +1,41 @@
+{
+  "selector": "ProductionNavigationMySqlIT",
+  "mysql": "8.0.46",
+  "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+  "exit": 0,
+  "counts": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 5
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+      "name": "residentCannotOpenEitherModuleEvenThroughDirectControllerCall",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+      "name": "registrationsUseRequiredPermissionsAndUniqueIds",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+      "name": "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+      "name": "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+      "name": "actualApplicationLogsInThroughMySqlVisitsAllModulesAndLogsOut",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 11.994
+}

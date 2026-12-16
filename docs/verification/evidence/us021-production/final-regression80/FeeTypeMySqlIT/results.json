@@ -1,0 +1,46 @@
+{
+  "selector": "FeeTypeMySqlIT",
+  "mysql": "8.0.46",
+  "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+  "exit": 0,
+  "counts": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 6
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.dao.FeeTypeMySqlIT",
+      "name": "lifecycleDuplicateFilterAndNoHardDelete",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeMySqlIT",
+      "name": "createInitialHistoryDuplicateAndAppendPreserveFirstPrice",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeMySqlIT",
+      "name": "constraintsProtectDirectJdbcWritesAndRollback",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeMySqlIT",
+      "name": "categoryWriteFailureLeavesNoOrphanRate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeMySqlIT",
+      "name": "initialRateWriteFailureRollsBackNewCategory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeMySqlIT",
+      "name": "failureAfterBothInsertsRollsBackBoth",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 7.918
+}

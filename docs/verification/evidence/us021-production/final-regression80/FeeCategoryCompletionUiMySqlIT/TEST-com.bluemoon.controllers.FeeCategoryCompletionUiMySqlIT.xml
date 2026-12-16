@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT" time="4.129" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="editsAllowedFieldsKeepsCodeImmutableAndRefreshes" classname="com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT" time="1.978">
+    <system-err>Dec 16, 2026 3:49:56 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="revokedPermissionBlocksEditAndDeactivate" classname="com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT" time="0.355" />
+  <testcase name="statusChangeInEditAlsoRequiresConfirmation" classname="com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT" time="0.539" />
+  <testcase name="deactivateRequiresConfirmationCancelDoesNothingThenRefreshes" classname="com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT" time="0.42" />
+  <testcase name="deactivationPreservesRateHistory" classname="com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT" time="0.36" />
+</testsuite>

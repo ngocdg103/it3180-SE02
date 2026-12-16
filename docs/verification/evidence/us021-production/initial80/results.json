@@ -1,0 +1,59 @@
+{
+  "mysql": "8.0.46",
+  "selector": "ManagedExportMySqlIT,ExportCodecTest",
+  "source": "mep_src_91db4658_test",
+  "managed": "mep_store_91db4658_test",
+  "exit": 1,
+  "counts": {
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 0
+  },
+  "cases": [],
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_91db4658_test`.`audit_logs` TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_91db4658_test`.`backend_epoch` TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_91db4658_test`.`capacity` TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_91db4658_test`.`chunks` TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_91db4658_test`.`download_leases` TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_91db4658_test`.`previews` TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_91db4658_test`.`requests` TO `mp91db4658_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_91db4658_test`.`sessions` TO `mp91db4658_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_91db4658_test`.`audit_logs` TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_91db4658_test`.`backend_epoch` TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_91db4658_test`.`capacity` TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_91db4658_test`.`chunks` TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_91db4658_test`.`download_leases` TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT DELETE ON `mep_store_91db4658_test`.`previews` TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_91db4658_test`.`requests` TO `mp91db4658_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_91db4658_test`.`sessions` TO `mp91db4658_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mp91db4658_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_91db4658_test`.`backend_epoch` TO `mp91db4658_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_91db4658_test`.`sessions` TO `mp91db4658_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mp91db4658_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_91db4658_test`.`users` TO `mp91db4658_accounts`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mp91db4658_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_91db4658_test`.`fee_rates` TO `mp91db4658_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_91db4658_test`.`fee_types` TO `mp91db4658_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mp91db4658_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_91db4658_test`.`fee_rates` TO `mp91db4658_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_91db4658_test`.`fee_types` TO `mp91db4658_desktop`@`127.0.0.1`"
+    ]
+  },
+  "seconds": 12.344
+}
