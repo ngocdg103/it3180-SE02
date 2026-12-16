@@ -99,12 +99,12 @@ if not admin_args['password']:
  env['BLUEMOON_DB_USERNAME']=operator;env['BLUEMOON_DB_PASSWORD']=operatorpass
 (a.scratch/'environment.json').write_text(json.dumps(env,indent=2))
 out=repo/'docs/verification/evidence/us013-trusted-auth'/a.label;out.mkdir(parents=True,exist_ok=False)
-evidence.update(tested_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),dirty=bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),selector=a.selector)
+evidence.update(tested_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),dirty=bool(subprocess.check_output(['git','status','--porcelain','--','src','database','tools','pom.xml'],text=True).strip()),selector=a.selector)
 start=time.time()
 with (out/'maven.txt').open('w') as log:
- result=subprocess.run([str(a.tools/'maven/apache-maven-3.9.9/bin/mvn.cmd'),'-o','-Dtest='+a.selector,'-Dsurefire.useManifestOnlyJar=false','-DargLine=-Xmx256m','test'],env=env,cwd=repo,stdout=log,stderr=subprocess.STDOUT)
+ result=subprocess.run([str(a.tools/'maven/apache-maven-3.9.9/bin/mvn.cmd'),'-o','-Dtest='+a.selector,'-Dbluemoon.test.reportsDirectory='+str(a.scratch/'junit'),'-Dsurefire.useManifestOnlyJar=false','-DargLine=-Xmx256m','test'],env=env,cwd=repo,stdout=log,stderr=subprocess.STDOUT)
 counts=dict(tests=0,failures=0,errors=0,skipped=0)
-for path in (repo/'target/surefire-reports').glob('TEST-*.xml'):
+for path in (a.scratch/'junit').glob('TEST-*.xml'):
  if path.stat().st_mtime < start:continue
  tree=ET.parse(path);suite=tree.getroot()
  for k in counts:counts[k]+=int(suite.attrib.get(k,0))
