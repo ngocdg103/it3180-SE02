@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.export.backend.ManagedExportMySqlIT" time="88.82" tests="18" errors="0" skipped="0" failures="1">
+  <testcase name="me10_ownerDeleteForeignDenyAdminMetadataRevokeAtomicAudit" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.62" />
+  <testcase name="me01b_realJavaFxViewUsesHttpsOffFxCreatesDownloadsDeletesAndCloses" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="2.96">
+    <failure message="Expected java.lang.Exception to be thrown, but nothing was thrown." type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Expected java.lang.Exception to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.bluemoon.export.backend.ManagedExportMySqlIT.me01b_realJavaFxViewUsesHttpsOffFxCreatesDownloadsDeletesAndCloses(ManagedExportMySqlIT.java:95)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+    <system-err>Dec 16, 2026 3:21:33 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="me07_exactByteRowUserGlobalLimitsAndPlusOne" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="59.743" />
+  <testcase name="me16_completionAuditFailureAndPreFirstChunkRevocationFailClosed" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.339" />
+  <testcase name="me14_sameUuidConcurrentCallerAndResolveFenceCannotPublishTwice" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.636" />
+  <testcase name="me03b_actualHttpsResponseLostAfterCommitResolvesWithoutSecondSuccess" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="2.279" />
+  <testcase name="me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.533" />
+  <testcase name="me13_stalePreviewMissingSelectionAndSourceBusinessUnchanged" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.689" />
+  <testcase name="me04_realChildCrashesAtFiveTransactionBoundariesAndRestartResolve" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="6.723" />
+  <testcase name="me01_realSeparateHttpsBackendClientCreatesDownloadsAndRestartDeniesOldSession" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="4.382" />
+  <testcase name="me08_atomicSameActorAndGlobalRacesAndEightReal4MiBCommits" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.858">
+    <system-out>EIGHT_CREATE_HEAP_USED_BYTES=34213152
+</system-out>
+  </testcase>
+  <testcase name="me05_noSessionResidentForeignOwnerAndForgedClaimsDeniedBeforeSource" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.145" />
+  <testcase name="me11_downloadStartAuditFailureAndDisconnectDoNotProduceDeliverySuccess" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.597" />
+  <testcase name="me09_expiryIndependentOfCleanupRetryAuditAndLedgerRetained" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.317" />
+  <testcase name="me15_exactRemainingQuotaFitsAndConcurrentReservationsDoNotOversubscribe" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.144" />
+  <testcase name="me12_scopedDesktopAllDmlAndAuditMutationDeniedDigestTamperFailsClosed" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.625" />
+  <testcase name="me03_lostCommitReplyRetrySameUuidAndDifferentFingerprint" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.307" />
+  <testcase name="me06_revokeBeforeAndBetweenChunksAndLogoutRelogin" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.836" />
+</testsuite>

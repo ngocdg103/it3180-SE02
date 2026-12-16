@@ -92,7 +92,7 @@ class ManagedExportMySqlIT {
             String uiId;try(var c=admin(true);var q=c.createStatement();var r=q.executeQuery("SELECT id FROM requests WHERE state='COMMITTED'")){assertTrue(r.next());uiId=r.getString(1);}
             fx(()->{assertFalse(((javafx.scene.control.Button)scene.lookup("#catalogDownload")).isDisabled());((javafx.scene.control.Button)scene.lookup("#catalogDownload")).fire();return null;});idle(ui);assertTrue(Files.readString(temp.resolve("ui-chosen.csv")).startsWith(ExportCsv.HEADER));
             fx(()->{((javafx.scene.control.Button)scene.lookup("#catalogDelete")).fire();return null;});idle(ui);assertEquals(0,number("SELECT COUNT(*) FROM chunks"));assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS' AND request_id=?",uiId));
-            fx(()->{ui.close();return null;});assertEquals(SUCCESS,client.ownRequests().outcome());adapter.logout();assertThrows(Exception.class,client::ownRequests);
+            fx(()->{ui.close();return null;});assertEquals(SUCCESS,client.ownRequests().outcome());adapter.logout();assertEquals(DENIED,client.ownRequests().outcome());
         }finally{com.bluemoon.services.FeeCategorySessionFixture.use(null);child.destroy();if(!child.waitFor(10,TimeUnit.SECONDS))child.destroyForcibly();}
     }
     @Test void me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards()throws Exception {
@@ -215,6 +215,11 @@ class ManagedExportMySqlIT {
         sql(true,"CREATE TRIGGER reject_completion BEFORE INSERT ON audit_logs FOR EACH ROW BEGIN IF NEW.phase='DOWNLOAD_RESPONSE_COMPLETED' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TEST completion rejected'; END IF; END");
         try{assertThrows(Exception.class,()->store.finishDownload(transfer,true));assertFalse(store.deliveryCompleted(token,req.get("id"),transfer.lease()));}finally{sql(true,"DROP TRIGGER reject_completion");}store.finishDownload(transfer,false);
         var noFirst=new ManagedStore(runtime::open,worker::open,auth,lease.epoch,p->{if(p==ManagedStore.Point.BEFORE_CHUNK)sql(false,"UPDATE users SET trang_thai='LOCKED' WHERE id=100");});var next=store.beginDownload(token,req.get("id"));var bytes=new ByteArrayOutputStream();assertThrows(Rejected.class,()->noFirst.stream(token,next,bytes));assertEquals(0,bytes.size());assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'",req.get("id")));
+    }
+
+    @Test void me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale()throws Exception {
+        sql(false,"UPDATE users SET role='ACCOUNTANT' WHERE id=101");String accountant=auth.login("actor101","fixture-pass").token();var req=request(service,accountant);assertEquals(SUCCESS,service.create(accountant,req).outcome());var download=store.beginDownload(accountant,req.get("id"));store.stream(accountant,download,OutputStream.nullOutputStream());store.finishDownload(download,true);assertTrue(store.deliveryCompleted(accountant,req.get("id"),download.lease()));
+        sql(false,"UPDATE fee_types SET ten_loai_thu='=1' WHERE ma_loai_thu='A'");var before=request(service,token);sql(false,"UPDATE fee_types SET ten_loai_thu=? WHERE ma_loai_thu='A'","'=1");assertEquals(STALE_PREVIEW,assertThrows(Rejected.class,()->service.create(token,before)).outcome);noBytesOrSuccess(before.get("id"));
     }
 
 }
