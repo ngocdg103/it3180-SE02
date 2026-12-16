@@ -94,8 +94,45 @@ Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must ho�
 [Mapping](us010-us015-contract-compatibility.md) tại head #40 5233bfc / #41 736b8a0: US-010 AC01..04 CONFIRMED PO cho scope create/record/list, không sửa/hủy; US-015 AC01..04 CONFIRMED PO cho current snapshot, không age/as-of/export. Cột UI/DTO, transaction/schema agreement cần Lead/Dev chốt contract; nếu thêm age group hoặc business scope ngoài gói đã duyệt phải có quyết định riêng. Giữ BLOCKED implementation tới Lead merge baseline và đủ dependency WBS. Không có independent code acceptance PASS được tạo trong vòng tài liệu này.
 
 
+## US021 managed export revision request — 15/12/2026
+
+| Item | Business status | Implementation / acceptance gate |
+|---|---|---|
+| US021 AC03 existing #73 | CONFIRMED, unchanged | #79 FAIL on3771ffc remains; no retrospective PASS |
+| D-ME-01 delivery / D-ME-02 artifact versus download audit | PROPOSED PO, Lead ACK PENDING | Local-path→managed gateway is real behavior change |
+| D-ME-03 original-session/owner-only access | PROPOSED PO, Lead ACK PENDING | No download after relogin/restart, metadata-only resolve proposed |
+| D-ME-04 capacity/24h TTL/cleanup/delete | PROPOSED PO, Lead ACK PENDING | Artifact TTL only, AuditLog retention still PENDING; no audit purge |
+| D-ME-05 UNKNOWN/idempotency/resolve | PROPOSED PO, Lead ACK PENDING | No false SUCCESS/FAILED, no auto-new request |
+| US021 AC03-R1 + related delivery BR | PROPOSED, NOT CONFIRMED | Need Lead explicit ACK/reference + baseline merge + real implementation/QA/PO retest |
+
+[Full wording, thresholds and testable rules](us021-managed-export-po-proposal.md). #78 prototype35215fd is TEST-only evaluation, not production approval. US021 stays not DONE; no ownership change; US016/017 and US004 BQT limits unchanged.
+
+
+## US021 AC03-R1 finalization — current status 15/12/2026
+
+Nguồn ACK: Lead chỉ thị “FINALIZE US-021 AC03-R1 BASELINE”, reviewed head84604891fc6d376a06b575d5eb932452a099b813, trong hội thoại. D-ME-01/02/03/05 ACK; D-ME-04 CONDITIONAL ACK; R1 ACK IN PRINCIPLE, NOT CONFIRMED. Các section PROPOSED trước là lịch sử đề xuất, không phủ nhận ACK mới.
+
+| Mapping | Wording / cases | Evidence/gate |
+|---|---|---|
+| AC03-R1 creation/rollback/UNKNOWN | ME-T01..04 | NOT RUN; artifact/state/SUCCESS transaction, no false delivery success |
+| AC03-R1 role/revocation/isolation | ME-T05/06/12 | NOT RUN; TF01/06 PENDING, same-process class không đủ isolation |
+| AC03-R1 capacity/TTL/quota/delete | ME-T07..10 | NOT RUN; TF02..05 PENDING, D-ME04 có điều kiện |
+| AC03-R1 delivery và AC04 UI | ME-T11/13 | NOT RUN; TF06 PENDING, created khác downloaded/saved |
+| AC01/02 regression | ME-T13 + ME-T07 | Data/filter/stale scope giữ, regression revision chưa PASS |
+
+[Normative proposal/AC/cases/gates](us021-managed-export-po-proposal.md). Baseline READY FOR REVIEW, implementation/CONFIRM BLOCKED tới evidence TF01..06 + Lead final gate + baseline merge. Không tự thay current AC03 hoặc #79 FAIL; US021 chưa DONE.
+
 ## US020 P0 / US022 candidate — current16/12/2026
 
 US020 AC01..04 CONFIRMED PO theo chỉ thị P0 hiện tại, thay trạng thái PROPOSED US020 ở các đoạn lịch sử. [Handoff/cases](us020-us022-baseline-handoff.md): AC01 R20-T01..05; AC02 T06..09; AC03 T10..11; AC04 T12..13. NOT RUN implementation acceptance. DAO/UI Dev3 .2.1/.2.2, Service Dev1 .2.3 theo WBS2.4.4; chuẩn bị code sau Lead merge baseline/contract ACK. Read-only, không receipt/debt/export/refund mới; no-match khác incomplete-data.
 
 US022 AC01..04 vẫn PROPOSED, Could implementation BLOCKED C022-01/02/03 commit/capacity/price+Billing compatibility. Không đổi ownership hay US016 mapping; không làm chậm US020. Không US mới DONE, không mở lại AC đã nghiệm thu hoặc dùng synthetic làm BQT.
+
+
+## US021 current final architecture / AC03-R1 baseline ? 16/12/2026
+
+D-US021-ARCH-APPROVED supersedes historical proposal/in-principle status above: architecture APPROVED, five D-ME policies and AC03-R1 CONFIRMED effective on #81 merge. Reviewed #81 edc92e4 / #83 9cd6e3d / #82 1bea0a8. Bounded backend/auth/worker/provisioning/adapter implementation approved under existing Dev-2 ownership; no WBS workbook change. AC01/02/04 wording unchanged; old AC03 local-path contract is superseded, #79 FAIL preserved.
+
+ME-T01..13 are unchanged and production NOT RUN. TF01..06 are release gates, not a circular requirement to implement before implementation permission: real protected backend/grants/auth/revocation, bounded streaming/resource evidence, production MySQL8.0.46/8.4.0, exact quotas/concurrency and UNKNOWN recovery,24h TTL/15min cleanup without audit/ledger purge, real gateway/UI and independent QA/PO acceptance. Compatibility uses #83 Java matrix; historical QA logs/Python gateway port are not prerequisites.
+
+[Current normative policy, approved architecture, two #83 clarifications and implementation handoff](us021-managed-export-po-proposal.md). Restart invalidates old download capability; reserve exact encoded bytes after bounded counting over the same source snapshot. Dev-2 may implement immediately after baseline merge; production navigation/release and US021 DONE remain blocked pending independent acceptance. No auto-merge of #75/#78/#82/#83 or other implementation PR.
