@@ -2,7 +2,32 @@
 
 PR: https://github.com/ngocdg103/it3180-SE02/pull/89 (Draft). Branch: `feature/us021-production-managed-export`. Baseline main remains `645d695be62802da323564b2f9d83a6cbe21b7fc`; #81 is merged, architecture approved, WBS unchanged. No SRS/AC/WBS edits, old PR merge, production navigation registration, production deployment or DONE declaration is part of this implementation.
 
-The final developer matrix and revision IDs are populated below after completion. **Independent QA/PO acceptance is NOT RUN by this developer report.** Historical failed attempts remain in evidence, with their real counts. A later successful run does not rewrite those outcomes.
+Final developer code commit: `9b166c3fdd4c710c7ace8578393e0dae68249a75`. Tested integration tree: `ef01a2f9017680d2ab38eae224be9ebca7caf7aa`. Both production matrices start with a clean executable/source tree. Commits after this revision contain only handoff documentation/evidence; final PR HEAD/tree are reported on the PR and in delivery, without a self-referential SHA inside this document. **Independent QA/PO acceptance is NOT RUN by this developer report.** Historical failed attempts remain in evidence, with their real counts. A later successful run does not rewrite those outcomes.
+
+## Final counts (same tested code)
+
+Every row below has Maven exit0. PASS means developer execution, not PO acceptance. Folder names `accepted80`/`accepted84` refer to accepted developer runs only.
+
+| Suite | MySQL | PASS | FAIL | ERROR | SKIP |
+|---|---|---:|---:|---:|---:|
+| ManagedExportMySqlIT + ExportCodecTest | 8.0.46 | 24 | 0 | 0 | 0 |
+| ManagedExportMySqlIT + ExportCodecTest | 8.4.0 | 24 | 0 | 0 | 0 |
+| Unit/UI regression (*Test) | No DB opt-in | 927 | 0 | 0 | 1 |
+| FeeTypeMySqlIT | 8.0.46 | 6 | 0 | 0 | 0 |
+| FeeRateMySqlIT | 8.0.46 | 6 | 0 | 0 | 0 |
+| FeeRateServiceMySqlIT | 8.0.46 | 4 | 0 | 0 | 0 |
+| FeeCategoryCompletionUiMySqlIT | 8.0.46 | 5 | 0 | 0 | 0 |
+| InitialFeeRateUiMySqlIT | 8.0.46 | 1 | 0 | 0 | 0 |
+| AuthMySqlIT | 8.0.46 | 6 | 0 | 0 | 0 |
+| AuditLogMySqlIT | 8.0.46 | 9 | 0 | 0 | 0 |
+| AuditLogUiMySqlIT | 8.0.46 | 2 | 0 | 0 | 0 |
+| ProductionNavigationMySqlIT | 8.0.46 | 5 | 0 | 0 | 0 |
+
+Final unit skip: `ResidenceChangeUiTest.screenshot`, because optional system property `bluemoon.evidence` is absent; it is not a skipped managed-export assertion. Nine database regression suites total44/44 PASS. Earlier regression on8.4.0 also passed44/44, plus927 PASS/1 optional screenshot SKIP at candidate `d5454d73a9a0352078904cc9601d5c65a137b851`; it is retained as earlier evidence, not substituted for the final-code8.0 regression.
+
+[Final summary JSON](evidence/us021-production/final-summary.json), [MySQL8.0 results and grants](evidence/us021-production/accepted80/results.json), [MySQL8.4 results and grants](evidence/us021-production/accepted84/results.json), [final regression](evidence/us021-production/final-regression80/results.json), [actual runtime settings](evidence/us021-production/runtime-config.json). Sanitized Surefire XML and Maven logs are adjacent to each result.
+
+The retained `final-matrix80` attempt has24 passing methods but Maven exit1 (fork infrastructure error), so it is **not** an accepted suite PASS. `final-matrix84` was aborted after a refused worktree checkout and is likewise not acceptance evidence. The final sequential runs above have both zero test failures/errors and exit0. Historic compile/fixture/cleanup/disk failures are retained with original outcomes; whitespace normalization does not change them.
 
 ## Production implementation
 
@@ -18,7 +43,9 @@ The final developer matrix and revision IDs are populated below after completion
 | Explicit QA launch | ManagedExportAcceptanceMain; absent from normal navigation | Dev-2 existing WBS |
 | Provisioning/test | schema.sql, provision.py, run_tests.py, run_regressions.py, diagnose_py82.py; three Java test classes | Dev-2 existing WBS |
 
-[Topology, credential model, API contract, exact limits, startup and QA launcher](us021-production-managed-export.md). Raw SHOW GRANTS is in each final matrix `results.json`; there are six separately provisioned identities, with desktop unable to perform any artifact DML, runtime unable to mutate audit, and no managed writer credential given to JavaFX. Operator privileges are restricted to newly owned TEST schemas for tests; they are not the runtime privilege model.
+[Topology, credential model, API contract, exact limits, startup and QA launcher](us021-production-managed-export.md). Raw SHOW GRANTS is in each final matrix `results.json`; there are six separately provisioned identities, with desktop unable to perform any artifact DML, runtime unable to mutate audit, and no managed writer credential given to JavaFX. Administrator operations target newly owned TEST schemas and explicitly identified disposable TEST-instance settings; administrator credentials are not the runtime privilege model.
+
+An additional real-credential probe denies desktop SELECT of authentication hash and UPDATE role/password, INSERT and DELETE account rows: [desktop-auth-authority-probe.json](evidence/us021-production/desktop-auth-authority-probe.json). **Actual integration condition:** current `PersonalAccountDAO` has a direct password-hash UPDATE path. Keeping a legacy desktop credential with that permission would undermine the backend's authoritative authentication source. Before activation, Lead must settle retirement of those grants and trusted handling of the affected legacy account operation, within formally approved scope. No other member's WBS is changed here. The new standalone managed client/provisioned identity does not have this permission.
 
 ## PO case traceability
 
@@ -56,11 +83,11 @@ Python #82 diagnosis has separate [sanitized logs](evidence/us021-production/pyt
 
 | Gate | Developer implementation evidence | Remaining release condition |
 |---|---|---|
-| TF01 trust/session | Separate HTTPS server, scoped grants, no caller role/owner trust, server-issued session and authoritative rechecks | Verify installed server OS identity, ACLs, TLS/hostname, firewall and removal of every legacy desktop broad grant/root credential |
+| TF01 trust/session | Separate HTTPS server, scoped grants, no caller role/owner trust, server-issued session and authoritative rechecks | Verify installed server OS identity, ACLs, TLS/hostname, firewall; remove every legacy broad/root credential and desktop authority to modify authentication columns; settle affected direct-account integration |
 | TF02 bounded resources | Bounded rows, CSV encoder,64KiB chunks, logical exact boundaries, constrained-heap runs | Size real JVM/disk/TLS load; do not infer total memory from32MiB payload or one heap sample |
 | TF03 MySQL | Same production suite on8.0.46 and8.4.0, SQL1267 avoidance retained, actual runtime grants | Re-run on deployment JDK/driver/configuration and verify free disk/packet/timeouts |
 | TF04 atomicity/recovery | Common InnoDB artifact+SUCCESS transaction, durable intent/UUID, crash/ACK loss/races | Independent fault/restart/network acceptance against the installed process |
 | TF05 retention | Server TTL, fixed15min independent scheduler, audited batch cleanup, no audit/ledger purge | Observe actual scheduler operation/monitoring and operational retention/backup; no new audit purge policy invented |
 | TF06 UI/integration | Actual JavaFX -> HTTPS -> DB flow and regression; explicit QA launcher | Independent QA/PO ME-T01..13, manual OS cancel/write failures, lifecycle/late-result UX; final Lead release decision |
 
-Verdict format: **implementation FEASIBLE for independent QA; production release BLOCKED until deployment and QA/PO gates pass**. This does not request a new architecture/WBS decision. QA remains WBS .3.1, Dev-1 fix .3.2, PO .4.1; Dev-2 supplies this implementation and evidence without assigning new scope. Keep PR Draft and navigation disabled until the authorized acceptance/integration process finishes.
+Verdict: **implementation FEASIBLE for independent QA; production release BLOCKED until deployment and QA/PO gates pass**. This does not request a new architecture/WBS decision. QA remains WBS .3.1, Dev-1 fix .3.2, PO .4.1; Dev-2 supplies this implementation and evidence without assigning new scope. Keep PR Draft and navigation disabled until the authorized acceptance/integration process finishes.

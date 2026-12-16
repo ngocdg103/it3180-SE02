@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.AuditLogUiMySqlIT" time="2.577" tests="2" errors="0" skipped="0" failures="0">
+  <testcase name="realBackendPagesNewestFirstAndDisplaysOnlyRedactedPayload" classname="com.bluemoon.controllers.AuditLogUiMySqlIT" time="0.712">
+    <system-err>Dec 16, 2026 3:50:25 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="roleChangeClearsAlreadyVisibleRowsAndBackendRefusesDirectRead" classname="com.bluemoon.controllers.AuditLogUiMySqlIT" time="0.155" />
+</testsuite>

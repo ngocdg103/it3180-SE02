@@ -1,0 +1,66 @@
+{
+  "matrices": [
+    {
+      "mysql": "8.0.46",
+      "schema": "mep_src_0c1a32ba_test",
+      "probes": [
+        {
+          "probe": "read_auth_hash",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "update_role",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "update_password_hash",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "insert_account",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "delete_account",
+          "status": "DENIED",
+          "mysql_code": 1142
+        }
+      ]
+    },
+    {
+      "mysql": "8.4.0",
+      "schema": "mep_src_8722aa81_test",
+      "probes": [
+        {
+          "probe": "read_auth_hash",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "update_role",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "update_password_hash",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "insert_account",
+          "status": "DENIED",
+          "mysql_code": 1142
+        },
+        {
+          "probe": "delete_account",
+          "status": "DENIED",
+          "mysql_code": 1142
+        }
+      ]
+    }
+  ]
+}
