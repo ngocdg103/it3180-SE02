@@ -1,6 +1,6 @@
 # US-021 AC03 managed export — PO proposal, 15/12/2026
 
-**READY FOR REVIEW — Lead policy ACK recorded; AC03-R1 NOT CONFIRMED. Technical feasibility/final gate BLOCKED pending evidence and baseline merge.** PO Đỗ Gia Ngọc thực hiện chỉ thị “P0 DECISION US-021 AC03 EXPORT CONTRACT” trong hội thoại 15/12/2026. Chỉ thị cho phép đề xuất cụ thể, không phải phê duyệt các thay đổi bên dưới. Không sửa code, không merge, không đổi WBS/DONE hoặc đổi verdict #79.
+**CURRENT — 16/12/2026: architecture APPROVED; AC03-R1 CONFIRMED by final Lead baseline decision, effective on merge of #81. Production implementation is authorized after that merge; production release remains gated on TF-01..06 and independent QA/PO ME-T01..13.** See the final decision below. Earlier PROPOSED/NOT CONFIRMED statements are preserved history and superseded by this dated decision, not evidence of production acceptance. PO Đỗ Gia Ngọc prepared the five policies and cases; no WBS change or retrospective PASS for #79.
 
 ## Nguồn đã đối chiếu và kết luận
 
@@ -74,7 +74,7 @@ Request UUID/fingerprint phải bền vững phía service; local UI mất draft
 
 ## Wording revision có thể kiểm thử
 
-**US-021-S2-AC03-R1 [WORDING READY; ACK IN PRINCIPLE; NOT CONFIRMED — pending technical conditions, Lead final gate and baseline merge]:**
+**US-021-S2-AC03-R1 [CONFIRMED — final Lead decision 16/12/2026; effective on merge of #81; implementation acceptance NOT RUN]:**
 
 Given ADMIN/ACCOUNTANT hợp lệ, preview còn hiệu lực và selection/metadata hợp lệ trong giới hạn; When yêu cầu tạo managed export với request UUID và fingerprint; Then nguồn được revalidate, immutable artifact/state và creation SUCCESS commit cùng transaction; chỉ receipt committed được báo “Đã tạo bản xuất”, không có public path/direct table access. Given lỗi artifact/SUCCESS hoặc rollback/crash-before-commit, Then gateway không trả bytes và không SUCCESS creation. Given commit chưa xác định, Then UNKNOWN và resolve/retry cùng UUID, không tạo mới tự động; khác fingerprint CONFLICT; resolve committed trả receipt cũ, known failed không tái sử dụng.
 
@@ -140,3 +140,105 @@ Owner giữ Dev2 2.4.5.2.3 implementation/integration, QA .3.1, fix Dev1 .3.2, P
 Các con số D-ME-04 được Lead ACK **có điều kiện**, không tăng/giảm âm thầm để code chạy. Nếu TF evidence không đáp ứng, Dev2 trình Lead lựa chọn capacity/deployment hoặc chỉnh limit qua change request; PO không tự CONFIRM/đổi AC. Hạ tầng/backend/task mới ngoài WBS chỉ Lead được điều phối; giữ owner hiện có, không tự giao Dev3.
 
 **Đề xuất baseline: READY FOR REVIEW về wording/chính sách; BLOCKED technical feasibility và CONFIRM/production implementation.** Sau TF-01..06 evidence thực, Lead final ACK tại HEAD cụ thể và baseline merge, mới ghi CONFIRMED bằng cập nhật có căn cứ; merge một PR proposal đơn thuần không tự gỡ gate. Acceptance cases ở trên chưa chạy, prototype/evidence#79 không được relabel PASS. #79 FAIL và contract hiện hành giữ nguyên đến khi revision chính thức được thay thế; production managed export phải được QA/PO retest sau triển khai.
+
+## Final Lead architecture / AC03-R1 decision — 16/12/2026 (current)
+
+Authority: explicit user instruction **“BLUEMOON – LEAD DEV | FINAL ARCHITECTURE
+APPROVAL & AC03-R1 BASELINE #81”**, delegating the final architecture gate and
+merge if it passes. Reviewed inputs: #81 `edc92e47a1076f5c5dc757d4c41253234d5978b1`,
+#83 `9cd6e3d1cda814e310da3ccb2558b7546f8705cf`, #82
+`1bea0a8a21bbb52a151455a30916b5245a6d0e25`; main includes US020 baseline #84
+at `6cc088d65d81c38641d76c3acd187f23a346e0b7`. This records an actual delegated
+Lead decision, not an invented PO acceptance or infrastructure evidence.
+
+**Architecture APPROVED; WBS scope fits Dev-2. D-ME-01..05 and AC03-R1 are
+CONFIRMED as the implementation contract on merge.** A dedicated backend, its
+auth/DB adapters, provisioning scripts, cleanup/reconciliation worker and runbook
+are explicitly approved as the bounded implementation scope under Dev-2
+2.4.5.2.1/.2.2/.2.3. No new task/member is assigned and the WBS workbook is
+unchanged. QA .3.1, fix Dev-1 .3.2 and PO .4.1 retain existing responsibilities.
+About 32 files in #83 is an estimate, not new AC or permission to build unrelated
+infrastructure. No external production host/cloud purchase or operator staffing
+is provisioned by this documentation merge.
+
+### Approved trust/auth/transaction boundary
+
+- Use a dedicated trusted backend service process, outside JavaFX and outside the
+  untrusted workstation user's OS account. Initial deployment is one backend
+  process with bounded workers; HA is not added here. HTTPS is mandatory for
+  client transport. Desktop only receives opaque login/preview capabilities and
+  redacted receipts; no artifact/source-reader/auth-administrator DB credentials.
+- Provision a separate managed schema and distinct migration, auth, runtime and
+  cleanup/reconciliation DB principals, as scoped in #83. No effective desktop
+  role may SELECT payload/chunks/descriptors/ledger/sessions/export audit or use
+  privileged routines, FILE, wildcard/admin grants to bypass this. Runtime audit
+  is SELECT/INSERT only, no UPDATE/DELETE. Trusted auth principal can verify
+  existing account credentials/status/role and issue/revoke sessions but cannot
+  read artifact payload. Provisioning identity is offline, not runtime/client.
+  Real grant/role, OS-secret-ACL and network-denial verification is a release gate.
+- Backend authentication verifies the user's credentials against the authoritative
+  account source and issues cryptographically random server-owned capabilities;
+  JavaFX Account/SessionContext/claimed role cannot establish authority. Auth and
+  runtime use separately scoped credentials even if hosted in this backend process.
+  Server session state binds actor, role, original-login generation, expiry and
+  backend boot epoch. Logout/relogin, role/principal change, session expiry and
+  backend restart invalidate the old capability. The boot epoch never repeats;
+  a restart cannot restore download access to an old artifact. Fresh authenticated
+  login permits own redacted metadata resolve; ADMIN metadata support never grants
+  payload access. Recheck authority before source access, before commit, before
+  first byte and each unsent chunk. UI view/filter close invalidates preview.
+- Artifact descriptor/chunks, COMMITTED state and creation SUCCESS use the same
+  InnoDB transaction and JDBC connection on one MySQL transaction resource.
+  STARTED is a separately durable redacted intent. No arbitrary filesystem path,
+  local writer fallback or DB/filesystem/network atomicity claim. DOWNLOAD_STARTED
+  must commit before bytes; response completion and local-save proof stay distinct.
+  Delete/revoke state, payload removal and deletion audit share a transaction.
+
+### #83 clarifications required to conform to the unchanged PO policy
+
+These resolve implementation ambiguities in #83; they do not weaken #81:
+
+1. #83's statement that backend restart preserves a usable login is superseded:
+   original-session download authority is invalidated across restart as D-ME-03
+   and ME-T06 require; only ledger/metadata recovery survives.
+2. #83's conservative fixed-4MiB reservation must not reject a smaller artifact
+   that fits the exact remaining quota. Acquire the create slot before bounded
+   source work, determine exact encoded size/digest with a bounded counting pass
+   over a consistent source snapshot, then atomically reserve that exact byte
+   count before staging payload. Replay encoding from that same snapshot into
+   bounded chunks, checking count/digest/size. Do not read a fresh mixed source on
+   pass two. Define lock ordering so counting does not hold a global quota lock;
+   release slots/bytes only on proven terminal outcome. Oversize is rejected,
+   never truncated. Durable UNKNOWN retains the actual reserved amount.
+3. 64KiB immutable chunks are an approved implementation choice; 8 concurrent
+   downloads is an initial bounded worker configuration for resource validation,
+   not a new PO product limit. Preserve all creation limits exactly: 1000 rows,
+   4194304 bytes, 16777216 bytes/actor, 268435456 bytes globally, 1 active create
+   per actor, 8 globally. Memory budget and deployment storage headroom require
+   measurement before release, not inference from 32MiB raw payload.
+4. Recipient/purpose remain confirmation-only: no plaintext storage in artifact,
+   audit or ledger. If required in request equality, fingerprint canonical request
+   content using a server-keyed one-way digest without retaining free text.
+
+### Release gates — not prerequisites to starting the approved implementation
+
+| Gate | Required production evidence before release/navigation |
+|---|---|
+| TF-01 / ME-T05/06/12 | Protected OS service/HTTPS, effective grants and secret packaging, real desktop direct SQL/routine/file denial; forged/revoked/new-login/restart/foreign-owner tests before bytes and between chunks. |
+| TF-02 / ME-T07/11/13 | Bounded source/encoding/JDBC/HTTP queues; exact row/byte boundaries; eight independent creates and bounded slow/cancelled downloads, heap/RSS and backpressure; same nine columns/prices/snapshot/formula rules. |
+| TF-03 / MySQL | Use #83 Java 8.0.46/8.4.0 15-test compatibility matrix as baseline. Run the new production implementation on both versions, including packet/binary payload, transaction/timeout/redo/binlog/storage checks and no truncation. The Python auth failure remains recorded; no Python production dependency is required. |
+| TF-04 / ME-T03/04/07/08 | Atomic exact-byte actor/global reservations and 1/8 create slots under races; common artifact+SUCCESS commit, real lost reply/crash/restart, same UUID/fingerprint no duplicates/conflict, fenced UNKNOWN reconciliation; never infer FAILED from one read-miss/age/timeout. |
+| TF-05 / ME-T09/10 | Server UTC expires at commit+24h independent of job; monitored service-owned cleanup every 15min, bounded batches/retries/leases and audited owner-delete/admin-revoke; preserve creation/download/delete audit and UUID ledger/tombstones. Audit and ledger purge remain disabled. |
+| TF-06 / ME-T01..13 | Real gateway/JavaFX integration, off-FX worker, created/download/unknown/expired/error/cancel UX, no false local-save; all 13 cases independently executed by QA/PO at exact production HEAD, including affected AC01/02/04 regression. |
+
+The 13 ME case rows above are unchanged and **NOT RUN on production**. Historical
+#79 rejection remains FAIL. AC03-R1 replaces only the old delivery/publication,
+audit/session/resource BRs on merge; AC01/02/04 business rules remain unchanged
+with the already proposed regression mapping. Other user stories, including US020
+and PROPOSED/BLOCKED US022, are unaffected. Merge this baseline only after exact
+final HEAD/review/protection/diff checks. Do not merge #75/#78/#82/#83 through it.
+After merge Dev-2 may implement the approved backend, token/session/RBAC, atomic
+storage/audit, bounded streaming, quota/expiry/cleanup and UNKNOWN/idempotency
+contract immediately in a separate production-code PR. **Architecture approval
+and permission to implement are not production readiness, navigation approval or
+US-021 DONE.**
