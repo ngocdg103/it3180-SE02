@@ -1,0 +1,2623 @@
+﻿{
+    "date":  "2026-12-16",
+    "timezone":  "Asia/Bangkok",
+    "testedSourceCommit":  "a2f9ad4450763d59e730d28f435aa0b8048a8d0f",
+    "testedIntegrationTree":  "da373bb92f32820959f7bf2643c78e5b7399e619",
+    "java":  "17.0.21",
+    "mysql":  "8.4.13",
+    "mysqlPort":  33325,
+    "schemas":  [
+                    "bluemoon_us020_regression_test",
+                    "bluemoon_us020_core_test",
+                    "bluemoon_us020_household_test",
+                    "bluemoon_us020_navigation_test"
+                ],
+    "summary":  {
+                    "pass":  383,
+                    "fail":  0,
+                    "error":  0,
+                    "skip":  0,
+                    "uniqueTests":  383
+                },
+    "supersededRuns":  [
+                           {
+                               "name":  "initial US020 E2E + DAO",
+                               "pass":  16,
+                               "fail":  0,
+                               "error":  8,
+                               "skip":  0,
+                               "includedInFinalCount":  false,
+                               "reason":  "Fixture currency separator, READ_COMMITTED writer, audit timestamp and append-only setup corrected. One additional lifecycle test added before final run."
+                           }
+                       ],
+    "logs":  [
+                 {
+                     "file":  "us020-e2e-final.log",
+                     "sha256":  "b61884bc5933263d2a72a5ea0a81ef22553022b298370adbba92978e9ce38507",
+                     "summary":  [
+                                     "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.161 s -- in com.bluemoon.controllers.ContributionReportUiTest",
+                                     "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.206 s -- in com.bluemoon.dao.ContributionReportDAOTest",
+                                     "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.04 s -- in com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                                     "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.33 s -- in com.bluemoon.dao.ContributionReportMySqlIT",
+                                     "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.bluemoon.services.ContributionReportServiceTest",
+                                     "[INFO] Tests run: 51, Failures: 0, Errors: 0, Skipped: 0",
+                                     "[INFO] BUILD SUCCESS",
+                                     "[INFO] Finished at: 2026-12-16T13:55:00+07:00"
+                                 ]
+                 },
+                 {
+                     "file":  "us020-integration-core.log",
+                     "sha256":  "45e70923efc5c7e5c74550377cd34b9a34e8489ccfd6dad95c3d8e4b5b3dae68",
+                     "summary":  [
+                                     "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.465 s -- in com.bluemoon.dao.ContributionDAOTest",
+                                     "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.bluemoon.integration.AuthenticationContractTest",
+                                     "[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.129 s -- in com.bluemoon.services.AuditLogMySqlIT",
+                                     "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in com.bluemoon.services.AuditServiceImplTest",
+                                     "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.739 s -- in com.bluemoon.services.AuthMySqlIT",
+                                     "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.436 s -- in com.bluemoon.services.AuthServiceTest",
+                                     "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.468 s -- in com.bluemoon.services.ContributionServiceMySqlIT",
+                                     "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.294 s -- in com.bluemoon.services.ContributionServiceTest",
+                                     "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.674 s -- in com.bluemoon.services.ContributionUiMySqlIT",
+                                     "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.499 s -- in com.bluemoon.services.ContributionUiTest",
+                                     "[INFO] Tests run: 121, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.612 s -- in com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                                     "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.bluemoon.services.SessionAuditTrailTest",
+                                     "[INFO] Tests run: 196, Failures: 0, Errors: 0, Skipped: 0",
+                                     "[INFO] BUILD SUCCESS",
+                                     "[INFO] Finished at: 2026-12-16T13:54:51+07:00"
+                                 ]
+                 },
+                 {
+                     "file":  "us020-integration-household.log",
+                     "sha256":  "53de612eb6403c2bd98a03744e2e6d1a95b29a5832960b4680a57caee051b08b",
+                     "summary":  [
+                                     "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.06 s -- in com.bluemoon.controllers.HouseholdUiTest",
+                                     "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.450 s -- in com.bluemoon.dao.HouseholdMySqlIT",
+                                     "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.133 s -- in com.bluemoon.dao.HouseholdQ17MySqlIT",
+                                     "[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.610 s -- in com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                                     "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.bluemoon.services.HouseholdQ17ServiceTest",
+                                     "[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.341 s -- in com.bluemoon.services.HouseholdServiceTest",
+                                     "[INFO] Tests run: 127, Failures: 0, Errors: 0, Skipped: 0",
+                                     "[INFO] BUILD SUCCESS",
+                                     "[INFO] Finished at: 2026-12-16T13:55:49+07:00"
+                                 ]
+                 },
+                 {
+                     "file":  "us020-integration-navigation.log",
+                     "sha256":  "55efb2af2f90cac88da1ada2058500a45fb7f10bc0e3f77dcc18ee7d211d69d4",
+                     "summary":  [
+                                     "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.05 s -- in com.bluemoon.controllers.ProductionNavigationMySqlIT",
+                                     "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.040 s -- in com.bluemoon.controllers.ProductionNavigationTest",
+                                     "[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0",
+                                     "[INFO] BUILD SUCCESS",
+                                     "[INFO] Finished at: 2026-12-16T13:56:05+07:00"
+                                 ]
+                 }
+             ],
+    "suites":  [
+                   {
+                       "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                       "timestamp":  "",
+                       "tests":  12,
+                       "pass":  12,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                       "timestamp":  "",
+                       "tests":  15,
+                       "pass":  15,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+                       "timestamp":  "",
+                       "tests":  5,
+                       "pass":  5,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.controllers.ProductionNavigationTest",
+                       "timestamp":  "",
+                       "tests":  4,
+                       "pass":  4,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.dao.ContributionDAOTest",
+                       "timestamp":  "",
+                       "tests":  4,
+                       "pass":  4,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.dao.ContributionReportDAOTest",
+                       "timestamp":  "",
+                       "tests":  4,
+                       "pass":  4,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                       "timestamp":  "",
+                       "tests":  10,
+                       "pass":  10,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                       "timestamp":  "",
+                       "tests":  15,
+                       "pass":  15,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                       "timestamp":  "",
+                       "tests":  12,
+                       "pass":  12,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                       "timestamp":  "",
+                       "tests":  7,
+                       "pass":  7,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.integration.AuthenticationContractTest",
+                       "timestamp":  "",
+                       "tests":  2,
+                       "pass":  2,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                       "timestamp":  "",
+                       "tests":  9,
+                       "pass":  9,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.AuditServiceImplTest",
+                       "timestamp":  "",
+                       "tests":  6,
+                       "pass":  6,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.AuthMySqlIT",
+                       "timestamp":  "",
+                       "tests":  6,
+                       "pass":  6,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.AuthServiceTest",
+                       "timestamp":  "",
+                       "tests":  12,
+                       "pass":  12,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                       "timestamp":  "",
+                       "tests":  10,
+                       "pass":  10,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                       "timestamp":  "",
+                       "tests":  7,
+                       "pass":  7,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.ContributionServiceTest",
+                       "timestamp":  "",
+                       "tests":  10,
+                       "pass":  10,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.ContributionUiMySqlIT",
+                       "timestamp":  "",
+                       "tests":  3,
+                       "pass":  3,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.ContributionUiTest",
+                       "timestamp":  "",
+                       "tests":  12,
+                       "pass":  12,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                       "timestamp":  "",
+                       "tests":  29,
+                       "pass":  29,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.HouseholdQ17ServiceTest",
+                       "timestamp":  "",
+                       "tests":  4,
+                       "pass":  4,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.HouseholdServiceTest",
+                       "timestamp":  "",
+                       "tests":  60,
+                       "pass":  60,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                       "timestamp":  "",
+                       "tests":  121,
+                       "pass":  121,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   },
+                   {
+                       "class":  "com.bluemoon.services.SessionAuditTrailTest",
+                       "timestamp":  "",
+                       "tests":  4,
+                       "pass":  4,
+                       "fail":  0,
+                       "error":  0,
+                       "skip":  0
+                   }
+               ],
+    "cases":  [
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "emptySuccessShowsZeroButErrorsAndExceptionsClearDisplayWithoutSecretLeak",
+                      "status":  "PASS",
+                      "seconds":  "2.187"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "roleChangeWhileWorkerInFlightDiscardsResponseForBothAccountantAndResident",
+                      "status":  "PASS",
+                      "seconds":  "0.324"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "resultReturningAfterModuleCloseOnFxOrBackgroundThreadIsDiscarded",
+                      "status":  "PASS",
+                      "seconds":  "0.524"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "gatewayDtosEnforceInvariantsAndRejectFailurePayloads",
+                      "status":  "PASS",
+                      "seconds":  "0.013"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "logoutSameUserReloginAndRoleChangeClearOldDataAndDiscardInFlightResult",
+                      "status":  "PASS",
+                      "seconds":  "0.574"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "requiresFxThreadNonNullGatewayAndDeniesUnauthorizedSessionsBeforeGateway",
+                      "status":  "PASS",
+                      "seconds":  "0.019"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "sameAccountLogoutReloginAfterLoadClearsOldReportImmediately",
+                      "status":  "PASS",
+                      "seconds":  "0.105"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "strictValidationRejectsBadDatesHalfPairsFutureAndBadCodesBeforeGateway",
+                      "status":  "PASS",
+                      "seconds":  "0.179"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "loadsReportOffFxThreadFormats20DigitBigDecimalAndClearsOnFilterChangeOrReset",
+                      "status":  "PASS",
+                      "seconds":  "0.147"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "dateAndHouseholdBoundaryValidationAcceptsValidEdgesAndRejectsMalformed",
+                      "status":  "PASS",
+                      "seconds":  "0.183"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "loadingPreventsDoubleSubmitAndFilterChangeOrCloseDiscardsStaleResult",
+                      "status":  "PASS",
+                      "seconds":  "0.145"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ContributionReportUiTest",
+                      "name":  "detailTableExcludesPayerAndNoteAndHouseholdTablePreservesAscendingOrder",
+                      "status":  "PASS",
+                      "seconds":  "0.184"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "emptyLoadingErrorAndRetry",
+                      "status":  "PASS",
+                      "seconds":  "3.378"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "createAc01RefreshesListWithExactMessage",
+                      "status":  "PASS",
+                      "seconds":  "2.276"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "detailLoadsAndEditAc03KeepsIdentifiersReadOnly",
+                      "status":  "PASS",
+                      "seconds":  "1.714"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "unexpectedFailureIsSanitizedAndRestoresControls",
+                      "status":  "PASS",
+                      "seconds":  "0.417"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "accessDeniedClearsPreviouslyVisibleDataAndForm",
+                      "status":  "PASS",
+                      "seconds":  "1.142"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "areaConfirmationCancelDoesNotSubmitAgain",
+                      "status":  "PASS",
+                      "seconds":  "0.786"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "areaConfirmationReusesExactPayloadOnApproval",
+                      "status":  "PASS",
+                      "seconds":  "0.857"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "validationKeepsRawInputAndDisplaysAllBackendFieldErrors",
+                      "status":  "PASS",
+                      "seconds":  "0.632"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "realServiceInMemoryIntegrationCoversCreateUpdateAndRead",
+                      "status":  "PASS",
+                      "seconds":  "1.99"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "detachedResultCannotOverwriteNewView",
+                      "status":  "PASS",
+                      "seconds":  "0.45"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "notFoundAndSystemErrorDoNotExposeDetail",
+                      "status":  "PASS",
+                      "seconds":  "0.26"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "listLoadsSixColumnsAndFiltersWithService",
+                      "status":  "PASS",
+                      "seconds":  "0.383"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "guiSnapshotsAndPrimaryControlsFit",
+                      "status":  "PASS",
+                      "seconds":  "0.66"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "duplicateAc02ShowsWarningAndDoesNotNavigateOrAddData",
+                      "status":  "PASS",
+                      "seconds":  "0.375"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.HouseholdUiTest",
+                      "name":  "doubleSubmissionIsBlockedAndFxThreadRemainsResponsive",
+                      "status":  "PASS",
+                      "seconds":  "0.396"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+                      "name":  "residentCannotOpenEitherModuleEvenThroughDirectControllerCall",
+                      "status":  "PASS",
+                      "seconds":  "2.521"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+                      "name":  "registrationsUseRequiredPermissionsAndUniqueIds",
+                      "status":  "PASS",
+                      "seconds":  "0.038"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+                      "name":  "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+                      "status":  "PASS",
+                      "seconds":  "4.027"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+                      "name":  "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+                      "status":  "PASS",
+                      "seconds":  "1.614"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+                      "name":  "actualApplicationLogsInThroughMySqlVisitsAllModulesAndLogsOut",
+                      "status":  "PASS",
+                      "seconds":  "2.997"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationTest",
+                      "name":  "residentCannotOpenEitherModuleEvenThroughDirectControllerCall",
+                      "status":  "PASS",
+                      "seconds":  "0.124"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationTest",
+                      "name":  "registrationsUseRequiredPermissionsAndUniqueIds",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationTest",
+                      "name":  "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+                      "status":  "PASS",
+                      "seconds":  "1.635"
+                  },
+                  {
+                      "class":  "com.bluemoon.controllers.ProductionNavigationTest",
+                      "name":  "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+                      "status":  "PASS",
+                      "seconds":  "1.269"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionDAOTest",
+                      "name":  "campaignFieldBoundaries",
+                      "status":  "PASS",
+                      "seconds":  "0.079"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionDAOTest",
+                      "name":  "refusesAutocommitAndWrongIsolationBeforeAnySqlOrAudit",
+                      "status":  "PASS",
+                      "seconds":  "0.259"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionDAOTest",
+                      "name":  "moneyIsExactWholeVndWithExplicitStorageCapacity",
+                      "status":  "PASS",
+                      "seconds":  "0.015"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionDAOTest",
+                      "name":  "payerNoteAndRequiredReferenceBoundaries",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportDAOTest",
+                      "name":  "invalidFiltersFailClosedBeforeOpeningConnection",
+                      "status":  "PASS",
+                      "seconds":  "0.012"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportDAOTest",
+                      "name":  "sqlFailurePropagatesWithoutMaskingAsZeroAndSetsReadOnlyRepeatableRead",
+                      "status":  "PASS",
+                      "seconds":  "0.085"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportDAOTest",
+                      "name":  "extraUnsupportedColumnOnCampaignFailsClosedWithIncompleteData",
+                      "status":  "PASS",
+                      "seconds":  "0.075"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportDAOTest",
+                      "name":  "snapshotEnforcesInvariantsLargeBigDecimalAndImmutability",
+                      "status":  "PASS",
+                      "seconds":  "0.021"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T06T07_missingCampaignHouseholdAndInvalidInputsClearSuccess",
+                      "status":  "PASS",
+                      "seconds":  "2.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T13_filterChangeAndDisposeDuringActualJdbcReadDiscardResults",
+                      "status":  "PASS",
+                      "seconds":  "1.258"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T11_logoutReloginDuringActualQueryDiscardsOldResponse",
+                      "status":  "PASS",
+                      "seconds":  "1.319"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T05_concurrentCommitMaintainsOneSnapshotThroughUi",
+                      "status":  "PASS",
+                      "seconds":  "2.446"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T09_duplicateAuditExact20DigitTotal",
+                      "status":  "PASS",
+                      "seconds":  "1.661"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T04_uuidReplayNewUuidPendingAndAuditOnlyFailures",
+                      "status":  "PASS",
+                      "seconds":  "1.709"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T01T02T03T12_realModuleFiltersMetadataPrivacyAndEmpty",
+                      "status":  "PASS",
+                      "seconds":  "1.954"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T08_missingAuditAndUnsupportedStateAreIncompleteEvenWhenFilteredOut",
+                      "status":  "PASS",
+                      "seconds":  "1.318"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T13_realDatabaseFailureClearsPreviousReport",
+                      "status":  "PASS",
+                      "seconds":  "1.497"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportE2eMySqlIT",
+                      "name":  "r20T10_rbacBeforeDatabaseAndSameAuthorizedScope",
+                      "status":  "PASS",
+                      "seconds":  "1.261"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "r20T02_r20T03_r20T12_dateInclusiveHouseholdFilterAndTrustedEmpty",
+                      "status":  "PASS",
+                      "seconds":  "1.342"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "r20T05_concurrentCommitMidReadCannotMixOldAndNewSnapshots",
+                      "status":  "PASS",
+                      "seconds":  "1.719"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_multiThreadedConcurrentReadsAndWritesAlwaysSeeConsistentSnapshots",
+                      "status":  "PASS",
+                      "seconds":  "2.178"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "r20T09_duplicateSuccessAuditDoesNotMultiplyAnd20DigitSumIsExact",
+                      "status":  "PASS",
+                      "seconds":  "1.615"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_canonicalUuidConflictAndDamagedSchemaDuplicateOrNonCanonicalUuidFailClosed",
+                      "status":  "PASS",
+                      "seconds":  "2.741"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_multipleDuplicateAuditsAcrossAllRowsNeverMultiplyCountsOrTotals",
+                      "status":  "PASS",
+                      "seconds":  "5.084"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "r20T01_fullCampaignSnapshotExcludesUs008ReceiptsAndOtherCampaignsAndIsReadOnly",
+                      "status":  "PASS",
+                      "seconds":  "3.195"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "r20T08_missingAuditFuturePaidOnUnsupportedAuditOrExtraColumnFailClosedEvenWhenFilteredOut",
+                      "status":  "PASS",
+                      "seconds":  "1.276"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_invalidAuditObjectTypeActionOrCaseMismatchFailsClosedWhileFailedThenSuccessRetryPasses",
+                      "status":  "PASS",
+                      "seconds":  "1.531"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_emptyDateWindowLargeMultiHouseholdBigDecimalAndExactCampaignBoundaries",
+                      "status":  "PASS",
+                      "seconds":  "1.214"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_doesNotDependOnUs008ReceiptOrBillingTables",
+                      "status":  "PASS",
+                      "seconds":  "1.091"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_multiUuidCampaignOutOfOrderInsertionSortsGroupsAndSameDayDetails",
+                      "status":  "PASS",
+                      "seconds":  "0.983"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "r20T04_uuidReplayAndPendingOrFailedAttemptsAreNeverDoubleCounted",
+                      "status":  "PASS",
+                      "seconds":  "1.162"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "r20T06_r20T07_caseSensitivityCode20BoundsAndLeapDay",
+                      "status":  "PASS",
+                      "seconds":  "1.06"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.ContributionReportMySqlIT",
+                      "name":  "hardening_outOfFilterDateOrHouseholdCorruptRowsFailClosedAcrossWholeCampaign",
+                      "status":  "PASS",
+                      "seconds":  "1.103"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "updatingWithIdenticalValuesStillReportsFound",
+                      "status":  "PASS",
+                      "seconds":  "0.332"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "duplicateApartmentIsReportedAsSoCanHo",
+                      "status":  "PASS",
+                      "seconds":  "0.353"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "updateChangesApartmentAndHouseholdTogether",
+                      "status":  "PASS",
+                      "seconds":  "0.452"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "serviceOnRealDatabaseCoversAcceptanceCriteria",
+                      "status":  "PASS",
+                      "seconds":  "0.432"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "migrationAndSeedCanBeReappliedWithoutDuplicates",
+                      "status":  "PASS",
+                      "seconds":  "0.319"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "duplicateHouseholdCodeIsReportedAsMaHoAndRollsBackTheApartment",
+                      "status":  "PASS",
+                      "seconds":  "0.325"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "householdCannotExistWithoutItsApartment",
+                      "status":  "PASS",
+                      "seconds":  "0.301"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "injectionStringsAreTreatedAsLiterals",
+                      "status":  "PASS",
+                      "seconds":  "0.293"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "listIsSortedAndFilteredAndEmptyIsEmptyList",
+                      "status":  "PASS",
+                      "seconds":  "0.37"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "seedMatchesSrsScenarios",
+                      "status":  "PASS",
+                      "seconds":  "0.303"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "insertThenReadBackBothWays",
+                      "status":  "PASS",
+                      "seconds":  "0.343"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdMySqlIT",
+                      "name":  "databaseConstraintsBackUpTheServiceRules",
+                      "status":  "PASS",
+                      "seconds":  "0.443"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                      "name":  "bothRealDaosRacingNeverCommitVacantWithResidents",
+                      "status":  "PASS",
+                      "seconds":  "4.159"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                      "name":  "occupiedApartmentRefusesEntireUpdateAndPreservesResidents",
+                      "status":  "PASS",
+                      "seconds":  "0.496"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                      "name":  "failureAfterRealUpdateRollsBackApartmentAndHouseholdFields",
+                      "status":  "PASS",
+                      "seconds":  "0.4"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                      "name":  "householdFirstPausesAfterZeroPresenceAndResidentWaitsThenRefuses",
+                      "status":  "PASS",
+                      "seconds":  "0.515"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                      "name":  "residentFirstHoldsHouseholdThenUpdateWaitsAndRefuses",
+                      "status":  "PASS",
+                      "seconds":  "0.697"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                      "name":  "emptyApartmentCanBecomeVacantAndUnchangedUpdateStillReportsFound",
+                      "status":  "PASS",
+                      "seconds":  "0.404"
+                  },
+                  {
+                      "class":  "com.bluemoon.dao.HouseholdQ17MySqlIT",
+                      "name":  "currentReadSeesResidentDespitePreviouslyEstablishedRepeatableReadSnapshot",
+                      "status":  "PASS",
+                      "seconds":  "0.437"
+                  },
+                  {
+                      "class":  "com.bluemoon.integration.AuthenticationContractTest",
+                      "name":  "mockCanCreateEveryFailureStatusButCannotProduceInconsistentSuccess",
+                      "status":  "PASS",
+                      "seconds":  "0.015"
+                  },
+                  {
+                      "class":  "com.bluemoon.integration.AuthenticationContractTest",
+                      "name":  "mockCanBeInjectedWithoutDatabaseOrRealServiceConstruction",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "duplicateHouseholdWritesNoAuditRow",
+                      "status":  "PASS",
+                      "seconds":  "0.361"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "ac05AuditFailureRollsTheBusinessWriteBack",
+                      "status":  "PASS",
+                      "seconds":  "0.26"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "replayedPaymentRequestWritesNoSecondAuditRow",
+                      "status":  "PASS",
+                      "seconds":  "0.368"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "ac01HouseholdCreateAndUpdateLogSessionActorActionObjectAndBeforeAfter",
+                      "status":  "PASS",
+                      "seconds":  "0.392"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "auditRowsAreAppendOnly",
+                      "status":  "PASS",
+                      "seconds":  "0.253"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "productionWiringAuditsFeeCategoryAndRateWritesOnce",
+                      "status":  "PASS",
+                      "seconds":  "0.292"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "ac02AccountantCannotReadLog",
+                      "status":  "PASS",
+                      "seconds":  "0.266"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "ac03FilterByUserAndBangkokDaysNewestFirstWithPaging",
+                      "status":  "PASS",
+                      "seconds":  "0.282"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditLogMySqlIT",
+                      "name":  "ac06ResidentAndHeadChangeStoreNoFullNameBirthDateOrCccd",
+                      "status":  "PASS",
+                      "seconds":  "0.265"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditServiceImplTest",
+                      "name":  "ac02NoSessionIsDenied",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditServiceImplTest",
+                      "name":  "databaseFailureIsASystemErrorNotAnEmptyList",
+                      "status":  "PASS",
+                      "seconds":  "0.028"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditServiceImplTest",
+                      "name":  "ac02NonAdminIsDeniedBeforeAnyRead(Role)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.043"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditServiceImplTest",
+                      "name":  "ac02NonAdminIsDeniedBeforeAnyRead(Role)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditServiceImplTest",
+                      "name":  "ac03ReversedDateRangeIsAValidationError",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuditServiceImplTest",
+                      "name":  "invalidPagingIsAValidationError",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthMySqlIT",
+                      "name":  "jdbcLoginLockPersistsAcrossServicesAndExpiresAtDeadline",
+                      "status":  "PASS",
+                      "seconds":  "0.49"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthMySqlIT",
+                      "name":  "schemaAndSeedCanBeReappliedAndStoredAdminCanLogin",
+                      "status":  "PASS",
+                      "seconds":  "0.388"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthMySqlIT",
+                      "name":  "databaseRowLockPreventsLostUpdatesAcrossConnections",
+                      "status":  "PASS",
+                      "seconds":  "0.108"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthMySqlIT",
+                      "name":  "preparedLookupTreatsInjectionAsLiteralUsername",
+                      "status":  "PASS",
+                      "seconds":  "0.039"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthMySqlIT",
+                      "name":  "srsAdminDisplayNameFixtureIsPreservedBySeedAndLogin",
+                      "status":  "PASS",
+                      "seconds":  "0.536"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthMySqlIT",
+                      "name":  "transactionalFailureRollsBackFailureCounter",
+                      "status":  "PASS",
+                      "seconds":  "0.105"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "databaseFailureClearsEarlierSessionAndDoesNotExposeSqlOrSecrets",
+                      "status":  "PASS",
+                      "seconds":  "0.007"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "missingAndMalformedInputsNeverQueryDatabase",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "everyDefinedRoleCanAuthenticateWithoutChangingRole",
+                      "status":  "PASS",
+                      "seconds":  "0.008"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "srsLocksOnSixthConsecutiveFailureAndExpiresAtExactlyFiveMinutes",
+                      "status":  "PASS",
+                      "seconds":  "0.012"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "commitFailureDoesNotPublishAnAuthenticatedSession",
+                      "status":  "PASS",
+                      "seconds":  "0.016"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "invalidStoredHashIsSystemErrorAndCredentialToStringIsRedacted",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "administrativeLockWithoutDeadlineDoesNotAutoUnlock",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "wrongPasswordAfterLockExpiresStartsNewStreak",
+                      "status":  "PASS",
+                      "seconds":  "0.008"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "wrongPasswordAndUnknownAccountHaveSameErrorAndNoIdentity",
+                      "status":  "PASS",
+                      "seconds":  "0.325"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "passwordIsNotTrimmed",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "successfulLoginBreaksConsecutiveFailureStreak",
+                      "status":  "PASS",
+                      "seconds":  "0.008"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.AuthServiceTest",
+                      "name":  "validLoginPublishesSafeGlobalSessionAndLogoutClearsIt",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "verifiedEmptyIsSuccessButMissingReconciliationIsIncompleteEvenWithUnmatchedHousehold",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "dateAndHouseholdArePassedUnchangedAndInclusive",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "typedFailuresAndSqlAreRedacted",
+                      "status":  "PASS",
+                      "seconds":  "0.01"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "changedRoleOrLogoutDuringReadIsDenied",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "logoutReloginSameAccountDuringReadDiscardsOldSuccessAndFailure",
+                      "status":  "PASS",
+                      "seconds":  "0.007"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "oneSnapshotProducesExactTotalsGroupsAndImmutableDetails",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "mismatchedOrDuplicatedSnapshotCannotPublishSuccess",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "invalidFiltersNeverReachDao",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "aggregateIsNotLimitedToRowPrecision",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionReportServiceTest",
+                      "name":  "rolesAndNoSessionAreCheckedBeforeRepository",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                      "name":  "ac04UncertainCommitIsReconciledByOriginalUuidAndRetryNeverDuplicates",
+                      "status":  "PASS",
+                      "seconds":  "0.27"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                      "name":  "ac04AdminReadsOnlyResidentAndNoSessionAreDenied",
+                      "status":  "PASS",
+                      "seconds":  "0.06"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                      "name":  "ac02ConcurrentRetriesOfOneUuidWriteOnce",
+                      "status":  "PASS",
+                      "seconds":  "0.132"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                      "name":  "ac02DifferentKeysAccumulateSameKeyReplaysDifferentPayloadConflicts",
+                      "status":  "PASS",
+                      "seconds":  "0.124"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                      "name":  "ac04AuditFailureAndStaleSessionRollBackEverything",
+                      "status":  "PASS",
+                      "seconds":  "0.093"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                      "name":  "ac03InvalidReferencesDatesAndDuplicatesChangeNothing",
+                      "status":  "PASS",
+                      "seconds":  "0.087"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceMySqlIT",
+                      "name":  "ac01AccountantCreatesAndRecordsAtomicallyWithRedactedAuditAndNoDebt",
+                      "status":  "PASS",
+                      "seconds":  "0.097"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "auditOrDatabaseFailureRollsBackWithoutLeakingDetails",
+                      "status":  "PASS",
+                      "seconds":  "0.017"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "sameUuidReplayIsSuccessWithReplayedFlag",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "failedCommitIsReconciledByOriginalUuid",
+                      "status":  "PASS",
+                      "seconds":  "0.016"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "roleMatrixIsEnforcedBeforeAnyConnectionOrDaoAccess",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "sessionClearedOrReplacedBeforeCommitIsRolledBackAndDenied",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "inputValidationAndEmptyLists",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "writeOwnsOneReadCommittedTransactionAndCommitsOnce",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "logoutWaitsForAnInFlightWriteSoAuditActorCannotChange",
+                      "status":  "PASS",
+                      "seconds":  "0.227"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "businessRulesMapToSafeStatusesAndRollBack",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionServiceTest",
+                      "name":  "deniedResultsAreDefinitiveNoWrite",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiMySqlIT",
+                      "name":  "adminReadsButDirectServiceAndUiDenyWritesResidentAndAbsentDenyReads",
+                      "status":  "PASS",
+                      "seconds":  "2.71"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiMySqlIT",
+                      "name":  "createRecordAndLostResponseRetryHaveOneDatabaseRowAndAudit",
+                      "status":  "PASS",
+                      "seconds":  "0.672"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiMySqlIT",
+                      "name":  "realAuditFailureRollsBackAndUiRetainsSameRetryKey",
+                      "status":  "PASS",
+                      "seconds":  "0.422"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "newRequestAfterCommittedSuccessAllowsLegitimateSecondContribution",
+                      "status":  "PASS",
+                      "seconds":  "0.455"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "emptyErrorAndChangedSessionDiscardSensitiveRows",
+                      "status":  "PASS",
+                      "seconds":  "0.246"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "rendersForVisualReview",
+                      "status":  "PASS",
+                      "seconds":  "3.79"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "roleVisibilityAndNoSessionNeverBypassServiceBoundary",
+                      "status":  "PASS",
+                      "seconds":  "1.091"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "doubleClickAndLoadingDispatchOnlyOnce",
+                      "status":  "PASS",
+                      "seconds":  "0.239"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "definitiveFailureNeedsExplicitNewOperationOtherwiseSameKeyRetry",
+                      "status":  "PASS",
+                      "seconds":  "0.255"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "campaignAndNoteBoundariesMatchDtos",
+                      "status":  "PASS",
+                      "seconds":  "0.272"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "unresolvedUuidSurvivesCloseAndLaterDefinitiveRetryFailure",
+                      "status":  "PASS",
+                      "seconds":  "0.311"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "recordListAndReplayNeverAppendDuplicateRow",
+                      "status":  "PASS",
+                      "seconds":  "0.134"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "createCampaignAndListWithPreservedCaseCode",
+                      "status":  "PASS",
+                      "seconds":  "0.198"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "unknownCampaignCreateReconcilesByImmutablePayloadWithoutSecondCreate",
+                      "status":  "PASS",
+                      "seconds":  "0.264"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.ContributionUiTest",
+                      "name":  "validationMoneyDatesUnicodeCodeAndOptionalNote",
+                      "status":  "PASS",
+                      "seconds":  "0.221"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "missingAuthorizationDependencyCannotConstructService",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "residentOwnershipNeverGrantsHouseholdProfileAccess",
+                      "status":  "PASS",
+                      "seconds":  "0.014"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "guardPrecedesValidationEvenWithNullInput(Operation)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.022"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "guardPrecedesValidationEvenWithNullInput(Operation)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "guardPrecedesValidationEvenWithNullInput(Operation)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "guardPrecedesValidationEvenWithNullInput(Operation)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "guardPrecedesValidationEvenWithNullInput(Operation)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "defaultConstructorUsesCurrentSessionWithoutCachingOrStaleUiPermission",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "deniedUpdateDoesNotAlterExistingData",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.109"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[6]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[7]",
+                      "status":  "PASS",
+                      "seconds":  "0.016"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[8]",
+                      "status":  "PASS",
+                      "seconds":  "0.043"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[9]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[10]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[11]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[12]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[13]",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[14]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[15]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[16]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[17]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[18]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[19]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+                      "name":  "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[20]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdQ17ServiceTest",
+                      "name":  "sqlFailureStillMapsToGenericSystemError",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdQ17ServiceTest",
+                      "name":  "areaConfirmationDoesNotBypassQ17",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdQ17ServiceTest",
+                      "name":  "domainRefusalMapsToStatusFieldAndLeavesEveryFieldUnchanged",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdQ17ServiceTest",
+                      "name":  "noResidentsAllowsVacantAndOtherStatusesRemainAllowed",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "acceptsFloorBoundaries(String)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "acceptsFloorBoundaries(String)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "everyMissingFieldIsReportedTogether",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "emptyApartmentKeepsAreaBr03",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "noSessionIsDeniedAndNothingIsWritten",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[6]",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[7]",
+                      "status":  "PASS",
+                      "seconds":  "0.015"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[8]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[9]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsNonPositiveOrMalformedArea(String)[10]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "accountantCanReadButNotWrite",
+                      "status":  "PASS",
+                      "seconds":  "0.008"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "listIsSortedAndFilterableByStatus",
+                      "status":  "PASS",
+                      "seconds":  "0.015"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "updatesStatusAndLeavesOtherDataUntouchedAc03",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "areaChangeOnBilledApartmentNeedsConfirmation",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "sameAreaOrUnbilledApartmentNeedsNoConfirmation",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFutureMoveInDateButAcceptsToday",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBlankOrTooLongHouseholdCode",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "resultsExposeNoDataOnFailureAndAreImmutable",
+                      "status":  "PASS",
+                      "seconds":  "0.008"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "createsValidHouseholdAndLinksItToItsApartment",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "updatesAllEditableFields",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "chargeLookupFailureIsSystemError",
+                      "status":  "PASS",
+                      "seconds":  "0.015"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "duplicateHouseholdCodeIsRejected",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "duplicateApartmentIsRejectedAndNothingIsSavedAc02",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "residentIsDeniedEverything",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "updateOfUnknownHouseholdIsNotFound",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "acceptsAreaWithUpToTwoDecimals(String)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "acceptsAreaWithUpToTwoDecimals(String)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "acceptsAreaWithUpToTwoDecimals(String)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "acceptsAreaWithUpToTwoDecimals(String)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "acceptsAreaWithUpToTwoDecimals(String)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[6]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[7]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[8]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsBadApartmentNumber(String)[9]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "invalidUpdateIsRejectedAndOldDataIsKept",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFloorOutside1To30(String)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFloorOutside1To30(String)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFloorOutside1To30(String)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFloorOutside1To30(String)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFloorOutside1To30(String)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFloorOutside1To30(String)[6]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsFloorOutside1To30(String)[7]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "databaseFailureBecomesGenericSystemError",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "unknownIdsAndEmptyListAreSoftResults",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "trimsInputWhitespace",
+                      "status":  "PASS",
+                      "seconds":  "0.022"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsMalformedDate(String)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsMalformedDate(String)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.008"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsMalformedDate(String)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsMalformedDate(String)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.HouseholdServiceTest",
+                      "name":  "rejectsMalformedDate(String)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "nullPermissionAndNullOrBlankApartmentAlwaysDeny",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "productionConstructorReadsRealSessionAfterEveryRoleChangeAndLogout",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "ownershipGuardStopsFakeDaoReadOnForeignApartmentOrResolverFailure",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "expectedMatrixCoversExactlyAllPermissions",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "roleGuardStopsFakeDaoOperationEvenIfUiAllowsButton",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.007"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[6]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[7]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[8]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[9]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[10]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[11]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[12]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[13]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[14]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[15]",
+                      "status":  "PASS",
+                      "seconds":  "0.015"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[16]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[17]",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[18]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[19]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[20]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[21]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[22]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[23]",
+                      "status":  "PASS",
+                      "seconds":  "0.007"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[24]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[25]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[26]",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[27]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[28]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[29]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[30]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[31]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[32]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[33]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[34]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[35]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[36]",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[37]",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[38]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[39]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[40]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[41]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[42]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[43]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[44]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[45]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[46]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[47]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[48]",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[49]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[50]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[51]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[52]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[53]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[54]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[55]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[56]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[57]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[58]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[59]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[60]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[61]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[62]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[63]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[64]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[65]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[66]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[67]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[68]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[69]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[70]",
+                      "status":  "PASS",
+                      "seconds":  "0.005"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[71]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[72]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[73]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[74]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[75]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[76]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[77]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[78]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[79]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[80]",
+                      "status":  "PASS",
+                      "seconds":  "0.007"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[81]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[82]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[83]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "allPermissionsAcrossAllRoles(Permission, Role, boolean)[84]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "roleOnlyPermissionsNeverConsultOwnership",
+                      "status":  "PASS",
+                      "seconds":  "0.006"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "absentResolverAndMissingLinkDenyWithMatchingGuard",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[1]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[2]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[3]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[4]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[5]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[6]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[7]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[8]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[9]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[10]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[11]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[12]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[13]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[14]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[15]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[16]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[17]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[18]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[19]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[20]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[21]",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[22]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[23]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[24]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[25]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[26]",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[27]",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[28]",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "residentScopeUsesTrustedUserIdAndExactApartmentAndCannotBypassOwnership",
+                      "status":  "PASS",
+                      "seconds":  "0.007"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+                      "name":  "resolverFailureDeniesAndDoesNotLeakSensitiveDetailsOrCause",
+                      "status":  "PASS",
+                      "seconds":  "0.003"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.SessionAuditTrailTest",
+                      "name":  "noSessionFailsSoTheBusinessTransactionRollsBack",
+                      "status":  "PASS",
+                      "seconds":  "0.004"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.SessionAuditTrailTest",
+                      "name":  "ac06SecretsDroppedCccdMaskedNameAndBirthShortened",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.SessionAuditTrailTest",
+                      "name":  "jsonEscapesQuotesBackslashAndControlCharacters",
+                      "status":  "PASS",
+                      "seconds":  "0.001"
+                  },
+                  {
+                      "class":  "com.bluemoon.services.SessionAuditTrailTest",
+                      "name":  "ac01ActorAndTimeComeFromSessionAndClockNotFromCaller",
+                      "status":  "PASS",
+                      "seconds":  "0.002"
+                  }
+              ]
+}
