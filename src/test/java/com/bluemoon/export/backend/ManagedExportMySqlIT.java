@@ -89,8 +89,9 @@ class ManagedExportMySqlIT {
             fx(()->{((javafx.scene.control.Button)scene.lookup("#catalogPreview")).fire();return null;});idle(ui);
             fx(()->{var table=(javafx.scene.control.TableView<?>)scene.lookup("#catalogTable");assertEquals(3,table.getItems().size());table.getSelectionModel().selectAll();((javafx.scene.control.TextField)scene.lookup("#catalogRecipient")).setText("QA recipient");((javafx.scene.control.TextField)scene.lookup("#catalogPurpose")).setText("QA purpose");((javafx.scene.control.Button)scene.lookup("#catalogExport")).fire();return null;});idle(ui);
             assertEquals(1,number("SELECT COUNT(*) FROM requests WHERE state='COMMITTED'"));
+            String uiId;try(var c=admin(true);var q=c.createStatement();var r=q.executeQuery("SELECT id FROM requests WHERE state='COMMITTED'")){assertTrue(r.next());uiId=r.getString(1);}
             fx(()->{assertFalse(((javafx.scene.control.Button)scene.lookup("#catalogDownload")).isDisabled());((javafx.scene.control.Button)scene.lookup("#catalogDownload")).fire();return null;});idle(ui);assertTrue(Files.readString(temp.resolve("ui-chosen.csv")).startsWith(ExportCsv.HEADER));
-            fx(()->{((javafx.scene.control.Button)scene.lookup("#catalogDelete")).fire();return null;});idle(ui);assertEquals(0,number("SELECT COUNT(*) FROM chunks"));assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS' AND request_id IN (SELECT id FROM requests WHERE state='DELETED')"));
+            fx(()->{((javafx.scene.control.Button)scene.lookup("#catalogDelete")).fire();return null;});idle(ui);assertEquals(0,number("SELECT COUNT(*) FROM chunks"));assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS' AND request_id=?",uiId));
             fx(()->{ui.close();return null;});assertEquals(SUCCESS,client.ownRequests().outcome());adapter.logout();assertThrows(Exception.class,client::ownRequests);
         }finally{com.bluemoon.services.FeeCategorySessionFixture.use(null);child.destroy();if(!child.waitFor(10,TimeUnit.SECONDS))child.destroyForcibly();}
     }
@@ -200,4 +201,20 @@ class ManagedExportMySqlIT {
         var p=service.preview(token,FILTER);service.invalidate(token);var old=new HashMap<>(request(service,token));old.put("preview",p.data().get("preview"));old.put("fingerprint",CatalogExportService.requestFingerprint(old));assertEquals(STALE_PREVIEW,assertThrows(Rejected.class,()->service.create(token,old)).outcome);
         try(var c=admin(false);var q=c.createStatement();var r=q.executeQuery("SELECT COUNT(*),SUM(don_gia) FROM fee_rates")){r.next();assertEquals(3,r.getInt(1));assertEquals(new java.math.BigDecimal("61.61"),r.getBigDecimal(2));}
     }
+    @Test void me14_sameUuidConcurrentCallerAndResolveFenceCannotPublishTwice()throws Exception {
+        var entered=new CountDownLatch(1);var release=new CountDownLatch(1);var svc=faults(p->{if(p==ManagedStore.Point.AFTER_INTENT){entered.countDown();assertTrue(release.await(10,TimeUnit.SECONDS));}});var req=request(svc,token);var pool=Executors.newSingleThreadExecutor();
+        try{var job=pool.submit(()->svc.create(token,req));assertTrue(entered.await(10,TimeUnit.SECONDS));assertEquals(UNKNOWN,assertThrows(Rejected.class,()->service.create(token,req)).outcome);assertEquals(UNKNOWN,assertThrows(Rejected.class,()->service.resolve(token,req.get("id"),req.get("fingerprint"))).outcome);release.countDown();assertEquals(SUCCESS,job.get(20,TimeUnit.SECONDS).outcome());assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'",req.get("id")));}finally{release.countDown();pool.shutdownNow();}
+        var delayed=request(service,token);assertEquals("FAILED",service.resolve(token,delayed.get("id"),delayed.get("fingerprint")).data().get("state"));assertEquals(CONFLICT,assertThrows(Rejected.class,()->service.create(token,delayed)).outcome);noBytesOrSuccess(delayed.get("id"));
+    }
+    @Test void me15_exactRemainingQuotaFitsAndConcurrentReservationsDoNotOversubscribe()throws Exception {
+        for(int i=0;i<3;i++)rawWithToken(token,4194304,store);rawWithToken(token,4194303,store);rawWithToken(token,1,store);assertEquals(16777216,number("SELECT SUM(byte_count) FROM requests WHERE actor=100 AND state='COMMITTED'"));
+        try(var c=store.open()){String id=UUID.randomUUID().toString();ManagedStore.requestLock(c,id);store.admit(c,token,id,"0".repeat(64));assertEquals(CAPACITY,assertThrows(Rejected.class,()->store.reserve(c,token,id,new ExportCsv.Count(1,"0".repeat(64)),1)).outcome);store.fail(c,id);}
+    }
+    @Test void me16_completionAuditFailureAndPreFirstChunkRevocationFailClosed()throws Exception {
+        var req=request(service,token);service.create(token,req);var transfer=store.beginDownload(token,req.get("id"));store.stream(token,transfer,OutputStream.nullOutputStream());
+        sql(true,"CREATE TRIGGER reject_completion BEFORE INSERT ON audit_logs FOR EACH ROW BEGIN IF NEW.phase='DOWNLOAD_RESPONSE_COMPLETED' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TEST completion rejected'; END IF; END");
+        try{assertThrows(Exception.class,()->store.finishDownload(transfer,true));assertFalse(store.deliveryCompleted(token,req.get("id"),transfer.lease()));}finally{sql(true,"DROP TRIGGER reject_completion");}store.finishDownload(transfer,false);
+        var noFirst=new ManagedStore(runtime::open,worker::open,auth,lease.epoch,p->{if(p==ManagedStore.Point.BEFORE_CHUNK)sql(false,"UPDATE users SET trang_thai='LOCKED' WHERE id=100");});var next=store.beginDownload(token,req.get("id"));var bytes=new ByteArrayOutputStream();assertThrows(Rejected.class,()->noFirst.stream(token,next,bytes));assertEquals(0,bytes.size());assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'",req.get("id")));
+    }
+
 }

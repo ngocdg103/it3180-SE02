@@ -28,6 +28,9 @@ env.update(ME_TEST_SOURCE=source,ME_TEST_STORE=managed,ME_ADMIN_URL=f'jdbc:mysql
 cmd=[str(a.tools/'jdk17/jdk-17.0.17+10/bin/keytool.exe'),'-genkeypair','-alias','test','-keyalg','RSA','-keysize','2048','-storetype','PKCS12','-keystore',env['ME_TLS_KEYSTORE'],'-storepass',env['ME_TLS_PASSWORD'],'-dname','CN=localhost','-ext','SAN=dns:localhost,ip:127.0.0.1','-validity','2','-noprompt']
 subprocess.run(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=True)
 out=repo/'docs/verification/evidence/us021-production'/a.label;out.mkdir(parents=True,exist_ok=False)
+tested_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
+code_tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=repo,text=True).strip()
+source_dirty=bool(subprocess.check_output(['git','status','--porcelain','--','src','database/managed-export','tools/managed-export'],cwd=repo,text=True).strip())
 start=time.time();selector='ManagedExportMySqlIT,ExportCodecTest'
 cmd=[str(a.tools/'maven/apache-maven-3.9.9/bin/mvn.cmd'),'-o','-Dtest='+selector,'-Dsurefire.useManifestOnlyJar=false','-DargLine=-Xmx256m','test']
 with (out/'maven.txt').open('w') as f:result=subprocess.run(cmd,cwd=repo,env=env,stdout=f,stderr=subprocess.STDOUT)
@@ -47,7 +50,7 @@ for path in [out/'maven.txt']:
  try:text=b.decode('utf-8')
  except UnicodeDecodeError:text=b.decode('cp1252')
  path.write_text('\n'.join(x.rstrip() for x in text.splitlines())+'\n',encoding='utf-8')
-report=dict(mysql=r['mysql'],selector=selector,source=source,managed=managed,exit=result.returncode,counts=counts,cases=cases,grants=r['grants'],seconds=round(time.time()-start,3))
+report=dict(tested_head=tested_head,integration_tree=code_tree,source_dirty=source_dirty,mysql=r['mysql'],selector=selector,source=source,managed=managed,exit=result.returncode,counts=counts,cases=cases,grants=r['grants'],seconds=round(time.time()-start,3))
 (out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({k:report[k] for k in ['mysql','exit','counts','seconds']}))
 # Keep schemas for inspection, but close all generated accounts after test processes finish.
 with pymysql.connect(host='127.0.0.1',port=a.port,user=env['ME_ADMIN_USER'],password=env['ME_ADMIN_PASSWORD'],autocommit=True) as c:
