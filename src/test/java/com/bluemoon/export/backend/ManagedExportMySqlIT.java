@@ -219,7 +219,7 @@ class ManagedExportMySqlIT {
 
     @Test void me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale()throws Exception {
         sql(false,"UPDATE users SET role='ACCOUNTANT' WHERE id=101");String accountant=auth.login("actor101","fixture-pass").token();var req=request(service,accountant);assertEquals(SUCCESS,service.create(accountant,req).outcome());var download=store.beginDownload(accountant,req.get("id"));store.stream(accountant,download,OutputStream.nullOutputStream());store.finishDownload(download,true);assertTrue(store.deliveryCompleted(accountant,req.get("id"),download.lease()));
-        sql(false,"UPDATE fee_types SET ten_loai_thu='=1' WHERE ma_loai_thu='A'");var before=request(service,token);sql(false,"UPDATE fee_types SET ten_loai_thu=? WHERE ma_loai_thu='A'","'=1");assertEquals(STALE_PREVIEW,assertThrows(Rejected.class,()->service.create(token,before)).outcome);noBytesOrSuccess(before.get("id"));
+        sql(false,"UPDATE fee_types SET ten_loai_thu='=12' WHERE ma_loai_thu='A'");var before=request(service,token);sql(false,"UPDATE fee_types SET ten_loai_thu=? WHERE ma_loai_thu='A'","'=12");assertEquals(STALE_PREVIEW,assertThrows(Rejected.class,()->service.create(token,before)).outcome);noBytesOrSuccess(before.get("id"));
     }
 
     ExportDatabase.Connections at(java.time.Instant instant){return ()->{var c=runtime.open();try(var q=c.prepareStatement("SET timestamp=?")){q.setBigDecimal(1,java.math.BigDecimal.valueOf(instant.getEpochSecond()).add(java.math.BigDecimal.valueOf(instant.getNano(),9)));q.execute();}return c;};}
