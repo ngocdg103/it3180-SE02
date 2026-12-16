@@ -1,5 +1,10 @@
 # US-020 Dev-1 Service boundary — proposed, awaiting Dev-3 ACK
 
+> Historical proposal, superseded by the ACK supplied in the integration assignment
+> and the [completed integration handoff](us020-dev1-handoff.md), including actual
+> DAO/UI adaptation and MySQL8 E2E evidence. Pending statements below describe #85's
+> original state, not current integration status.
+
 Dependency: PR #84, `32bf174099ed1907310c067875302330a9f716e1`.
 Scope: WBS 2.4.4.2.3 only. AC01–AC04 CONFIRMED PO read; no AC/WBS changes.
 

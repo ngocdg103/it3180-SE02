@@ -1,79 +1,124 @@
-# US-020 Dev-1 Service handoff — partial implementation, integration pending
+# US-020 Dev-1 integration — QA/PO review evidence
 
-Branch: `feature/us020-service-integration`.
-Stacked dependency: `codex/us020-us022-baseline` / PR #84 at
-`32bf174099ed1907310c067875302330a9f716e1`. Baseline remains unmerged;
-no merge or production navigation enabled here. Commit SHA is recorded in the PR.
+WBS **2.4.4.2.3**, 2026-12-16. Integration review handoff only; no US-020 DONE or
+PO acceptance claim. No merge, production registration, export, refund, cancellation,
+amendment, AC or WBS change was performed.
 
-## Implemented and verified
+## Revisions and ownership
 
-Service-only WBS 2.4.4.2.3 foundation: ADMIN/ACCOUNTANT via existing
-CONTRIBUTION_VIEW; RESIDENT/no session denied before repository. Exact campaign code,
-paired MySQL-range dates, Bangkok today and household syntax validated. No SQL or
-independent count/reference queries; one injected snapshot call per valid request.
-Missing references, invalid campaign date bounds and incomplete reconciliation map
-to distinct outcomes. All refusals carry null report. Trusted empty is SUCCESS/0.
-Totals/groups/count derive from the immutable detail list using exact BigDecimal;
-20-digit aggregate tested. Session id/identity/role/permission rechecked before
-returning success or failure; same-account logout/relogin drops the old response.
+| Reference | SHA |
+|---|---|
+| #84 baseline (now merged upstream) | `32bf174099ed1907310c067875302330a9f716e1` |
+| #85 Service dependency | `324163f68c26700e3fb7de29b43af17a9f9b6c2c` |
+| Fetched main | `645d695be62802da323564b2f9d83a6cbe21b7fc` |
+| #86 latest DAO/UI dependency | `b86255f0dd1b0f9c33d27b01b15db4448e8f4eaf` |
+| Local dependency merge | `4690c5be38cb5b932d6bc54ee2c14a9565a91eae` |
+| Tested source commit | `a2f9ad4450763d59e730d28f435aa0b8048a8d0f` |
+| Tested integration tree | `da373bb92f32820959f7bf2643c78e5b7399e619` |
 
-The repository is a proposed Service-owned port, not a real DAO or reconciliation
-implementation. Audit existence/whole-campaign verification remain DAO obligations.
-No US010 source, RBAC matrix, AC, WBS, migrations or production navigation changed.
-No export, write, cancellation, amendment or refund added.
+Branch `integration/us020-e2e`, isolated worktree `C:/SE-web/us020-e2e-integration`.
+Stacked on #85, also dependent on #86. The supplied #86 HEAD
+`c052d14c8f0a941ddece32389dbff80dd5b83e4b` is an ancestor of the fetched latest;
+the intervening changes add main ancestry and hardening tests, with identical DAO/UI
+production files. Subsequent commit adds documentation/evidence only; final HEAD/tree
+are recorded in the PR.
 
-## Contract status and deferred work
+Dev-3's DAO, repository, exception, gateway interface and controller are unchanged,
+as is `ProductionModules.java`. All production changes after the dependency merge
+belong to Dev-1 Service/composition. The assignment supplies the bilateral ACK;
+the original proposal's pending status is superseded.
 
-[Proposal posted on #84](https://github.com/ngocdg103/it3180-SE02/pull/84#issuecomment-7758705627).
-AC01–AC04 read; **bilateral ACK pending**, because Dev-3 DAO/UI contract and branch
-were absent from the remote/open PR inventory when checked on 2026-12-16.
-See [exact proposal](us020-service-contract-proposal.md).
+## Real composition and contract
 
-User instructed on 2026-12-16 to leave missing Dev-3 work pending and resume after
-a later prompt. Do not implement DAO/UI in their place. Next Dev-1 steps:
+`ContributionReportModule.open(DatabaseConnection)` constructs the real controller,
+`ContributionReportGatewayAdapter`, `ContributionReportServiceImpl.using(ContributionReportRepository)`
+and `ContributionReportDAO`. Construction performs no database read. The module delegates
+view, busy and close lifecycle to the session-bound controller. No mock/default fixture
+exists in production wiring; the module remains absent from production navigation.
 
-1. Review/ACK Dev-3 signatures and adapt the Service port/DTO if required.
-2. Wire actual UI gateway -> Service -> real DAO, add production factory and
-   session-bound module lifecycle using the agreed controller API; keep navigation gated.
-3. Run US020 MySQL8 tests R20-T01..13, including full-campaign missing audit despite
-   unmatched filters, reference case sensitivity, audit duplicate, concurrent commit
-   snapshot, read-only database comparison, UI stale/dispose and session changes.
-4. Hand off exact integrated SHA to QA/PO. Handle 2.4.4.3.2 when QA issues exist.
+The Service adapter translates filters and typed DAO failures once and preserves
+effectiveFrom/effectiveTo/householdFilter/asOf from the DAO. No additional count/reference
+query or invented timestamp is introduced. Service totals/count derive from those same
+immutable details. Details expose exactly five fields, excluding payer/note; household
+groups use an immutable sorted map before gateway conversion. Detail order is paidOn/UUID.
 
-No integrated acceptance or US020 DONE claimed. Current handoff supports Service
-review; final QA/PO acceptance awaits integration and Lead baseline gate.
+DAO owns one read-only REPEATABLE_READ transaction for campaign, household, whole-campaign
+source integrity and matching rows. UUID deduplication and audit EXISTS prevent multiplied
+transactions. Missing evidence/unsupported source state return INCOMPLETE_DATA even when
+the corrupt row is outside the requested filter; trusted empty returns SUCCESS/0.
+US008 receipts/credits are excluded. ADMIN/ACCOUNTANT use existing CONTRIBUTION_VIEW;
+RESIDENT/no session are denied before repository access. Service rechecks session identity
+on success and failure; UI invalidates results on filter/session changes and disposal.
 
-## Verification (JDK 17 / MySQL 8.4.13, 2026-12-16)
+## Executed results
 
-| Run | PASS | FAIL | ERROR | SKIP |
+JDK **17.0.21**, enforcer enabled; MySQL **8.4.13**, localhost **33325**. Dedicated
+disposable schemas: `bluemoon_us020_regression_test`, `bluemoon_us020_core_test`,
+`bluemoon_us020_household_test`, `bluemoon_us020_navigation_test`. The test account is
+restricted to these schemas; credentials/config remain outside git. Regression groups
+use separate schemas to avoid conflicting fixture resets.
+
+| Final disjoint suite | PASS | FAIL | ERROR | SKIP |
 |---|---:|---:|---:|---:|
-| Service/RBAC/Auth/session-audit targeted unit regression | 157 | 0 | 0 | 0 |
-| MySQL regression + selected unit/UI regression, final run | 57 | 0 | 0 | 0 |
-| US020 UI -> Service -> DAO -> MySQL | — | — | — | Deferred: missing Dev-3 dependencies |
+| US020: real E2E10, real DAO15, unit/UI26 | 51 | 0 | 0 | 0 |
+| US010 + Auth/RBAC + audit | 196 | 0 | 0 | 0 |
+| Household: real MySQL19, unit/UI108 | 127 | 0 | 0 | 0 |
+| Navigation: real MySQL5, unit4 | 9 | 0 | 0 | 0 |
+| **Unique cases** | **383** | **0** | **0** | **0** |
 
-The first row includes 10 new US020 Service tests, 10 US010 Service, 121 RBAC,
-12 Auth and 4 session-audit tests. The second includes 25 real MySQL tests
-(US010 Service 7, US010 UI 3, Auth 6, Audit 9) and 32 unit/UI tests;
-10 US020 unit tests overlap the first run. Do not sum these as unique test counts.
+383 unique class/test-name pairs include **74 real MySQL tests**. Earlier runs are not
+added. First E2E+DAO run: **16 PASS / 0 FAIL / 8 ERROR / 0 SKIP**, caused by new test
+fixture mistakes: currency separator, READ_COMMITTED writer, audit append-only setup
+and required timestamp. Those were corrected in test code; the final entire US020 group
+reran successfully, with one additional lifecycle test. Initial Maven attempts failed
+before tests due to local-cache sandbox restrictions; successful runs used approved
+cache access and did not skip enforcer. The full unselected project suite was not run.
 
-Commands (existing local Maven cache; no enforcer skip):
+[Machine-readable evidence](../evidence/us020-integration-2026-12-16.json) records every
+final test name/status, suite timestamps, log summaries and SHA-256 hashes. Raw console
+logs remain under `C:/SE-web/.tools/`; Maven XML environment/property dumps are excluded.
 
-```text
-mvn -o test -Dmaven.repo.local=C:\Users\NITRO\.m2\repository -Dsurefire.useManifestOnlyJar=false -Dtest=ContributionReportServiceTest,ContributionServiceTest,RoleBasedAuthorizationServiceTest,AuthServiceTest,SessionContextTest,SessionAuditTrailTest
-mvn -o -Pmysql-it test -Dmaven.repo.local=C:\Users\NITRO\.m2\repository -Dsurefire.useManifestOnlyJar=false -Dtest=ContributionServiceMySqlIT,ContributionUiMySqlIT,AuthMySqlIT,AuditLogMySqlIT,AuditServiceImplTest,ContributionDAOTest,ContributionUiTest,ContributionReportServiceTest
+## R20 coverage
+
+`ContributionReportE2eMySqlIT` uses actual JavaFX controls and actual JDBC. Normal tests
+use the public factory. Concurrency tests inject a real DAO with its test hook through
+the same Service/gateway. An observation-only test wrapper records actual responses
+and asserts off-FX execution; it supplies no canned reports. Existing Dev-3 mock UI
+unit tests are reported separately from E2E.
+
+| Baseline | Actual E2E method and supporting real DAO checks |
+|---|---|
+| T01/T02/T03/T12 | `r20T01T02T03T12_*`: factory, 400000/3 fixture, date/household filters, five detail columns, sorted groups, header, receipt990000/credit333000 exclusion, trusted empty/empty campaign, unchanged full business/audit table dump |
+| T04 | `r20T04_*`: UUID replay, new UUID, pending writer rollback, FAILED audit-only attempt; DAO hardening additionally covers conflicting/corrupted UUIDs |
+| T05 | `r20T05_*`: separate connection commits D after snapshot starts; UI gets old400000/3 then fresh425000/4, with matching details and DAO asOf |
+| T06/T07 | `r20T06T07_*`: missing/wrong-case campaign, missing household, campaign date bounds, invalid leap/future/half-pair dates and malformed code; DAO tests add valid code20/leap boundaries |
+| T08 | `r20T08_*`: missing SUCCESS audit and unsupported source status, including damaged rows excluded by filter; DAO hardening covers malformed rows, schema, references and audit variants |
+| T09 | `r20T09_*`: duplicate SUCCESS audit counts UUID once; exact 10000000000000000000 H1 total |
+| T10 | `r20T10_*`: no session/RESIDENT denied with zero repository calls; ADMIN/ACCOUNTANT traverse real UI/DAO with identical scope |
+| T11 | `r20T11_*`: same-account logout/relogin while real snapshot is blocked; old response DENIED, UI cleared/disabled, DB unchanged; Service units cover changed roles/stale failures |
+| T13 | `r20T13_realDatabaseFailure*`, `r20T13_filterChangeAndDispose*`: actual SQL read error after success, loading off-FX, filter change and disposal during JDBC, cleared rows and no fake zero |
+
+Additional actual MySQL regression includes US010 Service/UI, Auth, audit, household/Q17
+and production navigation/login/logout. No US020 production button was added.
+
+## Reproduce
+
+Use JDK17, set `BLUEMOON_MYSQL_TEST=1`, and point `BLUEMOON_DB_CONFIG` at the private
+configuration for a dedicated `_test` schema for each group below. Tests check suffixes
+before destructive fixture resets; do not share these schemas. Local command:
+
+```powershell
+mvn -o -Pmysql-it test '-Dmaven.repo.local=C:\Users\NITRO\.m2\repository' '-Dsurefire.useManifestOnlyJar=false' "-Dtest=$Tests"
 ```
 
-`SessionContextTest` does not exist in the baseline; no separate class execution
-claimed. Session concurrency is covered by the new Service tests.
-MySQL run uses BLUEMOON_MYSQL_TEST=1, config outside source and a new isolated
-local instance on port33325, schema `bluemoon_us020_regression_test`, account with
-privileges only on that schema. No shared database used. Initial bootstrap had
-3 setup errors because trigger creation was blocked by binary logging; configured
-log_bin_trust_function_creators on this dedicated TEST instance and reran PASS.
-No SUPER privilege granted to the test account. Initial Maven sandbox lock error
-was resolved by running Maven with cache access; no build configuration changed.
+Set `$Tests` to each group with its corresponding isolated configuration:
 
-Logs retained outside git: `C:\SE-web\.tools\us020-targeted.log`,
-`us020-mysql-regression.log`, `us020-mysql-bootstrap-error.log`.
-`git diff --check` passed. Full project suite and US020 E2E not run; the existing
-US010 UI MySQL result is regression evidence, not US020 integration evidence.
+```text
+ContributionReportE2eMySqlIT,ContributionReportMySqlIT,ContributionReportServiceTest,ContributionReportDAOTest,ContributionReportUiTest
+ContributionServiceMySqlIT,ContributionUiMySqlIT,AuthMySqlIT,AuditLogMySqlIT,ContributionDAOTest,ContributionServiceTest,ContributionUiTest,RoleBasedAuthorizationServiceTest,AuthServiceTest,SessionAuditTrailTest,AuditServiceImplTest,AuthenticationContractTest
+HouseholdMySqlIT,HouseholdQ17MySqlIT,HouseholdServiceTest,HouseholdQ17ServiceTest,HouseholdAuthorizationIntegrationTest,HouseholdUiTest
+ProductionNavigationTest,ProductionNavigationMySqlIT
+```
+
+QA/PO may review and rerun this exact integration after dependency/Lead gates. This
+handoff and its stacked PR do not authorize merge, production enablement or DONE.

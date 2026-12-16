@@ -1,25 +1,27 @@
 package com.bluemoon.services;
 
-import com.bluemoon.models.Contribution;
+import com.bluemoon.dao.ContributionReportRepository.DetailRow;
 import com.bluemoon.models.ContributionCampaign;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** US-020 Service-owned proposed boundary; DAO/UI adapters await Dev-3 ACK. */
+/** Read-only US-020 service boundary, with snapshot metadata and PII-free details. */
 public interface ContributionReportService {
     record Filter(String campaignCode, LocalDate from, LocalDate to, String householdCode) { }
     enum Outcome { SUCCESS, DENIED, VALIDATION_ERROR, NOT_FOUND, INCOMPLETE_DATA, SYSTEM_ERROR }
     record Group(long count, BigDecimal total) { }
     record Report(ContributionCampaign campaign, BigDecimal total, long count,
-                  Map<String, Group> households, List<Contribution> details) {
+                  Map<String, Group> households, List<DetailRow> details,
+                  LocalDate effectiveFrom, LocalDate effectiveTo, String householdFilter, Instant asOf) {
         public Report {
             Objects.requireNonNull(campaign);
             Objects.requireNonNull(total);
-            households = Map.copyOf(households);
+            households = java.util.Collections.unmodifiableSortedMap(new java.util.TreeMap<>(households));
             details = List.copyOf(details);
         }
     }
@@ -34,8 +36,12 @@ public interface ContributionReportService {
     @FunctionalInterface interface Repository {
         Snapshot readSnapshot(Filter filter) throws SQLException, SourceException;
     }
-    record Snapshot(ContributionCampaign campaign, List<Contribution> details) {
-        public Snapshot { Objects.requireNonNull(campaign); details = List.copyOf(details); }
+    record Snapshot(ContributionCampaign campaign, List<DetailRow> details,
+                    LocalDate effectiveFrom, LocalDate effectiveTo, String householdFilter, Instant asOf) {
+        public Snapshot {
+            Objects.requireNonNull(campaign); details = List.copyOf(details);
+            Objects.requireNonNull(effectiveFrom); Objects.requireNonNull(effectiveTo); Objects.requireNonNull(asOf);
+        }
     }
     enum SourceFailure { NOT_FOUND, INVALID_FILTER, INCOMPLETE_DATA }
     final class SourceException extends Exception {
