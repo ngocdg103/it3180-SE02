@@ -30,7 +30,7 @@ Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. 
 | US-016 | Must | dòng 20, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-016-S2-AC01..04 — PROPOSED | 2.4.2.1.1, 2.4.2.2.1, 2.4.2.2.2, 2.4.2.2.3, 2.4.2.3.1, 2.4.2.3.2, 2.4.2.4.1 | D-US-016; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-017 | Should | dòng 21, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-017-S2-AC01..04 — PROPOSED | 2.4.3.1.1, 2.4.3.2.1, 2.4.3.2.2, 2.4.3.2.3, 2.4.3.3.1, 2.4.3.3.2, 2.4.3.4.1 | D-US-017; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-019 | Must | dòng 23, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-019-S2-AC01..11 — CONFIRMED | 2.3.2.1.1, 2.3.2.2.1, 2.3.2.2.2, 2.3.2.2.3, 2.3.2.2.4, 2.3.2.3.1, 2.3.2.3.2, 2.3.2.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / retention cụ thể PENDING; TEST-only restore |
-| US-020 | Should | dòng 24, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-020-S2-AC01..04 — CONFIRMED PO16/12/2026 | 2.4.4.1.1, 2.4.4.2.1, 2.4.4.2.2, 2.4.4.2.3, 2.4.4.3.1, 2.4.4.3.2, 2.4.4.4.1 | D-US020-P0 | READY business; chờ Lead baseline review/merge + contract ACK; không chờ US022 |
+| US-020 | Should | dòng 24, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-020-S2-AC01..04 — CONFIRMED PO16/12/2026 | 2.4.4.1.1, 2.4.4.2.1, 2.4.4.2.2, 2.4.4.2.3, 2.4.4.3.1, 2.4.4.3.2, 2.4.4.4.1 | D-US020-P0 | DONE theo AC01..04; final main a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10; post-merge evidence PR88 |
 | US-021 | Should | dòng 25, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-021-S2-AC01..04 — CONFIRMED PO 14/12/2026 | 2.4.5.1.1, 2.4.5.2.1, 2.4.5.2.2, 2.4.5.2.3, 2.4.5.3.1, 2.4.5.3.2, 2.4.5.4.1 | D-NEXT-021 | READY nghiệp vụ / chờ Lead review, merge và contract ACK |
 | US-022 | Could | dòng 26, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-022-S2-AC01..04 — PROPOSED | 2.2.2.1.1, 2.2.2.2.1, 2.2.2.2.2, 2.2.2.2.3, 2.2.2.3.1, 2.2.2.3.2, 2.2.2.4.1 | D-US-022; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-023 | Could | dòng 27, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-023-S2-AC01..04 — PROPOSED | 2.2.3.1.1, 2.2.3.2.1, 2.2.3.2.2, 2.2.3.2.3, 2.2.3.3.1, 2.2.3.3.2, 2.2.3.3.3, 2.2.3.4.1 | D-US-023; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
@@ -136,3 +136,13 @@ D-US021-ARCH-APPROVED supersedes historical proposal/in-principle status above: 
 ME-T01..13 are unchanged and production NOT RUN. TF01..06 are release gates, not a circular requirement to implement before implementation permission: real protected backend/grants/auth/revocation, bounded streaming/resource evidence, production MySQL8.0.46/8.4.0, exact quotas/concurrency and UNKNOWN recovery,24h TTL/15min cleanup without audit/ledger purge, real gateway/UI and independent QA/PO acceptance. Compatibility uses #83 Java matrix; historical QA logs/Python gateway port are not prerequisites.
 
 [Current normative policy, approved architecture, two #83 clarifications and implementation handoff](us021-managed-export-po-proposal.md). Restart invalidates old download capability; reserve exact encoded bytes after bounded counting over the same source snapshot. Dev-2 may implement immediately after baseline merge; production navigation/release and US021 DONE remain blocked pending independent acceptance. No auto-merge of #75/#78/#82/#83 or other implementation PR.
+
+
+## US020 PO business acceptance —16/12/2026
+
+AC01..04 PASS on integration#87 `2b20d84b08cc5559a5dadb630f12d1378f9eec07`, tree30fd63497b271bb9787389eba1e7bc7926ea6bc0. [Independent13-scenario evidence](../test/us020-po-independent-acceptance.md): PO13/13, DAO15/15, E2E10/10, regression26/26, own MySQL8.4 TEST. Business ACCEPT candidate, not DONE; review/check/merge gates still pending and production navigation untouched. No AC/WBS change, no synthetic real-world certification.
+
+
+## US020 final merge —16/12/2026 — current DONE
+
+Theo ủy quyền final merge của Lead qua hội thoại, #86/#85/#87 đã MERGED; #87 HEAD562ddc4e1882070b7adb6cd8026e3e7945abb0c7, merge/final maina75c78c018e8264e9a4f0dd51f6f3c1487b6cd10. AC01..04 +13scenarios ACCEPT, QA383/383 theo Lead, PO independent results như [post-merge evidence](../test/us020-po-independent-acceptance.md). Source/test/database/pom bằng tree QA/PO đã ACCEPT nên không repeat regression. US020 DONE; các đoạn candidate/not-DONE trước đó là lịch sử. Production navigation disabled; không WBS/AC change hoặc merge#89/US021.

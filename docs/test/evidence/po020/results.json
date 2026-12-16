@@ -1,0 +1,42 @@
+[
+  {
+    "selector": "PoUs020AcceptanceMySqlIT",
+    "schema": "po020_accept_test",
+    "sha": "2b20d84b08cc5559a5dadb630f12d1378f9eec07",
+    "exit": 0,
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ContributionReportMySqlIT",
+    "schema": "po020_dao_test",
+    "sha": "2b20d84b08cc5559a5dadb630f12d1378f9eec07",
+    "exit": 0,
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ContributionReportE2eMySqlIT",
+    "schema": "po020_e2e_test",
+    "sha": "2b20d84b08cc5559a5dadb630f12d1378f9eec07",
+    "exit": 0,
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "selector": "ContributionReportServiceTest,ContributionReportDAOTest,ContributionReportUiTest",
+    "schema": "po020_regression_test",
+    "sha": "2b20d84b08cc5559a5dadb630f12d1378f9eec07",
+    "exit": 0,
+    "tests": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]
