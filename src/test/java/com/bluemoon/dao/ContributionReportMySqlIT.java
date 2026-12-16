@@ -23,8 +23,15 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -363,6 +370,335 @@ class ContributionReportMySqlIT {
         assertEquals(2L, big.transactionCount());
         assertEquals(new BigDecimal("10000000000000000000"), big.totalAmountVnd());
         assertEquals(new BigDecimal("10000000000000000000"), big.households().get(0).totalAmountVnd());
+    }
+
+    @Test
+    void hardening_multiUuidCampaignOutOfOrderInsertionSortsGroupsAndSameDayDetails() throws Exception {
+        sql("INSERT INTO apartments VALUES ('P0104', 1, 75.00, 'DANG_O');"
+                + "INSERT INTO households VALUES ('H10', 'P0104', '2024-01-01')");
+        createCampaign(new ContributionCampaign("C_MULTI", "Multi UUID Campaign",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+
+        UUID uHigh = UUID.fromString("ffffffff-ffff-4fff-8fff-ffffffffffff");
+        UUID uLow = UUID.fromString("00000000-0000-4000-8000-000000000001");
+        UUID uMid = UUID.fromString("88888888-8888-4888-8888-888888888888");
+        UUID uEarly = UUID.fromString("55555555-5555-4555-8555-555555555551");
+        UUID uLate = UUID.fromString("66666666-6666-4666-8666-666666666661");
+        UUID uExtra = UUID.fromString("77777777-7777-4777-8777-777777777771");
+
+        // Insert out of household order and out of UUID order on the same day (2026-12-10)
+        recordContribution(new Contribution(uHigh, "C_MULTI", "H3", new BigDecimal("30000"),
+                LocalDate.of(2026, 12, 10), "P1", null));
+        recordContribution(new Contribution(uLow, "C_MULTI", "H10", new BigDecimal("100000"),
+                LocalDate.of(2026, 12, 10), "P2", null));
+        recordContribution(new Contribution(uMid, "C_MULTI", "H2", new BigDecimal("20000"),
+                LocalDate.of(2026, 12, 10), "P3", null));
+        recordContribution(new Contribution(uLate, "C_MULTI", "H1", new BigDecimal("15000"),
+                LocalDate.of(2026, 12, 15), "P4", null));
+        recordContribution(new Contribution(uEarly, "C_MULTI", "H1", new BigDecimal("5000"),
+                LocalDate.of(2026, 12, 2), "P5", null));
+        recordContribution(new Contribution(uExtra, "C_MULTI", "H3", new BigDecimal("40000"),
+                LocalDate.of(2026, 12, 16), "P6", null));
+
+        Snapshot snapshot = new ContributionReportDAO(connections, FIXED_CLOCK)
+                .readSnapshot(new Filter("C_MULTI", null, null, null));
+
+        assertEquals(6L, snapshot.transactionCount());
+        assertEquals(new BigDecimal("210000"), snapshot.totalAmountVnd());
+        assertEquals(4L, snapshot.contributingHouseholdCount());
+        assertEquals(List.of("H1", "H10", "H2", "H3"),
+                snapshot.households().stream().map(HouseholdSummary::householdCode).toList());
+        assertEquals(List.of(
+                new HouseholdSummary("H1", 2L, new BigDecimal("20000")),
+                new HouseholdSummary("H10", 1L, new BigDecimal("100000")),
+                new HouseholdSummary("H2", 1L, new BigDecimal("20000")),
+                new HouseholdSummary("H3", 2L, new BigDecimal("70000"))),
+                snapshot.households());
+        assertEquals(List.of(uEarly, uLow, uMid, uHigh, uLate, uExtra),
+                snapshot.details().stream().map(DetailRow::requestId).toList());
+    }
+
+    @Test
+    void hardening_canonicalUuidConflictAndDamagedSchemaDuplicateOrNonCanonicalUuidFailClosed() throws Exception {
+        // Conflicting replay via US-010 DAO (same UUID, different amount) is rejected and does not alter report
+        try (Connection c = connections.getConnection()) {
+            c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+            c.setAutoCommit(false);
+            ContributionRuleException ex = assertThrows(ContributionRuleException.class, () ->
+                    new ContributionDAO(new SessionAuditTrail(), FIXED_CLOCK).record(c,
+                            new Contribution(UUID_A, "C_A", "H1", new BigDecimal("999999"),
+                                    LocalDate.of(2026, 12, 1), "Payer A", "Note A")));
+            assertEquals(ContributionRuleException.Reason.REQUEST_CONFLICT, ex.reason());
+            c.rollback();
+        }
+        var dao = new ContributionReportDAO(connections, FIXED_CLOCK);
+        assertEquals(new BigDecimal("400000"), dao.readSnapshot(new Filter("C_A", null, null, null)).totalAmountVnd());
+
+        // Damaged schema: drop PK and insert duplicate canonical UUID row -> DAO MUST fail closed with INCOMPLETE_DATA
+        sql("ALTER TABLE contributions DROP PRIMARY KEY;"
+                + "INSERT INTO contributions(request_id, campaign_code, ma_ho, amount, paid_on, payer, note) "
+                + "VALUES ('" + UUID_A + "', 'C_A', 'H1', 100000, '2026-12-01', 'Dup Payer', NULL)");
+        ContributionReportException dupEx = assertThrows(ContributionReportException.class,
+                () -> dao.readSnapshot(new Filter("C_A", null, null, null)));
+        assertEquals(Reason.INCOMPLETE_DATA, dupEx.reason());
+
+        // Damaged schema: non-canonical uppercase UUID -> DAO MUST fail closed with INCOMPLETE_DATA
+        createCampaign(new ContributionCampaign("C_UPPER_UUID", "Upper UUID",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+        String upperUuid = "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA";
+        sql("INSERT INTO contributions(request_id, campaign_code, ma_ho, amount, paid_on, payer, note) "
+                + "VALUES ('" + upperUuid + "', 'C_UPPER_UUID', 'H1', 50000, '2026-12-05', 'Upper', NULL)");
+        insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", upperUuid, "SUCCESS");
+        ContributionReportException nonCanonical = assertThrows(ContributionReportException.class,
+                () -> dao.readSnapshot(new Filter("C_UPPER_UUID", null, null, null)));
+        assertEquals(Reason.INCOMPLETE_DATA, nonCanonical.reason());
+    }
+
+    @Test
+    void hardening_invalidAuditObjectTypeActionOrCaseMismatchFailsClosedWhileFailedThenSuccessRetryPasses()
+            throws Exception {
+        var dao = new ContributionReportDAO(connections, FIXED_CLOCK);
+
+        // 1) Wrong object_type ('RECEIPT' instead of 'CONTRIBUTION') -> INCOMPLETE_DATA
+        createCampaign(new ContributionCampaign("C_AUD1", "Wrong Object Type",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+        String id1 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1";
+        sql("INSERT INTO contributions(request_id, campaign_code, ma_ho, amount, paid_on, payer, note) "
+                + "VALUES ('" + id1 + "', 'C_AUD1', 'H1', 10000, '2026-12-05', 'P1', NULL)");
+        insertAuditRow("CONTRIBUTION_RECORD", "RECEIPT", id1, "SUCCESS");
+        assertEquals(Reason.INCOMPLETE_DATA,
+                assertThrows(ContributionReportException.class,
+                        () -> dao.readSnapshot(new Filter("C_AUD1", null, null, null))).reason());
+
+        // 2) Wrong action ('PAYMENT_RECORD' on object_type='CONTRIBUTION') -> INCOMPLETE_DATA
+        createCampaign(new ContributionCampaign("C_AUD2", "Wrong Action",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+        String id2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
+        sql("INSERT INTO contributions(request_id, campaign_code, ma_ho, amount, paid_on, payer, note) "
+                + "VALUES ('" + id2 + "', 'C_AUD2', 'H1', 10000, '2026-12-05', 'P2', NULL)");
+        insertAuditRow("PAYMENT_RECORD", "CONTRIBUTION", id2, "SUCCESS");
+        assertEquals(Reason.INCOMPLETE_DATA,
+                assertThrows(ContributionReportException.class,
+                        () -> dao.readSnapshot(new Filter("C_AUD2", null, null, null))).reason());
+
+        // 3) Case mismatch in audit_logs.object_id (uppercase vs lowercase UUID) -> INCOMPLETE_DATA
+        createCampaign(new ContributionCampaign("C_AUD3", "Case Mismatch Audit",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+        String id3 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3";
+        sql("INSERT INTO contributions(request_id, campaign_code, ma_ho, amount, paid_on, payer, note) "
+                + "VALUES ('" + id3 + "', 'C_AUD3', 'H1', 10000, '2026-12-05', 'P3', NULL)");
+        insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", id3.toUpperCase(java.util.Locale.ROOT), "SUCCESS");
+        assertEquals(Reason.INCOMPLETE_DATA,
+                assertThrows(ContributionReportException.class,
+                        () -> dao.readSnapshot(new Filter("C_AUD3", null, null, null))).reason());
+
+        // 4) Committed row with both FAILED (earlier attempt) and SUCCESS audit rows -> counted once
+        insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", UUID_A.toString(), "FAILED");
+        Snapshot snapshot = dao.readSnapshot(new Filter("C_A", null, null, null));
+        assertEquals(3L, snapshot.transactionCount());
+        assertEquals(new BigDecimal("400000"), snapshot.totalAmountVnd());
+    }
+
+    @Test
+    void hardening_multipleDuplicateAuditsAcrossAllRowsNeverMultiplyCountsOrTotals() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", UUID_A.toString(), "SUCCESS");
+        }
+        for (int i = 0; i < 2; i++) {
+            insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", UUID_B.toString(), "SUCCESS");
+        }
+        for (int i = 0; i < 4; i++) {
+            insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", UUID_C.toString(), "SUCCESS");
+        }
+
+        Snapshot snapshot = new ContributionReportDAO(connections, FIXED_CLOCK)
+                .readSnapshot(new Filter("C_A", null, null, null));
+        assertEquals(3L, snapshot.transactionCount());
+        assertEquals(new BigDecimal("400000"), snapshot.totalAmountVnd());
+        assertEquals(2L, snapshot.contributingHouseholdCount());
+        assertEquals(List.of(
+                new HouseholdSummary("H1", 2L, new BigDecimal("350000")),
+                new HouseholdSummary("H2", 1L, new BigDecimal("50000"))),
+                snapshot.households());
+        assertEquals(3, snapshot.details().size());
+    }
+
+    @Test
+    void hardening_outOfFilterDateOrHouseholdCorruptRowsFailClosedAcrossWholeCampaign() throws Exception {
+        var dao = new ContributionReportDAO(connections, FIXED_CLOCK);
+
+        // 1) Row with paid_on before campaign.startsOn (outside filter 2026-12-15..2026-12-16 and outside H2)
+        createCampaign(new ContributionCampaign("C_MASK1", "Mask Out Of Bounds Date",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_MASK1", "H2", new BigDecimal("50000"),
+                LocalDate.of(2026, 12, 15), "Valid H2", null));
+        String badDateId = "cccccccc-cccc-4ccc-8ccc-ccccccccccc1";
+        sql("INSERT INTO contributions(request_id, campaign_code, ma_ho, amount, paid_on, payer, note) "
+                + "VALUES ('" + badDateId + "', 'C_MASK1', 'H1', 10000, '2026-11-30', 'Out Of Range', NULL)");
+        insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", badDateId, "SUCCESS");
+
+        assertEquals(Reason.INCOMPLETE_DATA, assertThrows(ContributionReportException.class,
+                () -> dao.readSnapshot(new Filter("C_MASK1",
+                        LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 16), "H2"))).reason());
+        assertEquals(Reason.INCOMPLETE_DATA, assertThrows(ContributionReportException.class,
+                () -> dao.readSnapshot(new Filter("C_MASK1", null, null, "H3"))).reason());
+
+        // 2) Orphan household row (FK bypassed in corrupt DB) hidden by H2 filter still fails closed
+        createCampaign(new ContributionCampaign("C_MASK2", "Mask Orphan Household",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_MASK2", "H2", new BigDecimal("50000"),
+                LocalDate.of(2026, 12, 15), "Valid H2", null));
+        String orphanId = "cccccccc-cccc-4ccc-8ccc-ccccccccccc2";
+        sql("SET FOREIGN_KEY_CHECKS=0;"
+                + "INSERT INTO contributions(request_id, campaign_code, ma_ho, amount, paid_on, payer, note) "
+                + "VALUES ('" + orphanId + "', 'C_MASK2', 'H_ORPHAN', 10000, '2026-12-01', 'Orphan', NULL);"
+                + "SET FOREIGN_KEY_CHECKS=1");
+        insertAuditRow("CONTRIBUTION_RECORD", "CONTRIBUTION", orphanId, "SUCCESS");
+
+        assertEquals(Reason.INCOMPLETE_DATA, assertThrows(ContributionReportException.class,
+                () -> dao.readSnapshot(new Filter("C_MASK2",
+                        LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 16), "H2"))).reason());
+
+        // Unrelated valid campaign C_A remains unaffected
+        assertEquals(new BigDecimal("400000"), dao.readSnapshot(new Filter("C_A", null, null, null)).totalAmountVnd());
+    }
+
+    @Test
+    void hardening_emptyDateWindowLargeMultiHouseholdBigDecimalAndExactCampaignBoundaries() throws Exception {
+        var dao = new ContributionReportDAO(connections, FIXED_CLOCK);
+
+        // 1) Valid empty date window [2026-12-02..2026-12-14] inside C_A -> 0 / empty lists
+        Snapshot emptyWindow = dao.readSnapshot(new Filter("C_A",
+                LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 14), null));
+        assertEquals(BigDecimal.ZERO, emptyWindow.totalAmountVnd());
+        assertEquals(0L, emptyWindow.transactionCount());
+        assertEquals(0L, emptyWindow.contributingHouseholdCount());
+        assertEquals(LocalDate.of(2026, 12, 2), emptyWindow.effectiveFrom());
+        assertEquals(LocalDate.of(2026, 12, 14), emptyWindow.effectiveTo());
+        assertTrue(emptyWindow.households().isEmpty());
+        assertTrue(emptyWindow.details().isEmpty());
+
+        // 2) Exact campaign start/end boundaries inclusive & out-of-bounds rejected
+        createCampaign(new ContributionCampaign("C_BOUND", "Boundary Campaign",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 16)));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_BOUND", "H1", new BigDecimal("10000"),
+                LocalDate.of(2026, 12, 1), "Start", null));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_BOUND", "H1", new BigDecimal("20000"),
+                LocalDate.of(2026, 12, 8), "Mid", null));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_BOUND", "H2", new BigDecimal("30000"),
+                LocalDate.of(2026, 12, 16), "End", null));
+
+        assertEquals(new BigDecimal("10000"), dao.readSnapshot(new Filter("C_BOUND",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 1), null)).totalAmountVnd());
+        assertEquals(new BigDecimal("30000"), dao.readSnapshot(new Filter("C_BOUND",
+                LocalDate.of(2026, 12, 16), LocalDate.of(2026, 12, 16), null)).totalAmountVnd());
+        assertEquals(new BigDecimal("60000"), dao.readSnapshot(new Filter("C_BOUND",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 16), null)).totalAmountVnd());
+        assertEquals(Reason.INVALID_FILTER, assertThrows(ContributionReportException.class,
+                () -> dao.readSnapshot(new Filter("C_BOUND",
+                        LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 1), null))).reason());
+        assertEquals(Reason.INVALID_FILTER, assertThrows(ContributionReportException.class,
+                () -> dao.readSnapshot(new Filter("C_BOUND",
+                        LocalDate.of(2026, 12, 16), LocalDate.of(2026, 12, 17), null))).reason());
+
+        // 3) Multi-household large BigDecimal (>19 digits across 2 households, 3 max rows + 1)
+        createCampaign(new ContributionCampaign("C_HUGE", "Huge BigDecimal",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_HUGE", "H1",
+                new BigDecimal("9999999999999999999"), LocalDate.of(2026, 12, 1), "B1", null));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_HUGE", "H1",
+                new BigDecimal("9999999999999999999"), LocalDate.of(2026, 12, 2), "B2", null));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_HUGE", "H2",
+                new BigDecimal("9999999999999999999"), LocalDate.of(2026, 12, 3), "B3", null));
+        recordContribution(new Contribution(UUID.randomUUID(), "C_HUGE", "H2",
+                BigDecimal.ONE, LocalDate.of(2026, 12, 4), "B4", null));
+
+        Snapshot huge = dao.readSnapshot(new Filter("C_HUGE", null, null, null));
+        assertEquals(4L, huge.transactionCount());
+        assertEquals(new BigDecimal("29999999999999999998"), huge.totalAmountVnd());
+        assertEquals(List.of(
+                new HouseholdSummary("H1", 2L, new BigDecimal("19999999999999999998")),
+                new HouseholdSummary("H2", 2L, new BigDecimal("10000000000000000000"))),
+                huge.households());
+    }
+
+    @Test
+    void hardening_multiThreadedConcurrentReadsAndWritesAlwaysSeeConsistentSnapshots() throws Exception {
+        var dao = new ContributionReportDAO(connections, FIXED_CLOCK);
+        var startGate = new CountDownLatch(1);
+        var writerDone = new AtomicBoolean(false);
+        var readCount = new AtomicInteger(0);
+        int writersToCommit = 10;
+        var pool = Executors.newFixedThreadPool(5);
+        try {
+            var readerFutures = new ArrayList<Future<?>>();
+            for (int r = 0; r < 4; r++) {
+                readerFutures.add(pool.submit(() -> {
+                    startGate.await(5, TimeUnit.SECONDS);
+                    while (!writerDone.get() || readCount.get() < 20) {
+                        Snapshot s = dao.readSnapshot(new Filter("C_A", null, null, null));
+                        long added = s.transactionCount() - 3L;
+                        assertTrue(added >= 0 && added <= writersToCommit,
+                                "Unexpected transaction count: " + s.transactionCount());
+                        BigDecimal expectedTotal = new BigDecimal("400000")
+                                .add(BigDecimal.valueOf(added).multiply(new BigDecimal("10000")));
+                        assertEquals(expectedTotal, s.totalAmountVnd(),
+                                "Total diverged from count in snapshot: count=" + s.transactionCount());
+                        assertEquals(s.transactionCount(), s.details().size());
+                        BigDecimal sumGroups = s.households().stream()
+                                .map(HouseholdSummary::totalAmountVnd)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                        assertEquals(s.totalAmountVnd(), sumGroups);
+                        readCount.incrementAndGet();
+                    }
+                    return null;
+                }));
+            }
+
+            Future<?> writerFuture = pool.submit(() -> {
+                startGate.await(5, TimeUnit.SECONDS);
+                try {
+                    for (int i = 0; i < writersToCommit; i++) {
+                        recordContribution(new Contribution(UUID.randomUUID(), "C_A", "H2",
+                                new BigDecimal("10000"), LocalDate.of(2026, 12, 16), "Concurrent " + i, null));
+                    }
+                } finally {
+                    writerDone.set(true);
+                }
+                return null;
+            });
+
+            startGate.countDown();
+            writerFuture.get(30, TimeUnit.SECONDS);
+            for (Future<?> f : readerFutures) {
+                f.get(30, TimeUnit.SECONDS);
+            }
+            assertTrue(readCount.get() >= 20);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        Snapshot finalSnap = dao.readSnapshot(new Filter("C_A", null, null, null));
+        assertEquals(13L, finalSnap.transactionCount());
+        assertEquals(new BigDecimal("500000"), finalSnap.totalAmountVnd());
+    }
+
+    @Test
+    void hardening_doesNotDependOnUs008ReceiptOrBillingTables() throws Exception {
+        // Drop all US-007 / US-008 tables completely to prove zero SQL/schema dependency on receipts
+        sql("SET FOREIGN_KEY_CHECKS=0;"
+                + "DROP TABLE IF EXISTS phieu_thu;"
+                + "DROP TABLE IF EXISTS apartment_credit;"
+                + "DROP TABLE IF EXISTS invoice_lines;"
+                + "DROP TABLE IF EXISTS invoices;"
+                + "DROP TABLE IF EXISTS billing_periods;"
+                + "SET FOREIGN_KEY_CHECKS=1");
+
+        Snapshot snapshot = new ContributionReportDAO(connections, FIXED_CLOCK)
+                .readSnapshot(new Filter("C_A", null, null, null));
+        assertEquals(3L, snapshot.transactionCount());
+        assertEquals(new BigDecimal("400000"), snapshot.totalAmountVnd());
+        assertEquals(2L, snapshot.contributingHouseholdCount());
     }
 
     private static void createCampaign(ContributionCampaign campaign) throws SQLException {
