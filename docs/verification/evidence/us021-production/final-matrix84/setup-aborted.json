@@ -1,0 +1,4 @@
+{
+  "status": "ABORTED",
+  "reason": "Checkout refused because prior untracked evidence paths already existed in target commit; stopped runner, not an acceptance run."
+}

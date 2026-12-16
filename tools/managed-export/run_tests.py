@@ -32,7 +32,7 @@ tested_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=Tru
 code_tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=repo,text=True).strip()
 source_dirty=bool(subprocess.check_output(['git','status','--porcelain','--','src','database/managed-export','tools/managed-export'],cwd=repo,text=True).strip())
 start=time.time();selector='ManagedExportMySqlIT,ExportCodecTest'
-cmd=[str(a.tools/'maven/apache-maven-3.9.9/bin/mvn.cmd'),'-o','-Dtest='+selector,'-Dsurefire.useManifestOnlyJar=false','-DargLine=-Xmx256m','test']
+cmd=[str(a.tools/'maven/apache-maven-3.9.9/bin/mvn.cmd'),'-o','-e','-Dtest='+selector,'-Dsurefire.useManifestOnlyJar=false','-DargLine=-Xmx256m','test']
 with (out/'maven.txt').open('w') as f:result=subprocess.run(cmd,cwd=repo,env=env,stdout=f,stderr=subprocess.STDOUT)
 counts=dict(tests=0,failures=0,errors=0,skipped=0);cases=[]
 for path in (repo/'target/surefire-reports').glob('TEST-*.xml'):

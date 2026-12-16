@@ -66,6 +66,8 @@ public final class ExportClient implements AutoCloseable {
     }
     public Preview preview(Filter filter)throws Exception {var r=success(call("POST","/catalog/previews",ExportWire.filter(filter)));return new Preview(r.get("preview"),new Snapshot(filter,ExportWire.rows(r.get("rows"))));}
     public void invalidate()throws Exception {success(call("DELETE","/catalog/previews",null));}
+    /** Capture the original bearer now: a closing old view must never invalidate a later login. */
+    public Runnable previewInvalidation(){String original=token;return ()->{if(original!=null)try{success(call("DELETE","/catalog/previews",null,original));}catch(Exception ignored){}};}
     public Pending pending(String preview,List<String> codes,Metadata metadata)throws Exception {
         // Existing unresolved request must be explicitly reconciled, including after desktop restart.
         if(Files.exists(journal.resolve("pending.properties")))throw new Rejected(Outcome.UNKNOWN);

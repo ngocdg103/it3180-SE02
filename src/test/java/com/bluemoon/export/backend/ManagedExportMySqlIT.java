@@ -94,7 +94,8 @@ class ManagedExportMySqlIT {
             String uiId;try(var c=admin(true);var q=c.createStatement();var r=q.executeQuery("SELECT id FROM requests WHERE state='COMMITTED'")){assertTrue(r.next());uiId=r.getString(1);}
             fx(()->{assertFalse(((javafx.scene.control.Button)scene.lookup("#catalogDownload")).isDisabled());((javafx.scene.control.Button)scene.lookup("#catalogDownload")).fire();return null;});idle(ui);assertTrue(Files.readString(temp.resolve("ui-chosen.csv")).startsWith(ExportCsv.HEADER));
             fx(()->{((javafx.scene.control.Button)scene.lookup("#catalogDelete")).fire();return null;});idle(ui);assertEquals(0,number("SELECT COUNT(*) FROM chunks"));assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS' AND request_id=?",uiId));
-            fx(()->{ui.close();return null;});assertEquals(SUCCESS,client.ownRequests().outcome());adapter.logout();assertEquals(DENIED,client.ownRequests().outcome());
+            assertTrue(adapter.login("actor100","fixture-pass").isSuccess());fx(()->{assertTrue(ui.view().isDisabled());return null;});assertEquals(SUCCESS,client.ownRequests().outcome());
+            var nextPreview=client.preview(FILTER);fx(()->{ui.close();return null;});var nextPending=client.pending(nextPreview.token(),List.of("A"),new Metadata("Relogin recipient","Relogin purpose"));assertEquals(SUCCESS,client.create(nextPending,nextPreview.token(),List.of("A"),new Metadata("Relogin recipient","Relogin purpose")).outcome());adapter.logout();assertEquals(DENIED,client.ownRequests().outcome());
         }finally{com.bluemoon.services.FeeCategorySessionFixture.use(null);stop(child);}
     }
     @Test void me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards()throws Exception {
