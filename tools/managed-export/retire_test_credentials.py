@@ -1,4 +1,4 @@
-﻿"""Guarded TEST-only retirement rehearsal. Never accepts production hosts/catalogs or guessed principals.
+"""Guarded TEST-only retirement rehearsal. Never accepts production hosts/catalogs or guessed principals.
 Inventory exact user@host plus inherited roles first. Cutover disables every listed identity, rotates
 secrets, strips grants/roles, and kills established pools. Rollback never unlocks old credentials.
 """
@@ -15,10 +15,10 @@ def validate(manifest):
         raise ValueError('TEST loopback manifest required; production retirement is not supported')
     if not all(re.fullmatch(r'[a-z][a-z0-9_]*_test', manifest[k]) for k in ('source','managed')):
         raise ValueError('Explicit TEST catalogs required')
-    if not manifest['legacy'] or len({p['user'] for p in manifest['legacy']}) != len(manifest['legacy']):
+    if not manifest['legacy'] or len({(p['user'],p['host']) for p in manifest['legacy']}) != len(manifest['legacy']):
         raise ValueError('Exact distinct legacy principal inventory required')
     for principal in manifest['legacy']:
-        if not re.fullmatch(r'bt_[a-z0-9_]{1,24}',principal['user']) or principal['host'] != '127.0.0.1':
+        if not re.fullmatch(r'bt_[a-z0-9_]{1,24}',principal['user']) or principal['host'] not in ['127.0.0.1','localhost','%']:
             raise ValueError('Only explicitly rehearsed bt_ TEST principals are accepted')
 
 
@@ -29,6 +29,10 @@ def inventory(admin, manifest):
         q.execute('SELECT @@mandatory_roles')
         if q.fetchone()[0]: raise ValueError('Mandatory roles require separate reviewed retirement plan')
         q.execute('SELECT CURRENT_USER()'); current=q.fetchone()[0]
+        for username in {p['user'] for p in manifest['legacy']}:
+            q.execute('SELECT host FROM mysql.user WHERE user=%s',(username,))
+            if {r[0] for r in q.fetchall()} != {p['host'] for p in manifest['legacy'] if p['user']==username}:
+                raise ValueError('All exact user@host variants must be included in the reviewed inventory')
         for p in manifest['legacy']:
             if current == p['user']+'@'+p['host']: raise ValueError('Cannot retire operator identity')
             q.execute('SELECT account_locked FROM mysql.user WHERE user=%s AND host=%s',(p['user'],p['host']))

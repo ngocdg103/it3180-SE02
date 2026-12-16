@@ -21,6 +21,8 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
     repo=Path(__file__).resolve().parents[2]
     with root.cursor() as q:
         q.execute('SELECT VERSION()');result['mysql']=q.fetchone()[0]
+        q.execute('SELECT @@mandatory_roles')
+        if q.fetchone()[0]: raise ValueError('Mandatory roles require reviewed removal before provisioning desktop principals')
         if test_fixture:
             if not source.endswith('_test') or not managed.endswith('_test'):raise ValueError('TEST suffix required')
             q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
@@ -39,6 +41,9 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
             raise ValueError('Apply and verify us013_core_sessions migration first; incompatible schema refused')
         q.execute("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema=%s AND trigger_name='trg_users_version'",(source,))
         if q.fetchone()[0]!=1:raise ValueError('US-013 version trigger required')
+        for table in ['fee_types','fee_rates']:
+            q.execute("SELECT table_type FROM information_schema.tables WHERE table_schema=%s AND table_name=%s",(source,table))
+            if q.fetchone()!=('BASE TABLE',):raise ValueError('Desktop allowlist accepts base tables only; no DEFINER views')
         rights={
           'runtime':{'backend_epoch':'SELECT,UPDATE','capacity':'SELECT,UPDATE','sessions':'SELECT','previews':'SELECT,INSERT,UPDATE,DELETE','requests':'SELECT,INSERT,UPDATE','chunks':'SELECT,INSERT','audit_logs':'SELECT,INSERT','download_leases':'SELECT,INSERT,UPDATE,DELETE'},
           'worker':{'backend_epoch':'SELECT','capacity':'SELECT,UPDATE','sessions':'SELECT','previews':'SELECT,DELETE','requests':'SELECT,UPDATE','chunks':'SELECT,DELETE','audit_logs':'SELECT,INSERT','download_leases':'SELECT,DELETE'},

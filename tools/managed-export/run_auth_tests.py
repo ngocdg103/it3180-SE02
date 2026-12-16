@@ -20,12 +20,16 @@ with pymysql.connect(**admin_args) as c:
   legacy='bt_'+tag;role='bt_role_'+tag;password=secrets.token_urlsafe(24)
   q.execute("CREATE ROLE %s@'127.0.0.1'",(role,))
   for schema in [source,managed]:q.execute('GRANT ALL ON '+schema+".* TO %s@'127.0.0.1'",(role,))
-  q.execute("CREATE USER %s@'127.0.0.1' IDENTIFIED BY %s REQUIRE SSL",(legacy,password))
-  q.execute("GRANT %s@'127.0.0.1' TO %s@'127.0.0.1'",(role,legacy));q.execute("SET DEFAULT ROLE ALL TO %s@'127.0.0.1'",(legacy,))
+  for account_host in ['127.0.0.1','localhost','%']:
+   q.execute("CREATE USER %s@%s IDENTIFIED BY %s REQUIRE SSL",(legacy,account_host,password))
+   q.execute("GRANT %s@'127.0.0.1' TO %s@%s",(role,legacy,account_host));q.execute("SET DEFAULT ROLE ALL TO %s@%s",(legacy,account_host))
  old_args=dict(host='127.0.0.1',port=a.port,user=legacy,password=password,database=source,ssl=ssl,autocommit=True)
- manifest=dict(test_only=True,host='127.0.0.1',port=a.port,source=source,managed=managed,legacy=[dict(user=legacy,host='127.0.0.1')])
+ manifest=dict(test_only=True,host='127.0.0.1',port=a.port,source=source,managed=managed,legacy=[dict(user=legacy,host=h) for h in ['127.0.0.1','localhost','%']])
  with pymysql.connect(**old_args) as old:
   with old.cursor() as q:q.execute('SELECT password_hash FROM users LIMIT 1');q.fetchall()
+  incomplete=dict(manifest,legacy=manifest['legacy'][:1])
+  try:retirement.inventory(c,incomplete);raise AssertionError('Incomplete host inventory accepted')
+  except ValueError: evidence['probes'].append('omitted legacy host variant refused before DCL')
   evidence['inventory']=retirement.inventory(c,manifest)
   # Failure at first cutover boundary: locked principal with still-established pool.
   with c.cursor() as q:q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(legacy,))
