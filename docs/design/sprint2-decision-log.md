@@ -187,6 +187,23 @@ US-013 #55 đã chuẩn bị riêng và cập nhật main sau #59; #56 chỉ sco
 Thứ tự thực tế: US015 tiếp tục lane hiện tại; mở một US mới US021 sau gate; US016 Must có thể đứng tiếp ngay khi Lead giải quyết nguồn và PO chốt công thức; US017 chỉ khi đủ căn cứ chia sẻ. Không mở đồng thời cả ba, không đổi Must/Should WBS. D-SOURCE vẫn ghi thiếu các workbook nguồn ngoài repo, không giả định chúng đã được bổ sung; ủy quyền này chỉ đủ chốt subset US021 theo WBS và source main đã đối chiếu.
 
 
+## D-US021-MANAGED-P0 — 15/12/2026 — PROPOSED, Lead ACK PENDING
+
+Proposer: PO Đỗ Gia Ngọc theo chỉ thị “P0 DECISION US-021 AC03 EXPORT CONTRACT” trong hội thoại cùng ngày. Nguồn: SRS#73, PO rejection#79, prototype#78 SHA35215fdbd2cda8d68b0ec5f778884598700e3749. Đây là ủy quyền đề xuất, không phải Lead phê duyệt nội dung mới; approver/date/reference **PENDING**.
+
+Lựa chọn cụ thể đề xuất: (D-ME-01) managed artifact tải qua gateway, không bắt buộc Service nhận local path; (02) creation SUCCESS=artifact/state/SUCCESS atomic commit, download response là event riêng không chứng minh local save; (03) staff own/original-session-only, relogin/restart không tải cũ, metadata-only resolve được đề xuất; (04)1000rows/4MiB,16MiB actor/256MiB store,1create actor/8global, TTL24h, cleanup15min, delete/revoke có audit, không purge AuditLog/UUID ledger; (05) UNKNOWN giữ UUID/fingerprint, resolve thực trạng, không auto retry-new/false success. [Wording đầy đủ và rationale](us021-managed-export-po-proposal.md).
+
+Cần revision AC03-R1 và BR delivery/audit/resource limits liên quan; không diễn giải managed delivery là đã đáp ứng unchanged local-path AC03. Lý do: cùng transaction có thể giữ không-artifact-khả-dụng-khi-audit-fail, đồng thời không hứa atomic DB+filesystem/network. Backend credential isolation, gateway authorization, resource bounds/capacity/deployment scope phải Lead ACK trước production. Không nhận prototype thành implementation đạt AC, không đổi FAIL#79 hoặc ownership. Chỉ sau ACK thật và merge revision mới được CONFIRM và giao code; không tự sửa AC để hợp thức hóa bản fail.
+
+
+## D-US021-MANAGED-FINALIZE — 15/12/2026
+
+Lead Dev (không tự tạo tên cá nhân/signature) ACK qua chỉ thị “FINALIZE US-021 AC03-R1 BASELINE” trong hội thoại, reference reviewed PR81 head84604891fc6d376a06b575d5eb932452a099b813. D-ME01/02/03/05 ACK, D-ME04 ACK có điều kiện capacity/isolation, AC03-R1 ACK nguyên tắc **chưa CONFIRMED**. Chưa có final technical approval hoặc merge reference; không giả thành GitHub Approve.
+
+PO hoàn thiện wording/cases ME-T01..13 và technical register TF01..06 theo năm chính sách, không đổi số liệu có điều kiện để hợp thức hóa prototype. Creation committed khác download response và local save;4MiB*8=32MiB chỉ payload, không là total heap/disk estimate. Gateway cần service identity/credential boundary thật; TEST DB credentials và cùng-process desktop class không chứng minh isolation. Quota/storage/memory/packet/streaming/concurrency/expiry/cleanup/adapter evidence đều PENDING. Artifact TTL không purge AuditLog hay UUID ledger; audit retention vẫn PENDING như trước.
+
+Đề xuất READY wording/review, BLOCKED CONFIRM/production do TF chưa có evidence. Lead phải xác nhận evidence ở HEAD cụ thể + final gate và baseline merge trước CONFIRMED; merge proposal không là acceptance. Giữ #79 FAIL lịch sử, không test/prod change/WBS đổi/thuế/công nợ/US DONE. [Mapping/rules/test cases](us021-managed-export-po-proposal.md).
+
 ## D-US020-P0 —16/12/2026 — CONFIRMED PO, Lead baseline review PENDING
 
 Người quyết định PO Đỗ Gia Ngọc thực thi ủy quyền cụ thể “P0 UNBLOCK US-020 & US-022 FOR IMPLEMENTATION” trong hội thoại16/12/2026. Nguồn main111fb3fb12fa27b654c8fc60ae5a48cfd1b37a62, WBS01 rows157..163/02 row24/03 row24, US010 committed+atomic audit/idempotency/no edit-cancel-refund, US008 receipt/invoice riêng. Lead final approval/merge reference chưa có; không tự tạo GitHub Approve.
@@ -198,3 +215,18 @@ D-US-020 PROPOSED trong bảng lịch sử được thay thế bởi quyết đ�
 ## D-US022-COULD-CANDIDATE —16/12/2026 — PROPOSED, NOT CONFIRMED
 
 Đề xuất defer coding Could US022 để ưu tiên US020, vẫn chuẩn bị candidate có fields/plate unique active/effective interval, MOTO/CAR, full-month cutoff ngày1/no-prorate, role/audit/validation và missing-rate fail-closed. Chưa có quyết định commit Could, capacity, bảng giá được duyệt hoặc mapping per-vehicle/Billing bảo toàn snapshot/chống tính trùng. Không invent price hoặc map THEO_CAN_HO ngầm. C022-01 commit/capacity,02 business candidate,03 price authority/schema/Billing ACK đều PENDING Lead; PO chưa CONFIRM AC02201..04. DAO/Service Dev1, UI Dev3, fix Dev2 giữ WBS; US016 source mapping không tự đóng. [Đề xuất và gate](us020-us022-baseline-handoff.md). Các pending này không chặn US020.
+
+
+## D-US021-ARCH-APPROVED ? 16/12/2026 ? FINAL Lead architecture / baseline decision
+
+Authority: explicit delegated instruction ?FINAL ARCHITECTURE APPROVAL & AC03-R1 BASELINE #81? in this conversation. Reviewed #81 edc92e47a1076f5c5dc757d4c41253234d5978b1, #83 9cd6e3d1cda814e310da3ccb2558b7546f8705cf, #82 1bea0a8a21bbb52a151455a30916b5245a6d0e25; reconcile latest main6cc088d after US020 baseline #84. Earlier NOT CONFIRMED/PENDING final-gate entries above are history, superseded by this decision. No invented external signoff.
+
+**Architecture APPROVED; D-ME-01..05 / AC03-R1 CONFIRMED as implementation contract on merge of #81.** Approve the bounded trusted backend/auth/provisioning/worker/adapter scope within existing Dev-2 WBS2.4.5.2.1/.2.2/.2.3, not a reassignment or workbook change. QA .3.1, Dev-1 fix .3.2, PO .4.1 unchanged. No unrelated host/cloud procurement or extra staff task authorized. Architecture approval is not production readiness.
+
+Approved topology: protected standalone backend service outside JavaFX/workstation OS principal; authenticated HTTPS; separate migration/auth/runtime/cleanup DB identities; desktop has no effective managed-schema/routine/file/admin bypass or backend secrets. Server-issued login and role/revocation authority, nonreused backend boot epoch; restart/relogin invalidates old payload capability, own/admin redacted metadata resolve only. Artifact descriptor/chunks + COMMITTED + creation SUCCESS use one InnoDB transaction/connection; no arbitrary filesystem publication. Audit download/delete semantics and append-only audit/UUID retention follow D-ME unchanged.
+
+Policy alignment overrides two #83 ambiguities: do not preserve old download session across backend restart; do not conservatively reserve4MiB if an exact-size smaller artifact fits quota. Bounded counting/digest and replay from the same source snapshot precede exact-byte reservation/staging, with create-slot admission and consistent locking/fenced UNKNOWN recovery. 64KiB chunks and bounded download workers are implementation choices, not altered PO product limits.
+
+Compatibility baseline is #83 Java15/15 on MySQL8.0.46/8.4.0 with both tested collations. No wait for historical QA log; Python experiment is retained without becoming a production dependency or false PASS. TF01..06 remain **release gates**: real grant/OS/TLS/session boundary, bounded heap/streaming and exact boundaries, production MySQL matrix/packet/timeouts/storage, quota/concurrency/crash/UNKNOWN,24h expiry/15min audited cleanup and preserved ledger, real UI+gateway plus independent QA/PO ME-T01..13 and AC01/02/04 regression. No release/navigation/DONE until satisfied. Historical #79 rejection remains FAIL.
+
+[Full approved boundary, policy clarifications, release matrix and Dev-2 implementation handoff](us021-managed-export-po-proposal.md). AC01/02/04 wording unchanged; all13 ME case rows unchanged and production NOT RUN. AC03-R1 supersedes only old local-path/publication and associated approved BRs on baseline merge. US020/US022 and other scope unchanged. Merge reviewed final HEAD by merge commit after review/protection/diff gates; record actual merge SHA in GitHub handoff rather than invent a self-referential SHA here.
