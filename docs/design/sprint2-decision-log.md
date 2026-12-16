@@ -185,3 +185,16 @@ US-013 #55 đã chuẩn bị riêng và cập nhật main sau #59; #56 chỉ sco
 **D-NEXT-017 [PENDING business evidence + Lead]:** Chưa có tài liệu xác thực cơ quan nhận/căn cứ/phạm vi PII/field allowlist/định dạng/thời hạn lưu bản xuất. Đề xuất preview+export ADMIN-only cho danh sách tối thiểu theo yêu cầu có căn cứ, intent/result audit và không auto-send; chưa CONFIRMED receiver/fields hoặc tự tạo căn cứ pháp lý. Không mở export toàn cư dân. US004 AC12 thiếu lịch sử xác minh có thể chặn dòng dữ liệu liên quan, không được che bằng synthetic. Sau khi yêu cầu nhận dữ liệu thật được xác nhận mới chốt đủ AC. Giữ DAO Dev2/UI+Service Dev1.
 
 Thứ tự thực tế: US015 tiếp tục lane hiện tại; mở một US mới US021 sau gate; US016 Must có thể đứng tiếp ngay khi Lead giải quyết nguồn và PO chốt công thức; US017 chỉ khi đủ căn cứ chia sẻ. Không mở đồng thời cả ba, không đổi Must/Should WBS. D-SOURCE vẫn ghi thiếu các workbook nguồn ngoài repo, không giả định chúng đã được bổ sung; ủy quyền này chỉ đủ chốt subset US021 theo WBS và source main đã đối chiếu.
+
+
+## D-US020-P0 —16/12/2026 — CONFIRMED PO, Lead baseline review PENDING
+
+Người quyết định PO Đỗ Gia Ngọc thực thi ủy quyền cụ thể “P0 UNBLOCK US-020 & US-022 FOR IMPLEMENTATION” trong hội thoại16/12/2026. Nguồn main111fb3fb12fa27b654c8fc60ae5a48cfd1b37a62, WBS01 rows157..163/02 row24/03 row24, US010 committed+atomic audit/idempotency/no edit-cancel-refund, US008 receipt/invoice riêng. Lead final approval/merge reference chưa có; không tự tạo GitHub Approve.
+
+Chốt AC02001..04: screen-only contribution report một campaign, date paid_on inclusive optionalpair/full-campaign default, hộ optional; count/BigDecimal amount/distinct households/groups/details một snapshot, requestUUID một lần; không receipt/credit hoặc audit-multiplication. Kiểm toàn campaign integrity+audit SUCCESS trước filter; thiếu/corrupt/unsupported transaction version báo INCOMPLETE_DATA, không bỏ dòng/tổng0 giả. Valid no match0/empty. ADMIN/ACCOUNTANT đọc, RESIDENT/no session deny, session đổi discard, không write/export/audit-read mới. Không thêm cancel/refund/tax/bank/debt. Lý do: khớp nguồn US010 hiện có, không tự thiết kế giao dịch đảo chiều để mở report.
+
+D-US-020 PROPOSED trong bảng lịch sử được thay thế bởi quyết định này cho scope nhỏ; không còn PENDING business cancellation/refund/export vì đã quyết định loại khỏi lượt này. Thêm các flow đó cần change request riêng. [AC và cases/handoff](us020-us022-baseline-handoff.md). WBS DAO/UI Dev3, Service/fix Dev1 giữ nguyên. READY business; implementation sau Lead review+merge/owner contract ACK, không chờ US022.
+
+## D-US022-COULD-CANDIDATE —16/12/2026 — PROPOSED, NOT CONFIRMED
+
+Đề xuất defer coding Could US022 để ưu tiên US020, vẫn chuẩn bị candidate có fields/plate unique active/effective interval, MOTO/CAR, full-month cutoff ngày1/no-prorate, role/audit/validation và missing-rate fail-closed. Chưa có quyết định commit Could, capacity, bảng giá được duyệt hoặc mapping per-vehicle/Billing bảo toàn snapshot/chống tính trùng. Không invent price hoặc map THEO_CAN_HO ngầm. C022-01 commit/capacity,02 business candidate,03 price authority/schema/Billing ACK đều PENDING Lead; PO chưa CONFIRM AC02201..04. DAO/Service Dev1, UI Dev3, fix Dev2 giữ WBS; US016 source mapping không tự đóng. [Đề xuất và gate](us020-us022-baseline-handoff.md). Các pending này không chặn US020.

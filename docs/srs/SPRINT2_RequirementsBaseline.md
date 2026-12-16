@@ -287,25 +287,40 @@ Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/
 - **US-017-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
 - **US-017-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
 
-## US-020 — Báo cáo đóng góp
+## US-020 — Báo cáo đóng góp (Should)
 
-- **Mục tiêu / phạm vi kế hoạch:** Báo cáo đóng góp; Bộ lọc theo đợt và bảng tổng hợp. WBS `02 THEO USER STORY!B24:J24`; ưu tiên **Should** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ADMIN/ACCOUNTANT xem — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Đợt đóng góp, filter; tổng tiền và chi tiết hộ. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Chọn đợt; tổng hợp; đối chiếu số liệu gốc
-- **Business rules / quyết định mở:** PENDING hủy/sửa giao dịch đóng góp, filter/ngày và định dạng xuất; không gộp đóng góp vào nợ bắt buộc
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-010/018. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-020`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED PO — Đỗ Gia Ngọc,16/12/2026**, D-US020-P0 theo chỉ thị “P0 UNBLOCK US-020 & US-022 FOR IMPLEMENTATION” trong hội thoại. READY nghiệp vụ; chỉ mở implementation sau Lead review/merge baseline. Không chờ quyết định Could US022. Không phải code acceptance/DONE.
 
-### AC đề xuất — chờ PO/Lead duyệt
+### Báo cáo, fields và validation
 
-- **US-020-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When chọn đợt; tổng hợp; đối chiếu số liệu gốc, Then kết quả báo cáo đóng góp khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-020-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-020-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-020-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+- Một báo cáo trên màn hình cho **một campaign US010 đã tồn tại**: tổng số giao dịch, tổng VNĐ, số hộ có đóng, bảng nhóm hộ và danh sách giao dịch để đối soát. Không đa đợt, không theo kỳ invoice, không công nợ/tỷ lệ hoàn thành/thuế/ngân hàng. Đợt là đơn vị báo cáo; khoảng ngày là ngày nộp paid_on, không created_at hay thời điểm audit.
+- Input campaignCode bắt buộc, giữ nguyên case `[A-Za-z0-9_-]{1,20}` như US010; không trim/uppercase tự động. householdCode optional, null=mọi hộ, nonblank<=20 và phải tồn tại theo US001; hộ hợp lệ chưa đóng được empty. Không cho mã hộ whitespace đầu/cuối, không tự sửa mã.
+- fromDate/toDate optional **cùng có hoặc cùng không**; date lịch hợp lệ trong MySQL DATE1000-01-01..9999-12-31, from<=to. Nếu có, cả hai trong [campaign.starts_on,campaign.ends_on], to<=hôm nay Asia/Bangkok lấy một lần cho request; inclusive cả hai đầu. Nếu đều không có: toàn đợt, không giới hạn theo ngày UI hôm nay; vẫn phát hiện giao dịch có paid_on tương lai là invalid-source. Đợt có ngày bắt đầu tương lai và chưa có khoản đóng hợp lệ trả empty, không tự tạo giao dịch. Không suy “tháng hiện tại” hoặc dùng billing_periods.
+- Output header: mã/tên/ngày campaign, from/to thực áp dụng (default full campaign), filter hộ, snapshot/asOf thời điểm request. Totals: transactionCount, totalAmountVnd, contributingHouseholdCount. Nhóm hộ: householdCode,transactionCount,totalAmountVnd. Chi tiết: requestId UUID,campaignCode,householdCode,paidOn,amount. Không payer/note/CCCD/phone/credential. Sort nhóm householdCode tăng dần; chi tiết paidOn rồi requestId tăng dần. Nếu UI phân trang thì total toàn filter, không chỉ trang; đổi trang giữ cùng snapshot hoặc tải lại cả totals+list với asOf mới, không trộn.
+
+### Nguồn giao dịch, đối soát và lỗi
+
+- Nguồn tiền duy nhất là rows **committed** bảng contributions theo campaign, với identity request_id; đúng FK/hộ/đợt, số tiền nguyên dương trong storage US010, paid_on trong đợt và không tương lai, metadata bắt buộc đúng rule US010. Mỗi row phải có audit CONTRIBUTION_RECORD/SUCCESS tương ứng object_id=request_id như atomic US010. Kiểm existence của evidence, không JOIN làm nhân bản row; nhiều audit row không được cộng thêm tiền. Đây là kiểm integrity US010 hiện có, không yêu cầu đối chiếu ngân hàng hoặc BQT mới.
+- Retry cùng UUID/payload là một row/một giao dịch; cùng hộ nhiều UUID hợp lệ là nhiều khoản. Không đếm audit events như giao dịch; không đếm intent/FAILED, UI draft hoặc lời gọi commit UNKNOWN chưa chứng minh committed. Nếu reply US010 mất nhưng row và audit đã commit thì báo cáo tính đúng một lần theo snapshot, không suy từ trạng thái UI. Không thấy row thì không tự tạo/suy tiền; nếu nguồn đang không đọc được/không bảo đảm consistency thì báo lỗi, không tổng0.
+- US010 baseline không có edit/cancel/refund/delete và schema không có status của các thao tác này. US020 **không thêm** sửa/hủy/hoàn, không tự net negative, không giả định tồn tại refund. Nếu có bất kỳ dấu vết cancellation/refund/amendment hoặc schema/data version chưa được contract hỗ trợ, trả INCOMPLETE_DATA/unsupported-source cho toàn report, không tự bỏ dòng/cộng trừ hoặc suy trạng thái từ note. Cần change request riêng nếu sau này US010 mở các nghiệp vụ đó.
+- Báo cáo đọc trong một consistent snapshot của các bảng campaign/contributions/households/audit liên quan (ví dụ read-only REPEATABLE_READ, contract do Dev chốt). Validate integrity **toàn campaign được chọn trước filter ngày/hộ**, để dữ liệu lỗi không bị filter che; không quét/bắt dữ liệu campaign khác. Thiếu FK/audit, invalid amount/date/UUID/required metadata hay dấu vết version không hỗ trợ => INCOMPLETE_DATA, snapshot kết quả null, không partial tổng hoặc0 giả. Thiếu campaign/hộ input => NOT_FOUND; input sai => VALIDATION_ERROR; DB/lỗi đọc => SYSTEM_ERROR an toàn, không raw SQL/PII/secret. Không dùng synthetic để xác nhận giao dịch thật, không tạo approval/provenance mới.
+- Reconciliation invariants: totalAmountVnd=sum(amount của distinct request_id sau filter)=sum(tổng nhóm hộ); transactionCount=count distinct request_id=sum(count nhóm hộ)=số dòng chi tiết toàn filter; contributingHouseholdCount=count distinct householdCode của giao dịch sau filter. Không gồm hộ không đóng trong nhóm, không phát sinh “nợ”. Số tiền BigDecimal/integer VNĐ chính xác, không float, không làm tròn hoặc cast tổng về giới hạn19digits của một row. Aggregate overflow/không tính chính xác được thì SYSTEM_ERROR, không wrap/truncate. Amount hiển thị không phần lẻ; formatted grouping chỉ là UI, dữ liệu tính giữ nguyên.
+- Không đọc/cộng phieu_thu, invoices, apartment_credit US008 hoặc billing tổng vào contribution report. Một contribution100 và receipt500 khác nguồn => báo cáo100/1, không600/2. Không suy paymentMethod/cash/bank khi Contribution không có field đó.
+
+### Quyền, giao diện và audit/export
+
+ADMIN/ACCOUNTANT chỉ đọc report; RESIDENT/no session DENIED trước DAO access. Recheck same principal/role/login generation trước trả response; logout/relogin/role đổi lúc đang đọc phải bỏ response cũ, không tự dùng phiên mới. Không write campaign/contribution/audit hoặc bảng nghiệp vụ khi xem report; không thêm bắt buộc audit cho read-only này vì không thuộc scope đã chốt. **Không export/CSV/PDF/download/print workflow** trong lượt US020 này, không kế thừa managed export US021. Nếu bổ sung read audit/export sau này cần quyết định riêng. Lỗi query/audit-read không làm thay dữ liệu.
+
+UI có filter campaign/ngày/hộ, loading/empty/error; Service/JDBC trên worker, clear dữ liệu cũ khi đổi filter/session/close. Một report không có giao dịch hợp lệ sau filter trả SUCCESS với totals0, groups/detail empty và thông báo rõ; lỗi thiếu xác minh khác empty. Không show tổng thành công khi query/validation/integrity lỗi.
+
+### AC cuối cùng — CONFIRMED PO, chưa test implementation
+
+- **US-020-S2-AC01 [CONFIRMED PO]:** Given ADMIN/ACCOUNTANT, campaign/filter hợp lệ và nguồn US010 committed+audit đủ, When xem tổng/nhóm/chi tiết, Then chỉ contributions được tính một lần/UUID, đúng date inclusive/hộ và snapshot; total/count/household invariants khớp, nhiều lần đóng được cộng, retry không tăng, không cộng receipt/credit hoặc thay dữ liệu. Test ngày đầu/cuối, default full campaign và concurrent commit không làm totals/list lệch.
+- **US-020-S2-AC02 [CONFIRMED PO]:** Given input sai/thiếu, mã không tồn tại, integrity thiếu/audit thiếu hoặc unsupported cancellation/refund/amendment source, When truy vấn, Then VALIDATION_ERROR/NOT_FOUND/INCOMPLETE_DATA thích hợp và không kết quả partial/0 giả; query lỗi SYSTEM_ERROR an toàn. Test code20/21/case, date pair/invalid/leap/reversed/outside/future, hộ sai, invalid row bị filter che, aggregate lớn hơn max single-row. Không tự sửa nguồn hoặc thêm luồng hủy/hoàn.
+- **US-020-S2-AC03 [CONFIRMED PO]:** Given RESIDENT/no session hoặc session/principal/role đổi khi đang đọc, When gọi Service trực tiếp/UI, Then deny trước data access hoặc hủy response cũ, không lộ dữ liệu. ADMIN/ACCOUNTANT được đọc cùng scope, không write/export; test request injection, error redaction, logout/relogin và DB before/after.
+- **US-020-S2-AC04 [CONFIRMED PO]:** Given campaign tồn tại, nguồn tin cậy và không giao dịch khớp filter, When xem report, Then count0/amount0/households0 và groups/detail rỗng, empty state; thiếu nguồn xác minh báo lỗi chứ không0. Loading/error rõ, không giữ rows cũ, không chạy JDBC trên FX. QA/PO kiểm độc lập MySQL8 exact SHA sau tích hợp; không coi tài liệu merge là DONE.
+
+Dependency: US010 #62/#64/#63, household US001, Auth/Session US012/013, RBAC US018, audit schema/write contract US019 có trên main111fb3f. US008 chỉ là đối chứng phải loại khỏi contribution, không là nguồn bắt buộc cần extend. Không phụ thuộc US022/US021 gateway/US004 BQT AC12. Ownership WBS: DAO+UI Dev3 2.4.4.2.1/.2.2; Service/integration Dev1 .2.3; QA .3.1; fix Dev1 .3.2; PO .4.1. Contract signature/query/DTO do Lead cùng owner ACK, không thay rule PO; WBS method summarizeCampaign là đề xuất.
 
 ## US-021 — Danh sách loại phí cho thuế (Should)
 
@@ -351,6 +366,16 @@ Dependency kỹ thuật tối thiểu: FeeType/Rate US-005/006, Session/RBAC US-
 - **US-022-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
 - **US-022-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
 - **US-022-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+
+### US022 candidate — PROPOSED ONLY,16/12/2026
+
+**Chưa quyết định commit Could; AC01..04 trên vẫn PROPOSED, không mở code.** Đề xuất một lượt tối thiểu nếu Lead có capacity: ADMIN quản lý phương tiện gắn hộ, ADMIN/ACCOUNTANT xem; RESIDENT/no session deny. Field candidate: vehicleId hệ thống bất biến, hộ tồn tại code<=20, loại MOTO/CAR, biển số input<=20. Canonical uppercase ASCII bỏ space/dot/hyphen, kết quả2..20 chữ/số; reject ký tự khác, không khẳng định đây là validation pháp lý biển số VN. Canonical plate duy nhất toàn hệ thống cho đăng ký còn hiệu lực, chuyển hộ phải kết thúc khoảng cũ và mở khoảng mới nguyên tử, không hai hộ đồng thời; giữ lịch sử, không hard-delete/hồi tố hóa đơn. Xe không biển/loại khác nằm ngoài candidate này và cần Lead/PO quyết định nếu muốn thêm.
+
+Đề xuất kỳ YYYY-MM, cutoff00:00 ngày1 Asia/Bangkok; chỉ xe có interval start<=cutoff<end (end null=infinite) tính tháng đó, full-month **không prorate**. Thêm/rút xe giữa tháng có hiệu lực cho kỳ sau, không tự sửa snapshot đã lập. Mức giá không bịa: mapping MOTO/CAR tới biểu phí hiệu lực được đơn vị phê duyệt, latest effective<=cutoff; thiếu giá/mapping trả INCOMPLETE_DATA, không dùng0/default. FeeRate US006 có thể làm nguồn nhưng ChargeMethod hiện không có THEO_PHUONG_TIEN; không tự dùng THEO_CAN_HO nhân số xe rồi chèn vào Billing. Lead cần ACK schema/method/mapping và chống tính trùng phí gửi xe fixed Sprint1 trước tích hợp US007. Đề xuất preview tính phí trước, posting invoice chỉ theo contract Billing được Lead duyệt, không tự mở rộng.
+
+Validation/RBAC lỗi không write; đăng ký/chuyển/kết thúc phải version/transaction/audit cùng rule mới được duyệt, concurrent duplicate biển chỉ một winner. Test candidates: cùng biển khác separator bị trùng; hộ/loại/plate sai; hai hộ tranh một xe; cutoff đầu tháng/ngày giữa tháng; rate chưa hiệu lực/thiếu; no role; rollback audit; unchanged historical invoice. Đây là phương án cụ thể để Lead xét, **không CONFIRMED** vì chưa có commit Could, bảng giá thật hoặc contract per-vehicle.
+
+Gate: C022-01 Lead commit Could và capacity lịch Dev1/Dev3; C022-02 PO+Lead duyệt fields/normalization/cutoff/no-prorate/roles; C022-03 Lead chốt price authority/mapping/method/Billing compatibility. Tất cả PENDING. Giữ WBS DAO Dev1 2.2.2.2.1, UI Dev3 .2.2, Service Dev1 .2.3; QA .3.1, fix Dev2 .3.2, PO .4.1. Không để các gate này chặn US020.
 
 ## US-023 — Thu hộ điện/nước/internet
 

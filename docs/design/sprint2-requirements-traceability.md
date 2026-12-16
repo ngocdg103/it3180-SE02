@@ -16,7 +16,7 @@ Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội
 | US-016 | PENDING Lead mapping + quyết định công thức | chưa giải quyết US-016 báo cáo WBS vs phương tiện README; không mở code |
 | US-017 | BLOCKED dữ liệu chia sẻ/Lead review | chưa có receiver/mandate/PII allowlist có căn cứ; không export cư dân |
 
-US-020/022/023 giữ PROPOSED/PENDING, không đổi trạng thái DONE. Các dòng lịch sử “Not Started” trong workbook không dùng làm trạng thái hiện hành. WBS ownership/dependency không đổi.
+Trạng thái cập nhật16/12: US020 CONFIRMED PO D-US020-P0, chờ Lead merge; US022/023 giữ PROPOSED/PENDING, không đổi trạng thái DONE. Các dòng lịch sử “Not Started” trong workbook không dùng làm trạng thái hiện hành. WBS ownership/dependency không đổi.
 
 Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. [SRS/AC](../srs/SPRINT2_RequirementsBaseline.md) là bản trình duyệt. Trạng thái hiện hành xem bảng 14/12/2026 ở trên. Độ ưu tiên WBS là CONFIRMED phân công, không phải approval nội dung AC. Nhận xét chưa kiểm thử ở vòng 08/12 là lịch sử; không ghi đè chỉ đạo DONE theo AC hiện tại.
 
@@ -30,7 +30,7 @@ Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. 
 | US-016 | Must | dòng 20, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-016-S2-AC01..04 — PROPOSED | 2.4.2.1.1, 2.4.2.2.1, 2.4.2.2.2, 2.4.2.2.3, 2.4.2.3.1, 2.4.2.3.2, 2.4.2.4.1 | D-US-016; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-017 | Should | dòng 21, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-017-S2-AC01..04 — PROPOSED | 2.4.3.1.1, 2.4.3.2.1, 2.4.3.2.2, 2.4.3.2.3, 2.4.3.3.1, 2.4.3.3.2, 2.4.3.4.1 | D-US-017; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-019 | Must | dòng 23, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-019-S2-AC01..11 — CONFIRMED | 2.3.2.1.1, 2.3.2.2.1, 2.3.2.2.2, 2.3.2.2.3, 2.3.2.2.4, 2.3.2.3.1, 2.3.2.3.2, 2.3.2.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / retention cụ thể PENDING; TEST-only restore |
-| US-020 | Should | dòng 24, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-020-S2-AC01..04 — PROPOSED | 2.4.4.1.1, 2.4.4.2.1, 2.4.4.2.2, 2.4.4.2.3, 2.4.4.3.1, 2.4.4.3.2, 2.4.4.4.1 | D-US-020; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
+| US-020 | Should | dòng 24, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-020-S2-AC01..04 — CONFIRMED PO16/12/2026 | 2.4.4.1.1, 2.4.4.2.1, 2.4.4.2.2, 2.4.4.2.3, 2.4.4.3.1, 2.4.4.3.2, 2.4.4.4.1 | D-US020-P0 | READY business; chờ Lead baseline review/merge + contract ACK; không chờ US022 |
 | US-021 | Should | dòng 25, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-021-S2-AC01..04 — CONFIRMED PO 14/12/2026 | 2.4.5.1.1, 2.4.5.2.1, 2.4.5.2.2, 2.4.5.2.3, 2.4.5.3.1, 2.4.5.3.2, 2.4.5.4.1 | D-NEXT-021 | READY nghiệp vụ / chờ Lead review, merge và contract ACK |
 | US-022 | Could | dòng 26, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-022-S2-AC01..04 — PROPOSED | 2.2.2.1.1, 2.2.2.2.1, 2.2.2.2.2, 2.2.2.2.3, 2.2.2.3.1, 2.2.2.3.2, 2.2.2.4.1 | D-US-022; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-023 | Could | dòng 27, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-023-S2-AC01..04 — PROPOSED | 2.2.3.1.1, 2.2.3.2.1, 2.2.3.2.2, 2.2.3.2.3, 2.2.3.3.1, 2.2.3.3.2, 2.2.3.3.3, 2.2.3.4.1 | D-US-023; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
@@ -92,3 +92,10 @@ Chưa có acceptance PASS. Ưu tiên WBS cả hai Should; không nâng Must ho�
 ## Final execution compatibility — #40 / #41
 
 [Mapping](us010-us015-contract-compatibility.md) tại head #40 5233bfc / #41 736b8a0: US-010 AC01..04 CONFIRMED PO cho scope create/record/list, không sửa/hủy; US-015 AC01..04 CONFIRMED PO cho current snapshot, không age/as-of/export. Cột UI/DTO, transaction/schema agreement cần Lead/Dev chốt contract; nếu thêm age group hoặc business scope ngoài gói đã duyệt phải có quyết định riêng. Giữ BLOCKED implementation tới Lead merge baseline và đủ dependency WBS. Không có independent code acceptance PASS được tạo trong vòng tài liệu này.
+
+
+## US020 P0 / US022 candidate — current16/12/2026
+
+US020 AC01..04 CONFIRMED PO theo chỉ thị P0 hiện tại, thay trạng thái PROPOSED US020 ở các đoạn lịch sử. [Handoff/cases](us020-us022-baseline-handoff.md): AC01 R20-T01..05; AC02 T06..09; AC03 T10..11; AC04 T12..13. NOT RUN implementation acceptance. DAO/UI Dev3 .2.1/.2.2, Service Dev1 .2.3 theo WBS2.4.4; chuẩn bị code sau Lead merge baseline/contract ACK. Read-only, không receipt/debt/export/refund mới; no-match khác incomplete-data.
+
+US022 AC01..04 vẫn PROPOSED, Could implementation BLOCKED C022-01/02/03 commit/capacity/price+Billing compatibility. Không đổi ownership hay US016 mapping; không làm chậm US020. Không US mới DONE, không mở lại AC đã nghiệm thu hoặc dùng synthetic làm BQT.
