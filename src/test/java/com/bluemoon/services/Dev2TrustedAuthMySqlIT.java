@@ -320,16 +320,18 @@ class Dev2TrustedAuthMySqlIT {
         builder.environment().put("BM_AUTH_PORT",Integer.toString(port));
         builder.environment().put("ME_TLS_KEYSTORE",temp.resolve("loopback.p12").toString());
         builder.environment().put("ME_TLS_PASSWORD","testpass");
-        builder.redirectErrorStream(true);builder.redirectOutput(log.toFile());
-        Process process=builder.start();
+        builder.redirectErrorStream(true);
+        RunningAuth running=startAuth(builder,log);
+        Process process=running.process();
         String bearer;
         try {
             awaitReady(process,log);
             var client=new TrustedAuthHttpClient(URI.create("https://127.0.0.1:"+port),ssl);
             var login=client.login("cudan01","Res@12345");assertTrue(login.authResult().isSuccess());bearer=login.bearerToken();
             assertTrue(client.currentAccount(bearer).isPresent());
-        } finally { process.destroy();if(!process.waitFor(10,TimeUnit.SECONDS)){process.destroyForcibly();assertTrue(process.waitFor(10,TimeUnit.SECONDS));} }
-        process=builder.start();
+        } finally { stopAuth(running); }
+        Files.deleteIfExists(log);
+        running=startAuth(builder,log);process=running.process();
         try {
             awaitReady(process,log);
             var client=new TrustedAuthHttpClient(URI.create("https://127.0.0.1:"+port),ssl);
@@ -337,7 +339,25 @@ class Dev2TrustedAuthMySqlIT {
             var fresh=client.login("cudan01","Res@12345");assertTrue(fresh.authResult().isSuccess());
             assertTrue(client.logout(fresh.bearerToken()));
             assertTrue(client.currentAccount(fresh.bearerToken()).isEmpty());
-        } finally { process.destroy();if(!process.waitFor(10,TimeUnit.SECONDS)){process.destroyForcibly();assertTrue(process.waitFor(10,TimeUnit.SECONDS));} }
+        } finally { stopAuth(running); }
+    }
+
+    private record RunningAuth(Process process,Thread collector) { }
+    private static RunningAuth startAuth(ProcessBuilder builder,Path log) throws Exception {
+        var process=builder.start();
+        var collector=new Thread(()->{
+            try(var lines=new java.io.BufferedReader(new java.io.InputStreamReader(process.getInputStream(),java.nio.charset.StandardCharsets.UTF_8))) {
+                String line;while((line=lines.readLine())!=null) Files.writeString(log,line+"\n",
+                        java.nio.file.StandardOpenOption.CREATE,java.nio.file.StandardOpenOption.APPEND);
+            } catch(java.io.IOException closed) { }
+        },"auth-test-process-log");
+        collector.setDaemon(true);collector.start();return new RunningAuth(process,collector);
+    }
+    private static void stopAuth(RunningAuth running) throws Exception {
+        var process=running.process();process.destroy();
+        if(!process.waitFor(10,TimeUnit.SECONDS)){process.destroyForcibly();assertTrue(process.waitFor(10,TimeUnit.SECONDS));}
+        process.getInputStream().close();running.collector().join(5000);
+        assertFalse(running.collector().isAlive(),"Auth log collector must release its file before TempDir cleanup");
     }
 
     private static void awaitReady(Process process,Path log) throws Exception {
