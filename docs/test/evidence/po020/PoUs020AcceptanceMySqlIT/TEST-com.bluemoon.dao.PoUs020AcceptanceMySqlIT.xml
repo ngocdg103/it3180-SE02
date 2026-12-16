@@ -1,0 +1,19 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="16.938" tests="13" errors="0" skipped="0" failures="0">
+  <testcase name="R20_T08_missingAuditNotHidden" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="1.19">
+    <system-err>Dec 16, 2026 3:02:48 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="R20_T03_householdAndDay" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.936" />
+  <testcase name="R20_T11_sessionReplaceAndReadonly" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.531" />
+  <testcase name="R20_T02_inclusiveDatesAndRejectPair" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.997" />
+  <testcase name="R20_T13_uiWorkerAndErrorClears" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="1.807" />
+  <testcase name="R20_T07_dateValidation" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.964" />
+  <testcase name="R20_T12_emptyAndFuture" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="1.641" />
+  <testcase name="R20_T09_duplicateAuditAndLargeSum" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="1.869" />
+  <testcase name="R20_T04_uuidReplayAndConflict" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="1.57" />
+  <testcase name="R20_T06_codesAndMissing" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.651" />
+  <testcase name="R20_T01_singleCampaignTotalsExcludeReceipt" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.693" />
+  <testcase name="R20_T10_roleMatrixNoAccess" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.628" />
+  <testcase name="R20_T05_concurrentSnapshot" classname="com.bluemoon.dao.PoUs020AcceptanceMySqlIT" time="0.646" />
+</testsuite>

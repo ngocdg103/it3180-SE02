@@ -136,3 +136,8 @@ D-US021-ARCH-APPROVED supersedes historical proposal/in-principle status above: 
 ME-T01..13 are unchanged and production NOT RUN. TF01..06 are release gates, not a circular requirement to implement before implementation permission: real protected backend/grants/auth/revocation, bounded streaming/resource evidence, production MySQL8.0.46/8.4.0, exact quotas/concurrency and UNKNOWN recovery,24h TTL/15min cleanup without audit/ledger purge, real gateway/UI and independent QA/PO acceptance. Compatibility uses #83 Java matrix; historical QA logs/Python gateway port are not prerequisites.
 
 [Current normative policy, approved architecture, two #83 clarifications and implementation handoff](us021-managed-export-po-proposal.md). Restart invalidates old download capability; reserve exact encoded bytes after bounded counting over the same source snapshot. Dev-2 may implement immediately after baseline merge; production navigation/release and US021 DONE remain blocked pending independent acceptance. No auto-merge of #75/#78/#82/#83 or other implementation PR.
+
+
+## US020 PO business acceptance —16/12/2026
+
+AC01..04 PASS on integration#87 `2b20d84b08cc5559a5dadb630f12d1378f9eec07`, tree30fd63497b271bb9787389eba1e7bc7926ea6bc0. [Independent13-scenario evidence](../test/us020-po-independent-acceptance.md): PO13/13, DAO15/15, E2E10/10, regression26/26, own MySQL8.4 TEST. Business ACCEPT candidate, not DONE; review/check/merge gates still pending and production navigation untouched. No AC/WBS change, no synthetic real-world certification.

@@ -1,0 +1,17 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.ContributionReportMySqlIT" time="19.361" tests="15" errors="0" skipped="0" failures="0">
+  <testcase name="r20T02_r20T03_r20T12_dateInclusiveHouseholdFilterAndTrustedEmpty" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.897" />
+  <testcase name="r20T05_concurrentCommitMidReadCannotMixOldAndNewSnapshots" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.512" />
+  <testcase name="hardening_multiThreadedConcurrentReadsAndWritesAlwaysSeeConsistentSnapshots" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.458" />
+  <testcase name="r20T09_duplicateSuccessAuditDoesNotMultiplyAnd20DigitSumIsExact" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.201" />
+  <testcase name="hardening_canonicalUuidConflictAndDamagedSchemaDuplicateOrNonCanonicalUuidFailClosed" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.053" />
+  <testcase name="hardening_multipleDuplicateAuditsAcrossAllRowsNeverMultiplyCountsOrTotals" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="0.785" />
+  <testcase name="r20T01_fullCampaignSnapshotExcludesUs008ReceiptsAndOtherCampaignsAndIsReadOnly" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.088" />
+  <testcase name="r20T08_missingAuditFuturePaidOnUnsupportedAuditOrExtraColumnFailClosedEvenWhenFilteredOut" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.273" />
+  <testcase name="hardening_invalidAuditObjectTypeActionOrCaseMismatchFailsClosedWhileFailedThenSuccessRetryPasses" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.261" />
+  <testcase name="hardening_emptyDateWindowLargeMultiHouseholdBigDecimalAndExactCampaignBoundaries" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.094" />
+  <testcase name="hardening_doesNotDependOnUs008ReceiptOrBillingTables" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.347" />
+  <testcase name="hardening_multiUuidCampaignOutOfOrderInsertionSortsGroupsAndSameDayDetails" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.0" />
+  <testcase name="r20T04_uuidReplayAndPendingOrFailedAttemptsAreNeverDoubleCounted" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.205" />
+  <testcase name="r20T06_r20T07_caseSensitivityCode20BoundsAndLeapDay" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="0.921" />
+  <testcase name="hardening_outOfFilterDateOrHouseholdCorruptRowsFailClosedAcrossWholeCampaign" classname="com.bluemoon.dao.ContributionReportMySqlIT" time="1.349" />
+</testsuite>
