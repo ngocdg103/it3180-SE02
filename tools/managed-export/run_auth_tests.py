@@ -110,11 +110,13 @@ with (out/'maven.txt').open('w') as log:
 counts=dict(tests=0,failures=0,errors=0,skipped=0)
 for path in (a.scratch/'junit').glob('TEST-*.xml'):
  if path.stat().st_mtime < start:continue
- tree=ET.parse(path);suite=tree.getroot()
+ try:tree=ET.parse(path);suite=tree.getroot()
+ except ET.ParseError:
+  evidence.setdefault('unreadable_reports',[]).append(path.name);continue
  for k in counts:counts[k]+=int(suite.attrib.get(k,0))
  for props in suite.findall('properties'):suite.remove(props)
  tree.write(out/path.name,encoding='utf-8',xml_declaration=True)
-evidence.update(exit=result.returncode,counts=counts,seconds=round(time.time()-start,2))
+evidence.update(exit=result.returncode or (1 if evidence.get('unreadable_reports') else 0),counts=counts,seconds=round(time.time()-start,2))
 (out/'results.json').write_text(json.dumps(evidence,indent=2)+'\n')
 # Disable generated identities after all test children exit. Leave schemas for inspection.
 with pymysql.connect(**admin_args) as c:
