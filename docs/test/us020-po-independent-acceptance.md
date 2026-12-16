@@ -63,3 +63,14 @@ AC01 PASS via T01..05; AC02 PASS via T06..09; AC03 PASS via T10..11; AC04 PASS v
 Scope review: report DAO/Service reads only, no write/export/refund/cancel/amendment API or UI workflow introduced; request cancellation on UI dispose means cancel read task, not cancel financial transaction. Receipt/invoice/credit sentinels unchanged, no recalculation debt. Report source integrity validates committed contributions+SUCCESS evidence; no hidden edit/refund assumed. WBS remains DAO/UI Dev3, Service/fix Dev1, QA then PO.
 
 **Recommend ACCEPT business implementation at tested HEAD/tree**, conditional integration release gate: Lead review, Ready status, required reviews/checks/protection and recheck exact head/diff/mergeability/dependencies before merge. #87 still Draft/unmerged at last check; no CI absence interpreted PASS. PO does not merge, enable production navigation or declare US020 DONE. Source changes after this HEAD require affected retest. Baseline#84 AC remain unchanged; US022 Could decision unaffected.
+
+
+## Post-merge verification —16/12/2026 — US020 DONE
+
+Theo chỉ thị “FINAL MERGE US-020 PR87”, PO được ủy quyền final merge sau QA/PO ACCEPT. HEAD mới562ddc4e1882070b7adb6cd8026e3e7945abb0c7 đã fetch và kiểm chính xác, GitHub mergeable=true/clean; Ready rồi merge commit qua GitHub API không bypass. #86 merge438d7aabf1e9eb3106fb070ad89b18a700d49af0, #85 mergeb9f410f36f2abf663b62f5466eb78ba932e86d77, #87 merge**a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10**. Final origin/main cùng SHA #87 merge.
+
+Final full tree0d886c38de08bbe9cd5caa11a50058111cd1a952; src subtreeca142718b75921ea86691d439ec531c2c9450f05 bằng src của QA/PO tree30fd63497b271bb9787389eba1e7bc7926ea6bc0. `git diff --exit-code <accepted-tree> origin/main -- src database pom.xml` exit0. Full-tree difference là bốn tài liệu US021 đã tồn tại trên main trước lần merge, không code US021 mới. Delta #87 chỉ6 source/test integration và3 tài liệu US020, diff-check đạt; không WBS/AC/production navigation changes.
+
+GitHub main protected=false, branch rules empty, quyền push/merge có; không required reviews/checks chặn. GitHub checks/statuses vắng không được tính là test PASS. QA383/383 regression trên HEAD mới theo chỉ thị Lead; PO actual13/13 + DAO15/15 + E2E10/10 + regression26/26 ở source tương đương như bảng trên. Không chạy lại regression vì source/test/database/pom không khác bản ACCEPT; không claim PO tự chạy383.
+
+**US020 DONE theo AC01..04 và R20-T01..T13, code đã có trên main, final merge gates đã đạt theo ủy quyền hiện tại.** Các nhận xét chưa merge/Draft ở sections trên ghi lịch sử acceptance, được post-merge record này thay thế về trạng thái. Production navigation tiếp tục disabled, scope read-only report không đổi; #89 và US021 code PR không merge. WBS/AC/ownership giữ nguyên. Hồ sơ này cập nhật trong PR88, không tự merge thêm PR tài liệu.
