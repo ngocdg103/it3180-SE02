@@ -1,0 +1,13 @@
+{
+  "scope": "Auth boundary and existing isolated catalog export acceptance fixture",
+  "source_tables": {"fee_types": ["SELECT"], "fee_rates": ["SELECT"]},
+  "users": [],
+  "core_sessions": [],
+  "managed_store": [],
+  "roles": [],
+  "execute": [],
+  "ddl": [],
+  "grant_option": false,
+  "require_tls": true,
+  "release_gate": "Other existing desktop modules require a reviewed per-table non-auth grant manifest and regression; never restore schema-wide grants."
+}

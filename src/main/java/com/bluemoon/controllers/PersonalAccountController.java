@@ -72,6 +72,10 @@ public final class PersonalAccountController {
             if(changingPassword)clearPasswords();
             var result=task.getValue();var live=SessionContext.getCurrentUser().orElse(null);
             if(result!=null&&result.status()==PersonalAccountResult.Status.SIGNED_OUT&&changingPassword&&live==null){deny();signedOut.run();return;}
+            if(changingPassword && live==null && result!=null && result.status()==PersonalAccountResult.Status.SYSTEM_ERROR){
+                message.setText("Kh?ng x?c nh?n ???c k?t qu? ??i m?t kh?u. Vui l?ng ??ng nh?p l?i.");
+                clearPasswords();profile=null;signedOut.run();return;
+            }
             if(result==null){message.setText("Không thể xử lý. Vui lòng thử lại.");return;}
             // Dev-3 publishes the exact safe Account returned by a committed profile operation.
             boolean published=allowPublished&&result.status()==PersonalAccountResult.Status.SUCCESS&&result.profile().account()==live;

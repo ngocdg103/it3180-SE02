@@ -70,7 +70,7 @@ public final class DashboardController implements AutoCloseable {
     public DashboardController(AuthenticationService auth, Account account, Runnable onLogout,
                                AuthorizationService authorization, List<ModuleRegistration> modules) {
         this.auth = Objects.requireNonNull(auth); this.account = Objects.requireNonNull(account);
-        this.boundSessionId = auth instanceof AuthService ? SessionContext.sessionIdFor(account) : 0L;
+        this.boundSessionId = (auth instanceof AuthService || auth instanceof com.bluemoon.services.RemoteAuthenticationService) ? SessionContext.sessionIdFor(account) : 0L;
         this.onLogout = Objects.requireNonNull(onLogout); this.authorization = Objects.requireNonNull(authorization);
         this.modules = List.copyOf(modules);
     }
@@ -366,7 +366,15 @@ public final class DashboardController implements AutoCloseable {
     }
     @FXML private void logout() {
         if (closed || isBusy()) return;
-        close(); auth.logout(); onLogout.run();
+        close();
+        if (auth instanceof com.bluemoon.services.RemoteAuthenticationService) {
+            var task = new javafx.concurrent.Task<Void>() {
+                @Override protected Void call() { auth.logout(); return null; }
+            };
+            task.setOnSucceeded(event -> onLogout.run());
+            task.setOnFailed(event -> onLogout.run());
+            var worker = new Thread(task, "desktop-remote-logout"); worker.setDaemon(true); worker.start();
+        } else { auth.logout(); onLogout.run(); }
     }
     private void refreshBusy() {
         boolean busy = isBusy();
