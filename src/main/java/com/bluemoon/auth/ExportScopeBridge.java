@@ -42,6 +42,32 @@ public interface ExportScopeBridge {
         }
     }
 
+    record MintedExportSession(String bearerToken, ExportAuthority authority) {
+        public MintedExportSession {
+            Objects.requireNonNull(bearerToken, "bearerToken");
+            if (!TrustedAuthWire.isValidBearerFormat(bearerToken)) {
+                throw new IllegalArgumentException("Invalid export bearer token format");
+            }
+            Objects.requireNonNull(authority, "authority");
+        }
+
+        @Override
+        public String toString() {
+            return "MintedExportSession[authority=" + authority + "]";
+        }
+    }
+
+    /**
+     * Server-only minting/binding of a managed-export session from verified core {@link ExportAuthority}.
+     * Default implementation refuses minting so {@link #NO_OP} can never issue export authority.
+     */
+    default java.util.Optional<MintedExportSession> mintExportSession(ExportAuthority authority) {
+        return java.util.Optional.empty();
+    }
+
+    /** Best-effort revocation of a newly minted export bearer token on post-mint fence race. */
+    default void revokeExportToken(String exportBearerToken) { }
+
     /** Best-effort revocation of managed-export authority linked to {@code loginId} on core logout. */
     void onCoreLogout(String loginId);
 

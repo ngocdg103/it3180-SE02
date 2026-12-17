@@ -54,6 +54,28 @@ public final class ExportClient implements AutoCloseable {
         token=null;var r=success(call("POST","/session",Map.of("username",username,"password",password)));token=r.get("token");
         return new Account(Long.parseLong(r.get("id")),r.get("username"),r.get("name"),Role.valueOf(r.get("role")));
     }
+    /** Exchanges an active core Auth session for a server-minted export token without prompting for password again. */
+    public Account authorizeFromCoreSession(com.bluemoon.services.RemoteAuthenticationService coreAuth)throws Exception {
+        if(javafx.application.Platform.isFxApplicationThread())throw new IllegalStateException("Network work must be off FX");
+        Objects.requireNonNull(coreAuth,"coreAuth");
+        if(localBinding!=null){localBinding.close();localBinding=null;}if(token!=null)logout();
+        token=null;
+        String minted=coreAuth.mintExportTokenForCurrentSession().orElseThrow(()->new Rejected(Outcome.DENIED));
+        Account account=coreAuth.currentUser().orElse(null);
+        if(account==null){
+            try{call("DELETE","/session",null,minted);}catch(Exception ignored){}
+            throw new Rejected(Outcome.DENIED);
+        }
+        token=minted;
+        bindToDesktopSession();
+        if(coreAuth.currentUser().isEmpty()){
+            if(localBinding!=null){localBinding.close();localBinding=null;}
+            try{logout();}catch(Exception ignored){}
+            token=null;
+            throw new Rejected(Outcome.DENIED);
+        }
+        return account;
+    }
     public void bindToDesktopSession()throws Exception {
         if(localBinding!=null)localBinding.close();
         long session=com.bluemoon.services.SessionContext.sessionIdFor(com.bluemoon.services.SessionContext.getCurrentUser().orElse(null));

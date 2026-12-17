@@ -85,6 +85,19 @@ public final class TrustedAuthBackendService {
         }
     }
 
+    public record ExportMintResult(boolean authorized, String exportBearerToken, Account account) {
+        public ExportMintResult {
+            if (authorized != (exportBearerToken != null && account != null)) {
+                throw new IllegalArgumentException("Only authorized export mint carries bearer token and Account");
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "ExportMintResult[authorized=" + authorized + ", account=" + account + "]";
+        }
+    }
+
     private final TrustedAuthRepository repository;
     private final ExportScopeBridge exportBridge;
     private final String epoch;
@@ -359,6 +372,65 @@ public final class TrustedAuthBackendService {
                 actor.role(),
                 locked.session().loginId(),
                 credentialStamp));
+    }
+
+    /**
+     * Server-only core-to-export token exchange (contract #90): mints an export bearer bound to the
+     * verified core login's {@code loginId} and {@code credentialStamp} for ADMIN/ACCOUNTANT only,
+     * denies RESIDENT without revoking RESIDENT's core session, and re-verifies the durable core
+     * session fence after minting to close logout/password/role races.
+     */
+    public ExportMintResult mintExportSession(String coreBearerToken) {
+        Optional<LockedSessionAccount> resolved = resolveAuthoritativeSession(coreBearerToken);
+        if (resolved.isEmpty()) {
+            return new ExportMintResult(false, null, null);
+        }
+        LockedSessionAccount locked = resolved.get();
+        Account actor = locked.profile().account();
+        if (actor.role() != Role.ADMIN && actor.role() != Role.ACCOUNTANT) {
+            return new ExportMintResult(false, null, null);
+        }
+        String credentialStamp = TrustedAuthWire.sha256Hex(locked.passwordHash());
+        var authority = new ExportAuthority(
+                actor.userId(),
+                actor.username(),
+                actor.role(),
+                locked.session().loginId(),
+                credentialStamp);
+
+        Optional<ExportScopeBridge.MintedExportSession> minted;
+        try {
+            minted = exportBridge.mintExportSession(authority);
+        } catch (RuntimeException failure) {
+            return new ExportMintResult(false, null, null);
+        }
+        if (minted.isEmpty()) {
+            return new ExportMintResult(false, null, null);
+        }
+
+        String exportToken = minted.get().bearerToken();
+        Optional<LockedSessionAccount> after = resolveAuthoritativeSession(coreBearerToken);
+        if (after.isEmpty() || !matchesAuthority(after.get(), authority)) {
+            try {
+                exportBridge.revokeExportToken(exportToken);
+            } catch (RuntimeException ignored) {
+                // Durable core fence already blocks authority even if cleanup write fails.
+            }
+            return new ExportMintResult(false, null, null);
+        }
+        return new ExportMintResult(true, exportToken, after.get().profile().account());
+    }
+
+    private boolean matchesAuthority(LockedSessionAccount locked, ExportAuthority authority) {
+        if (!isSessionConsistent(locked)) {
+            return false;
+        }
+        Account actor = locked.profile().account();
+        return locked.session().loginId().equals(authority.loginId())
+                && actor.userId() == authority.actorUserId()
+                && actor.username().equals(authority.username())
+                && actor.role() == authority.role()
+                && TrustedAuthWire.sha256Hex(locked.passwordHash()).equals(authority.credentialStamp());
     }
 
     private Optional<LockedSessionAccount> resolveAuthoritativeSession(String bearerToken) {
