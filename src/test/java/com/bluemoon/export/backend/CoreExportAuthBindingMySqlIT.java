@@ -625,6 +625,96 @@ class CoreExportAuthBindingMySqlIT {
     }
 
     @Test
+    void passwordCommittedAfterIntentBeforeArtifactCannotPublishOrReviveOnRelogin() throws Exception {
+        var client = new TrustedAuthHttpClient(serverUri, clientSsl);
+        String coreToken = client.login("admin01", "Admin@123").bearerToken();
+        long version = client.viewOwnAccount(coreToken).profile().version();
+        String oldExport = client.mintExportSession(coreToken).exportBearerToken();
+        var reached = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var gated = new CatalogExportService(new ManagedStore(runtime::open, worker::open, auth, lease.epoch, p -> {
+            if (p == ManagedStore.Point.AFTER_INTENT) {
+                reached.countDown();
+                assertTrue(release.await(15, TimeUnit.SECONDS), "INTENT gate timed out");
+            }
+        }), new FeeCatalogDAO(source::open), FINGERPRINT_KEY);
+        var preview = gated.preview(oldExport, FILTER);
+        String id = UUID.randomUUID().toString();
+        var fields = new java.util.HashMap<String, String>(Map.of("id", id,
+                "preview", preview.data().get("preview"), "codes", "A", "recipient", "Dev1", "purpose", "Regression"));
+        fields.put("fingerprint", CatalogExportService.requestFingerprint(fields));
+        var executor = Executors.newSingleThreadExecutor();
+        try {
+            var pending = executor.submit(() -> {
+                try { return gated.create(oldExport, fields).outcome(); }
+                catch (Rejected rejected) { return rejected.outcome; }
+            });
+            assertTrue(reached.await(10, TimeUnit.SECONDS));
+            assertEquals(1, countQuery(true, "SELECT COUNT(*) FROM requests WHERE id=? AND state='INTENT'", id));
+            assertEquals(Status.SIGNED_OUT,
+                    client.changeOwnPassword(coreToken, version, "Admin@123", "Admin@Dev1", "Admin@Dev1").status());
+            release.countDown();
+            assertEquals(Outcome.DENIED, pending.get(15, TimeUnit.SECONDS));
+            assertEquals(0, countQuery(true, "SELECT COUNT(*) FROM chunks WHERE request_id=?", id));
+            assertEquals(0, countQuery(true, "SELECT COUNT(*) FROM requests WHERE id=? AND state='COMMITTED'", id));
+            assertEquals(0, countQuery(true, "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'", id));
+            String newCore = client.login("admin01", "Admin@Dev1").bearerToken();
+            assertTrue(client.mintExportSession(newCore).authorized());
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> store.beginDownload(oldExport, id)).outcome);
+            assertFalse(client.mintExportSession(coreToken).authorized());
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
+    void threeWayLogoutPasswordAndExportRaceCannotLeaveStaleAuthority() throws Exception {
+        var client = new TrustedAuthHttpClient(serverUri, clientSsl);
+        // Separate core login lets password change commit even when the exporting login logs out first.
+        String passwordCore = client.login("admin01", "Admin@123").bearerToken();
+        String exportCore = client.login("admin01", "Admin@123").bearerToken();
+        long version = client.viewOwnAccount(passwordCore).profile().version();
+        String oldExport = client.mintExportSession(exportCore).exportBearerToken();
+        var preview = exportService.preview(oldExport, FILTER);
+        String id = UUID.randomUUID().toString();
+        var fields = new java.util.HashMap<String, String>(Map.of("id", id,
+                "preview", preview.data().get("preview"), "codes", "A", "recipient", "Dev1", "purpose", "ThreeWay"));
+        fields.put("fingerprint", CatalogExportService.requestFingerprint(fields));
+        var barrier = new CyclicBarrier(3);
+        var executor = Executors.newFixedThreadPool(3);
+        try {
+            var exporting = executor.submit(() -> {
+                barrier.await(5, TimeUnit.SECONDS);
+                try { return exportService.create(oldExport, fields).outcome(); }
+                catch (Rejected rejected) { return rejected.outcome; }
+            });
+            var logout = executor.submit(() -> { barrier.await(5, TimeUnit.SECONDS); return client.logout(exportCore); });
+            var password = executor.submit(() -> {
+                barrier.await(5, TimeUnit.SECONDS);
+                return client.changeOwnPassword(passwordCore, version, "Admin@123", "Admin@Dev1", "Admin@Dev1").status();
+            });
+            Outcome outcome = exporting.get(25, TimeUnit.SECONDS);
+            assertTrue(logout.get(25, TimeUnit.SECONDS));
+            assertEquals(Status.SIGNED_OUT, password.get(25, TimeUnit.SECONDS));
+            assertTrue(outcome == Outcome.SUCCESS || outcome == Outcome.DENIED, "Unexpected outcome: " + outcome);
+            assertFalse(client.mintExportSession(exportCore).authorized());
+            assertFalse(client.mintExportSession(passwordCore).authorized());
+            String newCore = client.login("admin01", "Admin@Dev1").bearerToken();
+            assertTrue(client.mintExportSession(newCore).authorized());
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> store.beginDownload(oldExport, id)).outcome);
+            if (outcome == Outcome.DENIED) {
+                assertEquals(0, countQuery(true, "SELECT COUNT(*) FROM chunks WHERE request_id=?", id));
+                assertEquals(0, countQuery(true, "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'", id));
+            }
+        } finally {
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
     void staleDemotedOrLockedAccountAndForgedTokensOrFieldsDenied() throws Exception {
         var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
         String adminCore = authClient.login("admin01", "Admin@123").bearerToken();
