@@ -1,0 +1,17 @@
+{
+  "mysql": "8.4.0",
+  "status": "PASS",
+  "pass_count": 1,
+  "fail": 0,
+  "error": 0,
+  "skip": 0,
+  "physical_slots": 3,
+  "prepared_denials": [
+    2013,
+    2013,
+    2013
+  ],
+  "transaction_rolled_back": true,
+  "seconds": 0.609,
+  "retirement_sha256": "7899ac8d3bda42e323bd7ea906b3c4435bad8b6fd4b6bb8cba17b739dae59a15"
+}
