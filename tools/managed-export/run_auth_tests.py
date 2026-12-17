@@ -10,7 +10,7 @@ import retire_test_credentials as retirement
 import desktop_bundle
 import maintenance_fixture
 
-p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--desktop-migration',action='store_true');p.add_argument('--maintenance-fixture',action='store_true');p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--desktop-migration',action='store_true');p.add_argument('--maintenance-fixture',action='store_true');p.add_argument('--legacy-fixture-admin',action='store_true');p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
 repo=Path(__file__).resolve().parents[2];a.scratch.mkdir(parents=True,exist_ok=False)
 tag=secrets.token_hex(4);source='mep_src_'+tag+'_test';managed='mep_store_'+tag+'_test'
 r=provision.provision('127.0.0.1',a.port,source,managed,'mp'+tag,True,a.ca)
@@ -169,6 +169,9 @@ if not admin_args['password']:
   with c.cursor() as q:
    q.execute("CREATE USER %s@'127.0.0.1' IDENTIFIED BY %s REQUIRE SSL",(operator,operatorpass))
    for schema in [source,managed]:q.execute('GRANT ALL ON '+schema+".* TO %s@'127.0.0.1'",(operator,))
+   if a.legacy_fixture_admin:
+    q.execute("GRANT ALL ON *.* TO %s@'127.0.0.1' WITH GRANT OPTION",(operator,))
+    evidence['legacy_fixture_admin']='Explicit isolated TEST setup/teardown operator only; never desktop/runtime evidence'
  env['BLUEMOON_DB_USERNAME']=operator;env['BLUEMOON_DB_PASSWORD']=operatorpass
 (a.scratch/'environment.json').write_text(json.dumps(env,indent=2))
 out=repo/'docs/verification/evidence/us013-trusted-auth'/a.label;out.mkdir(parents=True,exist_ok=False)
@@ -191,5 +194,6 @@ evidence.update(exit=result.returncode or (1 if evidence.get('unreadable_reports
 with pymysql.connect(**admin_args) as c:
  with c.cursor() as q:
   for d in r['identities'].values():q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(d['user'],))
+  if not admin_args['password']:q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(operator,))
 print(json.dumps({k:evidence[k] for k in ['mysql','exit','counts','seconds']}))
 raise SystemExit(evidence['exit'])
