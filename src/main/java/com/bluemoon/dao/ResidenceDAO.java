@@ -12,7 +12,10 @@ public final class ResidenceDAO {
     public static final ZoneId ZONE=ZoneId.of("Asia/Bangkok");
     final DatabaseConnection db;
     final AuditTrail audit;
-    public ResidenceDAO(DatabaseConnection db,AuditTrail audit){this.db=Objects.requireNonNull(db);this.audit=Objects.requireNonNull(audit);}
+    private final java.util.function.Supplier<Optional<Account>> session;
+    public ResidenceDAO(DatabaseConnection db,AuditTrail audit){this(db,audit,SessionContext::getCurrentUser);}
+    /** Protected operator composition derives actor from authoritative core Auth, never desktop cache. */
+    public ResidenceDAO(DatabaseConnection db,AuditTrail audit,java.util.function.Supplier<Optional<Account>> session){this.db=Objects.requireNonNull(db);this.audit=Objects.requireNonNull(audit);this.session=Objects.requireNonNull(session);}
     public HouseholdRepository households(){return new HouseholdDAO(db);}
     public ResidentResult<ResidenceVerification> verification(long id)throws SQLException {
         try(var c=db.getConnection()){if(resident(c,id)==null)return missing();return ResidentResult.success("Trạng thái xác minh.",ResidenceTimeline.verification(c,id));}
@@ -43,13 +46,13 @@ public final class ResidenceDAO {
     }
     @FunctionalInterface interface Work<T>{ResidentResult<T> run(Connection c,Account actor)throws SQLException;}
     <T>ResidentResult<T> transaction(Work<T> work)throws SQLException{
-        var actor=SessionContext.getCurrentUser().filter(a->a.role()==Role.ADMIN).orElseThrow(()->new AccessDeniedException("Chỉ ADMIN ghi biến động."));
+        var actor=session.get().filter(a->a.role()==Role.ADMIN).orElseThrow(()->new AccessDeniedException("Chỉ ADMIN ghi biến động."));
         try(var c=db.getConnection()){
             c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
             c.setAutoCommit(false);
             try{
                 var result=work.run(c,actor);
-                if(!SessionContext.getCurrentUser().filter(actor::equals).isPresent())throw new SQLException("Session changed");
+                if(!session.get().filter(actor::equals).isPresent())throw new SQLException("Session changed");
                 if(result.isSuccess())c.commit();else c.rollback();return result;
             }catch(SQLException|RuntimeException failure){try{c.rollback();}catch(SQLException e){failure.addSuppressed(e);}throw failure;}
         }

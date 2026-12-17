@@ -191,8 +191,8 @@
   "grant_option": false,
   "require_tls": true,
   "blocked": {
-    "backup_restore": "Requires users reads, DDL and raw operator audit; dedicated trusted operator migration only. No desktop grants.",
-    "residence_history": "Not registered in current ProductionModules; no event/evidence mutation grants until handed off. Household resident create/update/search remains supported."
+    "backup_restore": "Migrated to protected TrustedMaintenanceMain with separate table-scoped operator identity; desktop has no users/backup/DDL grants. TEST approved datasets only; deployment acceptance pending.",
+    "residence_history": "Mutations run through TrustedMaintenanceOperator with authoritative core RBAC and separate residence identity; desktop remains read-only. Real legacy BQT baseline remains unavailable/fail-closed; no synthetic replacement or navigation activation."
   },
   "audit_boundary": "Business audit retains accepted client-derived SessionContext/redaction semantics. Routine cannot insert Auth/backup/managed-export events; trusted Auth writes directly with core principal. This does not make legacy business JDBC RBAC server-authoritative."
 }
