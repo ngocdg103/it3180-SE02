@@ -79,7 +79,7 @@ class ScopedDesktopGrantsMySqlIT {
         long before=audits();assertTrue(service.record(input).isSuccess());assertTrue(service.record(input).isSuccess());assertEquals(before+1,audits());
         try(var c=desktop.getConnection();var q=c.createStatement()){assertDenied(q,"UPDATE contributions SET amount=1");assertDenied(q,"DELETE FROM contribution_campaigns");}
     }
-    @Test void billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants()throws Exception {
+    @Test void billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants(@TempDir Path output)throws Exception {
         login(Role.ACCOUNTANT);var trail=new SessionAuditTrail();new HouseholdDAO(desktop,trail).insert(home("P2104","SCOPE_BILL"));
         new FeeTypeDAO(desktop,trail).insert(fee("SCOPE_BILL_FEE"),DAY.withDayOfMonth(1));
         var dao=new BillingDAO(desktop,trail);var billing=new BillingServiceImpl(dao,new RoleBasedAuthorizationService(null),Clock.fixed(DAY.atStartOfDay(ZoneOffset.UTC).toInstant(),ZoneOffset.UTC));
@@ -87,8 +87,14 @@ class ScopedDesktopGrantsMySqlIT {
         var receipts=new ReceiptDAO(desktop,trail);var invoice=receipts.listOutstanding().stream().filter(i->i.maHo().equals("SCOPE_BILL")).findFirst().orElseThrow();
         var receipt=new Receipt("SCOPED_RECEIPT",UUID.randomUUID().toString(),invoice.maHoaDon(),"Synthetic payer",invoice.tongTien(),DAY,PaymentMethod.TIEN_MAT,null,SessionContext.getCurrentUser().orElseThrow().userId(),Instant.now());
         receipts.record(receipt);assertEquals(1,receipts.listByHousehold("SCOPE_BILL").size());assertTrue(new DebtDAO(desktop).loadPeriod("2026-12").isPresent());
-        // Notice uses AuditLogDAO.append (its separate file-export lifecycle is unchanged).
-        new AuditLogDAO(desktop).append(new SessionAuditTrail().entry(AuditAction.NOTICE_EXPORT,"SCOPED_NOTICE",AuditOutcome.STARTED,Map.of(),Map.of("request_id",UUID.randomUUID().toString())));
+        var authorization=new RoleBasedAuthorizationService(null);
+        var residents=new ResidentDAO(desktop);
+        var notices=new NoticeServiceImpl(billing,household->residents.findHead(household).map(Resident::hoTen),authorization,Clock.systemUTC());
+        var slips=notices.getNotices("2026-12");assertTrue(slips.isSuccess());
+        long before=audits();var target=output.resolve("notices.html");
+        assertTrue(new NoticeExportService(authorization,new AuditLogDAO(desktop)::append,trail)
+                .export(slips.data().orElseThrow(),"Synthetic bank",target,true).isSuccess());
+        assertTrue(java.nio.file.Files.readString(target).contains("P2104"));assertEquals(before+2,audits());
     }
     @Test void trustedAuthThreeRolesPasswordLogoutReloginAndAuditRead()throws Exception {
         for(Role role:Role.values()) {login(role);assertEquals(role,remote.authentication().currentUser().orElseThrow().role());assertEquals(PersonalAccountResult.Status.SUCCESS,remote.personalAccount().view().status());remote.authentication().logout();assertTrue(SessionContext.getCurrentUser().isEmpty());}
@@ -100,7 +106,7 @@ class ScopedDesktopGrantsMySqlIT {
     @Test void receiptConcurrentReplayAndSurplusUseImmutableHistoryGrants()throws Exception {
         login(Role.ACCOUNTANT);var trail=new SessionAuditTrail();
         new HouseholdDAO(desktop,trail).insert(home("P2105","SCOPE_RACE"));
-        new FeeTypeDAO(desktop,trail).insert(fee("SCOPE_RACE_FEE"),DAY);
+        new FeeTypeDAO(desktop,trail).insert(fee("SCOPE_RACE_FEE"),DAY.withDayOfMonth(1));
         var billing=new BillingServiceImpl(new BillingDAO(desktop,trail),
                 new RoleBasedAuthorizationService(null),Clock.fixed(DAY.plusMonths(1).atStartOfDay(ZoneOffset.UTC).toInstant(),ZoneOffset.UTC));
         assertTrue(billing.generatePeriod("2027-01").isSuccess());
