@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.PersonalAccountMySqlIT" time="2.203" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="authCounterWriterInvalidatesOldProfileVersion" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.091" />
+  <testcase name="passwordHashWriteIsAtomicAndAuthUsesExactNewPassword" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.69" />
+  <testcase name="auditFailureRollsBackBothWriteAndEarlierAuditEvenIfCallbackCatches" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.105" />
+  <testcase name="doubleWriteOrRuntimeFailureRollBackAndWriterCannotEscape" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.135" />
+  <testcase name="boundaryNamesAndMigrationReapplyPreserveVersions" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.153" />
+  <testcase name="missingLockedAndBadInputsNeverInvokeOrCommit" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.175" />
+  <testcase name="concurrentSameVersionHasExactlyOneCommit" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.064" />
+  <testcase name="safeViewAndNameWritePreserveIdentityCountersAndRedactAudit" classname="com.bluemoon.services.PersonalAccountMySqlIT" time="0.445" />
+</testsuite>

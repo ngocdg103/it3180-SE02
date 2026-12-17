@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.DebtControllerTest" time="0.409" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="logoutDuringPendingReadClearsDataAndDisablesFilters" classname="com.bluemoon.controllers.DebtControllerTest" time="0.095" />
+  <testcase name="invalidFloorAndPeriodDoNotQueryAndNoDataClearsOldKpis" classname="com.bluemoon.controllers.DebtControllerTest" time="0.07" />
+  <testcase name="sqlFailureIsGenericAndCanReload" classname="com.bluemoon.controllers.DebtControllerTest" time="0.048" />
+  <testcase name="slowOldRequestCannotOverwriteNewFilterAndFxRemainsResponsive" classname="com.bluemoon.controllers.DebtControllerTest" time="0.045" />
+  <testcase name="residentAndNoSessionCannotRead" classname="com.bluemoon.controllers.DebtControllerTest" time="0.071" />
+  <testcase name="initialLatestAndOutstandingFloorFiltersShowWholePeriodKpisAndFilteredFooter" classname="com.bluemoon.controllers.DebtControllerTest" time="0.044" />
+  <testcase name="closeDropsLateResultAndLogoutPreventsPublication" classname="com.bluemoon.controllers.DebtControllerTest" time="0.029" />
+</testsuite>

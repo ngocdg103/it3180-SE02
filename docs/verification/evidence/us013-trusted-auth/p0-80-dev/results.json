@@ -1,0 +1,381 @@
+{
+  "mysql": "8.0.46",
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_48a3a18d_test`.`audit_logs` TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_48a3a18d_test`.`backend_epoch` TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_48a3a18d_test`.`capacity` TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_48a3a18d_test`.`chunks` TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_48a3a18d_test`.`download_leases` TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_48a3a18d_test`.`previews` TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_48a3a18d_test`.`requests` TO `mp48a3a18d_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_48a3a18d_test`.`sessions` TO `mp48a3a18d_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_48a3a18d_test`.`audit_logs` TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_48a3a18d_test`.`backend_epoch` TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_48a3a18d_test`.`capacity` TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_48a3a18d_test`.`chunks` TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_48a3a18d_test`.`download_leases` TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_48a3a18d_test`.`previews` TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_48a3a18d_test`.`requests` TO `mp48a3a18d_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_48a3a18d_test`.`sessions` TO `mp48a3a18d_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mp48a3a18d_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_48a3a18d_test`.`backend_epoch` TO `mp48a3a18d_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_48a3a18d_test`.`sessions` TO `mp48a3a18d_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mp48a3a18d_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_48a3a18d_test`.`users` TO `mp48a3a18d_accounts`@`127.0.0.1`"
+    ],
+    "core": [
+      "GRANT USAGE ON *.* TO `mp48a3a18d_core`@`127.0.0.1`",
+      "GRANT INSERT ON `mep_src_48a3a18d_test`.`audit_logs` TO `mp48a3a18d_core`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE (`active`) ON `mep_src_48a3a18d_test`.`core_sessions` TO `mp48a3a18d_core`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`, `version`), UPDATE (`ho_ten`, `locked_until`, `password_hash`, `so_lan_sai`, `trang_thai`) ON `mep_src_48a3a18d_test`.`users` TO `mp48a3a18d_core`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mp48a3a18d_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_48a3a18d_test`.`fee_rates` TO `mp48a3a18d_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_48a3a18d_test`.`fee_types` TO `mp48a3a18d_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`so_can_ho`, `so_du`), UPDATE (`so_du`) ON `mep_src_48a3a18d_test`.`apartment_credit` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`dien_tich`, `so_can_ho`, `tang`, `trang_thai`), UPDATE (`dien_tich`, `tang`, `trang_thai`) ON `mep_src_48a3a18d_test`.`apartments` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_48a3a18d_test`.`audit_logs` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE (`so_ho_bo_qua`, `so_hoa_don`, `tong_tien`) ON `mep_src_48a3a18d_test`.`billing_periods` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`code`, `ends_on`, `name`, `starts_on`) ON `mep_src_48a3a18d_test`.`contribution_campaigns` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_src_48a3a18d_test`.`contributions` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`don_gia`, `ghi_chu`, `ma_loai_thu`, `ngay_ap_dung`) ON `mep_src_48a3a18d_test`.`fee_rates` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`loai_thu`, `ma_loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`), UPDATE (`loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`) ON `mep_src_48a3a18d_test`.`fee_types` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`ma_ho`, `ngay_nhan_nha`, `so_can_ho`), UPDATE (`ngay_nhan_nha`) ON `mep_src_48a3a18d_test`.`households` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_src_48a3a18d_test`.`invoice_lines` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE (`da_thanh_toan`, `trang_thai`) ON `mep_src_48a3a18d_test`.`invoices` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_src_48a3a18d_test`.`phieu_thu` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_48a3a18d_test`.`residence_baseline_evidence` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_48a3a18d_test`.`residence_changes` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_chuyen_den`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`), UPDATE (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`) ON `mep_src_48a3a18d_test`.`residents` TO `mr48a3a18d_desktop`@`127.0.0.1`",
+      "GRANT EXECUTE ON PROCEDURE `mep_src_48a3a18d_test`.`append_desktop_audit` TO `mr48a3a18d_desktop`@`127.0.0.1`"
+    ]
+  },
+  "probes": [
+    "omitted legacy host variant refused before DCL",
+    "actual cutover interrupted after first retired host; admission remains closed",
+    "established legacy pool terminated",
+    "cutover: legacy fresh login denied",
+    "rollback: legacy fresh login denied",
+    "re-forward: legacy fresh login denied",
+    "rollback/re-forward preserves hash/version/audit; core fence remains revoked",
+    "desktop non-TLS login denied",
+    {
+      "sql": "SELECT * FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT ho_ten FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT password_hash FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET role='ADMIN'",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET password_hash='FORGED'",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM core_sessions",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO core_sessions VALUES('fake','fake',1,'fake','ADMIN','fake',1)",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO audit_logs(occurred_at,actor_user_id,actor_username,actor_role,action,object_type,outcome) VALUES(UTC_TIMESTAMP(),1,'fake','ADMIN','ACCOUNT_PASSWORD_CHANGE','ACCOUNT','SUCCESS')",
+      "denied": 1142
+    },
+    {
+      "sql": "SET GLOBAL general_log=1",
+      "denied": 1227
+    },
+    {
+      "sql": "CREATE USER 'bt_forged'@'127.0.0.1' IDENTIFIED BY 'test1234'",
+      "denied": 1227
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`audit_logs`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`backend_epoch`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`capacity`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`chunks`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`download_leases`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`previews`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`requests`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_48a3a18d_test.`sessions`",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO mep_store_48a3a18d_test.sessions(token_hash,login_id,actor,role,credential_stamp,epoch,active,expires) VALUES(REPEAT('0',64),UUID(),1,'ADMIN',REPEAT('0',64),UUID(),1,UTC_TIMESTAMP())",
+      "denied": 1142
+    },
+    {
+      "sql": "CREATE VIEW mep_src_48a3a18d_test.bt_bypass AS SELECT * FROM mep_src_48a3a18d_test.users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_src_48a3a18d_test.bt_user_view",
+      "denied": 1142
+    },
+    {
+      "sql": "CALL mep_src_48a3a18d_test.bt_user_probe()",
+      "denied": 1370
+    }
+  ],
+  "mysql_tls": "VERIFY_IDENTITY (SAN=127.0.0.1/localhost)",
+  "desktop_only_staging": true,
+  "inventory": [
+    {
+      "user": "bt_48a3a18d",
+      "host": "127.0.0.1",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_48a3a18d`@`127.0.0.1`",
+        "GRANT `bt_role_48a3a18d`@`127.0.0.1` TO `bt_48a3a18d`@`127.0.0.1`"
+      ],
+      "roles": [
+        [
+          "bt_role_48a3a18d",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        11
+      ]
+    },
+    {
+      "user": "bt_48a3a18d",
+      "host": "localhost",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_48a3a18d`@`localhost`",
+        "GRANT `bt_role_48a3a18d`@`127.0.0.1` TO `bt_48a3a18d`@`localhost`"
+      ],
+      "roles": [
+        [
+          "bt_role_48a3a18d",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        11
+      ]
+    },
+    {
+      "user": "bt_48a3a18d",
+      "host": "%",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_48a3a18d`@`%`",
+        "GRANT `bt_role_48a3a18d`@`127.0.0.1` TO `bt_48a3a18d`@`%`"
+      ],
+      "roles": [
+        [
+          "bt_role_48a3a18d",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        11
+      ]
+    }
+  ],
+  "cutover_failure_rollback": {
+    "retirement": {
+      "before": [
+        {
+          "user": "bt_48a3a18d",
+          "host": "127.0.0.1",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_48a3a18d`@`127.0.0.1`"
+          ],
+          "roles": [],
+          "pools": []
+        },
+        {
+          "user": "bt_48a3a18d",
+          "host": "localhost",
+          "locked": "N",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_48a3a18d`@`localhost`",
+            "GRANT `bt_role_48a3a18d`@`127.0.0.1` TO `bt_48a3a18d`@`localhost`"
+          ],
+          "roles": [
+            [
+              "bt_role_48a3a18d",
+              "127.0.0.1"
+            ]
+          ],
+          "pools": []
+        },
+        {
+          "user": "bt_48a3a18d",
+          "host": "%",
+          "locked": "N",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_48a3a18d`@`%`",
+            "GRANT `bt_role_48a3a18d`@`127.0.0.1` TO `bt_48a3a18d`@`%`"
+          ],
+          "roles": [
+            [
+              "bt_role_48a3a18d",
+              "127.0.0.1"
+            ]
+          ],
+          "pools": []
+        }
+      ],
+      "after": [
+        {
+          "user": "bt_48a3a18d",
+          "host": "127.0.0.1",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_48a3a18d`@`127.0.0.1`"
+          ],
+          "roles": [],
+          "pools": []
+        },
+        {
+          "user": "bt_48a3a18d",
+          "host": "localhost",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_48a3a18d`@`localhost`"
+          ],
+          "roles": [],
+          "pools": []
+        },
+        {
+          "user": "bt_48a3a18d",
+          "host": "%",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_48a3a18d`@`%`"
+          ],
+          "roles": [],
+          "pools": []
+        }
+      ]
+    },
+    "admission": "MAINTENANCE; deploy compatible trusted build before re-forward"
+  },
+  "cutover": {
+    "before": [
+      {
+        "user": "bt_48a3a18d",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_48a3a18d`@`127.0.0.1`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_48a3a18d",
+        "host": "localhost",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_48a3a18d`@`localhost`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_48a3a18d",
+        "host": "%",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_48a3a18d`@`%`"
+        ],
+        "roles": [],
+        "pools": []
+      }
+    ],
+    "after": [
+      {
+        "user": "bt_48a3a18d",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_48a3a18d`@`127.0.0.1`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_48a3a18d",
+        "host": "localhost",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_48a3a18d`@`localhost`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_48a3a18d",
+        "host": "%",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_48a3a18d`@`%`"
+        ],
+        "roles": [],
+        "pools": []
+      }
+    ]
+  },
+  "tested_head": "f24d52f11c12d9e13e371eb3a6e66b25044536fa",
+  "tree": "2516b5f560bd131b8fe1434d88c9ee8091232910",
+  "dirty": true,
+  "selector": "ScopedDesktopGrantsMySqlIT,ProductionNavigationMySqlIT,SessionAuditTrailTest,AuditLogDAOTest",
+  "exit": 0,
+  "counts": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "seconds": 63.95
+}

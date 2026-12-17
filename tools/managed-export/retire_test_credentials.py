@@ -46,11 +46,25 @@ def inventory(admin, manifest):
     return result
 
 
-def cutover(admin, manifest):
+class CutoverInterrupted(RuntimeError):
+    pass
+
+
+def cutover(admin, manifest, fail_after=None):
     before=inventory(admin,manifest)
     # Nontransactional DCL: every step fails closed; rerun inventory/cutover after partial failure.
     with admin.cursor() as q:
+        # Close every alternate-host admission before rotating or stripping any one identity.
+        # ACCOUNT LOCK alone does not terminate existing sessions.
         for p in before:
+            q.execute('ALTER USER %s@%s ACCOUNT LOCK',(p['user'],p['host']))
+        for username in {p['user'] for p in before}:
+            q.execute('SELECT ID FROM information_schema.processlist WHERE USER=%s',(username,))
+            for (connection_id,) in q.fetchall():
+                try:q.execute('KILL CONNECTION '+str(int(connection_id)))
+                except pymysql.Error as e:
+                    if e.args[0]!=1094:raise
+        for step,p in enumerate(before,1):
             identity=(p['user'],p['host'])
             q.execute('ALTER USER %s@%s ACCOUNT LOCK',identity)
             q.execute('ALTER USER %s@%s IDENTIFIED BY %s',(*identity,secrets.token_urlsafe(40)))
@@ -61,8 +75,9 @@ def cutover(admin, manifest):
                 try:q.execute('KILL CONNECTION '+str(int(connection_id)))
                 except pymysql.Error as e:
                     if e.args[0]!=1094:raise
+            if fail_after==step:raise CutoverInterrupted('TEST cutover interrupted after principal '+str(step)+'; admission must remain closed')
     after=inventory(admin,manifest)
-    if any(p['locked']!='Y' or p['roles'] or p['pools'] for p in after):raise RuntimeError('Retirement postcondition failed')
+    if any(p['locked']!='Y' or p['roles'] or p['pools'] or any(not g.startswith('GRANT USAGE ON *.*') for g in p['grants']) for p in after):raise RuntimeError('Retirement postcondition failed')
     return dict(before=before,after=after)
 
 
@@ -81,7 +96,7 @@ if __name__=='__main__':
     p.add_argument('--manifest',type=Path,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True)
     a=p.parse_args();m=json.loads(a.manifest.read_text());validate(m)
     if a.evidence.exists():raise ValueError('Immutable new evidence path required')
-    with pymysql.connect(host=m['host'],port=m['port'],user=os.environ['ME_ADMIN_USER'],password=os.environ['ME_ADMIN_PASSWORD'],autocommit=True,ssl={'ca':str(a.ca),'check_hostname':False}) as c:
+    with pymysql.connect(host=m['host'],port=m['port'],user=os.environ['ME_ADMIN_USER'],password=os.environ['ME_ADMIN_PASSWORD'],autocommit=True,ssl={'ca':str(a.ca),'check_hostname':True}) as c:
         result=inventory(c,m) if a.phase=='inventory' else safe_rollback(c,m) if a.phase=='rollback' else cutover(c,m)
     a.evidence.write_text(json.dumps(dict(phase=a.phase,result=result),indent=2)+'\n')
     print(a.phase+': TEST evidence written; no production operation')

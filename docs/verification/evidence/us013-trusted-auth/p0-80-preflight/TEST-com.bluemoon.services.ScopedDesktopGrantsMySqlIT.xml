@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="4.008" tests="7" errors="6" skipped="0" failures="0">
+  <testcase name="receiptConcurrentReplayAndSurplusUseImmutableHistoryGrants" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.112">
+    <error message="execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'" type="java.sql.SQLSyntaxErrorException">java.sql.SQLSyntaxErrorException: execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:938)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1106)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1045)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1369)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1030)
+	at com.bluemoon.dao.AuditLogDAO.insert(AuditLogDAO.java:56)
+	at com.bluemoon.services.SessionAuditTrail.record(SessionAuditTrail.java:52)
+	at com.bluemoon.dao.HouseholdDAO.insert(HouseholdDAO.java:62)
+	at com.bluemoon.services.ScopedDesktopGrantsMySqlIT.receiptConcurrentReplayAndSurplusUseImmutableHistoryGrants(ScopedDesktopGrantsMySqlIT.java:102)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="us005Us006CreateInitialRateUpdateDeactivateAndDenyUnneededWrites" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.094">
+    <error message="execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'" type="java.sql.SQLSyntaxErrorException">java.sql.SQLSyntaxErrorException: execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:938)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1106)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1045)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1369)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1030)
+	at com.bluemoon.dao.AuditLogDAO.insert(AuditLogDAO.java:56)
+	at com.bluemoon.services.SessionAuditTrail.record(SessionAuditTrail.java:52)
+	at com.bluemoon.dao.FeeTypeDAO.lambda$insert$1(FeeTypeDAO.java:69)
+	at com.bluemoon.dao.FeeTypeDAO.transaction(FeeTypeDAO.java:150)
+	at com.bluemoon.dao.FeeTypeDAO.insert(FeeTypeDAO.java:61)
+	at com.bluemoon.services.ScopedDesktopGrantsMySqlIT.us005Us006CreateInitialRateUpdateDeactivateAndDenyUnneededWrites(ScopedDesktopGrantsMySqlIT.java:47)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="negativeProtectedSqlAndRestrictedAuditCapability" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.038">
+    <error message="execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'" type="java.sql.SQLSyntaxErrorException">java.sql.SQLSyntaxErrorException: execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeUpdateInternal(StatementImpl.java:1454)
+	at com.mysql.cj.jdbc.StatementImpl.executeLargeUpdate(StatementImpl.java:2185)
+	at com.mysql.cj.jdbc.StatementImpl.executeUpdate(StatementImpl.java:1331)
+	at com.bluemoon.services.ScopedDesktopGrantsMySqlIT.negativeProtectedSqlAndRestrictedAuditCapability(ScopedDesktopGrantsMySqlIT.java:129)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="us010CampaignRecordIdempotencyAndAuditUsingProductionFactory" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.064">
+    <error message="execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'" type="java.sql.SQLSyntaxErrorException">java.sql.SQLSyntaxErrorException: execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:938)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1106)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1045)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1369)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1030)
+	at com.bluemoon.dao.AuditLogDAO.insert(AuditLogDAO.java:56)
+	at com.bluemoon.services.SessionAuditTrail.record(SessionAuditTrail.java:52)
+	at com.bluemoon.dao.HouseholdDAO.insert(HouseholdDAO.java:62)
+	at com.bluemoon.services.ScopedDesktopGrantsMySqlIT.us010CampaignRecordIdempotencyAndAuditUsingProductionFactory(ScopedDesktopGrantsMySqlIT.java:75)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="householdResidentCreateUpdateSearchAndAuditRollback" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.067">
+    <error message="execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'" type="java.sql.SQLSyntaxErrorException">java.sql.SQLSyntaxErrorException: execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:938)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1106)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1045)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1369)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1030)
+	at com.bluemoon.dao.AuditLogDAO.insert(AuditLogDAO.java:56)
+	at com.bluemoon.services.SessionAuditTrail.record(SessionAuditTrail.java:52)
+	at com.bluemoon.dao.HouseholdDAO.insert(HouseholdDAO.java:62)
+	at com.bluemoon.services.ScopedDesktopGrantsMySqlIT.householdResidentCreateUpdateSearchAndAuditRollback(ScopedDesktopGrantsMySqlIT.java:61)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="trustedAuthThreeRolesPasswordLogoutReloginAndAuditRead" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="1.5" />
+  <testcase name="billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.286">
+    <error message="execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'" type="java.sql.SQLSyntaxErrorException">java.sql.SQLSyntaxErrorException: execute command denied to user 'mrbd40ed30_desktop'@'127.0.0.1' for routine 'mep_src_bd40ed30_test.append_desktop_audit'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:938)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1106)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1045)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1369)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1030)
+	at com.bluemoon.dao.AuditLogDAO.insert(AuditLogDAO.java:56)
+	at com.bluemoon.services.SessionAuditTrail.record(SessionAuditTrail.java:52)
+	at com.bluemoon.dao.HouseholdDAO.insert(HouseholdDAO.java:62)
+	at com.bluemoon.services.ScopedDesktopGrantsMySqlIT.billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants(ScopedDesktopGrantsMySqlIT.java:83)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+</testsuite>

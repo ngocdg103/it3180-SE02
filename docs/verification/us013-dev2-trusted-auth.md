@@ -1,5 +1,7 @@
 # Dev-2 trusted Auth implementation — contract #90
 
+**Historical #93 baseline report.** Current desktop-grants/credential-migration follow-up, scoped module inventory, dual-MySQL evidence and remaining gates: [Dev-2 P0 report](dev2-p0-desktop-grants-migration.md). The minimal-catalog limitation below describes the baseline and is superseded by that report; historical test counts remain unchanged.
+
 Draft PR: https://github.com/ngocdg103/it3180-SE02/pull/93. Owner: Dev-2 / Nguyễn Hữu Gia Vinh. Codex implemented this under the user's instruction; comments do not impersonate a human signature.
 
 ## Baselines and code

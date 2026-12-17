@@ -48,7 +48,11 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
         }
         created.clear();
     }
-    @Override protected DatabaseConnection connections() { return database; }
+    private static DatabaseConnection scoped() {
+        try { return new DatabaseConnection(DatabaseConfig.load().withAccount(System.getenv("ME_DESKTOP_USER"),System.getenv("ME_DESKTOP_PASSWORD"))); }
+        catch(java.io.IOException error) { throw new RuntimeException(error); }
+    }
+    @Override protected DatabaseConnection connections() { return scoped(); }
     @Override protected void verifyLoaded(javafx.scene.Scene scene, String id) {
         var message=((javafx.scene.control.Label)scene.lookup("#messageLabel")).getText().trim();
         if(id.equals("receipts") && message.equals("Không còn hóa đơn cần thanh toán.")) {
@@ -78,7 +82,7 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
             ProductionNavigationTest.fx(() -> {
                 var stage=new javafx.stage.Stage(); window.set(stage);
                 new com.bluemoon.views.AuthenticationNavigator(stage,remote.authentication(),
-                        com.bluemoon.views.ProductionModules.create(database)).showLogin();stage.show();
+                        com.bluemoon.views.ProductionModules.create(scoped())).showLogin();stage.show();
             });
             await(() -> window.get().getScene().lookup("#loginButton")!=null);
             ProductionNavigationTest.fx(() -> {
