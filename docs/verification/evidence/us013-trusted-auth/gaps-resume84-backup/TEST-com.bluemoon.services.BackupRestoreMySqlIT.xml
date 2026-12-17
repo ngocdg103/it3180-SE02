@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.BackupRestoreMySqlIT" time="104.151" tests="32" errors="0" skipped="0" failures="0">
+  <testcase name="ac02NonAdminCannotBackupOrRestore" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.393" />
+  <testcase name="guard2WrongMarkerRoleOrDatabaseIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.532" />
+  <testcase name="guardPartialMultiDbSetupOnlyCleansConfirmedOwnedDatabase" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.987" />
+  <testcase name="ac11DataThatDiffersFromTheApprovedDatasetIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.669" />
+  <testcase name="ac07IncompatibleTargetSchemaIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="4.074" />
+  <testcase name="guard3And4SampleMarkedDemoOrProductionDatabaseIsStillRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="4.391" />
+  <testcase name="ac07TargetWithDataIsRefusedAndLeftUnchanged" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.598" />
+  <testcase name="ac05NoIntentAuditMeansNoBackupAndNoRestore" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.236" />
+  <testcase name="guardRefusesDroppingPreExistingTestDatabaseAndPreservesItsData" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.764" />
+  <testcase name="ac11BackupCarriesTheApprovedProvenanceAndRestoreAcceptsIt" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.487" />
+  <testcase name="setupIsolatesDirtySourceSchemaFkChildrenAndLeftoverRowsFromPriorSuite" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="5.425" />
+  <testcase name="guard7RestoreTargetWithoutRestoreTargetMarkerIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.294" />
+  <testcase name="guardRefusesDroppingSharedConfiguredDatabaseAndLeavesItUntouched" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="4.843" />
+  <testcase name="guardRefusesWrongOwnershipTokenClassDatabaseNameServerUuidNonceStatusOrMissingTable" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.255" />
+  <testcase name="guardRefusesInvalidConfigurationAndPreExistingCreateCollision" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.524" />
+  <testcase name="ac11RestoreOfABackupWithoutMatchingProvenanceIsRefusedBeforeAnyWrite" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="4.095" />
+  <testcase name="fixtureSchemaIncludesResidentVersionAndMatchesRestoreTarget" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.01" />
+  <testcase name="ac11TrackedRegistryHasNoApprovedDatasetSoBackupIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.445" />
+  <testcase name="guardPartialCreateUserWithFailedGrantTracksAndCleansUpSafely" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.777" />
+  <testcase name="guardRefusesDroppingReplacedOrAlteredUserAccount" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.799" />
+  <testcase name="guardAccountWithMoreThanSelectInsertIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.873" />
+  <testcase name="ac07TamperedBackupIsRefusedBeforeAnyWrite" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.925" />
+  <testcase name="guardToctouBoundaryReverificationAndConcurrentLockContentionFailClosed" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.194" />
+  <testcase name="guard5NonTestApplicationEnvironmentIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.42" />
+  <testcase name="ac11RegistryEntryWithoutConfirmerOrApprovalReferenceIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.831" />
+  <testcase name="ac11MarkerWithoutProvenanceIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="3.708" />
+  <testcase name="ac04BackupThenRestoreIntoCleanTestDbMatchesRowsFkDataAndAudit" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.872" />
+  <testcase name="guardCleanupDoesNothingDestructiveAfterCollisionOrMidwaySetupFailure" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.756" />
+  <testcase name="guard8VerificationMismatchInsideTheTransactionRollsBack" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.935" />
+  <testcase name="guard1SourceWithoutMarkerIsRefused" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.587" />
+  <testcase name="ac11MarkerValuesMustEqualTheApprovedEntry" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.896" />
+  <testcase name="ac07ApplicationOrNonTestDatabaseIsNeverATarget" classname="com.bluemoon.services.BackupRestoreMySqlIT" time="2.535" />
+</testsuite>
