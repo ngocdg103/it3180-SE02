@@ -10,7 +10,7 @@ import retire_test_credentials as retirement
 import desktop_bundle
 import maintenance_fixture
 
-p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--desktop-migration',action='store_true');p.add_argument('--maintenance-fixture',action='store_true');p.add_argument('--legacy-fixture-admin',action='store_true');p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--desktop-migration',action='store_true');p.add_argument('--maintenance-fixture',action='store_true');p.add_argument('--legacy-fixture-admin',action='store_true');p.add_argument('--export-binding',action='store_true');p.add_argument('--evidence-group',choices=['us013-trusted-auth','combined-security'],default='us013-trusted-auth');p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
 repo=Path(__file__).resolve().parents[2];a.scratch.mkdir(parents=True,exist_ok=False)
 tag=secrets.token_hex(4);source='mep_src_'+tag+'_test';managed='mep_store_'+tag+'_test'
 r=provision.provision('127.0.0.1',a.port,source,managed,'mp'+tag,True,a.ca)
@@ -173,22 +173,28 @@ if not admin_args['password']:
     q.execute("GRANT ALL ON *.* TO %s@'127.0.0.1' WITH GRANT OPTION",(operator,))
     evidence['legacy_fixture_admin']='Explicit isolated TEST setup/teardown operator only; never desktop/runtime evidence'
  env['BLUEMOON_DB_USERNAME']=operator;env['BLUEMOON_DB_PASSWORD']=operatorpass
+if a.export_binding:
+ env.update(ME_TEST_SOURCE=source,ME_TEST_STORE=managed,ME_ADMIN_URL=env['BLUEMOON_DB_URL'],ME_ADMIN_USER=env['BLUEMOON_DB_USERNAME'],ME_ADMIN_PASSWORD=env['BLUEMOON_DB_PASSWORD'],ME_FINGERPRINT_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),ME_TLS_KEYSTORE=str(a.scratch/'server.p12'),ME_TLS_PASSWORD=secrets.token_urlsafe(24),ME_JOURNAL_ROOT=str(a.scratch/'journals'),ME_LINKED_CORE_TEST='1')
+ subprocess.run([env['JAVA_HOME']+'/bin/keytool.exe','-genkeypair','-alias','test','-keyalg','RSA','-keysize','2048','-storetype','PKCS12','-keystore',env['ME_TLS_KEYSTORE'],'-storepass',env['ME_TLS_PASSWORD'],'-dname','CN=localhost','-ext','SAN=dns:localhost,ip:127.0.0.1','-validity','2','-noprompt'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+ evidence['export_auth_mode']='linked core/export; ME suite uses production core mint and durable fence'
 (a.scratch/'environment.json').write_text(json.dumps(env,indent=2))
-out=repo/'docs/verification/evidence/us013-trusted-auth'/a.label;out.mkdir(parents=True,exist_ok=False)
+out=repo/'docs/verification/evidence'/a.evidence_group/a.label;out.mkdir(parents=True,exist_ok=False)
 evidence.update(tested_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),dirty=bool(subprocess.check_output(['git','status','--porcelain','--','src','database','tools','pom.xml'],text=True).strip()),selector=a.selector)
 start=time.time()
 with (out/'maven.txt').open('w') as log:
  result=subprocess.run([str(a.tools/'maven/apache-maven-3.9.9/bin/mvn.cmd'),'-o','-Dtest='+a.selector,'-Dbluemoon.test.reportsDirectory='+str(a.scratch/'junit'),'-Dsurefire.useManifestOnlyJar=false','-DargLine=-Xmx256m','test'],env=env,cwd=repo,stdout=log,stderr=subprocess.STDOUT)
-counts=dict(tests=0,failures=0,errors=0,skipped=0)
+counts=dict(tests=0,failures=0,errors=0,skipped=0);cases=[]
 for path in (a.scratch/'junit').glob('TEST-*.xml'):
  if path.stat().st_mtime < start:continue
  try:tree=ET.parse(path);suite=tree.getroot()
  except ET.ParseError:
   evidence.setdefault('unreadable_reports',[]).append(path.name);continue
  for k in counts:counts[k]+=int(suite.attrib.get(k,0))
+ for case in suite.findall('testcase'):
+  cases.append(dict(suite=suite.get('name'),name=case.get('name'),status='FAIL' if case.find('failure') is not None else 'ERROR' if case.find('error') is not None else 'SKIP' if case.find('skipped') is not None else 'PASS'))
  for props in suite.findall('properties'):suite.remove(props)
  tree.write(out/path.name,encoding='utf-8',xml_declaration=True)
-evidence.update(exit=result.returncode or (1 if evidence.get('unreadable_reports') else 0),counts=counts,seconds=round(time.time()-start,2))
+evidence.update(exit=result.returncode or (1 if evidence.get('unreadable_reports') else 0),counts=counts,cases=cases,seconds=round(time.time()-start,2))
 (out/'results.json').write_text(json.dumps(evidence,indent=2)+'\n')
 # Disable generated identities after all test children exit. Leave schemas for inspection.
 with pymysql.connect(**admin_args) as c:

@@ -29,6 +29,7 @@ class ManagedExportMySqlIT {
     static ExportDatabase runtime,worker,accounts,authStore,source,desktop;
     static final Filter FILTER=new Filter(LocalDate.of(2026,12,14),null,FeeStatus.DANG_AP_DUNG);
     static final byte[] KEY=Base64.getDecoder().decode(System.getenv().getOrDefault("ME_FINGERPRINT_KEY",Base64.getEncoder().encodeToString(new byte[32])));
+    com.bluemoon.services.TrustedAuthBackendService coreAuth;
     BackendLease lease;ExportAuth auth;ManagedStore store;CatalogExportService service;String token;
     @TempDir Path temp;
     static Connection admin(boolean managed)throws SQLException {
@@ -47,10 +48,25 @@ class ManagedExportMySqlIT {
         // Only this invocation's new fixture schemas: retain audit and ledger; discard synthetic payloads between scenarios.
         sql(true,"UPDATE requests SET state=IF(state='COMMITTED','EXPIRED','FAILED') WHERE state IN ('COMMITTED','INTENT','RESERVED')");sql(true,"DELETE FROM chunks");sql(true,"DELETE FROM download_leases");sql(true,"DELETE FROM previews");sql(true,"UPDATE sessions SET active=0");
         sql(false,"UPDATE users SET role='ADMIN',trang_thai='ACTIVE',so_lan_sai=0,locked_until=NULL");sql(false,"DELETE FROM fee_rates");sql(false,"DELETE FROM fee_types");
-        sql(false,"INSERT INTO fee_types VALUES('A',?,'BAT_BUOC','THEO_CAN_HO',9999.99,'DANG_AP_DUNG'),('M','Missing','BAT_BUOC','THEO_CAN_HO',9999.99,'DANG_AP_DUNG'),('V','Voluntary','DONG_GOP','TU_NGUYEN',0,'DANG_AP_DUNG')"," \t\u00a0\ufeff=SUM(1,2)\r\n\"Phí 😀\"");
+        sql(false,"INSERT INTO fee_types VALUES('A',?,'BAT_BUOC','THEO_CAN_HO',9999.99,'DANG_AP_DUNG'),('M','Missing','BAT_BUOC','THEO_CAN_HO',9999.99,'DANG_AP_DUNG'),('V','Voluntary','DONG_GOP','TU_NGUYEN',0,'DANG_AP_DUNG')"," \t\u00a0\ufeff=SUM(1,2)\r\n\"PhÃ­ ðŸ˜€\"");
         sql(false,"INSERT INTO fee_rates(ma_loai_thu,don_gia,ngay_ap_dung) VALUES('A',10.10,'2026-01-01'),('A',20.20,'2026-12-14'),('A',30.30,'2027-01-01')");boot();
     }
-    void boot()throws Exception {lease=new BackendLease(runtime::open);auth=new ExportAuth(accounts::open,authStore::open,lease.epoch);store=new ManagedStore(runtime::open,worker::open,auth,lease.epoch);service=new CatalogExportService(store,new FeeCatalogDAO(source::open),KEY);token=auth.login("actor100","fixture-pass").token();}
+    void boot()throws Exception {
+        lease=new BackendLease(runtime::open);
+        boolean linked="1".equals(System.getenv("ME_LINKED_CORE_TEST"));
+        var core=linked?ExportDatabase.environment("ME_CORE"):null;
+        auth=linked?new ExportAuth(accounts::open,authStore::open,core::open,lease.epoch):new ExportAuth(accounts::open,authStore::open,lease.epoch);
+        coreAuth=linked?new com.bluemoon.services.TrustedAuthBackendService(new com.bluemoon.dao.MySqlTrustedAuthRepository(core::open),new ManagedExportScopeBridge(auth),lease.epoch):null;
+        store=new ManagedStore(runtime::open,worker::open,auth,lease.epoch);service=new CatalogExportService(store,new FeeCatalogDAO(source::open),KEY);token=login("actor100","fixture-pass").token();
+    }
+    /** Same ME assertions, optionally driven through the final combined production Auth boundary. */
+    ExportAuth.Login login(String username,String password)throws Exception {
+        if(coreAuth==null)return auth.login(username,password);
+        var core=coreAuth.login(username,password);if(!core.authResult().isSuccess())throw new Rejected(DENIED);
+        var minted=coreAuth.mintExportSession(core.bearerToken());
+        if(!minted.authorized()){coreAuth.logout(core.bearerToken());throw new Rejected(DENIED);}
+        return new ExportAuth.Login(minted.exportBearerToken(),minted.account());
+    }
     @AfterEach void close()throws Exception {if(lease!=null)lease.close();}
     CatalogExportService faults(ManagedStore.Faults f){return new CatalogExportService(new ManagedStore(runtime::open,worker::open,auth,lease.epoch,f),new FeeCatalogDAO(source::open),KEY);}
     Map<String,String> request(CatalogExportService svc,String t)throws Exception {
@@ -121,7 +137,7 @@ class ManagedExportMySqlIT {
         var committed=new CountDownLatch(1);var release=new CountDownLatch(1);
         var svc=faults(p->{if(p==ManagedStore.Point.AFTER_COMMIT){committed.countDown();assertTrue(release.await(10,TimeUnit.SECONDS));}});
         var req=request(svc,token);
-        try(var server=new ExportHttpServer(new InetSocketAddress("127.0.0.1",0),ExportServerMain.tls(Path.of(System.getenv("ME_TLS_KEYSTORE")),System.getenv("ME_TLS_PASSWORD").toCharArray()),lease,auth,svc)){
+        try(var server=new ExportHttpServer(new InetSocketAddress("127.0.0.1",0),ExportServerMain.tls(Path.of(System.getenv("ME_TLS_KEYSTORE")),System.getenv("ME_TLS_PASSWORD").toCharArray()),lease,auth,svc,coreAuth)){
             server.start();var http=HttpClient.newBuilder().sslContext(clientTls()).build();
             var request=HttpRequest.newBuilder(URI.create("https://localhost:"+server.port()+"/exports")).header("Authorization","Bearer "+token).POST(HttpRequest.BodyPublishers.ofByteArray(ExportWire.encode(req))).build();
             var reply=http.sendAsync(request,HttpResponse.BodyHandlers.ofByteArray());assertTrue(committed.await(10,TimeUnit.SECONDS));assertTrue(reply.cancel(true));release.countDown();
@@ -131,12 +147,12 @@ class ManagedExportMySqlIT {
     }
     @Test void me05_noSessionResidentForeignOwnerAndForgedClaimsDeniedBeforeSource()throws Exception {
         var access=new AtomicInteger();FeeCatalogRepository repo=new FeeCatalogRepository(){public Snapshot preview(Filter f){access.incrementAndGet();throw new AssertionError();}public List<Row> selectedIfUnchanged(Snapshot s,Collection<String> c){throw new AssertionError();}};
-        var deny=new CatalogExportService(store,repo,KEY);assertThrows(Rejected.class,()->deny.preview("forged",FILTER));assertEquals(0,access.get());sql(false,"UPDATE users SET role='RESIDENT' WHERE id=101");assertEquals(DENIED,assertThrows(Rejected.class,()->auth.login("actor101","fixture-pass")).outcome);
-        var req=request(service,token);service.create(token,req);String foreign=auth.login("actor102","fixture-pass").token();assertThrows(Rejected.class,()->store.beginDownload(foreign,req.get("id")));
+        var deny=new CatalogExportService(store,repo,KEY);assertThrows(Rejected.class,()->deny.preview("forged",FILTER));assertEquals(0,access.get());sql(false,"UPDATE users SET role='RESIDENT' WHERE id=101");assertEquals(DENIED,assertThrows(Rejected.class,()->login("actor101","fixture-pass")).outcome);
+        var req=request(service,token);service.create(token,req);String foreign=login("actor102","fixture-pass").token();assertThrows(Rejected.class,()->store.beginDownload(foreign,req.get("id")));
         var forged=new HashMap<>(request(service,token));forged.put("actor","102");assertEquals(VALIDATION_ERROR,assertThrows(Rejected.class,()->service.create(token,forged)).outcome);
     }
     String component(String actor,int size,ManagedStore target)throws Exception {
-        String t=auth.login(actor,"fixture-pass").token();try(var c=target.open()){
+        String t=login(actor,"fixture-pass").token();try(var c=target.open()){
             String id=UUID.randomUUID().toString();assertTrue(ManagedStore.requestLock(c,id));target.admit(c,t,id,"0".repeat(64));
             var md=ExportCsv.sha();byte[] chunk=new byte[65536];Arrays.fill(chunk,(byte)'x');for(int left=size;left>0;left-=Math.min(left,chunk.length))md.update(chunk,0,Math.min(left,chunk.length));
             target.reserve(c,t,id,new ExportCsv.Count(size,HexFormat.of().formatHex(md.digest())),1000);
@@ -144,10 +160,10 @@ class ManagedExportMySqlIT {
         }
     }
     @Test void me06_revokeBeforeAndBetweenChunksAndLogoutRelogin()throws Exception {
-        String id=component("actor100",4*1024*1024,store);token=auth.login("actor100","fixture-pass").token(); // new login deliberately cannot adopt component artifact
+        String id=component("actor100",4*1024*1024,store);token=login("actor100","fixture-pass").token(); // new login deliberately cannot adopt component artifact
         assertThrows(Rejected.class,()->store.beginDownload(token,id));
         // Same-session component writer for streaming revocation test.
-        String t=auth.login("actor103","fixture-pass").token();String rid=rawWithToken(t,4*1024*1024,store);
+        String t=login("actor103","fixture-pass").token();String rid=rawWithToken(t,4*1024*1024,store);
         var chunks=new AtomicInteger();var revoked=new ManagedStore(runtime::open,worker::open,auth,lease.epoch,p->{if(p==ManagedStore.Point.BEFORE_CHUNK&&chunks.incrementAndGet()==2)sql(false,"UPDATE users SET role='RESIDENT' WHERE id=103");});
         var transfer=revoked.beginDownload(t,rid);var bytes=new AtomicLong();var out=new OutputStream(){public void write(int b){bytes.incrementAndGet();}public void write(byte[] b,int off,int n){assertTrue(n<=65536);bytes.addAndGet(n);}};
         assertThrows(Rejected.class,()->revoked.stream(t,transfer,out));assertEquals(65536,bytes.get());revoked.finishDownload(transfer,false);assertEquals(0,number("SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_RESPONSE_COMPLETED'",rid));
@@ -159,22 +175,22 @@ class ManagedExportMySqlIT {
     @Test void me07_exactByteRowUserGlobalLimitsAndPlusOne()throws Exception {
         try(var c=store.open()){String id=UUID.randomUUID().toString();ManagedStore.requestLock(c,id);store.admit(c,token,id,"0".repeat(64));assertEquals(CAPACITY,assertThrows(Rejected.class,()->store.reserve(c,token,id,new ExportCsv.Count(4194305,"0".repeat(64)),1000)).outcome);store.fail(c,id);}
         // Component byte/store boundaries are separate from business row field-length limits.
-        for(int actor=100;actor<116;actor++){String t=auth.login("actor"+actor,"fixture-pass").token();for(int i=0;i<4;i++)rawWithToken(t,4194304,store);try(var c=store.open()){String id=UUID.randomUUID().toString();ManagedStore.requestLock(c,id);store.admit(c,t,id,"0".repeat(64));assertEquals(CAPACITY,assertThrows(Rejected.class,()->store.reserve(c,t,id,new ExportCsv.Count(1,"0".repeat(64)),1)).outcome);store.fail(c,id);}}
+        for(int actor=100;actor<116;actor++){String t=login("actor"+actor,"fixture-pass").token();for(int i=0;i<4;i++)rawWithToken(t,4194304,store);try(var c=store.open()){String id=UUID.randomUUID().toString();ManagedStore.requestLock(c,id);store.admit(c,t,id,"0".repeat(64));assertEquals(CAPACITY,assertThrows(Rejected.class,()->store.reserve(c,t,id,new ExportCsv.Count(1,"0".repeat(64)),1)).outcome);store.fail(c,id);}}
         assertEquals(268435456,number("SELECT SUM(byte_count) FROM requests WHERE state='COMMITTED'"));assertEquals(65536,number("SELECT MAX(OCTET_LENGTH(payload)) FROM chunks"));
         // A fresh actor is below its own quota: this rejection isolates the GLOBAL limit.
-        String fresh=auth.login("actor116","fixture-pass").token();try(var c=store.open()){String id=UUID.randomUUID().toString();ManagedStore.requestLock(c,id);store.admit(c,fresh,id,"0".repeat(64));assertEquals(CAPACITY,assertThrows(Rejected.class,()->store.reserve(c,fresh,id,new ExportCsv.Count(1,"0".repeat(64)),1)).outcome);store.fail(c,id);}
+        String fresh=login("actor116","fixture-pass").token();try(var c=store.open()){String id=UUID.randomUUID().toString();ManagedStore.requestLock(c,id);store.admit(c,fresh,id,"0".repeat(64));assertEquals(CAPACITY,assertThrows(Rejected.class,()->store.reserve(c,fresh,id,new ExportCsv.Count(1,"0".repeat(64)),1)).outcome);store.fail(c,id);}
         var removed=new ArrayList<String>();try(var c=admin(true);var q=c.createStatement();var r=q.executeQuery("SELECT id FROM requests WHERE state='COMMITTED' ORDER BY id LIMIT 2")){while(r.next())removed.add(r.getString(1));}
-        String administrator=auth.login("actor100","fixture-pass").token();for(String id:removed)store.delete(administrator,id,true);assertEquals(260046848,number("SELECT SUM(byte_count) FROM requests WHERE state='COMMITTED'"));
+        String administrator=login("actor100","fixture-pass").token();for(String id:removed)store.delete(administrator,id,true);assertEquals(260046848,number("SELECT SUM(byte_count) FROM requests WHERE state='COMMITTED'"));
         var gate=new CyclicBarrier(8);var racePool=Executors.newFixedThreadPool(8);int accepted=0;
         try{var jobs=new ArrayList<Future<Boolean>>();for(int actor=160;actor<168;actor++){String name="actor"+actor;jobs.add(racePool.submit(()->{gate.await();try{component(name,4194304,store);return true;}catch(Rejected full){assertEquals(CAPACITY,full.outcome);return false;}}));}for(var job:jobs)if(job.get(60,TimeUnit.SECONDS))accepted++;}finally{racePool.shutdownNow();}
         assertEquals(2,accepted);assertEquals(268435456,number("SELECT SUM(byte_count) FROM requests WHERE state='COMMITTED'"));store.reconcileAbandoned();assertEquals(0,number("SELECT COUNT(*) FROM requests WHERE state IN ('INTENT','RESERVED')"));
         sql(true,"UPDATE requests SET state='EXPIRED' WHERE state='COMMITTED'");sql(true,"DELETE FROM chunks");
         sql(false,"DELETE FROM fee_rates");sql(false,"DELETE FROM fee_types");try(var c=admin(false);var q=c.prepareStatement("INSERT INTO fee_types VALUES(?,?,'DONG_GOP','TU_NGUYEN',0,'DANG_AP_DUNG')")){for(int i=0;i<1000;i++){q.setString(1,String.format("X%04d",i));q.setString(2,"Synthetic");q.addBatch();}q.executeBatch();}
-        token=auth.login("actor100","fixture-pass").token();assertEquals(SUCCESS,service.preview(token,FILTER).outcome());sql(false,"INSERT INTO fee_types VALUES('X1000','Synthetic','DONG_GOP','TU_NGUYEN',0,'DANG_AP_DUNG')");assertEquals(CAPACITY,assertThrows(Rejected.class,()->service.preview(token,FILTER)).outcome);
+        token=login("actor100","fixture-pass").token();assertEquals(SUCCESS,service.preview(token,FILTER).outcome());sql(false,"INSERT INTO fee_types VALUES('X1000','Synthetic','DONG_GOP','TU_NGUYEN',0,'DANG_AP_DUNG')");assertEquals(CAPACITY,assertThrows(Rejected.class,()->service.preview(token,FILTER)).outcome);
     }
     @Test void me08_atomicSameActorAndGlobalRacesAndEightReal4MiBCommits()throws Exception {
         assertEquals(1,race(Collections.nCopies(12,token)));
-        sql(true,"UPDATE requests SET state='FAILED' WHERE state='INTENT'");var tokens=new ArrayList<String>();for(int i=120;i<136;i++)tokens.add(auth.login("actor"+i,"fixture-pass").token());assertEquals(8,race(tokens));assertEquals(8,number("SELECT COUNT(*) FROM requests WHERE state='INTENT'"));
+        sql(true,"UPDATE requests SET state='FAILED' WHERE state='INTENT'");var tokens=new ArrayList<String>();for(int i=120;i<136;i++)tokens.add(login("actor"+i,"fixture-pass").token());assertEquals(8,race(tokens));assertEquals(8,number("SELECT COUNT(*) FROM requests WHERE state='INTENT'"));
         sql(true,"UPDATE requests SET state='FAILED' WHERE state='INTENT'");var barrier=new CyclicBarrier(8);var pool=Executors.newFixedThreadPool(8);
         try{var jobs=new ArrayList<Future<String>>();for(int i=140;i<148;i++){String actor="actor"+i;jobs.add(pool.submit(()->{barrier.await();return component(actor,4194304,store);}));}for(var job:jobs)assertNotNull(job.get(60,TimeUnit.SECONDS));}finally{pool.shutdownNow();}
         assertEquals(8,number("SELECT COUNT(*) FROM requests WHERE state='COMMITTED'"));assertEquals(33554432,number("SELECT SUM(OCTET_LENGTH(payload)) FROM chunks"));
@@ -188,9 +204,9 @@ class ManagedExportMySqlIT {
         store.cleanup();store.cleanup();assertEquals(0,number("SELECT COUNT(*) FROM chunks WHERE request_id=?",id));assertEquals(1,number("SELECT COUNT(*) FROM requests WHERE id=? AND state='EXPIRED'",id));assertEquals(1,number("SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'",id));
     }
     @Test void me10_ownerDeleteForeignDenyAdminMetadataRevokeAtomicAudit()throws Exception {
-        var req=request(service,token);service.create(token,req);String id=req.get("id");sql(false,"UPDATE users SET role='ACCOUNTANT' WHERE id=101");String accountant=auth.login("actor101","fixture-pass").token();assertThrows(Rejected.class,()->store.delete(accountant,id,true));
+        var req=request(service,token);service.create(token,req);String id=req.get("id");sql(false,"UPDATE users SET role='ACCOUNTANT' WHERE id=101");String accountant=login("actor101","fixture-pass").token();assertThrows(Rejected.class,()->store.delete(accountant,id,true));
         sql(true,"CREATE TRIGGER reject_delete BEFORE INSERT ON audit_logs FOR EACH ROW BEGIN IF NEW.action='FEE_CATALOG_DELETE' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TEST delete audit'; END IF; END");try{assertThrows(SQLException.class,()->store.delete(token,id,true));assertNotNull(store.beginDownload(token,id));}finally{sql(true,"DROP TRIGGER reject_delete");}
-        String admin=auth.login("actor102","fixture-pass").token();assertThrows(Rejected.class,()->store.beginDownload(admin,id));store.delete(admin,id,true);assertThrows(Rejected.class,()->store.beginDownload(token,id));assertEquals(1,number("SELECT COUNT(*) FROM requests WHERE id=? AND state='DELETED'",id));
+        String admin=login("actor102","fixture-pass").token();assertThrows(Rejected.class,()->store.beginDownload(admin,id));store.delete(admin,id,true);assertThrows(Rejected.class,()->store.beginDownload(token,id));assertEquals(1,number("SELECT COUNT(*) FROM requests WHERE id=? AND state='DELETED'",id));
     }
     @Test void me11_downloadStartAuditFailureAndDisconnectDoNotProduceDeliverySuccess()throws Exception {
         var req=request(service,token);service.create(token,req);String id=req.get("id");sql(true,"CREATE TRIGGER reject_download BEFORE INSERT ON audit_logs FOR EACH ROW BEGIN IF NEW.phase='DOWNLOAD_STARTED' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TEST start audit'; END IF; END");try{assertThrows(SQLException.class,()->store.beginDownload(token,id));}finally{sql(true,"DROP TRIGGER reject_download");}
@@ -228,7 +244,7 @@ class ManagedExportMySqlIT {
     }
 
     @Test void me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale()throws Exception {
-        sql(false,"UPDATE users SET role='ACCOUNTANT' WHERE id=101");String accountant=auth.login("actor101","fixture-pass").token();var req=request(service,accountant);assertEquals(SUCCESS,service.create(accountant,req).outcome());var download=store.beginDownload(accountant,req.get("id"));store.stream(accountant,download,OutputStream.nullOutputStream());store.finishDownload(download,true);assertTrue(store.deliveryCompleted(accountant,req.get("id"),download.lease()));
+        sql(false,"UPDATE users SET role='ACCOUNTANT' WHERE id=101");String accountant=login("actor101","fixture-pass").token();var req=request(service,accountant);assertEquals(SUCCESS,service.create(accountant,req).outcome());var download=store.beginDownload(accountant,req.get("id"));store.stream(accountant,download,OutputStream.nullOutputStream());store.finishDownload(download,true);assertTrue(store.deliveryCompleted(accountant,req.get("id"),download.lease()));
         sql(false,"UPDATE fee_types SET ten_loai_thu='=12' WHERE ma_loai_thu='A'");var before=request(service,token);sql(false,"UPDATE fee_types SET ten_loai_thu=? WHERE ma_loai_thu='A'","'=12");assertEquals(STALE_PREVIEW,assertThrows(Rejected.class,()->service.create(token,before)).outcome);noBytesOrSuccess(before.get("id"));
     }
 
