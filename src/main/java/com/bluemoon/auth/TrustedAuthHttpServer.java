@@ -7,6 +7,7 @@ import com.bluemoon.models.PersonalAccountResult.Status;
 import com.bluemoon.services.AuthStatus;
 import com.bluemoon.services.TrustedAuthBackendService;
 import com.bluemoon.services.TrustedAuthBackendService.CurrentSessionResult;
+import com.bluemoon.services.TrustedAuthBackendService.ExportMintResult;
 import com.bluemoon.services.TrustedAuthBackendService.LoginResult;
 import com.bluemoon.services.TrustedAuthBackendService.LogoutResult;
 import com.sun.net.httpserver.HttpExchange;
@@ -34,6 +35,7 @@ import javax.net.ssl.SSLContext;
  *   <li>{@code POST /auth/session}</li>
  *   <li>{@code GET /auth/me}</li>
  *   <li>{@code DELETE /auth/session}</li>
+ *   <li>{@code POST /auth/export-session}</li>
  *   <li>{@code GET /account/me}</li>
  *   <li>{@code PATCH /account/me}</li>
  *   <li>{@code POST /account/me/password}</li>
@@ -107,38 +109,20 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
     }
 
     private void handle(HttpExchange exchange) throws IOException {
+        handleCoreExchange(exchange, service, loginPermits);
+    }
+
+    /** Handles core Auth & US-013 routes so unified server endpoints can mount the exact same handlers. */
+    public static void handleCoreExchange(
+            HttpExchange exchange,
+            TrustedAuthBackendService service,
+            Semaphore loginPermits) throws IOException {
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
         exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
         try {
-            String path = exchange.getRequestURI().getPath();
-            String method = exchange.getRequestMethod();
-
-            if ("/auth/session".equals(path) && "POST".equals(method)) {
-                handleLogin(exchange);
-                return;
+            if (!dispatchCoreRoute(exchange, service, loginPermits)) {
+                sendWire(exchange, 404, Map.of("status", "NOT_FOUND"));
             }
-            if ("/auth/me".equals(path) && "GET".equals(method)) {
-                handleCurrentAccount(exchange);
-                return;
-            }
-            if ("/auth/session".equals(path) && "DELETE".equals(method)) {
-                handleLogout(exchange);
-                return;
-            }
-            if ("/account/me".equals(path) && "GET".equals(method)) {
-                handleViewAccount(exchange);
-                return;
-            }
-            if ("/account/me".equals(path) && "PATCH".equals(method)) {
-                handleUpdateName(exchange);
-                return;
-            }
-            if ("/account/me/password".equals(path) && "POST".equals(method)) {
-                handleChangePassword(exchange);
-                return;
-            }
-
-            sendWire(exchange, 404, Map.of("status", "NOT_FOUND"));
         } catch (IllegalArgumentException | IOException badInput) {
             sendWire(exchange, 400, Map.of("status", "VALIDATION_ERROR"));
         } catch (RuntimeException failure) {
@@ -148,7 +132,48 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
         }
     }
 
-    private void handleLogin(HttpExchange exchange) throws IOException {
+    private static boolean dispatchCoreRoute(
+            HttpExchange exchange,
+            TrustedAuthBackendService service,
+            Semaphore loginPermits) throws IOException {
+        String path = exchange.getRequestURI().getPath();
+        String method = exchange.getRequestMethod();
+
+        if ("/auth/session".equals(path) && "POST".equals(method)) {
+            handleLogin(exchange, service, loginPermits);
+            return true;
+        }
+        if ("/auth/me".equals(path) && "GET".equals(method)) {
+            handleCurrentAccount(exchange, service);
+            return true;
+        }
+        if ("/auth/session".equals(path) && "DELETE".equals(method)) {
+            handleLogout(exchange, service);
+            return true;
+        }
+        if ("/auth/export-session".equals(path) && "POST".equals(method)) {
+            handleMintExportSession(exchange, service);
+            return true;
+        }
+        if ("/account/me".equals(path) && "GET".equals(method)) {
+            handleViewAccount(exchange, service);
+            return true;
+        }
+        if ("/account/me".equals(path) && "PATCH".equals(method)) {
+            handleUpdateName(exchange, service);
+            return true;
+        }
+        if ("/account/me/password".equals(path) && "POST".equals(method)) {
+            handleChangePassword(exchange, service);
+            return true;
+        }
+        return false;
+    }
+
+    private static void handleLogin(
+            HttpExchange exchange,
+            TrustedAuthBackendService service,
+            Semaphore loginPermits) throws IOException {
         if (!loginPermits.tryAcquire()) {
             sendWire(exchange, 429, Map.of(
                     "status", AuthStatus.SYSTEM_ERROR.name(),
@@ -187,7 +212,8 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
         }
     }
 
-    private void handleCurrentAccount(HttpExchange exchange) throws IOException {
+    private static void handleCurrentAccount(HttpExchange exchange, TrustedAuthBackendService service)
+            throws IOException {
         requireEmptyBody(exchange);
         String token = extractBearerOrNull(exchange);
         CurrentSessionResult res = service.currentAccount(token);
@@ -204,7 +230,7 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
                 "role", a.role().name()));
     }
 
-    private void handleLogout(HttpExchange exchange) throws IOException {
+    private static void handleLogout(HttpExchange exchange, TrustedAuthBackendService service) throws IOException {
         requireEmptyBody(exchange);
         String token = extractBearerOrNull(exchange);
         if (token == null) {
@@ -215,14 +241,33 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
         sendWire(exchange, 200, Map.of("status", res.revoked() ? "REVOKED" : "ALREADY_REVOKED"));
     }
 
-    private void handleViewAccount(HttpExchange exchange) throws IOException {
+    private static void handleMintExportSession(HttpExchange exchange, TrustedAuthBackendService service)
+            throws IOException {
+        requireEmptyBody(exchange);
+        String token = extractBearerOrNull(exchange);
+        ExportMintResult res = service.mintExportSession(token);
+        if (!res.authorized()) {
+            sendWire(exchange, 403, Map.of("status", "DENIED"));
+            return;
+        }
+        Account a = res.account();
+        sendWire(exchange, 200, Map.of(
+                "status", "AUTHORIZED",
+                "token", res.exportBearerToken(),
+                "id", Long.toString(a.userId()),
+                "username", a.username(),
+                "name", a.hoTen(),
+                "role", a.role().name()));
+    }
+
+    private static void handleViewAccount(HttpExchange exchange, TrustedAuthBackendService service) throws IOException {
         requireEmptyBody(exchange);
         String token = extractBearerOrNull(exchange);
         PersonalAccountResult res = service.viewOwnAccount(token);
         sendPersonalAccountResult(exchange, res);
     }
 
-    private void handleUpdateName(HttpExchange exchange) throws IOException {
+    private static void handleUpdateName(HttpExchange exchange, TrustedAuthBackendService service) throws IOException {
         String token = extractBearerOrNull(exchange);
         Map<String, String> body = TrustedAuthWire.decode(
                 exchange.getRequestBody(), TrustedAuthWire.MAX_AUTH_REQUEST_BYTES);
@@ -232,7 +277,8 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
         sendPersonalAccountResult(exchange, res);
     }
 
-    private void handleChangePassword(HttpExchange exchange) throws IOException {
+    private static void handleChangePassword(HttpExchange exchange, TrustedAuthBackendService service)
+            throws IOException {
         String token = extractBearerOrNull(exchange);
         Map<String, String> body = TrustedAuthWire.decode(
                 exchange.getRequestBody(), TrustedAuthWire.MAX_AUTH_REQUEST_BYTES);
