@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.LoginUiTest" time="3.03" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="invalidCredentialsShowsOwnedWarningAndStaysOnLoginAfterDismissal" classname="com.bluemoon.controllers.LoginUiTest" time="0.408" />
+  <testcase name="backgroundCallBlocksDuplicateAndPreservesInput" classname="com.bluemoon.controllers.LoginUiTest" time="0.24" />
+  <testcase name="successAndLogoutClearSessionAndFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.663" />
+  <testcase name="forcedHideDuringLoginDropsLateDashboardAndClearsLateSession" classname="com.bluemoon.controllers.LoginUiTest" time="0.032" />
+  <testcase name="maximizedNavigationKeepsRealSceneLayoutAndRestoresCustomSize" classname="com.bluemoon.controllers.LoginUiTest" time="0.702">
+    <system-out>Issue5 maximized: stage=1550x838 scene=1536x801
+</system-out>
+  </testcase>
+  <testcase name="unexpectedExceptionIsSanitizedAndCanRetry" classname="com.bluemoon.controllers.LoginUiTest" time="0.067" />
+  <testcase name="inputIsPassedWithoutTrimming" classname="com.bluemoon.controllers.LoginUiTest" time="0.058" />
+  <testcase name="missingConfigurationDisablesLoginWithoutLeakingDetails" classname="com.bluemoon.controllers.LoginUiTest" time="0.073" />
+  <testcase name="firstLoginCreatesSceneWithStyledVisibleControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.103" />
+  <testcase name="fxmlAndMissingFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.042" />
+  <testcase name="repeatedNormalNavigationPreservesCustomGeometrySceneCssAndHandlers" classname="com.bluemoon.controllers.LoginUiTest" time="0.514" />
+  <testcase name="failuresStayOnLoginAndRestoreControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.119" />
+</testsuite>

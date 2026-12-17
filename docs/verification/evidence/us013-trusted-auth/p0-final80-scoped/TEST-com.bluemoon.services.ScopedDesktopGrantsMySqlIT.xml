@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="5.269" tests="7" errors="0" skipped="0" failures="1">
+  <testcase name="receiptConcurrentReplayAndSurplusUseImmutableHistoryGrants" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.776" />
+  <testcase name="us005Us006CreateInitialRateUpdateDeactivateAndDenyUnneededWrites" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.362" />
+  <testcase name="negativeProtectedSqlAndRestrictedAuditCapability" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.071" />
+  <testcase name="us010CampaignRecordIdempotencyAndAuditUsingProductionFactory" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.216" />
+  <testcase name="householdResidentCreateUpdateSearchAndAuditRollback" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.323" />
+  <testcase name="trustedAuthThreeRolesPasswordLogoutReloginAndAuditRead" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="1.077" />
+  <testcase name="billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.152">
+    <failure message="BillingResult[MISSING_RATE, Chưa có đơn giá hiệu lực cho khoản thu: SCOPE_RACE_FEE. Vui lòng cập nhật đơn giá trước khi lập kỳ thu.] ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: BillingResult[MISSING_RATE, Chưa có đơn giá hiệu lực cho khoản thu: SCOPE_RACE_FEE. Vui lòng cập nhật đơn giá trước khi lập kỳ thu.] ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.services.ScopedDesktopGrantsMySqlIT.billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants(ScopedDesktopGrantsMySqlIT.java:86)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+</testsuite>

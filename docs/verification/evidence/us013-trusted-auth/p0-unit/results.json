@@ -1,0 +1,13 @@
+{
+  "tested_head": "3701bad3bcab6652c3cc8edff789e06961d5b5af",
+  "dirty": false,
+  "counts": {
+    "tests": 882,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "exit": 0,
+  "selector": "*Auth*Test,*PersonalAccount*Test,*Login*Test,*Audit*Test,*Household*Test,*Fee*Test,*Contribution*Test,*Receipt*Test,*Notice*Test,*Billing*Test,*Debt*Test,*Resident*Test,*Role*Test,*Password*Test",
+  "note": "Targeted unit/UI/RBAC/remote regression; no MySQL IT or full feasibility rerun"
+}

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="25.795" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="authoritativeDbLockOrRoleChangeImmediatelyDeniesSessionAndRbac" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="1.925" />
+  <testcase name="auditFailureRollsBackPasswordHashVersionAndCoreSessionOnSameConnection" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="2.089" />
+  <testcase name="corePasswordCommitImmediatelyDeniesExistingManagedExportToken" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="2.748" />
+  <testcase name="swallowedAuditFailureStillPoisonsTransactionAndEscapedWriterCannotRun" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="1.748" />
+  <testcase name="separateProtectedServerProcessStartsLogsInAndRestartInvalidatesCoreEpoch(Path)" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="5.281" />
+  <testcase name="concurrentSameVersionMutationsSerializeUnderInnoDbForUpdateWithSingleWinner" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="1.715" />
+  <testcase name="endToEndHttpsWithMySqlVersionTriggerRedactedAuditPerProcessSignOutAndExportStamp" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="3.89" />
+  <testcase name="threeRoleLoginLockoutWrongCurrentAndScopedRoleDenial" classname="com.bluemoon.services.Dev2TrustedAuthMySqlIT" time="5.651" />
+</testsuite>
