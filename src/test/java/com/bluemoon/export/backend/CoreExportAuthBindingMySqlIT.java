@@ -2,6 +2,8 @@ package com.bluemoon.export.backend;
 
 import com.bluemoon.auth.ExportScopeBridge;
 import com.bluemoon.auth.TrustedAuthHttpClient;
+import com.bluemoon.auth.TrustedAuthHttpServer;
+import com.bluemoon.auth.TrustedAuthRepository;
 import com.bluemoon.auth.TrustedAuthWire;
 import com.bluemoon.dao.FeeCatalogDAO;
 import com.bluemoon.dao.MySqlTrustedAuthRepository;
@@ -26,6 +28,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.lang.reflect.Proxy;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.URI;
@@ -40,14 +43,19 @@ import java.security.KeyStore;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -55,6 +63,7 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -666,6 +675,799 @@ class CoreExportAuthBindingMySqlIT {
         try (var c = store.open()) {
             assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.require(c, accExport, false)).outcome);
             assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.guard(c, accExport)).outcome);
+        }
+    }
+
+    @Test
+    void forcibleCrashRestartFencesActiveRevokedAndStaleCredentialStampWithoutResurrection() throws Exception {
+        stopServer();
+        int port = freePort();
+        URI childUri = URI.create("https://localhost:" + port);
+        Process child1 = startExportServerChild(port, temp.resolve("crash-server1.log"));
+        String adminCore;
+        String adminExportHash;
+        String accExportHash;
+        String admin2Export;
+        String admin2ExportHash;
+        String admin2LoginId;
+        String reqId1;
+        try (var exportClient = new ExportClient(childUri, clientSsl, temp.resolve("crash-journal"))) {
+            var authClient = new TrustedAuthHttpClient(childUri, clientSsl);
+            var remoteAuth = new RemoteAuthenticationService(authClient);
+            assertEquals(AuthStatus.SUCCESS, remoteAuth.login("admin01", "Admin@123").status());
+            adminCore = authClient.login("admin01", "Admin@123").bearerToken();
+            assertEquals(Role.ADMIN, exportClient.authorizeFromCoreSession(remoteAuth).role());
+
+            var preview = exportClient.preview(FILTER);
+            var pending = exportClient.pending(preview.token(), List.of("A"), new Metadata("Crash R", "Crash P"));
+            reqId1 = pending.id();
+            assertEquals(Outcome.SUCCESS, exportClient.create(pending, preview.token(), List.of("A"), new Metadata("Crash R", "Crash P")).outcome());
+            exportClient.download(reqId1, temp.resolve("before-crash.csv"));
+            try (var c = admin(true); var q = c.prepareStatement("SELECT token_hash FROM sessions WHERE actor=200 AND active=1")) {
+                try (var rs = q.executeQuery()) {
+                    assertTrue(rs.next());
+                    adminExportHash = rs.getString(1);
+                }
+            }
+
+            // Logged-out ACCOUNTANT before crash.
+            String accCore = authClient.login("ketoan01", "Acc@12345").bearerToken();
+            String accExport = authClient.mintExportSession(accCore).exportBearerToken();
+            accExportHash = ExportCsv.hash(accExport);
+            assertTrue(authClient.logout(accCore));
+
+            // admin02 changes password before crash -> stale credential_stamp.
+            String admin2Core = authClient.login("admin02", "Admin@123").bearerToken();
+            long admin2Version = authClient.viewOwnAccount(admin2Core).profile().version();
+            admin2Export = authClient.mintExportSession(admin2Core).exportBearerToken();
+            admin2ExportHash = ExportCsv.hash(admin2Export);
+            try (var c = admin(true); var q = c.prepareStatement("SELECT login_id FROM sessions WHERE token_hash=?")) {
+                q.setString(1, admin2ExportHash);
+                try (var rs = q.executeQuery()) {
+                    assertTrue(rs.next());
+                    admin2LoginId = rs.getString(1);
+                }
+            }
+            assertEquals(Status.SIGNED_OUT, authClient.changeOwnPassword(admin2Core, admin2Version, "Admin@123", "Admin@Pw2", "Admin@Pw2").status());
+
+            // Simulate abrupt process crash (no shutdown hook).
+            killChildForcibly(child1);
+            child1 = startExportServerChild(port, temp.resolve("crash-server2.log"));
+
+            // All pre-crash sessions & desktop cache are invalidated.
+            assertTrue(remoteAuth.refreshCurrentUserFromServer().isEmpty());
+            assertTrue(com.bluemoon.services.SessionContext.getCurrentUser().isEmpty());
+            assertTrue(remoteAuth.mintExportTokenForCurrentSession().isEmpty());
+            assertTrue(authClient.currentAccount(adminCore).isEmpty());
+            assertEquals(Outcome.DENIED, exportClient.ownRequests().outcome());
+            assertThrows(Rejected.class, () -> exportClient.download(reqId1, temp.resolve("after-crash-old.csv")));
+            assertFalse(Files.exists(temp.resolve("after-crash-old.csv")));
+
+            String epoch2 = queryEpoch();
+            var rawHttp = HttpClient.newBuilder().sslContext(clientSsl).build();
+
+            // Tampering managed.sessions (active=1, epoch=epoch2, future expires) cannot resurrect any pre-crash session.
+            for (String hash : List.of(adminExportHash, accExportHash, admin2ExportHash)) {
+                sql(true, "UPDATE sessions SET active=1, epoch=?, expires=UTC_TIMESTAMP(6)+INTERVAL 8 HOUR WHERE token_hash=?", epoch2, hash);
+            }
+            assertEquals(Outcome.DENIED, exportClient.ownRequests().outcome());
+            assertEquals(403, rawHttp.send(
+                    HttpRequest.newBuilder(childUri.resolve("/exports"))
+                            .header("Authorization", "Bearer " + admin2Export)
+                            .GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+
+            // Even tampering BOTH managed.sessions AND source.core_sessions (active=1, epoch=epoch2) CANNOT resurrect stale credential_stamp!
+            sql(false, "UPDATE core_sessions SET active=1, epoch=? WHERE login_id=?", epoch2, admin2LoginId);
+            assertEquals(403, rawHttp.send(
+                    HttpRequest.newBuilder(childUri.resolve("/exports"))
+                            .header("Authorization", "Bearer " + admin2Export)
+                            .GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+
+            // Same dual-table tamper cannot resurrect demoted or locked accounts either.
+            sql(false, "UPDATE users SET role='RESIDENT' WHERE id=201");
+            sql(false, "UPDATE core_sessions SET active=1, epoch=? WHERE actor_user_id=201", epoch2);
+            sql(false, "UPDATE users SET trang_thai='LOCKED' WHERE id=200");
+            sql(false, "UPDATE core_sessions SET active=1, epoch=? WHERE actor_user_id=200", epoch2);
+            assertEquals(Outcome.DENIED, exportClient.ownRequests().outcome());
+        } finally {
+            killChildForcibly(child1);
+        }
+    }
+
+    @Test
+    void multiWayLogoutReloginPasswordChangeExportMintRacesAndAdvisoryLockBusy() throws Exception {
+        var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
+        var pool = Executors.newFixedThreadPool(4);
+        try {
+            String currentPass = "Admin@123";
+            for (int trial = 0; trial < 6; trial++) {
+                final String curPass = currentPass;
+                String nextPass = "Admin@R" + trial + "x";
+                String coreA = authClient.login("admin01", curPass).bearerToken();
+                String coreOther = authClient.login("admin01", curPass).bearerToken();
+                long version = authClient.viewOwnAccount(coreA).profile().version();
+                var barrier = new CyclicBarrier(3);
+
+                Future<TrustedAuthHttpClient.ExportSessionWireResponse> mintFuture = pool.submit(() -> {
+                    barrier.await(5, TimeUnit.SECONDS);
+                    return authClient.mintExportSession(coreA);
+                });
+                Future<Status> pwFuture = pool.submit(() -> {
+                    barrier.await(5, TimeUnit.SECONDS);
+                    return authClient.changeOwnPassword(coreA, version, curPass, nextPass, nextPass).status();
+                });
+                Future<Boolean> logoutFuture = pool.submit(() -> {
+                    barrier.await(5, TimeUnit.SECONDS);
+                    return authClient.logout(coreA);
+                });
+
+                var mintResp = mintFuture.get(15, TimeUnit.SECONDS);
+                Status pwStatus = pwFuture.get(15, TimeUnit.SECONDS);
+                assertTrue(logoutFuture.get(15, TimeUnit.SECONDS));
+                assertTrue(pwStatus == Status.SIGNED_OUT || pwStatus == Status.DENIED,
+                        "Unexpected password status in 3-way race: " + pwStatus);
+
+                if (pwStatus == Status.SIGNED_OUT) {
+                    currentPass = nextPass;
+                    assertTrue(authClient.currentAccount(coreOther).isPresent(),
+                            "Non-initiating core session must survive per US-013");
+                }
+                assertTrue(authClient.currentAccount(coreA).isEmpty());
+                assertFalse(authClient.mintExportSession(coreA).authorized());
+                if (mintResp.authorized()) {
+                    try (var c = store.open()) {
+                        assertEquals(Outcome.DENIED, assertThrows(Rejected.class,
+                                () -> auth.require(c, mintResp.exportBearerToken(), false)).outcome);
+                        assertEquals(Outcome.DENIED, assertThrows(Rejected.class,
+                                () -> auth.guard(c, mintResp.exportBearerToken())).outcome);
+                    }
+                }
+            }
+
+            // Concurrent ExportClient.authorizeFromCoreSession vs RemoteAuthenticationService login/relogin/logout.
+            var remoteAuth = new RemoteAuthenticationService(authClient);
+            try (var exportClient = new ExportClient(serverUri, clientSsl, temp.resolve("race-client-journal"))) {
+                for (int trial = 0; trial < 4; trial++) {
+                    assertEquals(AuthStatus.SUCCESS, remoteAuth.login("admin01", currentPass).status());
+                    var barrier = new CyclicBarrier(2);
+                    Future<Outcome> authzFuture = pool.submit(() -> {
+                        barrier.await(5, TimeUnit.SECONDS);
+                        try {
+                            exportClient.authorizeFromCoreSession(remoteAuth);
+                            return Outcome.SUCCESS;
+                        } catch (Rejected r) {
+                            return r.outcome;
+                        }
+                    });
+                    final int mode = trial % 3;
+                    final String passCopy = currentPass;
+                    Future<Void> switchFuture = pool.submit(() -> {
+                        barrier.await(5, TimeUnit.SECONDS);
+                        if (mode == 0) {
+                            remoteAuth.login("cudan01", "Res@12345");
+                        } else if (mode == 1) {
+                            remoteAuth.login("admin01", passCopy);
+                        } else {
+                            remoteAuth.logout();
+                        }
+                        return null;
+                    });
+                    Outcome outcome = authzFuture.get(15, TimeUnit.SECONDS);
+                    switchFuture.get(15, TimeUnit.SECONDS);
+                    assertTrue(outcome == Outcome.SUCCESS || outcome == Outcome.DENIED);
+                    if (mode == 0 || mode == 2) {
+                        assertEquals(Outcome.DENIED, exportClient.ownRequests().outcome(),
+                                "Export client must not keep ADMIN token after switch to RESIDENT or logout");
+                    }
+                }
+            }
+
+            // Advisory lock contention: GET_LOCK held externally causes mintFromCoreAuthority -> BUSY and bridge -> empty.
+            String coreToken = authClient.login("admin01", currentPass).bearerToken();
+            var scope = coreAuth.authorizeExportScope(coreToken);
+            assertTrue(scope.authorized());
+            try (var holder = authStore.open()) {
+                try (var q = holder.prepareStatement("SELECT GET_LOCK(CONCAT('bm-export-actor-session:', DATABASE(), ':', ?), 5)")) {
+                    q.setLong(1, scope.authority().actorUserId());
+                    try (var r = q.executeQuery()) {
+                        assertTrue(r.next() && r.getInt(1) == 1);
+                    }
+                }
+                try {
+                    assertEquals(Outcome.BUSY, assertThrows(Rejected.class,
+                            () -> auth.mintFromCoreAuthority(scope.authority())).outcome);
+                    assertTrue(bridge.mintExportSession(scope.authority()).isEmpty());
+                } finally {
+                    try (var q = holder.prepareStatement("DO RELEASE_LOCK(CONCAT('bm-export-actor-session:', DATABASE(), ':', ?))")) {
+                        q.setLong(1, scope.authority().actorUserId());
+                        q.execute();
+                    }
+                }
+            }
+            assertTrue(bridge.mintExportSession(scope.authority()).isPresent());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer() throws Exception {
+        var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
+        var chunkCounter = new AtomicInteger();
+        var pauseAtChunk2 = new AtomicBoolean(false);
+        var enteredChunk2 = new AtomicReference<CountDownLatch>();
+        var releaseChunk2 = new AtomicReference<CountDownLatch>();
+
+        var hookedStore = new ManagedStore(runtime::open, worker::open, auth, lease.epoch, point -> {
+            if (point == ManagedStore.Point.BEFORE_CHUNK && pauseAtChunk2.get() && chunkCounter.incrementAndGet() == 2) {
+                CountDownLatch entered = enteredChunk2.get();
+                CountDownLatch release = releaseChunk2.get();
+                if (entered != null && release != null) {
+                    entered.countDown();
+                    assertTrue(release.await(10, TimeUnit.SECONDS));
+                }
+            }
+        });
+        var hookedExportSvc = new CatalogExportService(hookedStore, new FeeCatalogDAO(source::open), FINGERPRINT_KEY);
+        var tls = ExportServerMain.tls(Path.of(System.getenv("ME_TLS_KEYSTORE")), System.getenv("ME_TLS_PASSWORD").toCharArray());
+
+        try (var streamServer = new ExportHttpServer(new InetSocketAddress("127.0.0.1", 0), tls, lease, auth, hookedExportSvc, coreAuth)) {
+            streamServer.start();
+            URI streamUri = URI.create("https://127.0.0.1:" + streamServer.port());
+            var rawHttp = HttpClient.newBuilder().sslContext(clientSsl).build();
+            var pool = Executors.newSingleThreadExecutor();
+            try {
+                // Triggers: CORE_LOGOUT, EXPORT_LOGOUT, RELOGIN_MINT, CROSS_PROCESS_PASSWORD, DB_DEMOTE
+                String[] modes = {"CORE_LOGOUT", "EXPORT_LOGOUT", "RELOGIN_MINT", "CROSS_PROCESS_PASSWORD", "DB_DEMOTE"};
+                for (int i = 0; i < modes.length; i++) {
+                    String mode = modes[i];
+                    sql(false, "UPDATE users SET role='ADMIN', trang_thai='ACTIVE' WHERE id=200");
+                    String core1 = authClient.login("admin01", "Admin@123").bearerToken();
+                    String coreOther = authClient.login("admin01", "Admin@123").bearerToken();
+                    long ver = authClient.viewOwnAccount(coreOther).profile().version();
+                    String export1 = authClient.mintExportSession(core1).exportBearerToken();
+                    String reqId = createMultiChunkArtifact(export1, 4 * 65536);
+
+                    chunkCounter.set(0);
+                    var entered = new CountDownLatch(1);
+                    var release = new CountDownLatch(1);
+                    enteredChunk2.set(entered);
+                    releaseChunk2.set(release);
+                    pauseAtChunk2.set(true);
+
+                    Future<byte[]> downloadFuture = pool.submit(() -> {
+                        var req = HttpRequest.newBuilder(streamUri.resolve("/exports/" + reqId + "/content"))
+                                .header("Authorization", "Bearer " + export1)
+                                .GET().build();
+                        var resp = rawHttp.send(req, HttpResponse.BodyHandlers.ofInputStream());
+                        assertEquals(200, resp.statusCode());
+                        try (var in = resp.body()) {
+                            return in.readAllBytes();
+                        }
+                    });
+
+                    assertTrue(entered.await(10, TimeUnit.SECONDS), "Stream did not reach chunk #2 for " + mode);
+                    switch (mode) {
+                        case "CORE_LOGOUT" -> assertTrue(authClient.logout(core1));
+                        case "EXPORT_LOGOUT" -> {
+                            var outResp = rawHttp.send(HttpRequest.newBuilder(streamUri.resolve("/session"))
+                                    .header("Authorization", "Bearer " + export1).DELETE().build(),
+                                    HttpResponse.BodyHandlers.ofByteArray());
+                            assertEquals(200, outResp.statusCode());
+                            assertTrue(authClient.currentAccount(core1).isPresent());
+                        }
+                        case "RELOGIN_MINT" -> {
+                            String core2 = authClient.login("admin01", "Admin@123").bearerToken();
+                            assertTrue(authClient.mintExportSession(core2).authorized());
+                        }
+                        case "CROSS_PROCESS_PASSWORD" -> {
+                            assertEquals(Status.SIGNED_OUT, authClient.changeOwnPassword(
+                                    coreOther, ver, "Admin@123", "Admin@123", "Admin@123").status());
+                        }
+                        case "DB_DEMOTE" -> sql(false, "UPDATE users SET role='RESIDENT' WHERE id=200");
+                    }
+                    release.countDown();
+
+                    boolean incompleteOrFailed = false;
+                    try {
+                        byte[] received = downloadFuture.get(15, TimeUnit.SECONDS);
+                        if (received.length < 4 * 65536) {
+                            incompleteOrFailed = true;
+                        }
+                    } catch (Exception expected) {
+                        incompleteOrFailed = true;
+                    }
+                    assertTrue(incompleteOrFailed, "Stream must abort mid-transfer for " + mode);
+                    assertEquals(0L, countQuery(true,
+                            "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_RESPONSE_COMPLETED'", reqId),
+                            "No DOWNLOAD_RESPONSE_COMPLETED allowed for " + mode);
+                    assertTrue(countQuery(true,
+                            "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_UNKNOWN'", reqId) >= 1L,
+                            "Expected DOWNLOAD_UNKNOWN audit for " + mode);
+                    assertEquals(0L, countQuery(true,
+                            "SELECT COUNT(*) FROM download_leases WHERE request_id=?", reqId),
+                            "Download lease must be deleted after aborted stream for " + mode);
+                }
+
+                // Also verify ExportClient.download cleans up staging .part file & refuses target file creation on mid-stream core logout.
+                sql(false, "UPDATE users SET role='ADMIN', trang_thai='ACTIVE' WHERE id=200");
+                Path targetOut = temp.resolve("should-not-exist.csv");
+                var oneChunkEntered = new CountDownLatch(1);
+                var oneChunkRelease = new CountDownLatch(1);
+                var oneChunkStore = new ManagedStore(runtime::open, worker::open, auth, lease.epoch, pt -> {
+                    if (pt == ManagedStore.Point.BEFORE_CHUNK) {
+                        oneChunkEntered.countDown();
+                        assertTrue(oneChunkRelease.await(10, TimeUnit.SECONDS));
+                    }
+                });
+                var oneChunkSvc = new CatalogExportService(oneChunkStore, new FeeCatalogDAO(source::open), FINGERPRINT_KEY);
+                try (var oneChunkServer = new ExportHttpServer(new InetSocketAddress("127.0.0.1", 0), tls, lease, auth, oneChunkSvc, coreAuth)) {
+                    oneChunkServer.start();
+                    URI oneUri = URI.create("https://127.0.0.1:" + oneChunkServer.port());
+                    var c2 = new TrustedAuthHttpClient(oneUri, clientSsl);
+                    var ra2 = new RemoteAuthenticationService(c2);
+                    assertEquals(AuthStatus.SUCCESS, ra2.login("admin01", "Admin@123").status());
+                    Path j2 = temp.resolve("stream-client-j2");
+                    try (var ec2 = new ExportClient(oneUri, clientSsl, j2)) {
+                        ec2.authorizeFromCoreSession(ra2);
+                        var p2 = ec2.preview(FILTER);
+                        var pend2 = ec2.pending(p2.token(), List.of("A"), new Metadata("S2", "S2"));
+                        assertEquals(Outcome.SUCCESS, ec2.create(pend2, p2.token(), List.of("A"), new Metadata("S2", "S2")).outcome());
+                        Future<Void> dlJob = pool.submit(() -> {
+                            ec2.download(pend2.id(), targetOut);
+                            return null;
+                        });
+                        assertTrue(oneChunkEntered.await(10, TimeUnit.SECONDS));
+                        ra2.logout();
+                        oneChunkRelease.countDown();
+                        assertThrows(Exception.class, () -> dlJob.get(15, TimeUnit.SECONDS));
+                        assertFalse(Files.exists(targetOut));
+                        try (var files = Files.list(j2)) {
+                            assertEquals(0L, files.filter(f -> f.getFileName().toString().endsWith(".part")).count());
+                        }
+                        assertEquals(0L, countQuery(true,
+                                "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_RESPONSE_COMPLETED'", pend2.id()));
+                    }
+                }
+            } finally {
+                pauseAtChunk2.set(false);
+                if (releaseChunk2.get() != null) {
+                    releaseChunk2.get().countDown();
+                }
+                pool.shutdownNow();
+            }
+        }
+    }
+
+    @Test
+    void coreSessionNotSubjectToExportEightHourTtlUnderAdvancedMySqlClock() throws Exception {
+        // 1. Structural proof: core_sessions has no expires column.
+        assertEquals(0L, countQuery(false,
+                "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=? AND table_name='core_sessions' AND column_name='expires'",
+                System.getenv("ME_TEST_SOURCE")));
+
+        var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
+        String coreToken = authClient.login("admin01", "Admin@123").bearerToken();
+        String exportToken = authClient.mintExportSession(coreToken).exportBearerToken();
+
+        Instant exportExpiry;
+        try (var c = admin(true); var q = c.prepareStatement("SELECT expires FROM sessions WHERE token_hash=?")) {
+            q.setString(1, ExportCsv.hash(exportToken));
+            try (var rs = q.executeQuery()) {
+                assertTrue(rs.next());
+                exportExpiry = rs.getObject(1, java.time.LocalDateTime.class).toInstant(ZoneOffset.UTC);
+            }
+        }
+
+        // Advance MySQL session clock to +24h (well past 8h export TTL).
+        Instant plus24h = exportExpiry.plus(Duration.ofHours(16));
+        ExportAuth agedAuth = new ExportAuth(at(accounts, plus24h), at(authStore, plus24h), at(core, plus24h), lease.epoch);
+        TrustedAuthBackendService agedCore = new TrustedAuthBackendService(
+                new MySqlTrustedAuthRepository(at(core, plus24h)::open), new ManagedExportScopeBridge(agedAuth), lease.epoch);
+
+        try (var c = at(authStore, plus24h).open()) {
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> agedAuth.require(c, exportToken, false)).outcome);
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> agedAuth.guard(c, exportToken)).outcome);
+        }
+        assertFalse(agedCore.mintExportSession(coreToken).authorized());
+
+        // Core session stays alive at +24h for currentAccount, viewOwnAccount, updateOwnName, and changeOwnPassword.
+        assertTrue(agedCore.currentAccount(coreToken).authorized());
+        var profile = agedCore.viewOwnAccount(coreToken);
+        assertEquals(Status.SUCCESS, profile.status());
+        var renamed = agedCore.updateOwnName(coreToken, profile.profile().version(), "Admin After 24h");
+        assertEquals(Status.SUCCESS, renamed.status());
+        assertEquals(Status.SIGNED_OUT, agedCore.changeOwnPassword(
+                coreToken, renamed.profile().version(), "Admin@123", "Admin@24h", "Admin@24h").status());
+        assertEquals(AuthStatus.SUCCESS, authClient.login("admin01", "Admin@24h").authResult().status());
+    }
+
+    @Test
+    void residentCoreLoginRemainsValidWhileAllExportSurfacesDenied() throws Exception {
+        var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
+        String resCore = authClient.login("cudan01", "Res@12345").bearerToken();
+        long sessionsBefore = countQuery(true, "SELECT COUNT(*) FROM sessions");
+
+        // 1. Legacy POST /session on unified ExportHttpServer rejects RESIDENT without leaking managed.sessions or harming resCore.
+        var rawHttp = HttpClient.newBuilder().sslContext(clientSsl).build();
+        byte[] loginWire = ExportWire.encode(Map.of("username", "cudan01", "password", "Res@12345"));
+        var legacyResp = rawHttp.send(HttpRequest.newBuilder(serverUri.resolve("/session"))
+                .header("Content-Type", ExportWire.MIME)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(loginWire)).build(),
+                HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(403, legacyResp.statusCode());
+        var legacyReply = ExportWire.decode(new java.io.ByteArrayInputStream(legacyResp.body()), 4096);
+        assertEquals(Outcome.DENIED.name(), legacyReply.get("outcome"));
+        assertEquals(sessionsBefore, countQuery(true, "SELECT COUNT(*) FROM sessions"));
+        assertEquals(1L, countQuery(false, "SELECT COUNT(*) FROM core_sessions WHERE actor_user_id=202 AND active=1"));
+
+        // 2. Direct export routes with RESIDENT core bearer -> 403 DENIED.
+        for (HttpRequest req : List.of(
+                HttpRequest.newBuilder(serverUri.resolve("/exports")).header("Authorization", "Bearer " + resCore).GET().build(),
+                HttpRequest.newBuilder(serverUri.resolve("/catalog/previews")).header("Authorization", "Bearer " + resCore)
+                        .POST(HttpRequest.BodyPublishers.ofByteArray(ExportWire.encode(ExportWire.filter(FILTER)))).build(),
+                HttpRequest.newBuilder(serverUri.resolve("/session")).header("Authorization", "Bearer " + resCore).DELETE().build())) {
+            assertEquals(403, rawHttp.send(req, HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+        }
+
+        // 3. Forged role=ADMIN on /auth/export-session -> 400 VALIDATION_ERROR; RESIDENT core session still works.
+        var forgedResp = rawHttp.send(HttpRequest.newBuilder(serverUri.resolve("/auth/export-session"))
+                .header("Authorization", "Bearer " + resCore)
+                .header("Content-Type", TrustedAuthWire.MIME)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(TrustedAuthWire.encode(Map.of("role", "ADMIN")))).build(),
+                HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(400, forgedResp.statusCode());
+        assertEquals(sessionsBefore, countQuery(true, "SELECT COUNT(*) FROM sessions"));
+
+        assertTrue(authClient.currentAccount(resCore).isPresent());
+        var profile = authClient.viewOwnAccount(resCore);
+        assertEquals(Status.SUCCESS, profile.status());
+        assertEquals(Status.SUCCESS, authClient.updateOwnName(resCore, profile.profile().version(), "Cu Dan Hop Le").status());
+    }
+
+    @Test
+    void failuresBetweenDbCommitAndHttpResponseReconcileCleanly() throws Exception {
+        var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
+
+        // 1. Lost JDBC commit ack during ExportAuth.mintFromCoreAuthority: committed login_id cannot resurrect on retry.
+        String core1 = authClient.login("admin01", "Admin@123").bearerToken();
+        var scope = coreAuth.authorizeExportScope(core1);
+        assertTrue(scope.authorized());
+        ExportAuth lostAckAuth = new ExportAuth(accounts::open, () -> loseCommitReply(authStore.open()), core::open, lease.epoch);
+        assertThrows(SQLException.class, () -> lostAckAuth.mintFromCoreAuthority(scope.authority()));
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM sessions WHERE login_id=? AND active=1", scope.authority().loginId()));
+        // Retrying mint on same login_id refuses resurrection!
+        assertFalse(coreAuth.mintExportSession(core1).authorized());
+        // Core session still works; logging out revokes both core_sessions and orphaned managed.sessions; relogin succeeds.
+        assertTrue(authClient.currentAccount(core1).isPresent());
+        assertTrue(authClient.logout(core1));
+        assertEquals(0L, countQuery(true, "SELECT COUNT(*) FROM sessions WHERE login_id=? AND active=1", scope.authority().loginId()));
+        String core2 = authClient.login("admin01", "Admin@123").bearerToken();
+        assertTrue(authClient.mintExportSession(core2).authorized());
+
+        // 2. Real MySQL POST /account/me/password commit followed by dropped HTTP response.
+        String adminCorePw = authClient.login("admin01", "Admin@123").bearerToken();
+        String adminExportPw = authClient.mintExportSession(adminCorePw).exportBearerToken();
+        var realRepo = new MySqlTrustedAuthRepository(core::open);
+        var serverHolder = new AtomicReference<TrustedAuthHttpServer>();
+        var pwTxCommits = new AtomicInteger();
+        TrustedAuthRepository dropAfterPwRepo = new TrustedAuthRepository() {
+            @Override
+            public <T> T inLoginTransaction(String username, LoginWork<T> work) throws SQLException {
+                return realRepo.inLoginTransaction(username, work);
+            }
+            @Override
+            public Optional<LockedSessionAccount> resolveActiveSession(String tokenHash, String expectedEpoch) throws SQLException {
+                return realRepo.resolveActiveSession(tokenHash, expectedEpoch);
+            }
+            @Override
+            public Optional<String> revokeCoreSession(String tokenHash, String expectedEpoch) throws SQLException {
+                return realRepo.revokeCoreSession(tokenHash, expectedEpoch);
+            }
+            @Override
+            public <T> T inAccountTransaction(String tokenHash, String expectedEpoch, long expectedVersion, AccountWork<T> work)
+                    throws SQLException {
+                T out = realRepo.inAccountTransaction(tokenHash, expectedEpoch, expectedVersion, work);
+                pwTxCommits.incrementAndGet();
+                TrustedAuthHttpServer srv = serverHolder.get();
+                if (srv != null) {
+                    srv.close();
+                }
+                return out;
+            }
+        };
+        var dropBackend = new TrustedAuthBackendService(dropAfterPwRepo, bridge, lease.epoch);
+        var tls = ExportServerMain.tls(Path.of(System.getenv("ME_TLS_KEYSTORE")), System.getenv("ME_TLS_PASSWORD").toCharArray());
+        var dropServer = new TrustedAuthHttpServer(new InetSocketAddress("127.0.0.1", 0), tls, dropBackend);
+        serverHolder.set(dropServer);
+        dropServer.start();
+        try {
+            URI dropUri = URI.create("https://127.0.0.1:" + dropServer.port());
+            var dropClient = new TrustedAuthHttpClient(dropUri, clientSsl, Duration.ofSeconds(2), Duration.ofSeconds(2));
+            var remoteAuth = new RemoteAuthenticationService(dropClient);
+            var remoteAccount = new RemotePersonalAccountService(dropClient, remoteAuth);
+            assertEquals(AuthStatus.SUCCESS, remoteAuth.login("admin01", "Admin@123").status());
+            long ver = remoteAccount.view().profile().version();
+
+            var lostRes = remoteAccount.changePassword(new PasswordChangeForm(ver, "Admin@123", "Admin@Drop1", "Admin@Drop1"));
+            assertEquals(Status.SYSTEM_ERROR, lostRes.status());
+            assertEquals(1, pwTxCommits.get(), "Must never auto-retry password change");
+            assertTrue(com.bluemoon.services.SessionContext.getCurrentUser().isEmpty());
+            assertEquals(ver + 1, countQuery(false, "SELECT version FROM users WHERE id=200"));
+            assertEquals(0L, countQuery(true, "SELECT active FROM sessions WHERE token_hash=?", ExportCsv.hash(adminExportPw)));
+            try (var c = store.open()) {
+                assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.require(c, adminExportPw, false)).outcome);
+            }
+            assertEquals(AuthStatus.SUCCESS, authClient.login("admin01", "Admin@Drop1").authResult().status());
+        } finally {
+            dropServer.close();
+        }
+
+        // 3. Real MySQL POST /exports commit followed by dropped HTTP response (AFTER_COMMIT) -> resolve reconciles without duplicate audit.
+        int fixedPort = freePort();
+        URI fixedUri = URI.create("https://127.0.0.1:" + fixedPort);
+        var afterCommitStore = new ManagedStore(runtime::open, worker::open, auth, lease.epoch, point -> {
+            if (point == ManagedStore.Point.AFTER_COMMIT) {
+                throw new IOException("Simulated response drop after DB commit");
+            }
+        });
+        var afterCommitSvc = new CatalogExportService(afterCommitStore, new FeeCatalogDAO(source::open), FINGERPRINT_KEY);
+        var expServer1 = new ExportHttpServer(new InetSocketAddress("127.0.0.1", fixedPort), tls, lease, auth, afterCommitSvc, coreAuth);
+        expServer1.start();
+        Path journal = temp.resolve("after-commit-journal");
+        ExportClient.Pending pending;
+        try (var ec1 = new ExportClient(fixedUri, clientSsl, journal)) {
+            var ac = new TrustedAuthHttpClient(fixedUri, clientSsl);
+            var ra = new RemoteAuthenticationService(ac);
+            assertEquals(AuthStatus.SUCCESS, ra.login("admin01", "Admin@Drop1").status());
+            assertEquals(Role.ADMIN, ec1.authorizeFromCoreSession(ra).role());
+            var prev = ec1.preview(FILTER);
+            pending = ec1.pending(prev.token(), List.of("A"), new Metadata("CommitDrop", "Reconcile"));
+            var createReply = ec1.create(pending, prev.token(), List.of("A"), new Metadata("CommitDrop", "Reconcile"));
+            assertEquals(Outcome.UNKNOWN, createReply.outcome());
+            assertTrue(ec1.pending().isPresent(), "Journal pending entry must survive UNKNOWN outcome");
+        } finally {
+            expServer1.close();
+        }
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM requests WHERE id=? AND state='COMMITTED'", pending.id()));
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'", pending.id()));
+
+        // Reconnect on same endpoint and reconcile via resolve().
+        try (var expServer2 = new ExportHttpServer(new InetSocketAddress("127.0.0.1", fixedPort), tls, lease, auth, exportService, coreAuth);
+             var ec2 = new ExportClient(fixedUri, clientSsl, journal)) {
+            expServer2.start();
+            var ac2 = new TrustedAuthHttpClient(fixedUri, clientSsl);
+            var ra2 = new RemoteAuthenticationService(ac2);
+            assertEquals(AuthStatus.SUCCESS, ra2.login("admin01", "Admin@Drop1").status());
+            assertEquals(Role.ADMIN, ec2.authorizeFromCoreSession(ra2).role());
+            var resolved = ec2.resolve(pending);
+            assertEquals(Outcome.SUCCESS, resolved.outcome());
+            assertEquals("COMMITTED", resolved.data().get("state"));
+            assertTrue(ec2.pending().isEmpty());
+            assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND action='FEE_CATALOG_EXPORT' AND outcome='SUCCESS'", pending.id()));
+        }
+    }
+
+    @Test
+    void cleanupAndReconcilePreserveDurableSessionsAndLedgers() throws Exception {
+        var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
+
+        // Active sessions (admin01), logged-out sessions (ketoan01), expired export session (admin02), plus old-epoch rows.
+        String coreAdmin = authClient.login("admin01", "Admin@123").bearerToken();
+        String exportAdmin = authClient.mintExportSession(coreAdmin).exportBearerToken();
+        String coreAcc = authClient.login("ketoan01", "Acc@12345").bearerToken();
+        assertTrue(authClient.mintExportSession(coreAcc).authorized());
+        assertTrue(authClient.logout(coreAcc));
+
+        String coreAdmin2 = authClient.login("admin02", "Admin@123").bearerToken();
+        String exportAdmin2 = authClient.mintExportSession(coreAdmin2).exportBearerToken();
+        sql(true, "UPDATE sessions SET expires=UTC_TIMESTAMP(6) - INTERVAL 1 MINUTE WHERE token_hash=?", ExportCsv.hash(exportAdmin2));
+        sql(false, "INSERT INTO core_sessions VALUES(REPEAT('e',64),?,203,'admin02','ADMIN',?,1)",
+                UUID.randomUUID().toString(), UUID.randomUUID().toString());
+        sql(true, "INSERT INTO sessions(token_hash,login_id,actor,role,credential_stamp,epoch,active,expires) VALUES(REPEAT('f',64),?,203,'ADMIN',?, ?,0,UTC_TIMESTAMP(6)-INTERVAL 10 HOUR)",
+                UUID.randomUUID().toString(), "0".repeat(64), UUID.randomUUID().toString());
+
+        // Requests: expired unleased, expired with active lease, fresh committed, abandoned INTENT.
+        String reqExpiredUnleased = createMultiChunkArtifact(exportAdmin, 1024);
+        String reqExpiredLeased = createMultiChunkArtifact(exportAdmin, 1024);
+        String reqFresh = createMultiChunkArtifact(exportAdmin, 1024);
+        sql(true, "UPDATE requests SET expires=UTC_TIMESTAMP(6) - INTERVAL 1 MINUTE WHERE id IN (?,?)",
+                reqExpiredUnleased, reqExpiredLeased);
+        String activeLeaseId = UUID.randomUUID().toString();
+        String expiredLeaseId = UUID.randomUUID().toString();
+        sql(true, "INSERT INTO download_leases VALUES(?,?,UTC_TIMESTAMP(6)+INTERVAL 5 MINUTE)", activeLeaseId, reqExpiredLeased);
+        sql(true, "INSERT INTO download_leases VALUES(?,?,UTC_TIMESTAMP(6)-INTERVAL 5 MINUTE)", expiredLeaseId, reqFresh);
+
+        String reqAbandoned = UUID.randomUUID().toString();
+        try (var c = store.open()) {
+            assertTrue(ManagedStore.requestLock(c, reqAbandoned));
+            store.admit(c, exportAdmin, reqAbandoned, "1".repeat(64));
+        }
+
+        // Expired + active previews.
+        exportService.preview(exportAdmin, FILTER);
+        String expiredPreviewLogin = UUID.randomUUID().toString();
+        sql(true, "INSERT INTO previews VALUES(?,REPEAT('a',64),'2026-12-14','ALL','ALL',REPEAT('b',64),UTC_TIMESTAMP(6)-INTERVAL 1 MINUTE)",
+                expiredPreviewLogin);
+
+        long coreSessionsBefore = countQuery(false, "SELECT COUNT(*) FROM core_sessions");
+        long managedSessionsBefore = countQuery(true, "SELECT COUNT(*) FROM sessions");
+        long requestsBefore = countQuery(true, "SELECT COUNT(*) FROM requests");
+        long sourceAuditBefore = countQuery(false, "SELECT COUNT(*) FROM audit_logs");
+        long managedAuditBefore = countQuery(true, "SELECT COUNT(*) FROM audit_logs");
+
+        store.reconcileAbandoned();
+        store.cleanup();
+        store.cleanup();
+
+        assertEquals(coreSessionsBefore, countQuery(false, "SELECT COUNT(*) FROM core_sessions"));
+        assertEquals(managedSessionsBefore, countQuery(true, "SELECT COUNT(*) FROM sessions"));
+        assertEquals(requestsBefore, countQuery(true, "SELECT COUNT(*) FROM requests"));
+        assertEquals(sourceAuditBefore, countQuery(false, "SELECT COUNT(*) FROM audit_logs"));
+        assertTrue(countQuery(true, "SELECT COUNT(*) FROM audit_logs") >= managedAuditBefore);
+
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM requests WHERE id=? AND state='EXPIRED'", reqExpiredUnleased));
+        assertEquals(0L, countQuery(true, "SELECT COUNT(*) FROM chunks WHERE request_id=?", reqExpiredUnleased));
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM requests WHERE id=? AND state='COMMITTED'", reqExpiredLeased));
+        assertTrue(countQuery(true, "SELECT COUNT(*) FROM chunks WHERE request_id=?", reqExpiredLeased) > 0L);
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM requests WHERE id=? AND state='COMMITTED'", reqFresh));
+        assertTrue(countQuery(true, "SELECT COUNT(*) FROM chunks WHERE request_id=?", reqFresh) > 0L);
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM requests WHERE id=? AND state='FAILED'", reqAbandoned));
+
+        assertEquals(0L, countQuery(true, "SELECT COUNT(*) FROM download_leases WHERE id=?", expiredLeaseId));
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM download_leases WHERE id=?", activeLeaseId));
+        assertEquals(0L, countQuery(true, "SELECT COUNT(*) FROM previews WHERE login_id=?", expiredPreviewLogin));
+        assertEquals(1L, countQuery(true, "SELECT COUNT(*) FROM previews"));
+
+        // Active core + export sessions still work; expired/logged-out login_ids cannot resurrect.
+        assertTrue(authClient.currentAccount(coreAdmin).isPresent());
+        assertNotNull(store.beginDownload(exportAdmin, reqFresh));
+        assertFalse(authClient.mintExportSession(coreAcc).authorized());
+        assertFalse(authClient.mintExportSession(coreAdmin2).authorized());
+
+        // Scoped worker principal cannot delete sessions, requests, audit_logs, or source.core_sessions.
+        String srcDb = System.getenv("ME_TEST_SOURCE");
+        try (var wc = worker.open(); var st = wc.createStatement()) {
+            for (String stmt : List.of(
+                    "DELETE FROM sessions",
+                    "DELETE FROM requests",
+                    "DELETE FROM audit_logs",
+                    "DELETE FROM " + srcDb + ".core_sessions")) {
+                var ex = assertThrows(SQLException.class, () -> st.execute(stmt));
+                assertTrue(Set.of(1044, 1142).contains(ex.getErrorCode()), ex.getMessage());
+            }
+        }
+    }
+
+    @Test
+    void additionalNegativeCoverageOnUnifiedEndpointAndGuard() throws Exception {
+        var authClient = new TrustedAuthHttpClient(serverUri, clientSsl);
+        var rawHttp = HttpClient.newBuilder().sslContext(clientSsl).build();
+
+        // 1. ExportHttpServer POST /session positive & negative paths.
+        var badFmt = rawHttp.send(HttpRequest.newBuilder(serverUri.resolve("/session"))
+                .header("Content-Type", ExportWire.MIME)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(ExportWire.encode(Map.of("username", "a", "password", "123"))))
+                .build(), HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(400, badFmt.statusCode());
+
+        var wrongPass = rawHttp.send(HttpRequest.newBuilder(serverUri.resolve("/session"))
+                .header("Content-Type", ExportWire.MIME)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(ExportWire.encode(Map.of("username", "admin01", "password", "WrongPass1"))))
+                .build(), HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(403, wrongPass.statusCode());
+
+        var forgedField = rawHttp.send(HttpRequest.newBuilder(serverUri.resolve("/session"))
+                .header("Content-Type", ExportWire.MIME)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(ExportWire.encode(Map.of("username", "admin01", "password", "Admin@123", "role", "ADMIN"))))
+                .build(), HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(400, forgedField.statusCode());
+
+        var okSession = rawHttp.send(HttpRequest.newBuilder(serverUri.resolve("/session"))
+                .header("Content-Type", ExportWire.MIME)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(ExportWire.encode(Map.of("username", "ketoan01", "password", "Acc@12345"))))
+                .build(), HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(200, okSession.statusCode());
+        var okData = ExportWire.decode(new java.io.ByteArrayInputStream(okSession.body()), 8192);
+        String accExportOnly = okData.get("token");
+        assertTrue(TrustedAuthWire.isValidBearerFormat(accExportOnly));
+        assertTrue(authClient.currentAccount(accExportOnly).isEmpty());
+        assertEquals(Status.DENIED, authClient.viewOwnAccount(accExportOnly).status());
+        assertEquals(200, rawHttp.send(HttpRequest.newBuilder(serverUri.resolve("/exports"))
+                .header("Authorization", "Bearer " + accExportOnly).GET().build(),
+                HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+
+        // 2. ManagedExportScopeBridge negative paths.
+        assertTrue(bridge.mintExportSession(null).isEmpty());
+        bridge.revokeExportToken(null);
+        bridge.revokeExportToken("bad-token");
+        bridge.onCoreLogout(null);
+        bridge.onCoreLogout("  ");
+        bridge.onPasswordCommitted(0L, "ignored");
+
+        // 3. ExportAuth.require & guard mismatch tampering: sessions.role='RESIDENT', users.role mismatch, core_sessions.username/epoch mismatch.
+        String adminCore = authClient.login("admin01", "Admin@123").bearerToken();
+        String adminExport = authClient.mintExportSession(adminCore).exportBearerToken();
+        String exportHash = ExportCsv.hash(adminExport);
+
+        sql(true, "UPDATE sessions SET role='RESIDENT' WHERE token_hash=?", exportHash);
+        try (var c = store.open()) {
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.require(c, adminExport, false)).outcome);
+        }
+        sql(true, "UPDATE sessions SET role='ADMIN' WHERE token_hash=?", exportHash);
+
+        sql(false, "UPDATE users SET role='ACCOUNTANT' WHERE id=200");
+        try (var c = store.open()) {
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.require(c, adminExport, false)).outcome);
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.guard(c, adminExport)).outcome);
+        }
+        sql(false, "UPDATE users SET role='ADMIN' WHERE id=200");
+
+        sql(false, "UPDATE core_sessions SET username='tampered' WHERE actor_user_id=200");
+        try (var c = store.open()) {
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.require(c, adminExport, false)).outcome);
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.guard(c, adminExport)).outcome);
+        }
+        sql(false, "UPDATE core_sessions SET username='admin01' WHERE actor_user_id=200");
+
+        sql(false, "UPDATE core_sessions SET epoch=? WHERE actor_user_id=200", UUID.randomUUID().toString());
+        try (var c = store.open()) {
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.require(c, adminExport, false)).outcome);
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.guard(c, adminExport)).outcome);
+        }
+    }
+
+    private static int freePort() throws IOException {
+        try (var socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        }
+    }
+
+    private static String queryEpoch() throws Exception {
+        try (var c = admin(true); var st = c.createStatement(); var rs = st.executeQuery("SELECT epoch FROM backend_epoch WHERE id=1")) {
+            assertTrue(rs.next());
+            return rs.getString(1);
+        }
+    }
+
+    private static ExportDatabase.Connections at(ExportDatabase db, Instant instant) {
+        return () -> {
+            var c = db.open();
+            try (var q = c.prepareStatement("SET timestamp=?")) {
+                q.setBigDecimal(1, java.math.BigDecimal.valueOf(instant.getEpochSecond())
+                        .add(java.math.BigDecimal.valueOf(instant.getNano(), 9)));
+                q.execute();
+            }
+            return c;
+        };
+    }
+
+    private static Connection loseCommitReply(Connection connection) {
+        return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(), new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+            try {
+                Object value = method.invoke(connection, args);
+                if ("commit".equals(method.getName())) {
+                    throw new SQLException("TEST lost commit acknowledgement", "08S01");
+                }
+                return value;
+            } catch (java.lang.reflect.InvocationTargetException wrapped) {
+                throw wrapped.getCause();
+            }
+        });
+    }
+
+    private static void killChildForcibly(Process child) throws Exception {
+        if (child == null) {
+            return;
+        }
+        child.destroyForcibly();
+        assertTrue(child.waitFor(10, TimeUnit.SECONDS));
+        child.getInputStream().close();
+        Thread reader = CHILD_COLLECTORS.remove(child);
+        if (reader != null) {
+            reader.join(5000);
         }
     }
 

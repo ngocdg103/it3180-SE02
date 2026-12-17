@@ -124,9 +124,9 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
                 sendWire(exchange, 404, Map.of("status", "NOT_FOUND"));
             }
         } catch (IllegalArgumentException | IOException badInput) {
-            sendWire(exchange, 400, Map.of("status", "VALIDATION_ERROR"));
+            trySendWire(exchange, 400, Map.of("status", "VALIDATION_ERROR"));
         } catch (RuntimeException failure) {
-            sendWire(exchange, 503, Map.of("status", "SYSTEM_ERROR"));
+            trySendWire(exchange, 503, Map.of("status", "SYSTEM_ERROR"));
         } finally {
             exchange.close();
         }
@@ -319,6 +319,17 @@ public final class TrustedAuthHttpServer implements AutoCloseable {
             case SYSTEM_ERROR -> 503;
         };
         sendWire(exchange, httpStatus, payload);
+    }
+
+    private static void trySendWire(HttpExchange exchange, int httpStatus, Map<String, String> payload) {
+        if (exchange.getResponseCode() != -1) {
+            return;
+        }
+        try {
+            sendWire(exchange, httpStatus, payload);
+        } catch (IOException ignored) {
+            // Client already disconnected before/during error response write.
+        }
     }
 
     private static void sendWire(HttpExchange exchange, int httpStatus, Map<String, String> payload)

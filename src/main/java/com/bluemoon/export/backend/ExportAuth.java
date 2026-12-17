@@ -87,7 +87,7 @@ public final class ExportAuth {
                 c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
                 c.setAutoCommit(false);
                 try{
-                    try(var q=c.prepareStatement("SELECT 1 FROM backend_epoch WHERE id=1 AND epoch=?")){
+                    try(var q=c.prepareStatement("SELECT 1 FROM backend_epoch WHERE id=1 AND epoch=? FOR SHARE")){
                         q.setString(1,epoch);
                         try(var r=q.executeQuery()){if(!r.next())throw new Rejected(DENIED);}
                     }
