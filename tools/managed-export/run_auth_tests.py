@@ -1,20 +1,32 @@
 """Fresh isolated Auth TEST fixture; real scoped DAO, HTTPS, grants and retirement evidence.
 Secrets remain in the explicitly selected private scratch directory, never in evidence/Git.
 """
-import argparse,base64,importlib.util,json,os,re,secrets,subprocess,time
+import argparse,base64,hashlib,importlib.util,json,os,re,secrets,subprocess,time
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import pymysql
 import provision
 import retire_test_credentials as retirement
+import desktop_bundle
 
-p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--desktop-migration',action='store_true');p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
 repo=Path(__file__).resolve().parents[2];a.scratch.mkdir(parents=True,exist_ok=False)
 tag=secrets.token_hex(4);source='mep_src_'+tag+'_test';managed='mep_store_'+tag+'_test'
 r=provision.provision('127.0.0.1',a.port,source,managed,'mp'+tag,True,a.ca)
-ssl={'ca':str(a.ca),'check_hostname':False}
+if a.desktop_migration:
+ old_scoped=r['identities']['desktop']
+ replacement=provision.provision_desktop('127.0.0.1',a.port,source,managed,'mr'+tag,True,a.ca)
+ r['identities']['desktop']=replacement['identities']['desktop'];r['grants']['desktop']=replacement['grants']['desktop']
+ with pymysql.connect(host='127.0.0.1',port=a.port,user=os.environ.get('ME_ADMIN_USER','root'),password=os.environ.get('ME_ADMIN_PASSWORD',''),autocommit=True,ssl={'ca':str(a.ca),'check_hostname':True}) as c:
+  with c.cursor() as q:q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(old_scoped['user'],))
+ staged=desktop_bundle.write_bundle(r,'https://127.0.0.1:8444',a.scratch/'desktop-bundle')
+ contents=''.join(p.read_text() for p in (a.scratch/'desktop-bundle').iterdir())
+ assert all(d['password'] not in contents for role,d in r['identities'].items() if role!='desktop')
+ assert 'VERIFY_IDENTITY' in contents and 'BM_AUTH_ENDPOINT' in contents
+ssl={'ca':str(a.ca),'check_hostname':True}
 admin_args=dict(host='127.0.0.1',port=a.port,user=os.environ.get('ME_ADMIN_USER','root'),password=os.environ.get('ME_ADMIN_PASSWORD',''),autocommit=True,ssl=ssl)
-evidence={'mysql':r['mysql'],'grants':r['grants'],'probes':[]}
+evidence={'mysql':r['mysql'],'grants':r['grants'],'probes':[],'mysql_tls':'VERIFY_IDENTITY (SAN=127.0.0.1/localhost)','desktop_only_staging':a.desktop_migration,
+          'manifest_sha256':hashlib.sha256((repo/'database/managed-export/desktop-grants.json').read_bytes()).hexdigest()}
 with pymysql.connect(**admin_args) as c:
  with c.cursor() as q:
   legacy='bt_'+tag;role='bt_role_'+tag;password=secrets.token_urlsafe(24)
@@ -38,7 +50,12 @@ with pymysql.connect(**admin_args) as c:
   except ValueError: evidence['probes'].append('omitted legacy host variant refused before DCL')
   evidence['inventory']=retirement.inventory(c,manifest)
   # Failure at first cutover boundary: locked principal with still-established pool.
-  with c.cursor() as q:q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(legacy,))
+  try:retirement.cutover(c,manifest,fail_after=1);raise AssertionError('Injected cutover did not interrupt')
+  except retirement.CutoverInterrupted:evidence['probes'].append('actual cutover interrupted after first retired host; admission remains closed')
+  interrupted=retirement.inventory(c,manifest)
+  assert all(p['locked']=='Y' and not p['pools'] for p in interrupted)
+  evidence['probes'].append('cutover failure: ALL alternate-host identities locked and pools terminated before rollback')
+  evidence['cutover_failure_rollback']=retirement.safe_rollback(c,manifest)
   evidence['cutover']=retirement.cutover(c,manifest)
   try:
    with old.cursor() as q:q.execute('SELECT password_hash FROM users')
@@ -53,9 +70,20 @@ with pymysql.connect(**admin_args) as c:
  for phase in ['cutover','rollback','re-forward']:
   if phase=='rollback':retirement.safe_rollback(c,manifest)
   elif phase=='re-forward':retirement.cutover(c,manifest)
-  try:pymysql.connect(**old_args);raise AssertionError('Retired credentials accepted')
-  except pymysql.Error as e:
-   assert e.args[0] in [1045,3118],e.args;evidence['probes'].append(phase+': legacy fresh login denied')
+  for query in ['SELECT password_hash FROM users','SELECT * FROM '+managed+'.sessions','SET ROLE ALL','SELECT * FROM bt_user_view','CALL bt_user_probe()']:
+   try:
+    with pymysql.connect(**old_args) as retired:
+     with retired.cursor() as old_query:old_query.execute(query)
+    raise AssertionError('Retired credentials accepted')
+   except pymysql.Error as e:
+    assert e.args[0] in [1045,3118],e.args;evidence['probes'].append(dict(phase=phase,credential='legacy',sql=query,denied_at_login=e.args[0]))
+  scoped=r['identities']['desktop']
+  with pymysql.connect(**{**old_args,'user':scoped['user'],'password':scoped['password']}) as current:
+   with current.cursor() as q:
+    q.execute('SELECT COUNT(*) FROM fee_types');q.fetchone()
+    try:q.execute('SELECT * FROM users');raise AssertionError('Scoped users read accepted')
+    except pymysql.Error as e:assert e.args[0] in [1142,1143]
+  evidence['probes'].append(phase+': replacement scoped credential works; users denied (admission remains maintenance)')
  with c.cursor() as q:
   q.execute('SELECT password_hash,version FROM '+source+'.users WHERE id=9001');assert q.fetchone()==('TEST_ROLLBACK_SENTINEL',17)
   q.execute('SELECT COUNT(*) FROM '+source+'.audit_logs WHERE actor_user_id=9001');assert q.fetchone()[0]==1
@@ -67,6 +95,12 @@ with pymysql.connect(**admin_args) as c:
   for statement in re.sub(r'(?m)^\s*--.*$','',(repo/'database/migrations/us013_core_sessions.sql').read_text()).split(';'):
    if statement.strip():q.execute(statement)
  d=r['identities']['desktop'];args=dict(host='127.0.0.1',port=a.port,user=d['user'],password=d['password'],database=source,ssl=ssl,autocommit=True)
+ for role,identity in r['identities'].items():
+  try:
+   with pymysql.connect(host='127.0.0.1',port=a.port,user=identity['user'],password=identity['password'],database=identity['schema']) as plain:
+    raise AssertionError('Plaintext accepted: '+role)
+  except pymysql.Error as e:
+   assert e.args[0]==1045,e.args;evidence['probes'].append(role+': non-TLS login denied')
  try:pymysql.connect(**{k:v for k,v in args.items() if k!='ssl'});raise AssertionError('Desktop plaintext accepted')
  except pymysql.Error as e:
   assert e.args[0] == 1045,e.args;evidence['probes'].append('desktop non-TLS login denied')
@@ -74,7 +108,7 @@ with pymysql.connect(**admin_args) as c:
   with desktop.cursor() as q:
    q.execute("SHOW STATUS LIKE 'Ssl_cipher'");assert q.fetchone()[1]
    q.execute('SELECT * FROM fee_types');q.fetchall()
-   protected=['SELECT * FROM users','SELECT ho_ten FROM users','SELECT password_hash FROM users',"UPDATE users SET role='ADMIN'", "UPDATE users SET password_hash='FORGED'",'SELECT * FROM core_sessions',"INSERT INTO core_sessions VALUES('fake','fake',1,'fake','ADMIN','fake',1)",'SELECT * FROM audit_logs','SET GLOBAL general_log=1',"CREATE USER 'bt_forged'@'127.0.0.1' IDENTIFIED BY 'test1234'"]
+   protected=['SELECT * FROM users','SELECT ho_ten FROM users','SELECT password_hash FROM users',"UPDATE users SET role='ADMIN'", "UPDATE users SET password_hash='FORGED'",'SELECT * FROM core_sessions',"INSERT INTO core_sessions VALUES('fake','fake',1,'fake','ADMIN','fake',1)","INSERT INTO audit_logs(occurred_at,actor_user_id,actor_username,actor_role,action,object_type,outcome) VALUES(UTC_TIMESTAMP(),1,'fake','ADMIN','ACCOUNT_PASSWORD_CHANGE','ACCOUNT','SUCCESS')",'SET GLOBAL general_log=1',"CREATE USER 'bt_forged'@'127.0.0.1' IDENTIFIED BY 'test1234'"]
    with c.cursor() as tables:
     tables.execute('SHOW TABLES FROM '+managed)
     protected += ['SELECT * FROM '+managed+'.`'+row[0]+'`' for row in tables.fetchall()]
@@ -86,6 +120,24 @@ with pymysql.connect(**admin_args) as c:
    q.execute('SET ROLE ALL')
    try:q.execute('SELECT * FROM users');raise AssertionError('Role escalation accepted')
    except pymysql.Error as e:assert e.args[0] in [1142,1143]
+ # Validate provisioning rejects indirect authority on writable tables, including DEFINER triggers.
+ with c.cursor() as q:
+  q.execute('CREATE TRIGGER '+source+'.bt_unsafe BEFORE INSERT ON '+source+'.fee_types FOR EACH ROW SET @bt_leak=(SELECT password_hash FROM '+source+'.users LIMIT 1)')
+  try:
+   try:provision.desktop_manifest(q,source,repo);raise AssertionError('Unsafe DEFINER trigger accepted')
+   except ValueError:evidence['probes'].append('provisioning refuses unreviewed writable DEFINER trigger')
+  finally:q.execute('DROP TRIGGER '+source+'.bt_unsafe')
+  q.execute('DROP PROCEDURE '+source+'.append_desktop_audit')
+  q.execute('CREATE PROCEDURE '+source+'.append_desktop_audit() SQL SECURITY DEFINER SELECT password_hash FROM '+source+'.users')
+  try:
+   try:provision.desktop_manifest(q,source,repo);raise AssertionError('Unsafe DEFINER routine accepted')
+   except ValueError:evidence['probes'].append('provisioning refuses changed DEFINER routine body')
+  finally:
+   q.execute('DROP PROCEDURE '+source+'.append_desktop_audit');q.execute('USE '+source)
+   script=(repo/'database/migrations/us019_audit_log.sql').read_text(encoding='utf-8')
+   q.execute('CREATE PROCEDURE '+script.split('CREATE PROCEDURE',1)[1].strip().rstrip(';'))
+   provision.desktop_manifest(q,source,repo)
+   q.execute('GRANT EXECUTE ON PROCEDURE '+source+".append_desktop_audit TO %s@'127.0.0.1'",(r['identities']['desktop']['user'],))
  # Legacy credentials are disabled even if a copied binary tries to reconnect.
  # Record sanitized inventory only; generated secrets never leave scratch.
 (a.scratch/'fixture.json').write_text(json.dumps(r,indent=2))
@@ -93,7 +145,7 @@ env=os.environ.copy();env['JAVA_HOME']=str(a.tools/'jdk17/jdk-17.0.17+10');env['
 # CA verification for actual JDBC TEST connections. Production endpoint hostname verification is mandatory.
 trust=a.scratch/'mysql-trust.p12';trustpass=secrets.token_urlsafe(24)
 subprocess.run([env['JAVA_HOME']+'/bin/keytool.exe','-importcert','-noprompt','-alias','mysql-ca','-file',str(a.ca),'-keystore',str(trust),'-storetype','PKCS12','-storepass',trustpass],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-options='sslMode=VERIFY_CA&trustCertificateKeyStoreUrl='+trust.as_uri()+'&trustCertificateKeyStorePassword='+trustpass+'&trustCertificateKeyStoreType=PKCS12&useServerPrepStmts=true'
+options='sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreUrl='+trust.as_uri()+'&trustCertificateKeyStorePassword='+trustpass+'&trustCertificateKeyStoreType=PKCS12&useServerPrepStmts=true'
 for role,d in r['identities'].items():
  prefix='ME_'+role.upper();env[prefix+'_URL']=f"jdbc:mysql://127.0.0.1:{a.port}/{d['schema']}?"+options;env[prefix+'_USER']=d['user'];env[prefix+'_PASSWORD']=d['password']
 # Isolated admin only for fixture setup; production DAO uses ME_CORE's limited grants.
@@ -129,4 +181,4 @@ with pymysql.connect(**admin_args) as c:
  with c.cursor() as q:
   for d in r['identities'].values():q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(d['user'],))
 print(json.dumps({k:evidence[k] for k in ['mysql','exit','counts','seconds']}))
-raise SystemExit(result.returncode)
+raise SystemExit(evidence['exit'])

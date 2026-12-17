@@ -33,7 +33,9 @@ public final class ReceiptDAO implements ReceiptRepository {
                     s.setString(1, input.maHoaDon());
                     try (var r = s.executeQuery()) { if (!r.next()) { throw new ReceiptRuleException(NOT_FOUND); } invoice = invoice(r); }
                 }
-                try (var s = c.prepareStatement(RECEIPT + " WHERE p.request_id=? FOR UPDATE")) {
+                // Receipts are immutable. The invoice lock serializes payments; a shared intent
+                // lock preserves replay checks without granting desktop UPDATE on receipt history.
+                try (var s = c.prepareStatement(RECEIPT + " WHERE p.request_id=? FOR SHARE")) {
                     s.setString(1, input.requestId());
                     try (var r = s.executeQuery()) {
                         if (r.next()) {

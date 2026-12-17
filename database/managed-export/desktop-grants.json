@@ -1,13 +1,198 @@
 {
-  "scope": "Auth boundary and existing isolated catalog export acceptance fixture",
-  "source_tables": {"fee_types": ["SELECT"], "fee_rates": ["SELECT"]},
+  "version": 2,
+  "scope": "Existing production registrations plus accepted isolated US-010 component; no navigation activation",
+  "source_tables": {
+    "apartments": {
+      "SELECT": true,
+      "INSERT": [
+        "so_can_ho",
+        "tang",
+        "dien_tich",
+        "trang_thai"
+      ],
+      "UPDATE": [
+        "tang",
+        "dien_tich",
+        "trang_thai"
+      ]
+    },
+    "households": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_ho",
+        "so_can_ho",
+        "ngay_nhan_nha"
+      ],
+      "UPDATE": [
+        "ngay_nhan_nha"
+      ]
+    },
+    "residents": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_ho",
+        "ho_ten",
+        "ngay_sinh",
+        "gioi_tinh",
+        "so_cccd",
+        "quan_he_chu_ho",
+        "ngay_chuyen_den"
+      ],
+      "UPDATE": [
+        "ho_ten",
+        "ngay_sinh",
+        "gioi_tinh",
+        "so_cccd",
+        "quan_he_chu_ho",
+        "ma_ho"
+      ]
+    },
+    "fee_types": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_loai_thu",
+        "ten_loai_thu",
+        "loai_thu",
+        "phuong_thuc_tinh",
+        "so_tien_mac_dinh",
+        "trang_thai"
+      ],
+      "UPDATE": [
+        "ten_loai_thu",
+        "loai_thu",
+        "phuong_thuc_tinh",
+        "so_tien_mac_dinh",
+        "trang_thai"
+      ]
+    },
+    "fee_rates": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_loai_thu",
+        "don_gia",
+        "ngay_ap_dung",
+        "ghi_chu"
+      ]
+    },
+    "billing_periods": {
+      "SELECT": true,
+      "INSERT": [
+        "ky_thu",
+        "han_nop",
+        "so_hoa_don",
+        "so_ho_bo_qua",
+        "tong_tien",
+        "created_by",
+        "created_at"
+      ],
+      "UPDATE": [
+        "so_hoa_don",
+        "so_ho_bo_qua",
+        "tong_tien"
+      ]
+    },
+    "invoices": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_hoa_don",
+        "ky_thu",
+        "ma_ho",
+        "so_can_ho",
+        "dien_tich",
+        "so_nhan_khau",
+        "tong_tien",
+        "da_thanh_toan",
+        "trang_thai",
+        "han_nop",
+        "created_at"
+      ],
+      "UPDATE": [
+        "da_thanh_toan",
+        "trang_thai"
+      ]
+    },
+    "invoice_lines": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_hoa_don",
+        "ma_loai_thu",
+        "ten_loai_thu",
+        "phuong_thuc_tinh",
+        "so_luong",
+        "don_gia",
+        "ngay_ap_dung_gia",
+        "thanh_tien"
+      ]
+    },
+    "phieu_thu": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_phieu_thu",
+        "request_id",
+        "ma_hoa_don",
+        "nguoi_nop",
+        "so_tien_nop",
+        "ngay_nop",
+        "hinh_thuc",
+        "ghi_chu",
+        "created_by",
+        "created_at"
+      ]
+    },
+    "apartment_credit": {
+      "SELECT": true,
+      "INSERT": [
+        "so_can_ho",
+        "so_du"
+      ],
+      "UPDATE": [
+        "so_du"
+      ]
+    },
+    "contribution_campaigns": {
+      "SELECT": true,
+      "INSERT": [
+        "code",
+        "name",
+        "starts_on",
+        "ends_on"
+      ]
+    },
+    "contributions": {
+      "SELECT": true,
+      "INSERT": [
+        "request_id",
+        "campaign_code",
+        "ma_ho",
+        "amount",
+        "paid_on",
+        "payer",
+        "note"
+      ]
+    },
+    "audit_logs": {
+      "SELECT": true
+    },
+    "residence_changes": {
+      "SELECT": true
+    },
+    "residence_baseline_evidence": {
+      "SELECT": true
+    }
+  },
   "users": [],
   "core_sessions": [],
   "managed_store": [],
   "roles": [],
-  "execute": [],
+  "execute": [
+    "append_desktop_audit"
+  ],
   "ddl": [],
   "grant_option": false,
   "require_tls": true,
-  "release_gate": "Other existing desktop modules require a reviewed per-table non-auth grant manifest and regression; never restore schema-wide grants."
+  "blocked": {
+    "backup_restore": "Requires users reads, DDL and raw operator audit; dedicated trusted operator migration only. No desktop grants.",
+    "residence_history": "Not registered in current ProductionModules; no event/evidence mutation grants until handed off. Household resident create/update/search remains supported."
+  },
+  "audit_boundary": "Business audit retains accepted client-derived SessionContext/redaction semantics. Routine cannot insert Auth/backup/managed-export events; trusted Auth writes directly with core principal. This does not make legacy business JDBC RBAC server-authoritative."
 }
