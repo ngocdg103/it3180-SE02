@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="4.008" tests="5" errors="0" skipped="0" failures="1">
+  <testcase name="auditFailureRollsBackResidenceAndOperatorRoleRechecks" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.808" />
+  <testcase name="approvedBackupRestoreAuditsAndDirectDesktopPrivilegeDenials(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="1.113" />
+  <testcase name="nonAdminRevokedAndForgedDesktopCacheCannotAuthorizeOperator(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.315" />
+  <testcase name="concurrentNewResidentReplayWithOperatorCredentials" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.24" />
+  <testcase name="newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.591">
+    <failure message="VALIDATION_ERROR Vui lòng xác nhận trước và sau cho tất cả hộ bị ảnh hưởng. {reconciliation=Vui lòng xác nhận trước và sau cho tất cả hộ bị ảnh hưởng.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: VALIDATION_ERROR Vui lòng xác nhận trước và sau cho tất cả hộ bị ảnh hưởng. {reconciliation=Vui lòng xác nhận trước và sau cho tất cả hộ bị ảnh hưởng.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.require(TrustedMaintenanceMySqlIT.java:57)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt(TrustedMaintenanceMySqlIT.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+</testsuite>

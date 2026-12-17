@@ -1,0 +1,10 @@
+{
+  "label": "gaps-confirm80-auth",
+  "status": "INTERRUPTED; excluded from passes; generated fixture identities now locked and pools terminated",
+  "locked_identities": 8,
+  "schemas": [
+    "mep_src_1b9ac17d_test",
+    "mep_store_1b9ac17d_test"
+  ],
+  "no_production_operation": true
+}

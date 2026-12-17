@@ -33,7 +33,7 @@ public final class ResidenceCompletionDAO {
         return dao.transaction((c,actor)->{
             // Same household serialization as US-002; a retry sees the committed request before creating anything.
             if(!dao.lockHouseholds(c,List.of(f.resident().maHo().trim())))return invalid("ma_ho","Không tìm thấy hộ.");
-            try(var s=c.prepareStatement("SELECT payload_hash,event_id FROM residence_registration_requests WHERE request_id=? FOR UPDATE")){
+            try(var s=c.prepareStatement("SELECT payload_hash,event_id FROM residence_registration_requests WHERE request_id=? FOR SHARE")){
                 s.setString(1,f.requestId());try(var r=s.executeQuery()){if(r.next()){
                     if(!r.getString(1).equals(hash))return invalid("request_id","Mã request đã dùng cho dữ liệu khác.");
                     return ResidentResult.success("Yêu cầu đã được ghi nhận.",event(c,r.getLong(2)));

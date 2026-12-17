@@ -8,8 +8,9 @@ import pymysql
 import provision
 import retire_test_credentials as retirement
 import desktop_bundle
+import maintenance_fixture
 
-p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--desktop-migration',action='store_true');p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--ca',type=Path,required=True);p.add_argument('--scratch',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--label',required=True);p.add_argument('--desktop-migration',action='store_true');p.add_argument('--maintenance-fixture',action='store_true');p.add_argument('--legacy-fixture-admin',action='store_true');p.add_argument('--selector',default='Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest');a=p.parse_args()
 repo=Path(__file__).resolve().parents[2];a.scratch.mkdir(parents=True,exist_ok=False)
 tag=secrets.token_hex(4);source='mep_src_'+tag+'_test';managed='mep_store_'+tag+'_test'
 r=provision.provision('127.0.0.1',a.port,source,managed,'mp'+tag,True,a.ca)
@@ -28,6 +29,12 @@ admin_args=dict(host='127.0.0.1',port=a.port,user=os.environ.get('ME_ADMIN_USER'
 evidence={'mysql':r['mysql'],'grants':r['grants'],'probes':[],'mysql_tls':'VERIFY_IDENTITY (SAN=127.0.0.1/localhost)','desktop_only_staging':a.desktop_migration,
           'manifest_sha256':hashlib.sha256((repo/'database/managed-export/desktop-grants.json').read_bytes()).hexdigest()}
 with pymysql.connect(**admin_args) as c:
+ if a.maintenance_fixture:
+  maintenance=maintenance_fixture.stage(c,'127.0.0.1',a.port,source,tag,a.ca)
+  for role,identity in maintenance['identities'].items():
+   r['identities']['operator_'+role]=identity;r['grants']['operator_'+role]=maintenance['grants'][role]
+  r['maintenance']={k:v for k,v in maintenance.items() if k not in ['identities','grants']}
+  evidence['maintenance']=r['maintenance']
  with c.cursor() as q:
   legacy='bt_'+tag;role='bt_role_'+tag;password=secrets.token_urlsafe(24)
   q.execute("CREATE ROLE %s@'127.0.0.1'",(role,))
@@ -134,10 +141,12 @@ with pymysql.connect(**admin_args) as c:
    except ValueError:evidence['probes'].append('provisioning refuses changed DEFINER routine body')
   finally:
    q.execute('DROP PROCEDURE '+source+'.append_desktop_audit');q.execute('USE '+source)
-   script=(repo/'database/migrations/us019_audit_log.sql').read_text(encoding='utf-8')
+   script=(repo/'database/migrations/us019_desktop_audit.sql').read_text(encoding='utf-8')
    q.execute('CREATE PROCEDURE '+script.split('CREATE PROCEDURE',1)[1].strip().rstrip(';'))
    provision.desktop_manifest(q,source,repo)
-   q.execute('GRANT EXECUTE ON PROCEDURE '+source+".append_desktop_audit TO %s@'127.0.0.1'",(r['identities']['desktop']['user'],))
+   for role in ['desktop','operator_residence']:
+    if role in r['identities']:
+     q.execute('GRANT EXECUTE ON PROCEDURE '+source+".append_desktop_audit TO %s@'127.0.0.1'",(r['identities'][role]['user'],))
  # Legacy credentials are disabled even if a copied binary tries to reconnect.
  # Record sanitized inventory only; generated secrets never leave scratch.
 (a.scratch/'fixture.json').write_text(json.dumps(r,indent=2))
@@ -148,6 +157,8 @@ subprocess.run([env['JAVA_HOME']+'/bin/keytool.exe','-importcert','-noprompt','-
 options='sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreUrl='+trust.as_uri()+'&trustCertificateKeyStorePassword='+trustpass+'&trustCertificateKeyStoreType=PKCS12&useServerPrepStmts=true'
 for role,d in r['identities'].items():
  prefix='ME_'+role.upper();env[prefix+'_URL']=f"jdbc:mysql://127.0.0.1:{a.port}/{d['schema']}?"+options;env[prefix+'_USER']=d['user'];env[prefix+'_PASSWORD']=d['password']
+if a.maintenance_fixture:
+ env['ME_OPERATOR_TARGET_URL']=f"jdbc:mysql://127.0.0.1:{a.port}/{r['maintenance']['target']}?"+options
 # Isolated admin only for fixture setup; production DAO uses ME_CORE's limited grants.
 env.update(BLUEMOON_DB_URL=f'jdbc:mysql://127.0.0.1:{a.port}/{source}?'+options,BLUEMOON_DB_USERNAME=admin_args['user'],BLUEMOON_DB_PASSWORD=admin_args['password'] or 'placeholder')
 # DatabaseConfig disallows empty password; give isolated TEST operator a fresh dedicated password.
@@ -158,6 +169,9 @@ if not admin_args['password']:
   with c.cursor() as q:
    q.execute("CREATE USER %s@'127.0.0.1' IDENTIFIED BY %s REQUIRE SSL",(operator,operatorpass))
    for schema in [source,managed]:q.execute('GRANT ALL ON '+schema+".* TO %s@'127.0.0.1'",(operator,))
+   if a.legacy_fixture_admin:
+    q.execute("GRANT ALL ON *.* TO %s@'127.0.0.1' WITH GRANT OPTION",(operator,))
+    evidence['legacy_fixture_admin']='Explicit isolated TEST setup/teardown operator only; never desktop/runtime evidence'
  env['BLUEMOON_DB_USERNAME']=operator;env['BLUEMOON_DB_PASSWORD']=operatorpass
 (a.scratch/'environment.json').write_text(json.dumps(env,indent=2))
 out=repo/'docs/verification/evidence/us013-trusted-auth'/a.label;out.mkdir(parents=True,exist_ok=False)
@@ -180,5 +194,6 @@ evidence.update(exit=result.returncode or (1 if evidence.get('unreadable_reports
 with pymysql.connect(**admin_args) as c:
  with c.cursor() as q:
   for d in r['identities'].values():q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(d['user'],))
+  if not admin_args['password']:q.execute("ALTER USER %s@'127.0.0.1' ACCOUNT LOCK",(operator,))
 print(json.dumps({k:evidence[k] for k in ['mysql','exit','counts','seconds']}))
 raise SystemExit(evidence['exit'])

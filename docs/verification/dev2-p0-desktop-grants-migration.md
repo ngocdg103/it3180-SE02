@@ -1,5 +1,7 @@
 # Dev-2 P0 desktop grants and credential migration
 
+Historical #94 evidence. The protected backup/residence operator follow-up and current remaining gates are documented in [remaining grants gaps](dev2-p0-remaining-grants.md). Counts and limitations below retain their original baseline meaning.
+
 Date: 2026-12-17 (Asia/Ho_Chi_Minh). Baseline: #93 `f24d52f11c12d9e13e371eb3a6e66b25044536fa`; approved boundary #90. This follow-up addresses the incomplete desktop provisioning gate; it does not repeat the US-021 feasibility or claim release acceptance.
 
 ## Code and effective privilege manifest

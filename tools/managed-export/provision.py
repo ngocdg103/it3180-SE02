@@ -19,7 +19,7 @@ def desktop_manifest(q,source,repo):
     # EXECUTE is granted only after verifying the exact bounded capability body/security mode.
     q.execute("SELECT ROUTINE_DEFINITION,SECURITY_TYPE,SQL_DATA_ACCESS FROM information_schema.routines WHERE routine_schema=%s AND routine_name='append_desktop_audit'",(source,))
     routine=q.fetchone()
-    expected=(repo/'database/migrations/us019_audit_log.sql').read_text(encoding='utf-8').split('MODIFIES SQL DATA\n',1)[1].strip().rstrip(';')
+    expected=(repo/'database/migrations/us019_desktop_audit.sql').read_text(encoding='utf-8').split('MODIFIES SQL DATA\n',1)[1].strip().rstrip(';')
     normalize=lambda value:' '.join(value.split()).lower()
     if not routine or routine[1:]!=('DEFINER','MODIFIES SQL DATA') or normalize(routine[0])!=normalize(expected):
         raise ValueError('Missing or unreviewed desktop audit capability; no EXECUTE grant issued')
@@ -87,7 +87,7 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
             if not source.endswith('_test') or not managed.endswith('_test'):raise ValueError('TEST suffix required')
             q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
             q.execute('USE '+source)
-            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us013_core_sessions.sql']:
+            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql']:
                 for statement in re.sub(r'(?m)^\s*--.*$','',(repo/path).read_text(encoding='utf-8')).split(';'):
                     if statement.strip():q.execute(statement)
         q.execute('CREATE DATABASE '+managed+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')

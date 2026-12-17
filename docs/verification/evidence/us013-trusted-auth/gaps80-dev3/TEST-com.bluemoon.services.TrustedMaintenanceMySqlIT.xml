@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="2.913" tests="4" errors="2" skipped="0" failures="0">
+  <testcase name="auditFailureRollsBackResidenceAndOperatorRoleRechecks" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.153">
+    <error message="Check constraint 'chk_apartments_so_can_ho' is violated." type="java.sql.SQLException">java.sql.SQLException: Check constraint 'chk_apartments_so_can_ho' is violated.
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.sql(TrustedMaintenanceMySqlIT.java:48)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.household(TrustedMaintenanceMySqlIT.java:52)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.auditFailureRollsBackResidenceAndOperatorRoleRechecks(TrustedMaintenanceMySqlIT.java:110)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="approvedBackupRestoreAuditsAndDirectDesktopPrivilegeDenials(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="1.347" />
+  <testcase name="nonAdminRevokedAndForgedDesktopCacheCannotAuthorizeOperator(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.297" />
+  <testcase name="newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.2">
+    <error message="Check constraint 'chk_apartments_so_can_ho' is violated." type="java.sql.SQLException">java.sql.SQLException: Check constraint 'chk_apartments_so_can_ho' is violated.
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.StatementImpl.executeInternal(StatementImpl.java:829)
+	at com.mysql.cj.jdbc.StatementImpl.execute(StatementImpl.java:681)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.sql(TrustedMaintenanceMySqlIT.java:48)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.household(TrustedMaintenanceMySqlIT.java:52)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt(TrustedMaintenanceMySqlIT.java:89)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+</testsuite>

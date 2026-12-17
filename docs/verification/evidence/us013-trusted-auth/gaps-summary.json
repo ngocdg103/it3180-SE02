@@ -1,0 +1,524 @@
+{
+  "date": "2026-12-17",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "base_pr": 94,
+  "base_sha": "aac4061c87ed5a27a5eacdfdf99fe91daf8849bb",
+  "code_head": "1486586cda9b393d7be543c199d7fd97032d5b87",
+  "status": "DEVELOPER TEST PASS; production and independent acceptance BLOCKED",
+  "hash_normalization": "SHA-256 of UTF-8 artifact bytes with CRLF converted to LF; compatible with Git text normalization",
+  "runs": [
+    {
+      "label": "gaps-resume80-maintenance",
+      "area": "maintenance",
+      "mysql": "8.0.46",
+      "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+      "tree": "5842c172609dbceb9eb7fb8daa12038ebd3b6fad",
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "TrustedMaintenanceMySqlIT,ScopedDesktopGrantsMySqlIT,ProductionNavigationMySqlIT,ApprovedDatasetRegistryTest",
+      "probe_records": 57,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "76ce041abc6f2036b1c4039481279f06a0a03ca74af91ecd7d7bfbb616786011",
+        "results.json": "afcfb272ccb9c6a18b0689d33eb26deacfceca599967db7b92c42430d6c365fb",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "19ab221f46efae5f6524cb7c087b20ecd599d03ac028d0d3d165da28da4fb67a",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "f88a76cb4e684523cb63e99cd2b4ca7ae51a58f5685e7758630bc246abf62b31",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "eece42702e4a920245c81ca4ebb7d40e41af44801a3ba851120a760aeee1006b",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "be9389f5548384cabf777e5ee8e5a35480d8dac3821b60ba3d5242e0c6ceeff4"
+      }
+    },
+    {
+      "label": "gaps-resume84-maintenance",
+      "area": "maintenance",
+      "mysql": "8.4.0",
+      "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+      "tree": "5842c172609dbceb9eb7fb8daa12038ebd3b6fad",
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "TrustedMaintenanceMySqlIT,ScopedDesktopGrantsMySqlIT,ProductionNavigationMySqlIT,ApprovedDatasetRegistryTest",
+      "probe_records": 57,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "7c2471dd8561913a79fdb4e569c1cfcb4215b544e0a9f773ead056b7ed4838d0",
+        "results.json": "181119573563b0dd24ff03d905d239762b34b168c62090f7cb905c675e28a6c8",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "282a0beb2d4ac0907f76318a734b69db794c462c4577f3dd7a65ef8e860c11c6",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "a87706d6a5ee23c37ed551509564c220ec994e1994babfad6eb732615530b0af",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "efa16cd82b188b4733d1f2b81efd9c1e2d21712c103927c6e112570cce990ea0",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "14f8a175071865e2b7f59e040f2098131a0e5fcb842ee0c7e8447a76309d958b"
+      }
+    },
+    {
+      "label": "gaps-confirm80-residence",
+      "area": "residence",
+      "mysql": "8.0.46",
+      "tested_head": "c172e9b72ba689f90b7f1b5f319a3b2ec322e21b",
+      "tree": "3dd448690dc92fa861547d7a2e03e2087febae82",
+      "counts": {
+        "tests": 111,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "ResidenceMySqlIT,ResidenceCompletionMySqlIT,ResidenceHeadReconciliationMySqlIT,ResidenceCandidatesMySqlIT",
+      "probe_records": 55,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "9c7071e4423d5415f90c50184664e3115ad97e9e4e0d4e42768e49facf567c5a",
+        "results.json": "194ded088215bac777503c8fbf98ca5eae0ef382129ebef2bb7d09883a72ed0c",
+        "TEST-com.bluemoon.services.ResidenceCandidatesMySqlIT.xml": "c5467ea1d35004c81d49494cdc367c40fa482548aeca30298cb080da4a714da8",
+        "TEST-com.bluemoon.services.ResidenceCompletionMySqlIT.xml": "af53232f5e2efcb1e16ab016e5c7fadc67651135a791b8b86493d4bfffecfca7",
+        "TEST-com.bluemoon.services.ResidenceHeadReconciliationMySqlIT.xml": "e0ffb6be1bbfae50d11f8fd19554656fed4c6b520aab32897315ff935c2eb436",
+        "TEST-com.bluemoon.services.ResidenceMySqlIT.xml": "6043a333a8bf851b751ca96ae6991fa9082865ddca47f7a91fe788989f18ad14"
+      }
+    },
+    {
+      "label": "gaps-confirm84-residence",
+      "area": "residence",
+      "mysql": "8.4.0",
+      "tested_head": "c172e9b72ba689f90b7f1b5f319a3b2ec322e21b",
+      "tree": "3dd448690dc92fa861547d7a2e03e2087febae82",
+      "counts": {
+        "tests": 111,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "ResidenceMySqlIT,ResidenceCompletionMySqlIT,ResidenceHeadReconciliationMySqlIT,ResidenceCandidatesMySqlIT",
+      "probe_records": 55,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "d2cd3637cd28bdfb71691f9a98d73304adbcfae6e0c0e6c6154851260a7ee547",
+        "results.json": "da050713930df0f47c173e0a494c37f8271a25526d2a9ae57962d42d0921b6fb",
+        "TEST-com.bluemoon.services.ResidenceCandidatesMySqlIT.xml": "8f93669fca5c239a547d5ffc1c6372f513bdebfbe24f521d915efc0a854aff7a",
+        "TEST-com.bluemoon.services.ResidenceCompletionMySqlIT.xml": "d284bcc591060de4e2e1f3a74d9eba9c64e14d8d1f0c517a2e6d2c082eea41fc",
+        "TEST-com.bluemoon.services.ResidenceHeadReconciliationMySqlIT.xml": "8e485d22d108094f93fa8367b1ff5b9cc47d9578e224c1aa2f8a552d74536556",
+        "TEST-com.bluemoon.services.ResidenceMySqlIT.xml": "999f243b9663833f50114abdaf1dedf1b92e6cb6426b44ea6b08c69756ce02b9"
+      }
+    },
+    {
+      "label": "gaps-confirm80-backup",
+      "area": "backup",
+      "mysql": "8.0.46",
+      "tested_head": "c172e9b72ba689f90b7f1b5f319a3b2ec322e21b",
+      "tree": "3dd448690dc92fa861547d7a2e03e2087febae82",
+      "counts": {
+        "tests": 41,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "BackupRestoreMySqlIT,ApprovedDatasetV2MySqlIT",
+      "probe_records": 55,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "3b8cc3b474586ad67ea87dba69e96aa1d163d8d645cc4d547a683589313edb59",
+        "results.json": "84a2da89a19fc05ff2dc9be1dd9cc66134e75e3c5756e135d2f2269550487587",
+        "TEST-com.bluemoon.services.ApprovedDatasetV2MySqlIT.xml": "d23fab1f92f310328dff1151e2e313810050ea4d856d32205e689594031e34da",
+        "TEST-com.bluemoon.services.BackupRestoreMySqlIT.xml": "6c633c92bd0244379e78eeb544a41d5a5407f46664ce19ce18d398eca94ee96a"
+      }
+    },
+    {
+      "label": "gaps-resume84-backup",
+      "area": "backup",
+      "mysql": "8.4.0",
+      "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+      "tree": "5842c172609dbceb9eb7fb8daa12038ebd3b6fad",
+      "counts": {
+        "tests": 41,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "BackupRestoreMySqlIT,ApprovedDatasetV2MySqlIT",
+      "probe_records": 55,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "47cc06abbadd91b6b2881112d0ac1e8b163a11a583780c883acfb3f02f7334b4",
+        "results.json": "39281f641c431bb179a3f920ac7584c76a40f3c534edfaaf2fa315ea551249b3",
+        "TEST-com.bluemoon.services.ApprovedDatasetV2MySqlIT.xml": "c005d020600b23866eb091cfc0cc888dee07e1bfa36ef670e895752e24239890",
+        "TEST-com.bluemoon.services.BackupRestoreMySqlIT.xml": "de12c5d20c7957079f8a6c34305edbab3e48eef8b4e795e3f4f6934554f4a391"
+      }
+    },
+    {
+      "label": "gaps-resume80-auth",
+      "area": "auth",
+      "mysql": "8.0.46",
+      "tested_head": "c172e9b72ba689f90b7f1b5f319a3b2ec322e21b",
+      "tree": "3dd448690dc92fa861547d7a2e03e2087febae82",
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest,DatabaseTlsTest,AuthMySqlIT,PersonalAccountMySqlIT,PersonalAccountServiceMySqlIT,AuditLogMySqlIT,ProductionNavigationMySqlIT",
+      "probe_records": 55,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "2b447aabf32b23b0aa27d0ca9c06782e059258838361b2514858ea84f31dfa8d",
+        "results.json": "931a129704017647aaef074492f047aae3acd59968494766817e4562e2369234",
+        "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "766d2ab20a890fb2238cc0d555b7ff227d427d5d6934cc457fb0c04a9bbdd0ab",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "722f22594c9e277c8e2d9f2cc9068b4048c93e274984250d58b3aeb867fa7b3c",
+        "TEST-com.bluemoon.services.AuditLogMySqlIT.xml": "1e3bb5d8bc8bae31ab6e1797a034a2731da131b6817ed3839530ad73499135cb",
+        "TEST-com.bluemoon.services.AuthMySqlIT.xml": "eaa01321aea777de732d9978b6914baf0cfa6cb13e4f179abc4fcba385852120",
+        "TEST-com.bluemoon.services.Dev2TrustedAuthMySqlIT.xml": "84a65a1f652623a05411edaf89a770e11685b9702342a97fca45becd057eab6a",
+        "TEST-com.bluemoon.services.PersonalAccountMySqlIT.xml": "7751e074da467ff9defc37e99a233639783d52ee5753c4a9b363258151ea5c3a",
+        "TEST-com.bluemoon.services.PersonalAccountServiceMySqlIT.xml": "83288175715f9d16728c631c7590c088f18db460bcc996b608b1c6d5e2bc2ac4",
+        "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "55056294e6e5b20837b80111152fdd128bd9e858b27bb8d6c00f9bec8e2ea5a4"
+      }
+    },
+    {
+      "label": "gaps-resume84-auth",
+      "area": "auth",
+      "mysql": "8.4.0",
+      "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+      "tree": "5842c172609dbceb9eb7fb8daa12038ebd3b6fad",
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest,DatabaseTlsTest,AuthMySqlIT,PersonalAccountMySqlIT,PersonalAccountServiceMySqlIT,AuditLogMySqlIT,ProductionNavigationMySqlIT",
+      "probe_records": 55,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "48f9d3815085a661e31ee9d4f136c87909be7f8bcbbb040308a0edcf20dc5a97",
+        "results.json": "71ad0469f6b9df0e18dd277ef36d42bfdbf0de28e8587f51b77ae527cccfcc76",
+        "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "852ddf587487cee1936f43058bd3ae4b4b37d6641ff06531c9eceb854fa2a58b",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "e86e9efef89e1bce04955b6e142e72b94916575e962a18d22c45257754275549",
+        "TEST-com.bluemoon.services.AuditLogMySqlIT.xml": "28e47046597c5cafc6b981fb2bc8bfd85d251a8643ef2fce3b5ff12181cec531",
+        "TEST-com.bluemoon.services.AuthMySqlIT.xml": "ee31f2c4ccbe58f55f66b7ab2d4e3f1317b856305f41429520477fc5ee9a2048",
+        "TEST-com.bluemoon.services.Dev2TrustedAuthMySqlIT.xml": "132744dd028d828f476ff470a8892f2e18d9dee0850659d8c5871ea0288e3327",
+        "TEST-com.bluemoon.services.PersonalAccountMySqlIT.xml": "f68a3650704aa4488b6a3717f9a3e757c2f47dbdf36c8c31c172fcc11ac5e642",
+        "TEST-com.bluemoon.services.PersonalAccountServiceMySqlIT.xml": "b9cf8febf09484b9422c1bed198f6035d20369ae7264a2ce56cce2d2f63d993b",
+        "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "f9a52b35bd15bba36468f84bbd76f17772c1659b6db31a548802a23354471e2b"
+      }
+    },
+    {
+      "label": "gaps-reports80-final",
+      "area": "supplemental report factories",
+      "mysql": "8.0.46",
+      "tested_head": "1486586cda9b393d7be543c199d7fd97032d5b87",
+      "tree": "3bca83ad420dd45cb2a2e6065f1e732e5e2ef226",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "SupplementalScopedReportsMySqlIT",
+      "probe_records": 57,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "511a8d5702328237c28f5f83b1b0f69d62c461d2e2025640b0c7b02e654ef54c",
+        "results.json": "5fae733178bc626a11422156cb43357a70e3ecc6827ce63b36742737abfb28ab",
+        "TEST-com.bluemoon.services.SupplementalScopedReportsMySqlIT.xml": "00288d5f605717223efd38bf5c78061823364d0700d6df581b78544824501138"
+      }
+    },
+    {
+      "label": "gaps-reports84-final",
+      "area": "supplemental report factories",
+      "mysql": "8.4.0",
+      "tested_head": "1486586cda9b393d7be543c199d7fd97032d5b87",
+      "tree": "3bca83ad420dd45cb2a2e6065f1e732e5e2ef226",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "SupplementalScopedReportsMySqlIT",
+      "probe_records": 57,
+      "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+      "sha256_lf": {
+        "maven.txt": "e934bd2239ba6f99346ff7f65d888227fbee1c564514910af4bfc0879ce432d6",
+        "results.json": "fd9dc5b2e06a7e60be23d535af2e4c2a33c84f6e8f9762d3841764fb3a340f69",
+        "TEST-com.bluemoon.services.SupplementalScopedReportsMySqlIT.xml": "5fee797c6ee23689cbbd9c7f8bdd20810fba586702b1307d0b3acad3e10f2d5a"
+      }
+    }
+  ],
+  "provision_runs": [
+    {
+      "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+      "mysql": "8.0.46",
+      "exit": 0,
+      "log": "python.txt",
+      "note": "Real TLS MySQL, fresh isolated TEST schemas; not JUnit totals",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256_lf": {
+        "python.txt": "ac44ade57e8846c91084f8874d1ada5716682c40dc4021e6117bf84c90887c73",
+        "results.json": "b308b79db670f46e0f4be2be247e1acda763c4fe65265a53339c076f22c6923c"
+      },
+      "label": "gaps-resume80-provision"
+    },
+    {
+      "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+      "mysql": "8.4.0",
+      "exit": 0,
+      "log": "python.txt",
+      "note": "Real TLS MySQL, fresh isolated TEST schemas; not JUnit totals",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256_lf": {
+        "python.txt": "c2127ec77ff594923a7f0ce9f004321ff44ebbba0ab968b37ab387115ccdb2e5",
+        "results.json": "b701a828dc557ea390c41b7467f4a8e58cd2e8309b4761b3b2a91ca13755285c"
+      },
+      "label": "gaps-resume84-provision"
+    }
+  ],
+  "preserved_runs": [
+    {
+      "label": "gaps-confirm80-auth",
+      "exit": null,
+      "counts": null,
+      "status": "INTERRUPTED; excluded",
+      "sha256_lf": {
+        "maven.txt": "db234856cd0c92c327993868b681917eb1629447dfb2a0dc4b53ae2c66217009",
+        "recovery.json": "a13ba96ece9d7c4c05ef34402b12bbbfc05f7f6cd54b16e836b23a9c3fd9b8b6"
+      }
+    },
+    {
+      "label": "gaps-confirm80-maintenance",
+      "exit": 0,
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "6b1acf2fdba2a72b170892cd174a4559e138b4a9d9f0bacec0aab6aae97e104b",
+        "results.json": "0cce678bdafa8001b4ebec8a9a66fdaae36a80c1e5fc0a5f4a10d578c5b3202a",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "de67c3824d4c675a3862a0725f682a3a09cef0f7ebc59c7d2d6abe899350dd84",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "fbf1010a000ccc88d2e0bbe5d2e174b9865a096f387524cb7196ec18f98449cd",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "239239b3e8d3db488b517eaa099874712cee2ad7a698d249d3ccad7d0a50990c",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "ec12819fe59fea9dbadce6bea13bb2d98f840f9dcdeee498f37205428d54b433"
+      }
+    },
+    {
+      "label": "gaps-confirm84-maintenance",
+      "exit": 0,
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "8536cf5910f3a1482031151da76e96691196df1dde9846c5d02373b0419de884",
+        "results.json": "8433fb9068e289250cf59452007a8477770ea12c9f0b12ea824e53fc939f4003",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "5a7430dcd604cffd781edc8a36fb0439869abc324336b93d9aa89d96ee5d7fa2",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "a6f87ba7a5d7017ec58029aa8fbb218131c4de5a56e328d61b782434ea7affde",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "ed7db6b14b7cc32128d22ed8fb9e600cf172b63583e998208ae1a06ae38488c1",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "acdb964e0c54a87895e903f23e95636c77fd1271a06da1ec167f6194780c2fe5"
+      }
+    },
+    {
+      "label": "gaps-final80-maintenance",
+      "exit": 0,
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "587e0e1a4bc52f5678aa0cd9a4b3fcc14be3edaffa5173479f1a9918f3ccfd8b",
+        "results.json": "eb44dd36e6f73379a22d9b7705bcf4e7ef914c8d6e003bb1fff04bfa1983bd72",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "2db321b482e1723146025ee2685b45218c293403e79c8adff2d2c2926ba0dba5",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "5f4a840d06f10bde6e752c5baf10c772201776a019af212d0c67583351bebfa9",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "496d7aafbd42aeebcee9d932fe27810444c1e49950744045a8af8eccdcab9621",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "95f00ea5b0feee45029796a5e353c2249993ec5604408f6505776c4df5748986"
+      }
+    },
+    {
+      "label": "gaps-reports80-dev",
+      "exit": 0,
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "396c2a9798eba964e2e817d78bf45d313b3ec28a52fe1db35c0ece940533d19b",
+        "results.json": "580bdbafd99707a37ff2b825e97a371b797d2be961aa7aef457c55524581c9ca",
+        "TEST-com.bluemoon.services.SupplementalScopedReportsMySqlIT.xml": "e9620ee52eb2c69de48adf56833ef87dd2a401e1e786159df680764113286944"
+      }
+    },
+    {
+      "label": "gaps80-dev2",
+      "exit": 1,
+      "counts": {
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "38eb715b84149f888a007afba3a8308f24202480d58b87a5969e237d234b0999",
+        "results.json": "388bd7f998b4c31b5459f33523661118e790cb8e2d3c81588466bee7d6bf513d"
+      }
+    },
+    {
+      "label": "gaps80-dev3",
+      "exit": 1,
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 2,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "df8d028e670867f05fe6ab6e2fd55899b617096102ba852b8973ac0f6377ab81",
+        "results.json": "9997a2debf0223cba97bfb6f414a0e408576702608db1820c6b06013d6c1cb62",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "12d41a7add4d2668ddf8a2e89b25d712f9cab49d55c65abcf740ce601247c437",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "6622d5615f101a2d0737e02ef6d1aa278cc59e553a827a9ed14a078ffbc451e4"
+      }
+    },
+    {
+      "label": "gaps80-dev4",
+      "exit": 1,
+      "counts": {
+        "tests": 7,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "d385b097af5bd1a8e2d438f61cd0e30d71f4bff2f9411b2c59643fd1e7faf8ca",
+        "results.json": "6b2ac9ba44336ad418de27461bc6bf7dc23c7b3c7b7787b144d453db9a37a90a",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "d42a4507c21630fbab0f9466dbef1e3efc369897cba87d2dfb4c546bd2ace303",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "3347b47f824f9bc2c6addb587bd9a29aa259f90d2cf17ad94be45f1ca01a512c"
+      }
+    },
+    {
+      "label": "gaps80-dev5",
+      "exit": 1,
+      "counts": {
+        "tests": 8,
+        "failures": 2,
+        "errors": 1,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "98ca5710568d234a28b49ac5e49d588b7dd247c1487479fc778cf1eeb2363bf0",
+        "results.json": "497c9163d3675b329cc51805036ca8fdbec957cc256fbe786ba263428b17289a",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "99056df4814243ee3bb341c7df82412f913e1fd14092d206c5585de800a0f231",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "1feeb0155dc5c5a99767ac343da4b821c5bc0cd9ecd4f123149075852c5326a1"
+      }
+    },
+    {
+      "label": "gaps80-dev6",
+      "exit": 1,
+      "counts": {
+        "tests": 8,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "status": "development/superseded; excluded from final totals",
+      "sha256_lf": {
+        "maven.txt": "a8fe78de0ea1cebae3dd9891d3d2adb432585e4240afefda53703e07ffb7a11d",
+        "results.json": "a7b1ace6b48875a8e0d65feaf3580fd6afbdb1e4746da521fb3d4dae690ca989",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "389cf312b51baca47a80375b669451b7e87a3ff8bc27c23facbeeda2aaee6ba3",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "669fc2d4a5f25789e3d7cb11d92cef06e9c99fe76995c0bd4444cea7e5967380"
+      }
+    }
+  ],
+  "targeted_unit": {
+    "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+    "selector": "BackupPolicyTest,ApprovedDatasetRegistryTest,ResidenceSyntheticBoundaryTest,ResidenceChangeUiTest,SessionAuditTrailTest",
+    "counts": {
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "exit": 0,
+    "scope": "Targeted changed-area unit/UI/audit checks; #94 882-case baseline not repeated",
+    "sha256_lf": {
+      "maven.txt": "cf14cb61e5a493cb89d48762071a27cfdc62b0864d86e7a926a640b432ba1db6",
+      "results.json": "99f8eaaa20d5e3cef2bbab1d52a0eda000d26dcea896101d97a0470354b6cccd",
+      "TEST-com.bluemoon.config.BackupPolicyTest.xml": "a9c4d91ca87dd851dd6a0de971c382918ec47c3933770d6571869b2e9433d7f7",
+      "TEST-com.bluemoon.controllers.ResidenceChangeUiTest.xml": "a59f374ca01b1d216f5bbc5304bf8f0804264e2c95266b337cacb54f2b3827b2",
+      "TEST-com.bluemoon.dao.ResidenceSyntheticBoundaryTest.xml": "e1e83f2129d9539a1c8e35b93cbb4b3dbb6fb4078c9ab75ca76d392042140197",
+      "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "64126973b58db46769469fea7bf80a4d9df27ae3704e716406c65bad34d43145",
+      "TEST-com.bluemoon.services.SessionAuditTrailTest.xml": "7237e8571ab50ddd2c34de86f90df1137f62e429bb61cfc7f2421b7252419b3f"
+    },
+    "known_skip": "ResidenceChangeUiTest.screenshot: optional bluemoon.evidence system property absent; 39 PASS / 0 FAIL / 0 ERROR / 1 SKIP",
+    "label": "gaps-resume-unit"
+  },
+  "source_equivalence": {
+    "from_sha": "c172e9b72ba689f90b7f1b5f319a3b2ec322e21b",
+    "to_sha": "1486586cda9b393d7be543c199d7fd97032d5b87",
+    "paths": [
+      "src/main",
+      "database",
+      "pom.xml"
+    ],
+    "identical": true,
+    "note": "Retained residence/backup80/Auth80 runs execute identical production Java/schema; pre-existing test sources unchanged except new supplemental report suite; new operator provisioner separately tested on both servers and rerun in maintenance fixtures.",
+    "changed_test_paths": [
+      "src/test/java/com/bluemoon/services/SupplementalScopedReportsMySqlIT.java"
+    ]
+  },
+  "recovery": {
+    "archive": ".tools/resume-snapshots/us013-us021-20261217-231728.zip",
+    "archive_sha256": "9263f27ea1d86729c5d17af403556e71d3e6ccb315e23cda9f776effb197bb28",
+    "us021_untracked_files_preserved_and_byte_verified": 6,
+    "interrupted_auth": "gaps-confirm80-auth/recovery.json"
+  },
+  "dependencies": {
+    "main": "a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10",
+    "pr89": "06b5c1402a994d11ad51ae4ec013fc61eb999c44",
+    "pr93": "f24d52f11c12d9e13e371eb3a6e66b25044536fa",
+    "pr94": "aac4061c87ed5a27a5eacdfdf99fe91daf8849bb",
+    "unintegrated_dev3_candidate": {
+      "pr": 95,
+      "sha": "d2ba6bc7e73f8b4e959ea0d0bafcbea8b750cb9d"
+    }
+  },
+  "totals_by_mysql": {
+    "8.0.46": {
+      "tests": 225,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "8.4.0": {
+      "tests": 225,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "desktop_manifest_sha256_lf": "2af38b913b8bd2f95e9470ade3a5ac55687ab9cb2655e3e3ad66748dcc8427f0",
+  "manifest_hash_note": "Per-run manifest_sha256 preserves the runner raw-worktree byte hash. Artifact sha256_lf and desktop_manifest_sha256_lf normalize CRLF to LF for Git checkout portability."
+}
