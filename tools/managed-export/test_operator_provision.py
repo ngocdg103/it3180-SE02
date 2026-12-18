@@ -1,4 +1,4 @@
-﻿"""Isolated TEST-only operator DCL failure checks on a real verified-TLS MySQL server.
+"""Isolated TEST-only operator DCL failure checks on a real verified-TLS MySQL server.
 Run explicitly with ME_OPERATOR_PROVISION_TEST=1, ME_OPERATOR_TEST_PORT and ME_OPERATOR_TEST_CA.
 No installed principals are changed; generated fixtures stay locked for inspection.
 """
