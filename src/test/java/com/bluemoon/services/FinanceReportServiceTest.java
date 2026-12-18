@@ -80,12 +80,13 @@ class FinanceReportServiceTest {
         money("1700",service.summarizePeriod(PERIOD).report().totalPaid());
     }
     @Test void F16_T04_oneSnapshotReadNoSeparateCountOrPeriodLookup() {
-        var calls=new AtomicInteger(); var source=new AtomicReference<>(fixture());
+        var calls=new AtomicInteger(); var canonical=fixture(); var source=new AtomicReference<>(canonical);
         var result=service(period -> {
             assertEquals(PERIOD,period); calls.incrementAndGet(); var old=source.get();
             source.set(snapshot(PERIOD,List.of())); return old;
         }).summarizePeriod(PERIOD);
         assertEquals(1,calls.get()); assertEquals(3,result.report().invoiceCount()); money("3000",result.report().totalBilled());
+        assertSame(canonical,result.report(),"Return the canonical validated immutable snapshot without rebuilding financial DTOs");
         assertThrows(UnsupportedOperationException.class,() -> result.report().details().clear());
     }
     @Test void F16_T05_strictPeriodRejectsWithoutIoAndDoesNotDefaultLatest() {

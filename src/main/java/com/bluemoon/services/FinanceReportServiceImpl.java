@@ -4,16 +4,13 @@ import com.bluemoon.dao.FinanceReportException;
 import com.bluemoon.dao.FinanceReportRepository;
 import com.bluemoon.dao.FinanceReportRepository.PeriodSnapshot;
 import com.bluemoon.models.Account;
-import com.bluemoon.models.ChargeStatus;
 import com.bluemoon.models.Permission;
 import com.bluemoon.models.Role;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.util.*;
 import static com.bluemoon.services.FinanceReportService.Outcome.*;
 
-/** Service orchestration and exact aggregation. DAO owns raw source reconciliation in one snapshot. */
+/** Guards the read boundary; DAO and immutable shared DTOs own reconciliation and financial invariants. */
 public final class FinanceReportServiceImpl implements FinanceReportService {
     private final FinanceReportRepository repository;
     private final AuthorizationService authorization;
@@ -32,7 +29,9 @@ public final class FinanceReportServiceImpl implements FinanceReportService {
             // Exactly one read. Never reconstruct raw receipts or query another endpoint for totals.
             var source = repository.readPeriodSnapshot(kyThu);
             if (source == null || !kyThu.equals(source.kyThu())) return new Answer<PeriodSnapshot>(INCOMPLETE_DATA, null);
-            return new Answer<>(SUCCESS, aggregate(source));
+            // PeriodSnapshot/DetailRow constructors already enforce all financial invariants.
+            // Preserve that canonical immutable snapshot instead of recalculating its totals.
+            return new Answer<>(SUCCESS, source);
         });
         return new Result(answer.outcome(), answer.value());
     }
@@ -98,24 +97,4 @@ public final class FinanceReportServiceImpl implements FinanceReportService {
         return period != null && period.matches("[1-9][0-9]{3}-(0[1-9]|1[0-2])");
     }
 
-    private static PeriodSnapshot aggregate(PeriodSnapshot source) {
-        BigDecimal billed = BigDecimal.ZERO, paid = BigDecimal.ZERO;
-        BigDecimal debt = BigDecimal.ZERO, surplus = BigDecimal.ZERO;
-        int settled = 0;
-        for (var row : source.details()) {
-            billed = billed.add(row.billed()); paid = paid.add(row.paid());
-            BigDecimal remaining = row.billed().subtract(row.paid());
-            debt = debt.add(remaining.max(BigDecimal.ZERO));
-            surplus = surplus.add(remaining.negate().max(BigDecimal.ZERO));
-            if (row.storedStatus() == ChargeStatus.DA_DONG_DU || row.storedStatus() == ChargeStatus.DONG_THUA) settled++;
-        }
-        if (billed.signum() == 0 && paid.signum() != 0) throw new IllegalArgumentException("INCONSISTENT_ZERO_BILLING");
-        BigDecimal rate = billed.signum() == 0 ? BigDecimal.ZERO.setScale(2)
-                : paid.multiply(BigDecimal.valueOf(100)).divide(billed, 2, RoundingMode.HALF_UP);
-        // ACKed DTO verifies unique/sorted rows, all totals and D-S=B-P again.
-        var calculated = new PeriodSnapshot(source.kyThu(), source.asOf(), source.details().size(), settled,
-                billed, paid, debt, surplus, rate, billed.signum() == 0, source.details());
-        if (!calculated.equals(source)) throw new IllegalArgumentException("INCONSISTENT_PROJECTION");
-        return calculated;
-    }
 }
