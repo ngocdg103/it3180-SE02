@@ -96,11 +96,13 @@ public final class ExportHttpServer implements AutoCloseable {
             x.getResponseHeaders().set("Content-Type","text/csv; charset=utf-8");x.getResponseHeaders().set("Content-Disposition","attachment; filename=fee-catalog.csv");
             x.getResponseHeaders().set("X-Export-SHA256",transfer.entry().digest());x.getResponseHeaders().set("X-Export-Transfer",transfer.lease());
             x.sendResponseHeaders(200,transfer.entry().bytes());sent=true;
-            try(var out=x.getResponseBody()){service.store.stream(token,transfer,out);}
+            // Close HttpExchange before out.close() on mid-stream abort so ExchangeImpl.close() invokes FixedLengthOutputStream.close() while closed==false, catches the incomplete-stream IOException, and closes the TLS HttpConnection immediately.
+            var out=x.getResponseBody();service.store.stream(token,transfer,out);out.close();
             service.store.finishDownload(transfer,true);
         }catch(Exception failure){
             if(transfer!=null)try{service.store.finishDownload(transfer,false);}catch(Exception ignored){System.err.println("MANAGED_EXPORT_DELIVERY_UNKNOWN");}
             if(!sent)throw failure; // After response starts, terminate transfer; never append a success/error body to CSV.
+            x.close();
         }finally{downloads.release();}
     }
     private static void tryReply(HttpExchange x,Reply reply){
