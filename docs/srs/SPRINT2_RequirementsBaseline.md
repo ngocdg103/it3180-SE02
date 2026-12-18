@@ -247,25 +247,37 @@ Nghiệm thu: PO kiểm thử độc lập code head SHA, TEST cô lập, happy/
 
 Đối chiếu contract draft và gate cuối: [#40/#41 compatibility](../design/us010-us015-contract-compatibility.md). Không triển khai update/cancel hoặc age/as-of chỉ vì xuất hiện trong draft; scope PO đã duyệt ở trên giữ nguyên.
 
-## US-016 — Báo cáo thu phí/công nợ
+## US-016 — Báo cáo thu phí/công nợ (Must)
 
-- **Mục tiêu / phạm vi kế hoạch:** Báo cáo thu phí/công nợ; Chọn kỳ và xem bảng tổng hợp. WBS `02 THEO USER STORY!B20:J20`; ưu tiên **Must** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ADMIN/ACCOUNTANT xem — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Kỳ, filter, phải thu/đã thu/còn thiếu; bảng tổng và chi tiết. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Chọn kỳ đã lập; tổng hợp snapshot và phiếu thu; đối chiếu
-- **Business rules / quyết định mở:** Không đổi snapshot đã chốt theo EP03. PENDING phạm vi báo cáo nhiều kỳ, nộp thừa/carry-forward và cách tính tỷ lệ khi phải thu=0; WBS gọi báo cáo, không phải quản lý xe
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-007/008/009/018. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-016`. Các AC dưới đây chưa là hợp đồng triển khai.
+**AC01–AC04 CONFIRMED PO — Đỗ Gia Ngọc,18/12/2026**, D-US016-NOW, theo chỉ thị “FINALIZE NEXT US FOR IMMEDIATE CODING” trong hội thoại. Phạm vi đúng WBS sheet02 row20 là báo cáo; không quản lý xe. Các nhãn phương tiện US016 trong README/KNOWN_LIMITATIONS được đề nghị đồng bộ thành US022 Could trong cùng PR; Lead review/merge xác nhận mapping tài liệu, không thay ownership/WBS hoặc tự commit Could. Business READY; implementation sau baseline merge/owner contract ACK, không chờ US023.
 
-### AC đề xuất — chờ PO/Lead duyệt
+### Phạm vi và inputs
 
-- **US-016-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When chọn kỳ đã lập; tổng hợp snapshot và phiếu thu; đối chiếu, Then kết quả báo cáo thu phí/công nợ khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-016-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-016-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-016-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+Một báo cáo màn hình **một kỳ đã phát hành** từ US007, snapshot invoice và payment committed tại lúc truy vấn. Input kyThu bắt buộc strict YYYY-MM, year1000..9999/month01..12, không trim/auto-correct/default latest; period đúng syntax nhưng không tồn tại NOT_FOUND. Chọn từ danh sách kỳ có thật. Lượt đầu không filter ngày nộp/hộ/tầng/status, không nhiều kỳ/as-of lịch sử/export/PDF/CSV/thuế/ngân hàng/công nợ mới. Không mở CRUD/huỷ/sửa/refund/carry-forward consumption.
+
+Output: kyThu/asOf, invoiceCount/settledInvoiceCount; totals phải thu B, đã thu P, nợ dương D, nộp thừa S và tỷ lệ thu. Detail: invoiceId,householdCode,apartmentCode,snapshotArea,snapshotResidentCount,billed,paid,signedRemaining,debt,surplus,storedStatus,lastPaidOn(optional). Không owner/payer/note/CCCD/phone. Order apartmentCode rồi invoiceId tăng dần. Count/totals/list trong cùng read-only consistent snapshot, không sum join receipts làm nhân invoice, không cache totals ghi DB. asOf là thời điểm snapshot đọc, không ngày đầu kỳ hay hồi tố.
+
+### Công thức và đối soát — giữ US008/009
+
+- Mỗi invoice đúng kỳ lấy B_i=invoices.tong_tien, P_i=invoices.da_thanh_toan, R_i=B_i-P_i=con_thieu đã lưu/generated, D_i=max(R_i,0), S_i=max(-R_i,0). Totals B/P/D/S là sum từng invoice đúng một lần; D-S=B-P, không lấy max(sum remaining,0) làm tổng nợ. Không dùng dư căn hộ khác hoặc kỳ khác bù nợ. BigDecimal whole-VNĐ chính xác, không float/round/clamp aggregate.
+- P là **toàn số tiền nộp gắn invoice**, gồm phần nộp thừa, khớp semantics ReceiptDAO/US009. Check sum committed phieu_thu.so_tien_nop theo invoice và request_id unique bằng P_i; retry UUID không tăng. Phiếu nộp tháng sau nhưng gắn invoice kỳ đã chọn vẫn tính (đây là trạng thái hiện tại của invoice kỳ đó, không cashflow-theo-ngày). Không trừ S khỏi P để đổi nghĩa “đã thu”, không cộng apartment_credit vào P hoặc trừ lần hai. Credit ledger hiện hành không được gọi là credit riêng của kỳ này; không hiển thị/consume số dư toàn lịch sử trong lượt báo cáo một kỳ.
+- Tỷ lệ=100*P/B, HALF_UP2 decimal; có thể >100 khi thừa. B=0,P=0 dùng0.00% như quy ước US009 và UI ghi “không phát sinh phải thu”, không chia0. B=0 mà P>0 coi inconsistent source trong scope hiện tại. Settled count theo trạng thái DA_DONG_DU/DONG_THUA; không tự reclassify invoice0 CHUA_DONG đã được US007 lưu. Invoice0/paid0 chấp nhận stored CHUA_DONG hoặc DA_DONG_DU theo nguồn hợp lệ, không sửa snapshot.
+- Reference: US007/008/009 main đã có. Area/people/price/line totals lấy snapshot, không tính lại theo resident/fee hiện tại hoặc dùng BQT chưa xác minh US004 AC12 để chặn snapshot đã phát hành. Không cộng contributions US010/020 vào billed/paid. Không sửa status/balance/credit khi report.
+- Integrity toàn kỳ: period header count/total khớp invoices; invoice lines sum khớp billed; payment rows hợp lệ đúng invoice và paid sum; required references, canonical UUID, positive integer amount, signedRemaining/status nhất quán. Với B>0: paid0=CHUA_DONG;0<paid<B=DONG_THIEU;paid=B=DA_DONG_DU;paid>B=DONG_THUA. Có unsupported cancellation/refund/amendment source-version phải INCOMPLETE_DATA, không tự net hoặc đoán từ note. Không buộc legacy US008 có audit mới nếu contract cũ không có; không tạo fake audit để đủ đối soát.
+- Thiếu/inconsistent invoice/line/receipt/header/version => INCOMPLETE_DATA/null report, không partial totals hay empty0 giả. SQL/busy/lỗi tính exact => safe SYSTEM_ERROR/BUSY (contract owner ACK), không rawSQL/PII/secret. Valid issued period header0/total0/no invoices => SUCCESS0/list rỗng; không có period => NOT_FOUND chứ không0. Legacy nguồn không đối soát được cần owner dữ liệu xử lý, report không backfill/sửa nguồn.
+
+### Quyền và UI
+
+ADMIN/ACCOUNTANT chỉ đọc theo DEBT_REPORT_VIEW hiện có; RESIDENT/no session denied trước DAO; recheck principal/role/login generation trước trả response. Logout/relogin/dispose bỏ response cũ; Service/JDBC off-FX, loading/empty/error rõ, đổi kỳ xóa rows/totals cũ. Không read-audit/export task mới vì không trong scope; audit payment nguồn giữ theo US008/019. Không production navigation tự bật trước QA/PO gate.
+
+### AC cuối — CONFIRMED PO, implementation acceptance NOT RUN
+
+- **US-016-S2-AC01 [CONFIRMED PO]:** Given staff và kỳ đã phát hành, nguồn invoices/lines/receipts nhất quán, When xem report một kỳ, Then totals/count/details cùng snapshot đúng B/P/D/S/tỷ lệ và request UUID một lần, không cộng contributions/credit hoặc net nợ giữa invoice, không tính lại snapshot. Nộp thừa có thể tỷ lệ>100; ngày nộp sau kỳ vẫn tính đúng invoice. Kiểm concurrent payment không trộn count/totals/list.
+- **US-016-S2-AC02 [CONFIRMED PO]:** Given kỳ sai/không tồn tại hoặc header/invoice/line/payment thiếu đối soát, UUID/source version không hỗ trợ, When gửi request, Then VALIDATION_ERROR/NOT_FOUND/INCOMPLETE_DATA tương ứng, null report; không0 giả, partial, sửa dữ liệu hay tạo giao dịch huỷ/hoàn. Check zero-denominator convention và aggregate không overflow/round.
+- **US-016-S2-AC03 [CONFIRMED PO]:** Given RESIDENT/no session hoặc đổi session/role/principal khi query, When gọi Service/UI, Then deny trước I/O hoặc discard response cũ; ADMIN/ACCOUNTANT đọc cùng scope, không write/export. Error an toàn, DB nghiệp vụ trước/sau giữ nguyên, no SQL/PII/secret leak.
+- **US-016-S2-AC04 [CONFIRMED PO]:** Given period hợp lệ không phát sinh invoice hoặc query loading/error, When xem report, Then SUCCESS0/list rỗng chỉ khi period+header xác minh rỗng; thiếu đối soát báo lỗi, không0. UI off-FX, không stale totals. QA/PO kiểm MySQL8 TEST riêng và exact integration SHA sau ghép; không coi baseline merge là DONE.
+
+Dependencies đã có maina75c78c: US007 published invoices/lines; US008 committed receipts/idempotency/credit; US009 current debt formulas; US012/013 session và US018 DEBT_REPORT_VIEW. Không phụ thuộc US021 gateway hoặc US023 Could. DAO Dev2 2.4.2.2.1; UI Dev3 .2.2; Service Dev1 .2.3; QA .3.1; fix Dev3 .3.2; PO .4.1. Contract/query/DTO ACK bởi owner/Lead trong first implementation handoff, không tự mở lại BR hoặc gate chờ tài liệu khác.
 
 ## US-017 — Thông tin cho cơ quan chức năng
 

@@ -13,7 +13,7 @@ Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội
 | US-004 | PARTIAL — AC12 BLOCKED | thiếu bằng chứng BQT thật; không dùng synthetic để đóng AC12 |
 | US-015 | IN PROGRESS | baseline current snapshot, không age/as-of/export; #69 DAO đang mở, không tuyên bố DONE |
 | US-021 | READY nghiệp vụ, BLOCKED implementation chờ Lead review/merge + contract ACK | 4 AC CONFIRMED PO D-NEXT-021; không khai thuế/tự gửi |
-| US-016 | PENDING Lead mapping + quyết định công thức | chưa giải quyết US-016 báo cáo WBS vs phương tiện README; không mở code |
+| US-016 | CONFIRMED PO18/12, READY business | report một kỳ theo WBS; Lead review/merge mapping+baseline trước code; owner handoff bên dưới |
 | US-017 | BLOCKED dữ liệu chia sẻ/Lead review | chưa có receiver/mandate/PII allowlist có căn cứ; không export cư dân |
 
 Trạng thái cập nhật16/12: US020 CONFIRMED PO D-US020-P0, chờ Lead merge; US022/023 giữ PROPOSED/PENDING, không đổi trạng thái DONE. Các dòng lịch sử “Not Started” trong workbook không dùng làm trạng thái hiện hành. WBS ownership/dependency không đổi.
@@ -27,7 +27,7 @@ Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. 
 | US-010 | Should | dòng 14, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-010-S2-AC01..04 — CONFIRMED PO | 2.2.1.1.1, 2.2.1.2.1, 2.2.1.2.2, 2.2.1.2.3, 2.2.1.3.1, 2.2.1.3.2, 2.2.1.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / create-record-list, same-process retry |
 | US-013 | Must | dòng 17, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-013-S2-AC01..04 — CONFIRMED PO | 2.3.1.1.1, 2.3.1.2.1, 2.3.1.2.2, 2.3.1.2.3, 2.3.1.3.1, 2.3.1.3.2, 2.3.1.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / own-account, local-process session |
 | US-015 | Should | dòng 19, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-015-S2-AC01..04 — CONFIRMED PO | 2.4.1.1.1, 2.4.1.2.1, 2.4.1.2.2, 2.4.1.2.3, 2.4.1.3.1, 2.4.1.3.2, 2.4.1.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | IN PROGRESS — #69, không age/as-of/export |
-| US-016 | Must | dòng 20, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-016-S2-AC01..04 — PROPOSED | 2.4.2.1.1, 2.4.2.2.1, 2.4.2.2.2, 2.4.2.2.3, 2.4.2.3.1, 2.4.2.3.2, 2.4.2.4.1 | D-US-016; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
+| US-016 | Must | dòng 20, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-016-S2-AC01..04 — CONFIRMED PO18/12 | 2.4.2.1.1, 2.4.2.2.1, 2.4.2.2.2, 2.4.2.2.3, 2.4.2.3.1, 2.4.2.3.2, 2.4.2.4.1 | D-US016-NOW | READY business; Lead review/merge baseline + ACK mapping/contract trước code |
 | US-017 | Should | dòng 21, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-017-S2-AC01..04 — PROPOSED | 2.4.3.1.1, 2.4.3.2.1, 2.4.3.2.2, 2.4.3.2.3, 2.4.3.3.1, 2.4.3.3.2, 2.4.3.4.1 | D-US-017; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-019 | Must | dòng 23, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-019-S2-AC01..11 — CONFIRMED | 2.3.2.1.1, 2.3.2.2.1, 2.3.2.2.2, 2.3.2.2.3, 2.3.2.2.4, 2.3.2.3.1, 2.3.2.3.2, 2.3.2.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / retention cụ thể PENDING; TEST-only restore |
 | US-020 | Should | dòng 24, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-020-S2-AC01..04 — CONFIRMED PO16/12/2026 | 2.4.4.1.1, 2.4.4.2.1, 2.4.4.2.2, 2.4.4.2.3, 2.4.4.3.1, 2.4.4.3.2, 2.4.4.4.1 | D-US020-P0 | READY business; chờ Lead baseline review/merge + contract ACK; không chờ US022 |
@@ -136,3 +136,10 @@ D-US021-ARCH-APPROVED supersedes historical proposal/in-principle status above: 
 ME-T01..13 are unchanged and production NOT RUN. TF01..06 are release gates, not a circular requirement to implement before implementation permission: real protected backend/grants/auth/revocation, bounded streaming/resource evidence, production MySQL8.0.46/8.4.0, exact quotas/concurrency and UNKNOWN recovery,24h TTL/15min cleanup without audit/ledger purge, real gateway/UI and independent QA/PO acceptance. Compatibility uses #83 Java matrix; historical QA logs/Python gateway port are not prerequisites.
 
 [Current normative policy, approved architecture, two #83 clarifications and implementation handoff](us021-managed-export-po-proposal.md). Restart invalidates old download capability; reserve exact encoded bytes after bounded counting over the same source snapshot. Dev-2 may implement immediately after baseline merge; production navigation/release and US021 DONE remain blocked pending independent acceptance. No auto-merge of #75/#78/#82/#83 or other implementation PR.
+
+
+## Next immediate implementation —18/12/2026
+
+US016 AC01..04 CONFIRMED PO, code NOT RUN, not DONE. [Existing handoff updated with12 F16 scenarios and exact WBS](sprint2-next-us-handoff.md): AC01 T01..04; AC02 T05..08; AC03 T09..10; AC04 T11..12. Maina75c78c có US007/008/009/RBAC/session; no US023 or managed-export dependency. DAO Dev2 .2.1, UI Dev3 .2.2, Service Dev1 .2.3 sau baseline merge/owner contract ACK. Lead review mapping README vehicle→US022 theo WBS trong PR này; không giả approval trước merge.
+
+US023 AC01..04 PROPOSED, Could commitment/business rules PENDING, không mở code. Các ghi chú US016 PENDING PO cũ là lịch sử; cập nhật này chốt business trong thẩm quyền nhiệm vụ, giữ Lead merge gate và WBS. Không tạo lại backlog/workbook hoặc sửa AC đã CONFIRMED khác.
