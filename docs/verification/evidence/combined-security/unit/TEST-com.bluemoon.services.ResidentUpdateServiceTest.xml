@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ResidentUpdateServiceTest" time="0.023" tests="40" errors="0" skipped="0" failures="0">
+  <testcase name="revokedSessionDuringReadStopsWrite" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.002" />
+  <testcase name="differentAdminSessionDuringReadStopsWrite" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="staleReadAndAtomicConflictNeverOverwrite" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.002" />
+  <testcase name="nullGenderAndNullPayloadAreValidationErrors" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="nineDigitCccdAccepted" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.001" />
+  <testcase name="accountantCanReadButResidentCannot" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="noSessionDeniedBeforeReads" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidBirthNeverWrites(String)[1]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidBirthNeverWrites(String)[2]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidBirthNeverWrites(String)[3]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.001" />
+  <testcase name="invalidBirthNeverWrites(String)[4]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidBirthNeverWrites(String)[5]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidBirthNeverWrites(String)[6]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="ineligibleReplacementStopsBeforeApply" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="missingAndInvalidIdHaveDistinctResults" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidNamesNeverReachRepository(String)[1]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidNamesNeverReachRepository(String)[2]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidNamesNeverReachRepository(String)[3]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidNamesNeverReachRepository(String)[4]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidNamesNeverReachRepository(String)[5]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidNamesNeverReachRepository(String)[6]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.001" />
+  <testcase name="confirmedReplacementPassesBothVersionsToSingleAtomicWrite" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="personalUpdateDoesNotRequireReplacementHistory" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="deniedBeforeAnyReadOrWrite(Role)[1]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.001" />
+  <testcase name="deniedBeforeAnyReadOrWrite(Role)[2]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="replacementNeedsConfirmationAndSameHousehold" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.001" />
+  <testcase name="duplicateAndAuditFailureAreSanitizedAndPreserveState" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="transactionEligibilityRefusalAfterSuccessfulPreflightIsPropagated" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.002" />
+  <testcase name="birthdayBoundaryAndLegacyCccd" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="staleReplacementSelfOrNonHeadCannotTransfer" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="readFailureIsSanitized" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.001" />
+  <testcase name="replacementChangedDuringEligibilityReadIsConflict" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="validUpdateNormalizesAndPreservesImmutableFieldsAndSession" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidOrMissingAdultCccdNeverWrites(String)[1]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidOrMissingAdultCccdNeverWrites(String)[2]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidOrMissingAdultCccdNeverWrites(String)[3]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.001" />
+  <testcase name="invalidOrMissingAdultCccdNeverWrites(String)[4]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidOrMissingAdultCccdNeverWrites(String)[5]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="invalidOrMissingAdultCccdNeverWrites(String)[6]" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+  <testcase name="atomicRuleRefusalAndMissingReturnFailureWithoutMutation" classname="com.bluemoon.services.ResidentUpdateServiceTest" time="0.0" />
+</testsuite>

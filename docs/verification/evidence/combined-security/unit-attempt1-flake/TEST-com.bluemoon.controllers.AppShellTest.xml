@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.AppShellTest" time="8.447" tests="10" errors="1" skipped="0" failures="0">
+  <testcase name="loginSuccessWithoutAuthenticatedSessionCannotEnterDashboard" classname="com.bluemoon.controllers.AppShellTest" time="1.262" />
+  <testcase name="moduleFactoryFailureIsSanitizedAndRetryable" classname="com.bluemoon.controllers.AppShellTest" time="1.126" />
+  <testcase name="moduleTransitionsPreserveMaximizedAndRestoredGeometry" classname="com.bluemoon.controllers.AppShellTest" time="0.647" />
+  <testcase name="loginModuleHomeLogoutPreserveSceneAndReleaseListeners" classname="com.bluemoon.controllers.AppShellTest" time="0.585">
+    <error message="java.lang.NullPointerException: Cannot invoke &quot;javafx.scene.control.Button.fire()&quot; because the return value of &quot;com.bluemoon.controllers.AppShellTest.button(String)&quot; is null" type="java.util.concurrent.ExecutionException">java.util.concurrent.ExecutionException: java.lang.NullPointerException: Cannot invoke "javafx.scene.control.Button.fire()" because the return value of "com.bluemoon.controllers.AppShellTest.button(String)" is null
+	at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)
+	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2096)
+	at com.bluemoon.controllers.AppShellTest.fx(AppShellTest.java:33)
+	at com.bluemoon.controllers.AppShellTest.loginModuleHomeLogoutPreserveSceneAndReleaseListeners(AppShellTest.java:61)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: java.lang.NullPointerException: Cannot invoke "javafx.scene.control.Button.fire()" because the return value of "com.bluemoon.controllers.AppShellTest.button(String)" is null
+	at com.bluemoon.controllers.AppShellTest.lambda$loginModuleHomeLogoutPreserveSceneAndReleaseListeners$7(AppShellTest.java:63)
+	at com.bluemoon.controllers.AppShellTest.lambda$fx$1(AppShellTest.java:32)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:457)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:399)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:456)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:96)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:189)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</error>
+  </testcase>
+  <testcase name="permissionRevokedAfterMenuRenderIsRechecked" classname="com.bluemoon.controllers.AppShellTest" time="0.524" />
+  <testcase name="feeCreateThroughShellUsesRealServiceAndBlocksExitUntilWriteCompletes" classname="com.bluemoon.controllers.AppShellTest" time="2.723" />
+  <testcase name="windowCloseBlockedWhileBusyThenClosesModuleAndClearsSession" classname="com.bluemoon.controllers.AppShellTest" time="0.113" />
+  <testcase name="actualProductionModulesHandleUnavailableDatabaseAndSwitchCleanly" classname="com.bluemoon.controllers.AppShellTest" time="0.997" />
+  <testcase name="residentVisibilityAndDirectOpenDeniedBeforeFactory" classname="com.bluemoon.controllers.AppShellTest" time="0.123" />
+  <testcase name="accountChangedAfterLoginCannotOpenProtectedModule" classname="com.bluemoon.controllers.AppShellTest" time="0.271" />
+</testsuite>

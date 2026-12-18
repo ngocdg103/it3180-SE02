@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="41.235" tests="33" errors="0" skipped="0" failures="0">
+  <testcase name="unknownPreBaselineCutoffFailsClosedAndHistoryIsAppendOnly" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.223" />
+  <testcase name="soleHeadDepartureAndNewArrivalReestablishHead" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.201" />
+  <testcase name="cutoffIsBangkokMidnightAndLateEntriesNeverMutateInvoices" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.207" />
+  <testcase name="invalidTransitionsAndDatesDoNotAppend" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.294" />
+  <testcase name="transferMovesOneIdentityAndPreservesSourceHead" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.295" />
+  <testcase name="auditFailureRollsBackHeadStateVersionsAndHistory" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.107" />
+  <testcase name="concurrentTerminalTransitionsHaveOneWinner" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.927" />
+  <testcase name="headLeavingRequiresReplacementAndChangesBothRelations" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.092" />
+  <testcase name="adminAccountantHistoryAndDeniedWrites" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.959" />
+  <testcase name="temporaryResidentReturnsToTemporaryAndExactCutoffUsesNewState" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.039" />
+  <testcase name="validTransitionHistoryOrderAndReturnRestoresPresentState" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.974" />
+  <testcase name="terminalStatesRejectTransitionsAndDepartedRequiresNewArrival" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.981" />
+  <testcase name="correctionAndNewPersonRemainExplicitlyGated" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.882" />
+  <testcase name="ac16MissingOrUnconfirmedHouseholdNeverCommitsPartially" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.507" />
+  <testcase name="ac14NewRegistrationIsEligibleWithoutFakeBaseline" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.427" />
+  <testcase name="previewIsReadOnlyAndReturnsServerComputedBeforeAfterAndEligibleCandidates" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.39" />
+  <testcase name="ac16ExplicitReconciliationPreservesValidHeadsAndDoesNotRestoreHistoricalHead" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.417" />
+  <testcase name="ac17CorrectionInsertFailureRollsBackEarlierHeadChangesAndAudits" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.309" />
+  <testcase name="ac16TwoHouseholdsNeedIndependentEligibleReplacements" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.336" />
+  <testcase name="ac07Us003RejectsAbsentTerminalAndUnverifiedWithoutChangingAnyRow" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.751" />
+  <testcase name="ac16ForeignOrAbsentReplacementAndAutomaticHistoricalRestoreAreRejected" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.421" />
+  <testcase name="ac15SameDayCorrectionRetainsOriginalEventOrder" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.953" />
+  <testcase name="ac17StaleMemberInAnyAffectedHouseholdRollsBackEverything" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.397" />
+  <testcase name="ac14EligibilityAtEffectiveTimeAndFinalStateBothRequired" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.228" />
+  <testcase name="ac17FailureAfterHeadAuditRollsBackEveryHouseholdAndEvent" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.238" />
+  <testcase name="candidateValidationAndRbac" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.036" />
+  <testcase name="staleCallerVersionsRejectPersonalEditsWithoutAnyWrite" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.056" />
+  <testcase name="localizedReconciliationAndSqlErrorsKeepKeysAndRollback" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.241" />
+  <testcase name="concurrentDepartureAndAbsenceUsingSameVersionHaveExactlyOneWinner" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.896" />
+  <testcase name="candidatesAreReadOnlySortedSameHouseholdAndAllowVerifiedTemporaryRegistration" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.062" />
+  <testcase name="staleCandidateListCannotAuthorizeNowAbsentReplacement" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="1.126" />
+  <testcase name="candidatesExcludeAbsentAtEffectiveTimeAndTerminalAtFinalReplay" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="0.969" />
+  <testcase name="candidatesExcludeUnverifiedWithoutRepairingHistory" classname="com.bluemoon.services.ResidenceCandidatesMySqlIT" time="2.077" />
+</testsuite>

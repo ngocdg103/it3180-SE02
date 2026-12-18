@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ContributionReportUiTest" time="0.683" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="emptySuccessShowsZeroButErrorsAndExceptionsClearDisplayWithoutSecretLeak" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.174" />
+  <testcase name="roleChangeWhileWorkerInFlightDiscardsResponseForBothAccountantAndResident" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.062" />
+  <testcase name="resultReturningAfterModuleCloseOnFxOrBackgroundThreadIsDiscarded" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.043" />
+  <testcase name="gatewayDtosEnforceInvariantsAndRejectFailurePayloads" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.02" />
+  <testcase name="logoutSameUserReloginAndRoleChangeClearOldDataAndDiscardInFlightResult" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.13" />
+  <testcase name="requiresFxThreadNonNullGatewayAndDeniesUnauthorizedSessionsBeforeGateway" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.011" />
+  <testcase name="sameAccountLogoutReloginAfterLoadClearsOldReportImmediately" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.044" />
+  <testcase name="strictValidationRejectsBadDatesHalfPairsFutureAndBadCodesBeforeGateway" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.043" />
+  <testcase name="loadsReportOffFxThreadFormats20DigitBigDecimalAndClearsOnFilterChangeOrReset" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.038" />
+  <testcase name="dateAndHouseholdBoundaryValidationAcceptsValidEdgesAndRejectsMalformed" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.041" />
+  <testcase name="loadingPreventsDoubleSubmitAndFilterChangeOrCloseDiscardsStaleResult" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.023" />
+  <testcase name="detailTableExcludesPayerAndNoteAndHouseholdTablePreservesAscendingOrder" classname="com.bluemoon.controllers.ContributionReportUiTest" time="0.04" />
+</testsuite>
