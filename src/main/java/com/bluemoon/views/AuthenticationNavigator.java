@@ -29,14 +29,20 @@ public final class AuthenticationNavigator {
         stage.setOnCloseRequest(event -> {
             if (dashboard != null && dashboard.isBusy() || login != null && login.isBusy()) { event.consume(); return; }
             if (dashboard != null) { dashboard.close(); dashboard = null; }
-            if (auth != null) auth.logout();
+            if (auth != null) logoutOffFx();
         });
         stage.setOnHidden(event -> {
             if (dashboard != null) { dashboard.close(); dashboard = null; }
             boolean authenticating = login != null && login.isBusy();
             if (login != null) { login.dispose(); login = null; }
-            if (auth != null && !authenticating) auth.logout();
+            if (auth != null && !authenticating) logoutOffFx();
         });
+    }
+    private void logoutOffFx() {
+        if (auth instanceof com.bluemoon.services.RemoteAuthenticationService) {
+            var worker = new Thread(auth::logout, "desktop-close-logout");
+            worker.setDaemon(true); worker.start();
+        } else { auth.logout(); }
     }
     public static void showUnavailable(Stage stage) {
         new AuthenticationNavigator(stage, null).show("LoginView.fxml", LoginController.unavailable());

@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.LoginUiTest" time="3.189" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="invalidCredentialsShowsOwnedWarningAndStaysOnLoginAfterDismissal" classname="com.bluemoon.controllers.LoginUiTest" time="0.266" />
+  <testcase name="backgroundCallBlocksDuplicateAndPreservesInput" classname="com.bluemoon.controllers.LoginUiTest" time="0.136" />
+  <testcase name="successAndLogoutClearSessionAndFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.168" />
+  <testcase name="forcedHideDuringLoginDropsLateDashboardAndClearsLateSession" classname="com.bluemoon.controllers.LoginUiTest" time="0.086" />
+  <testcase name="maximizedNavigationKeepsRealSceneLayoutAndRestoresCustomSize" classname="com.bluemoon.controllers.LoginUiTest" time="1.143">
+    <system-out>Issue5 maximized: stage=1936x1056 scene=1920x1017
+</system-out>
+  </testcase>
+  <testcase name="unexpectedExceptionIsSanitizedAndCanRetry" classname="com.bluemoon.controllers.LoginUiTest" time="0.118" />
+  <testcase name="inputIsPassedWithoutTrimming" classname="com.bluemoon.controllers.LoginUiTest" time="0.094" />
+  <testcase name="missingConfigurationDisablesLoginWithoutLeakingDetails" classname="com.bluemoon.controllers.LoginUiTest" time="0.163" />
+  <testcase name="firstLoginCreatesSceneWithStyledVisibleControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.133" />
+  <testcase name="fxmlAndMissingFields" classname="com.bluemoon.controllers.LoginUiTest" time="0.056" />
+  <testcase name="repeatedNormalNavigationPreservesCustomGeometrySceneCssAndHandlers" classname="com.bluemoon.controllers.LoginUiTest" time="0.641" />
+  <testcase name="failuresStayOnLoginAndRestoreControls" classname="com.bluemoon.controllers.LoginUiTest" time="0.17" />
+</testsuite>

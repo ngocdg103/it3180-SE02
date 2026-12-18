@@ -1,0 +1,165 @@
+{
+  "tested_head": "6026f91f7e5d92941676721e09ea0cc9d9920e20",
+  "integration_tree": "6651f611453306f7a52e527c1ca5212ba7409693",
+  "source_dirty": false,
+  "mysql": "8.0.46",
+  "selector": "ManagedExportMySqlIT,ExportCodecTest",
+  "source": "mep_src_a62d344b_test",
+  "managed": "mep_store_a62d344b_test",
+  "exit": 0,
+  "counts": {
+    "tests": 24,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 24
+  },
+  "cases": [
+    {
+      "name": "strictWireRejectsMalformedCountsTrailingAndOversizeBeforeAllocation",
+      "status": "PASS"
+    },
+    {
+      "name": "csvIsUtf8NoBomCrlfNineColumnsAndProtectsFormula",
+      "status": "PASS"
+    },
+    {
+      "name": "fingerprintCanonicalAndMetadataValidation",
+      "status": "PASS"
+    },
+    {
+      "name": "me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale",
+      "status": "PASS"
+    },
+    {
+      "name": "me10_ownerDeleteForeignDenyAdminMetadataRevokeAtomicAudit",
+      "status": "PASS"
+    },
+    {
+      "name": "me01b_realJavaFxViewUsesHttpsOffFxCreatesDownloadsDeletesAndCloses",
+      "status": "PASS"
+    },
+    {
+      "name": "me07_exactByteRowUserGlobalLimitsAndPlusOne",
+      "status": "PASS"
+    },
+    {
+      "name": "me16_completionAuditFailureAndPreFirstChunkRevocationFailClosed",
+      "status": "PASS"
+    },
+    {
+      "name": "me14_sameUuidConcurrentCallerAndResolveFenceCannotPublishTwice",
+      "status": "PASS"
+    },
+    {
+      "name": "me03b_actualHttpsResponseLostAfterCommitResolvesWithoutSecondSuccess",
+      "status": "PASS"
+    },
+    {
+      "name": "me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards",
+      "status": "PASS"
+    },
+    {
+      "name": "me13_stalePreviewMissingSelectionAndSourceBusinessUnchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "me04_realChildCrashesAtFiveTransactionBoundariesAndRestartResolve",
+      "status": "PASS"
+    },
+    {
+      "name": "me01_realSeparateHttpsBackendClientCreatesDownloadsAndRestartDeniesOldSession",
+      "status": "PASS"
+    },
+    {
+      "name": "me18_exactServerTtlMicrosecondBoundaryIndependentOfCleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "me08_atomicSameActorAndGlobalRacesAndEightReal4MiBCommits",
+      "status": "PASS"
+    },
+    {
+      "name": "me19_intentAndReservationCommitAcknowledgementLossRemainUnknownUntilResolved",
+      "status": "PASS"
+    },
+    {
+      "name": "me05_noSessionResidentForeignOwnerAndForgedClaimsDeniedBeforeSource",
+      "status": "PASS"
+    },
+    {
+      "name": "me11_downloadStartAuditFailureAndDisconnectDoNotProduceDeliverySuccess",
+      "status": "PASS"
+    },
+    {
+      "name": "me09_expiryIndependentOfCleanupRetryAuditAndLedgerRetained",
+      "status": "PASS"
+    },
+    {
+      "name": "me15_exactRemainingQuotaFitsAndConcurrentReservationsDoNotOversubscribe",
+      "status": "PASS"
+    },
+    {
+      "name": "me12_scopedDesktopAllDmlAndAuditMutationDeniedDigestTamperFailsClosed",
+      "status": "PASS"
+    },
+    {
+      "name": "me03_lostCommitReplyRetrySameUuidAndDifferentFingerprint",
+      "status": "PASS"
+    },
+    {
+      "name": "me06_revokeBeforeAndBetweenChunksAndLogoutRelogin",
+      "status": "PASS"
+    }
+  ],
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_a62d344b_test`.`audit_logs` TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_a62d344b_test`.`backend_epoch` TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_a62d344b_test`.`capacity` TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_a62d344b_test`.`chunks` TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_a62d344b_test`.`download_leases` TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_a62d344b_test`.`previews` TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_a62d344b_test`.`requests` TO `mpa62d344b_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_a62d344b_test`.`sessions` TO `mpa62d344b_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_a62d344b_test`.`audit_logs` TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_a62d344b_test`.`backend_epoch` TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_a62d344b_test`.`capacity` TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_a62d344b_test`.`chunks` TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_a62d344b_test`.`download_leases` TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_a62d344b_test`.`previews` TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_a62d344b_test`.`requests` TO `mpa62d344b_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_a62d344b_test`.`sessions` TO `mpa62d344b_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mpa62d344b_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_a62d344b_test`.`backend_epoch` TO `mpa62d344b_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_a62d344b_test`.`sessions` TO `mpa62d344b_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mpa62d344b_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_a62d344b_test`.`users` TO `mpa62d344b_accounts`@`127.0.0.1`"
+    ],
+    "core": [
+      "GRANT USAGE ON *.* TO `mpa62d344b_core`@`127.0.0.1`",
+      "GRANT INSERT ON `mep_src_a62d344b_test`.`audit_logs` TO `mpa62d344b_core`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE (`active`) ON `mep_src_a62d344b_test`.`core_sessions` TO `mpa62d344b_core`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`, `version`), UPDATE (`ho_ten`, `locked_until`, `password_hash`, `so_lan_sai`, `trang_thai`) ON `mep_src_a62d344b_test`.`users` TO `mpa62d344b_core`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mpa62d344b_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_a62d344b_test`.`fee_rates` TO `mpa62d344b_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_a62d344b_test`.`fee_types` TO `mpa62d344b_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mpa62d344b_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_a62d344b_test`.`fee_rates` TO `mpa62d344b_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_a62d344b_test`.`fee_types` TO `mpa62d344b_desktop`@`127.0.0.1`"
+    ]
+  },
+  "seconds": 88.701
+}

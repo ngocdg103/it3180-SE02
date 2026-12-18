@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ProductionNavigationMySqlIT" time="12.357" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="residentCannotOpenEitherModuleEvenThroughDirectControllerCall" classname="com.bluemoon.controllers.ProductionNavigationMySqlIT" time="1.109">
+    <system-err>Dec 16, 2026 9:45:31 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="registrationsUseRequiredPermissionsAndUniqueIds" classname="com.bluemoon.controllers.ProductionNavigationMySqlIT" time="0.002" />
+  <testcase name="accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase" classname="com.bluemoon.controllers.ProductionNavigationMySqlIT" time="1.546" />
+  <testcase name="adminCanOpenActualModulesAndRecoverFromUnavailableDatabase" classname="com.bluemoon.controllers.ProductionNavigationMySqlIT" time="1.838" />
+  <testcase name="actualHttpsCompositionLogsInVisitsExistingModulesAndLogsOut(Path)" classname="com.bluemoon.controllers.ProductionNavigationMySqlIT" time="6.021" />
+</testsuite>

@@ -1,0 +1,11 @@
+{
+  "tested_head": "9f1060be2d166f72fb41446e0442dc83c265ab10",
+  "counts": {
+    "tests": 961,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "pass_count": 960,
+  "scope": "Default unit suite; MySQL IT not selected; subsequent navigation-fixture-only changes separately rerun"
+}

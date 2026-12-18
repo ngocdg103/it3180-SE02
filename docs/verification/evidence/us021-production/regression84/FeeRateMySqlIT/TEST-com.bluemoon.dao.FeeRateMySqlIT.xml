@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.FeeRateMySqlIT" time="1.865" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="feeCategoryFixturePreservesExistingRateAndParentAcrossRepeatedCleanup" classname="com.bluemoon.dao.FeeRateMySqlIT" time="0.354" />
+  <testcase name="twoWritersSameDateProduceExactlyOneRate" classname="com.bluemoon.dao.FeeRateMySqlIT" time="0.111" />
+  <testcase name="concurrentStatusChangeCommitsBeforeInsertEligibilityRead" classname="com.bluemoon.dao.FeeRateMySqlIT" time="0.33" />
+  <testcase name="rollbackAfterRealInsertAndEligibilityChecks" classname="com.bluemoon.dao.FeeRateMySqlIT" time="0.108" />
+  <testcase name="migrationRepeatConstraintsAndCollation" classname="com.bluemoon.dao.FeeRateMySqlIT" time="0.238" />
+  <testcase name="effectiveHistoryBackdateAndExactDecimals" classname="com.bluemoon.dao.FeeRateMySqlIT" time="0.152" />
+</testsuite>

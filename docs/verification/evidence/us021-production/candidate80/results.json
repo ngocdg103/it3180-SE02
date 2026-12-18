@@ -1,0 +1,59 @@
+{
+  "mysql": "8.0.46",
+  "selector": "ManagedExportMySqlIT,ExportCodecTest",
+  "source": "mep_src_332d4d82_test",
+  "managed": "mep_store_332d4d82_test",
+  "exit": 1,
+  "counts": {
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 0
+  },
+  "cases": [],
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_332d4d82_test`.`audit_logs` TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_332d4d82_test`.`backend_epoch` TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_332d4d82_test`.`capacity` TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_332d4d82_test`.`chunks` TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_332d4d82_test`.`download_leases` TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_332d4d82_test`.`previews` TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_332d4d82_test`.`requests` TO `mp332d4d82_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_332d4d82_test`.`sessions` TO `mp332d4d82_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_332d4d82_test`.`audit_logs` TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_332d4d82_test`.`backend_epoch` TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_332d4d82_test`.`capacity` TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_332d4d82_test`.`chunks` TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_332d4d82_test`.`download_leases` TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_332d4d82_test`.`previews` TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_332d4d82_test`.`requests` TO `mp332d4d82_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_332d4d82_test`.`sessions` TO `mp332d4d82_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mp332d4d82_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_332d4d82_test`.`backend_epoch` TO `mp332d4d82_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_332d4d82_test`.`sessions` TO `mp332d4d82_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mp332d4d82_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_332d4d82_test`.`users` TO `mp332d4d82_accounts`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mp332d4d82_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_332d4d82_test`.`fee_rates` TO `mp332d4d82_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_332d4d82_test`.`fee_types` TO `mp332d4d82_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mp332d4d82_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_332d4d82_test`.`fee_rates` TO `mp332d4d82_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_332d4d82_test`.`fee_types` TO `mp332d4d82_desktop`@`127.0.0.1`"
+    ]
+  },
+  "seconds": 25.617
+}

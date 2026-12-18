@@ -1,0 +1,61 @@
+{
+  "selector": "AuditLogMySqlIT",
+  "mysql": "8.0.46",
+  "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+  "exit": 0,
+  "counts": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 9
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "duplicateHouseholdWritesNoAuditRow",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "ac05AuditFailureRollsTheBusinessWriteBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "replayedPaymentRequestWritesNoSecondAuditRow",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "ac01HouseholdCreateAndUpdateLogSessionActorActionObjectAndBeforeAfter",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "auditRowsAreAppendOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "productionWiringAuditsFeeCategoryAndRateWritesOnce",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "ac02AccountantCannotReadLog",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "ac03FilterByUserAndBangkokDaysNewestFirstWithPaging",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditLogMySqlIT",
+      "name": "ac06ResidentAndHeadChangeStoreNoFullNameBirthDateOrCccd",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 6.594
+}

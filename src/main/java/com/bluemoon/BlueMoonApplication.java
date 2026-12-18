@@ -1,8 +1,6 @@
 package com.bluemoon;
 
 import com.bluemoon.config.*;
-import com.bluemoon.dao.AccountDAO;
-import com.bluemoon.services.AuthService;
 import com.bluemoon.views.AuthenticationNavigator;
 import com.bluemoon.views.ProductionModules;
 import javafx.application.Application;
@@ -25,14 +23,19 @@ public final class BlueMoonApplication extends Application {
         // Configuration and AuthService's BCrypt initialization run away from the FX thread.
         Task<Startup> setup = new Task<>() {
             @Override protected Startup call() throws Exception {
-                var connections = new DatabaseConnection(DatabaseConfig.load());
-                return new Startup(connections, new AuthService(new AccountDAO(connections)));
+                var config = DatabaseConfig.load();
+                DatabaseTls.requireVerifiedIdentity(config.url());
+                var connections = new DatabaseConnection(config);
+                var remote = DesktopAuthComposition.create(java.net.URI.create(
+                        java.util.Objects.requireNonNull(System.getenv("BM_AUTH_ENDPOINT"), "BM_AUTH_ENDPOINT")),
+                        javax.net.ssl.SSLContext.getDefault());
+                return new Startup(connections, remote);
             }
         };
         setup.setOnSucceeded(event -> {
             if (!stage.isShowing()) return;
             var ready = setup.getValue();
-            new AuthenticationNavigator(stage, ready.auth(), ProductionModules.create(ready.connections())).showLogin();
+            new AuthenticationNavigator(stage, ready.remote().authentication(), ProductionModules.create(ready.connections())).showLogin();
         });
         setup.setOnFailed(event -> { if (stage.isShowing()) AuthenticationNavigator.showUnavailable(stage); });
         stage.setOnHidden(event -> setup.cancel(true));
@@ -40,6 +43,6 @@ public final class BlueMoonApplication extends Application {
         worker.setDaemon(true);
         worker.start();
     }
-    private record Startup(DatabaseConnection connections, AuthService auth) { }
+    private record Startup(DatabaseConnection connections, DesktopAuthComposition remote) { }
     public static void main(String[] args) { launch(args); }
 }

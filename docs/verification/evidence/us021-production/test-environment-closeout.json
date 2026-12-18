@@ -1,0 +1,16 @@
+[
+  {
+    "port": 33480,
+    "connect_timeout": 10,
+    "log_bin_trust_function_creators": 0,
+    "final_fixture_accounts_locked": 6,
+    "shutdown": "REQUESTED_FOR_VERIFIED_OWNED_TEST_DATADIR"
+  },
+  {
+    "port": 33484,
+    "connect_timeout": 10,
+    "log_bin_trust_function_creators": 0,
+    "final_fixture_accounts_locked": 6,
+    "shutdown": "REQUESTED_FOR_VERIFIED_OWNED_TEST_DATADIR"
+  }
+]

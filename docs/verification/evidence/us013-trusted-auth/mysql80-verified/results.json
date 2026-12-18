@@ -1,0 +1,7 @@
+{
+  "tested_head": "26c7443",
+  "exit": 1,
+  "status": "BLOCKED_INFRA_DISK_FULL",
+  "counts": null,
+  "reason": "MySQL invoice_lines DDL disk full; JUnit XML truncated on full V volume. Raw Maven log retained. Fresh recovered run is separate."
+}
