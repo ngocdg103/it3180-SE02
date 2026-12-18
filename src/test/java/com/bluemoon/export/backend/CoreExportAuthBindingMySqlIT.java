@@ -1007,13 +1007,12 @@ class CoreExportAuthBindingMySqlIT {
             streamServer.start();
             URI streamUri = URI.create("https://127.0.0.1:" + streamServer.port());
             var rawHttp = HttpClient.newBuilder().sslContext(clientSsl).build();
-            var pool = Executors.newSingleThreadExecutor();
             try {
                 // Triggers: CORE_LOGOUT, EXPORT_LOGOUT, RELOGIN_MINT, CROSS_PROCESS_PASSWORD, DB_DEMOTE
                 String[] modes = {"CORE_LOGOUT", "EXPORT_LOGOUT", "RELOGIN_MINT", "CROSS_PROCESS_PASSWORD", "DB_DEMOTE"};
                 for (int i = 0; i < modes.length; i++) {
                     String mode = modes[i];
-                    sql(false, "UPDATE users SET role='ADMIN', trang_thai='ACTIVE' WHERE id=200");
+                    sql(false, "UPDATE users SET role='ADMIN', trang_thai='ACTIVE', password_hash=? WHERE id=200", adminPassHash);
                     String core1 = authClient.login("admin01", "Admin@123").bearerToken();
                     String coreOther = authClient.login("admin01", "Admin@123").bearerToken();
                     long ver = authClient.viewOwnAccount(coreOther).profile().version();
@@ -1027,62 +1026,95 @@ class CoreExportAuthBindingMySqlIT {
                     releaseChunk2.set(release);
                     pauseAtChunk2.set(true);
 
-                    Future<byte[]> downloadFuture = pool.submit(() -> {
-                        var req = HttpRequest.newBuilder(streamUri.resolve("/exports/" + reqId + "/content"))
-                                .header("Authorization", "Bearer " + export1)
-                                .GET().build();
-                        var resp = rawHttp.send(req, HttpResponse.BodyHandlers.ofInputStream());
-                        assertEquals(200, resp.statusCode());
-                        try (var in = resp.body()) {
-                            return in.readAllBytes();
-                        }
-                    });
-
-                    assertTrue(entered.await(10, TimeUnit.SECONDS), "Stream did not reach chunk #2 for " + mode);
-                    switch (mode) {
-                        case "CORE_LOGOUT" -> assertTrue(authClient.logout(core1));
-                        case "EXPORT_LOGOUT" -> {
-                            var outResp = rawHttp.send(HttpRequest.newBuilder(streamUri.resolve("/session"))
-                                    .header("Authorization", "Bearer " + export1).DELETE().build(),
-                                    HttpResponse.BodyHandlers.ofByteArray());
-                            assertEquals(200, outResp.statusCode());
-                            assertTrue(authClient.currentAccount(core1).isPresent());
-                        }
-                        case "RELOGIN_MINT" -> {
-                            String core2 = authClient.login("admin01", "Admin@123").bearerToken();
-                            assertTrue(authClient.mintExportSession(core2).authorized());
-                        }
-                        case "CROSS_PROCESS_PASSWORD" -> {
-                            assertEquals(Status.SIGNED_OUT, authClient.changeOwnPassword(
-                                    coreOther, ver, "Admin@123", "Admin@123", "Admin@123").status());
-                        }
-                        case "DB_DEMOTE" -> sql(false, "UPDATE users SET role='RESIDENT' WHERE id=200");
-                    }
-                    release.countDown();
-
-                    boolean incompleteOrFailed = false;
+                    var scenarioPool = Executors.newSingleThreadExecutor();
+                    var activeStream = new AtomicReference<java.io.InputStream>();
+                    Future<byte[]> downloadFuture = null;
                     try {
-                        byte[] received = downloadFuture.get(15, TimeUnit.SECONDS);
-                        if (received.length < 4 * 65536) {
-                            incompleteOrFailed = true;
+                        downloadFuture = scenarioPool.submit(() -> {
+                            var req = HttpRequest.newBuilder(streamUri.resolve("/exports/" + reqId + "/content"))
+                                    .header("Authorization", "Bearer " + export1)
+                                    .GET().build();
+                            var resp = rawHttp.send(req, HttpResponse.BodyHandlers.ofInputStream());
+                            assertEquals(200, resp.statusCode());
+                            try (var in = resp.body()) {
+                                activeStream.set(in);
+                                return in.readAllBytes();
+                            } finally {
+                                activeStream.set(null);
+                            }
+                        });
+
+                        assertTrue(entered.await(10, TimeUnit.SECONDS), "Stream did not reach chunk #2 for " + mode);
+                        switch (mode) {
+                            case "CORE_LOGOUT" -> assertTrue(authClient.logout(core1));
+                            case "EXPORT_LOGOUT" -> {
+                                var outResp = rawHttp.send(HttpRequest.newBuilder(streamUri.resolve("/session"))
+                                        .header("Authorization", "Bearer " + export1).DELETE().build(),
+                                        HttpResponse.BodyHandlers.ofByteArray());
+                                assertEquals(200, outResp.statusCode());
+                                assertTrue(authClient.currentAccount(core1).isPresent());
+                            }
+                            case "RELOGIN_MINT" -> {
+                                String core2 = authClient.login("admin01", "Admin@123").bearerToken();
+                                assertTrue(authClient.mintExportSession(core2).authorized());
+                            }
+                            case "CROSS_PROCESS_PASSWORD" -> {
+                                assertEquals(Status.SIGNED_OUT, authClient.changeOwnPassword(
+                                        coreOther, ver, "Admin@123", "Admin@Stream1", "Admin@Stream1").status());
+                            }
+                            case "DB_DEMOTE" -> sql(false, "UPDATE users SET role='RESIDENT' WHERE id=200");
                         }
-                    } catch (Exception expected) {
-                        incompleteOrFailed = true;
+                        release.countDown();
+
+                        boolean incompleteOrFailed = false;
+                        try {
+                            byte[] received = downloadFuture.get(15, TimeUnit.SECONDS);
+                            if (received.length < 4 * 65536) {
+                                incompleteOrFailed = true;
+                            }
+                        } catch (java.util.concurrent.ExecutionException expected) {
+                            incompleteOrFailed = true;
+                        } catch (java.util.concurrent.TimeoutException timeout) {
+                            downloadFuture.cancel(true);
+                            var openStream = activeStream.getAndSet(null);
+                            if (openStream != null) {
+                                try {
+                                    openStream.close();
+                                } catch (IOException ignored) {
+                                }
+                            }
+                            fail("Stream timed out instead of aborting promptly for " + mode, timeout);
+                        }
+                        assertTrue(incompleteOrFailed, "Stream must abort mid-transfer for " + mode);
+                        assertEquals(0L, countQuery(true,
+                                "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_RESPONSE_COMPLETED'", reqId),
+                                "No DOWNLOAD_RESPONSE_COMPLETED allowed for " + mode);
+                        assertTrue(countQuery(true,
+                                "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_UNKNOWN'", reqId) >= 1L,
+                                "Expected DOWNLOAD_UNKNOWN audit for " + mode);
+                        assertEquals(0L, countQuery(true,
+                                "SELECT COUNT(*) FROM download_leases WHERE request_id=?", reqId),
+                                "Download lease must be deleted after aborted stream for " + mode);
+                    } finally {
+                        release.countDown();
+                        if (downloadFuture != null) {
+                            downloadFuture.cancel(true);
+                        }
+                        var openStream = activeStream.getAndSet(null);
+                        if (openStream != null) {
+                            try {
+                                openStream.close();
+                            } catch (IOException ignored) {
+                            }
+                        }
+                        scenarioPool.shutdownNow();
+                        assertTrue(scenarioPool.awaitTermination(5, TimeUnit.SECONDS),
+                                "Download worker thread remained stuck after scenario " + mode);
                     }
-                    assertTrue(incompleteOrFailed, "Stream must abort mid-transfer for " + mode);
-                    assertEquals(0L, countQuery(true,
-                            "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_RESPONSE_COMPLETED'", reqId),
-                            "No DOWNLOAD_RESPONSE_COMPLETED allowed for " + mode);
-                    assertTrue(countQuery(true,
-                            "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_UNKNOWN'", reqId) >= 1L,
-                            "Expected DOWNLOAD_UNKNOWN audit for " + mode);
-                    assertEquals(0L, countQuery(true,
-                            "SELECT COUNT(*) FROM download_leases WHERE request_id=?", reqId),
-                            "Download lease must be deleted after aborted stream for " + mode);
                 }
 
                 // Also verify ExportClient.download cleans up staging .part file & refuses target file creation on mid-stream core logout.
-                sql(false, "UPDATE users SET role='ADMIN', trang_thai='ACTIVE' WHERE id=200");
+                sql(false, "UPDATE users SET role='ADMIN', trang_thai='ACTIVE', password_hash=? WHERE id=200", adminPassHash);
                 Path targetOut = temp.resolve("should-not-exist.csv");
                 var oneChunkEntered = new CountDownLatch(1);
                 var oneChunkRelease = new CountDownLatch(1);
@@ -1100,25 +1132,36 @@ class CoreExportAuthBindingMySqlIT {
                     var ra2 = new RemoteAuthenticationService(c2);
                     assertEquals(AuthStatus.SUCCESS, ra2.login("admin01", "Admin@123").status());
                     Path j2 = temp.resolve("stream-client-j2");
+                    var clientPool = Executors.newSingleThreadExecutor();
+                    Future<Void> dlJob = null;
                     try (var ec2 = new ExportClient(oneUri, clientSsl, j2)) {
                         ec2.authorizeFromCoreSession(ra2);
                         var p2 = ec2.preview(FILTER);
                         var pend2 = ec2.pending(p2.token(), List.of("A"), new Metadata("S2", "S2"));
                         assertEquals(Outcome.SUCCESS, ec2.create(pend2, p2.token(), List.of("A"), new Metadata("S2", "S2")).outcome());
-                        Future<Void> dlJob = pool.submit(() -> {
+                        dlJob = clientPool.submit(() -> {
                             ec2.download(pend2.id(), targetOut);
                             return null;
                         });
                         assertTrue(oneChunkEntered.await(10, TimeUnit.SECONDS));
                         ra2.logout();
                         oneChunkRelease.countDown();
-                        assertThrows(Exception.class, () -> dlJob.get(15, TimeUnit.SECONDS));
+                        Future<Void> submitted = dlJob;
+                        assertThrows(java.util.concurrent.ExecutionException.class, () -> submitted.get(15, TimeUnit.SECONDS));
                         assertFalse(Files.exists(targetOut));
                         try (var files = Files.list(j2)) {
                             assertEquals(0L, files.filter(f -> f.getFileName().toString().endsWith(".part")).count());
                         }
                         assertEquals(0L, countQuery(true,
                                 "SELECT COUNT(*) FROM audit_logs WHERE request_id=? AND phase='DOWNLOAD_RESPONSE_COMPLETED'", pend2.id()));
+                    } finally {
+                        oneChunkRelease.countDown();
+                        if (dlJob != null) {
+                            dlJob.cancel(true);
+                        }
+                        clientPool.shutdownNow();
+                        assertTrue(clientPool.awaitTermination(5, TimeUnit.SECONDS),
+                                "ExportClient download worker thread remained stuck");
                     }
                 }
             } finally {
@@ -1126,7 +1169,6 @@ class CoreExportAuthBindingMySqlIT {
                 if (releaseChunk2.get() != null) {
                     releaseChunk2.get().countDown();
                 }
-                pool.shutdownNow();
             }
         }
     }
