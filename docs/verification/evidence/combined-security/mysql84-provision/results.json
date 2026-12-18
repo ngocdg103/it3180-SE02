@@ -1,0 +1,14 @@
+{
+  "label": "mysql84-provision",
+  "tested_head": "ff6c19dd4c4625230a1f4fe80e04a8a7118fa6f6",
+  "tree": "542cf1c70d2402af52827f45cfb3116bcd92c1e8",
+  "mysql": "8.4.0",
+  "exit": 0,
+  "counts": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Real MySQL operator provisioning checks; Python unittest, separate from JUnit"
+}

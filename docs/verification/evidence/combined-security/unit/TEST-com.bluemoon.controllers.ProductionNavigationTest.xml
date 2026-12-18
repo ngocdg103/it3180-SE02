@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ProductionNavigationTest" time="2.549" tests="4" errors="0" skipped="0" failures="0">
+  <testcase name="residentCannotOpenEitherModuleEvenThroughDirectControllerCall" classname="com.bluemoon.controllers.ProductionNavigationTest" time="0.05" />
+  <testcase name="registrationsUseRequiredPermissionsAndUniqueIds" classname="com.bluemoon.controllers.ProductionNavigationTest" time="0.002" />
+  <testcase name="accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase" classname="com.bluemoon.controllers.ProductionNavigationTest" time="1.318" />
+  <testcase name="adminCanOpenActualModulesAndRecoverFromUnavailableDatabase" classname="com.bluemoon.controllers.ProductionNavigationTest" time="1.163" />
+</testsuite>

@@ -1,0 +1,46 @@
+{
+  "selector": "FeeRateMySqlIT",
+  "mysql": "8.0.46",
+  "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+  "exit": 0,
+  "counts": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 6
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.dao.FeeRateMySqlIT",
+      "name": "feeCategoryFixturePreservesExistingRateAndParentAcrossRepeatedCleanup",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateMySqlIT",
+      "name": "twoWritersSameDateProduceExactlyOneRate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateMySqlIT",
+      "name": "concurrentStatusChangeCommitsBeforeInsertEligibilityRead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateMySqlIT",
+      "name": "rollbackAfterRealInsertAndEligibilityChecks",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateMySqlIT",
+      "name": "migrationRepeatConstraintsAndCollation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateMySqlIT",
+      "name": "effectiveHistoryBackdateAndExactDecimals",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 5.876
+}

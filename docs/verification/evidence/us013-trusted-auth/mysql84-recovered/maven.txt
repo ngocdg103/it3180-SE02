@@ -1,0 +1,108 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\us013-trusted-auth\src\test\resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.config.DatabaseTlsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in com.bluemoon.config.DatabaseTlsTest
+[INFO] Running com.bluemoon.controllers.ProductionNavigationMySqlIT
+Dec 16, 2026 9:43:00 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.73 s -- in com.bluemoon.controllers.ProductionNavigationMySqlIT
+[INFO] Running com.bluemoon.services.AuditLogMySqlIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.185 s -- in com.bluemoon.services.AuditLogMySqlIT
+[INFO] Running com.bluemoon.services.AuthMySqlIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.563 s -- in com.bluemoon.services.AuthMySqlIT
+[INFO] Running com.bluemoon.services.Dev2TrustedAuthMySqlIT
+[ERROR] Tests run: 8, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 34.66 s <<< FAILURE! -- in com.bluemoon.services.Dev2TrustedAuthMySqlIT
+[ERROR] com.bluemoon.services.Dev2TrustedAuthMySqlIT.separateProtectedServerProcessStartsLogsInAndRestartInvalidatesCoreEpoch(Path) -- Time elapsed: 6.456 s <<< ERROR!
+org.junit.platform.commons.JUnitException: Failed to close extension context
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: java.io.IOException: Failed to delete temp directory C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844. The following paths could not be deleted (see suppressed exceptions for details): <root>, auth-server.log
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.stream.SortedOps$RefSortingSink.end(SortedOps.java:395)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:510)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	... 2 more
+	Suppressed: java.nio.file.DirectoryNotEmptyException: C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:272)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+	Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844\auth-server.log: The process cannot access the file because it is being used by another process
+		at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:92)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:275)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2811)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+		Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-16323089726764890844\auth-server.log: The process cannot access the file because it is being used by another process
+			... 21 more
+
+[INFO] Running com.bluemoon.services.PersonalAccountMySqlIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.978 s -- in com.bluemoon.services.PersonalAccountMySqlIT
+[INFO] Running com.bluemoon.services.PersonalAccountServiceMySqlIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.739 s -- in com.bluemoon.services.PersonalAccountServiceMySqlIT
+[INFO] Running com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.864 s -- in com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Errors:
+[ERROR]   Dev2TrustedAuthMySqlIT.separateProtectedServerProcessStartsLogsInAndRestartInvalidatesCoreEpoch(Path) » JUnit Failed to close extension context
+[INFO]
+[ERROR] Tests run: 51, Failures: 0, Errors: 1, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:36 min
+[INFO] Finished at: 2026-12-16T21:44:32+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project bluemoon:
+[ERROR]
+[ERROR] See C:\Users\Dell\AppData\Local\Temp\bluemoon-auth-test\auth84\junit for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

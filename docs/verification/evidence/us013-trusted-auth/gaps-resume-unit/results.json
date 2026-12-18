@@ -1,0 +1,12 @@
+{
+  "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+  "selector": "BackupPolicyTest,ApprovedDatasetRegistryTest,ResidenceSyntheticBoundaryTest,ResidenceChangeUiTest,SessionAuditTrailTest",
+  "counts": {
+    "tests": 40,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "exit": 0,
+  "scope": "Targeted changed-area unit/UI/audit checks; #94 882-case baseline not repeated"
+}

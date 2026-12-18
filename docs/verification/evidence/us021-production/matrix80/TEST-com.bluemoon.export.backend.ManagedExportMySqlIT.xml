@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.export.backend.ManagedExportMySqlIT" time="151.299" tests="20" errors="2" skipped="0" failures="0">
+  <testcase name="me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="2.369" />
+  <testcase name="me10_ownerDeleteForeignDenyAdminMetadataRevokeAtomicAudit" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.935" />
+  <testcase name="me01b_realJavaFxViewUsesHttpsOffFxCreatesDownloadsDeletesAndCloses" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="8.829">
+    <error message="Failed to close extension context" type="org.junit.platform.commons.JUnitException">org.junit.platform.commons.JUnitException: Failed to close extension context
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: java.io.IOException: Failed to delete temp directory C:\Users\Dell\AppData\Local\Temp\junit-6304076748679178481. The following paths could not be deleted (see suppressed exceptions for details): &lt;root&gt;, ui-server.txt
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.stream.SortedOps$RefSortingSink.end(SortedOps.java:395)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:510)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	... 2 more
+	Suppressed: java.nio.file.DirectoryNotEmptyException: C:\Users\Dell\AppData\Local\Temp\junit-6304076748679178481
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:272)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+	Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-6304076748679178481\ui-server.txt: The process cannot access the file because it is being used by another process
+		at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:92)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:275)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2811)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+		Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-6304076748679178481\ui-server.txt: The process cannot access the file because it is being used by another process
+			... 21 more
+</error>
+    <system-err>Dec 16, 2026 3:27:26 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="me07_exactByteRowUserGlobalLimitsAndPlusOne" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="102.357" />
+  <testcase name="me16_completionAuditFailureAndPreFirstChunkRevocationFailClosed" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.3" />
+  <testcase name="me14_sameUuidConcurrentCallerAndResolveFenceCannotPublishTwice" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.802" />
+  <testcase name="me03b_actualHttpsResponseLostAfterCommitResolvesWithoutSecondSuccess" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="2.024" />
+  <testcase name="me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="2.025" />
+  <testcase name="me13_stalePreviewMissingSelectionAndSourceBusinessUnchanged" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.013" />
+  <testcase name="me04_realChildCrashesAtFiveTransactionBoundariesAndRestartResolve" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="10.842" />
+  <testcase name="me01_realSeparateHttpsBackendClientCreatesDownloadsAndRestartDeniesOldSession" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="5.397">
+    <error message="Failed to close extension context" type="org.junit.platform.commons.JUnitException">org.junit.platform.commons.JUnitException: Failed to close extension context
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: java.io.IOException: Failed to delete temp directory C:\Users\Dell\AppData\Local\Temp\junit-15724507168960843591. The following paths could not be deleted (see suppressed exceptions for details): &lt;root&gt;, restart.txt
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.stream.SortedOps$RefSortingSink.end(SortedOps.java:395)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:510)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	... 2 more
+	Suppressed: java.nio.file.DirectoryNotEmptyException: C:\Users\Dell\AppData\Local\Temp\junit-15724507168960843591
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:272)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+	Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-15724507168960843591\restart.txt: The process cannot access the file because it is being used by another process
+		at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:92)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+		at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+		at java.base/sun.nio.fs.WindowsFileSystemProvider.implDelete(WindowsFileSystemProvider.java:275)
+		at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+		at java.base/java.nio.file.Files.delete(Files.java:1152)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2811)
+		at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+		... 13 more
+		Suppressed: java.nio.file.FileSystemException: C:\Users\Dell\AppData\Local\Temp\junit-15724507168960843591\restart.txt: The process cannot access the file because it is being used by another process
+			... 21 more
+</error>
+  </testcase>
+  <testcase name="me18_exactServerTtlMicrosecondBoundaryIndependentOfCleanup" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.448" />
+  <testcase name="me08_atomicSameActorAndGlobalRacesAndEightReal4MiBCommits" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="3.598">
+    <system-out>EIGHT_CREATE_HEAP_USED_BYTES=21778944
+</system-out>
+  </testcase>
+  <testcase name="me05_noSessionResidentForeignOwnerAndForgedClaimsDeniedBeforeSource" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.013" />
+  <testcase name="me11_downloadStartAuditFailureAndDisconnectDoNotProduceDeliverySuccess" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.387" />
+  <testcase name="me09_expiryIndependentOfCleanupRetryAuditAndLedgerRetained" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.328" />
+  <testcase name="me15_exactRemainingQuotaFitsAndConcurrentReservationsDoNotOversubscribe" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.855" />
+  <testcase name="me12_scopedDesktopAllDmlAndAuditMutationDeniedDigestTamperFailsClosed" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.405" />
+  <testcase name="me03_lostCommitReplyRetrySameUuidAndDifferentFingerprint" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.34" />
+  <testcase name="me06_revokeBeforeAndBetweenChunksAndLogoutRelogin" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.823" />
+</testsuite>

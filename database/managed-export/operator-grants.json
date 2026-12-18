@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "scope": "Protected operator process only; never included in desktop bundle",
+  "backup_tables": [
+    "users",
+    "apartments",
+    "households",
+    "residents",
+    "fee_types",
+    "fee_rates",
+    "billing_periods",
+    "invoices",
+    "invoice_lines",
+    "phieu_thu",
+    "apartment_credit",
+    "audit_logs"
+  ],
+  "backup_source": {
+    "data": "SELECT only",
+    "audit_logs": "SELECT,INSERT",
+    "bluemoon_environment": "SELECT"
+  },
+  "restore_target": "SELECT,INSERT per listed base table; SELECT marker; no DDL",
+  "residence_tables": {
+    "apartments": {
+      "SELECT": true
+    },
+    "households": {
+      "SELECT": true,
+      "UPDATE": [
+        "ngay_nhan_nha"
+      ]
+    },
+    "residents": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_ho",
+        "ho_ten",
+        "ngay_sinh",
+        "gioi_tinh",
+        "so_cccd",
+        "quan_he_chu_ho",
+        "ngay_chuyen_den"
+      ],
+      "UPDATE": [
+        "ma_ho",
+        "quan_he_chu_ho"
+      ]
+    },
+    "residence_changes": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_nhan_khau",
+        "loai_su_kien",
+        "ngay_hieu_luc",
+        "effective_at",
+        "trang_thai_truoc",
+        "trang_thai_sau",
+        "previous_present_status",
+        "ma_ho_nguon",
+        "ma_ho_dich",
+        "corrects_event_id",
+        "ghi_chu",
+        "recorded_at",
+        "recorded_by"
+      ]
+    },
+    "residence_baseline_evidence": {
+      "SELECT": true
+    },
+    "residence_registration_requests": {
+      "SELECT": true,
+      "INSERT": [
+        "request_id",
+        "payload_hash",
+        "event_id"
+      ]
+    }
+  },
+  "residence_execute": [
+    "append_desktop_audit"
+  ],
+  "baseline_evidence_insert": false,
+  "users_residence": [],
+  "managed_store": [],
+  "roles": [],
+  "ddl": [],
+  "grant_option": false,
+  "require_tls": true
+}

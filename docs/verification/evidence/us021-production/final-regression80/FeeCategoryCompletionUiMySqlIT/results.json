@@ -1,0 +1,41 @@
+{
+  "selector": "FeeCategoryCompletionUiMySqlIT",
+  "mysql": "8.0.46",
+  "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+  "exit": 0,
+  "counts": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 5
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT",
+      "name": "editsAllowedFieldsKeepsCodeImmutableAndRefreshes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT",
+      "name": "revokedPermissionBlocksEditAndDeactivate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT",
+      "name": "statusChangeInEditAlsoRequiresConfirmation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT",
+      "name": "deactivateRequiresConfirmationCancelDoesNothingThenRefreshes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiMySqlIT",
+      "name": "deactivationPreservesRateHistory",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 8.58
+}

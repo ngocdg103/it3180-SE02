@@ -18,7 +18,7 @@ class PersonalAccountUiTest {
     static class Fake implements PersonalAccountService {
         AtomicInteger views=new AtomicInteger(),writes=new AtomicInteger(),passwords=new AtomicInteger();
         volatile PasswordChangeForm last;volatile CountDownLatch entered,release;
-        PersonalAccountResult.Status status;RuntimeException failure;
+        PersonalAccountResult.Status status;RuntimeException failure; boolean uncertain;
         public PersonalAccountResult view(){assertFalse(Platform.isFxApplicationThread());views.incrementAndGet();
             if(entered!=null){entered.countDown();try{release.await(10,TimeUnit.SECONDS);}catch(InterruptedException e){Thread.currentThread().interrupt();}}
             var a=SessionContext.getCurrentUser().orElse(new Account(71,"fee-test","Old",Role.RESIDENT));
@@ -28,6 +28,7 @@ class PersonalAccountUiTest {
             var a=SessionContext.getCurrentUser().orElseThrow();var changed=new Account(a.userId(),a.username(),name,a.role());SessionContext.setCurrentUser(changed);
             return PersonalAccountResult.success(new PersonalAccountProfile(changed,"ACTIVE",4));}
         public PersonalAccountResult changePassword(PasswordChangeForm form){assertFalse(Platform.isFxApplicationThread());passwords.incrementAndGet();last=form;
+            if(uncertain){SessionContext.clear();return PersonalAccountResult.failure(PersonalAccountResult.Status.SYSTEM_ERROR);}
             if(status!=null)return PersonalAccountResult.failure(status);
             SessionContext.clear();return PersonalAccountResult.failure(PersonalAccountResult.Status.SIGNED_OUT);}
     }
@@ -55,6 +56,11 @@ class PersonalAccountUiTest {
     }
     @Test void successfulPasswordServiceLogoutRoutesLoginAndClearsFields()throws Exception{
         open();fill("oldpass"," newpass "," newpass ");assertEquals(1,logout.get());assertTrue(SessionContext.getCurrentUser().isEmpty());fx(()->assertTrue(this.<PasswordField>node("personalCurrent").getText().isEmpty()));
+    }
+    @Test void uncertainPasswordResponseClearsFieldsAndRoutesBackToLogin()throws Exception {
+        open();service.uncertain=true;fill("oldpass","newpass123","newpass123");
+        assertEquals(1,logout.get());assertTrue(SessionContext.getCurrentUser().isEmpty());
+        fx(()->assertTrue(this.<PasswordField>node("personalCurrent").getText().isEmpty()));
     }
     @Test void noSessionNeverCallsServiceAndChangedSessionDropsInFlightResult()throws Exception{
         SessionContext.clear();open();assertEquals(0,service.views.get());fx(ui::dispose);ui=null;

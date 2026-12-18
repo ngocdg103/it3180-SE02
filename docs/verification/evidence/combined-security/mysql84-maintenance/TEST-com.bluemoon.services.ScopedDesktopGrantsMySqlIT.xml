@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="5.377" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="receiptConcurrentReplayAndSurplusUseImmutableHistoryGrants" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.397" />
+  <testcase name="us005Us006CreateInitialRateUpdateDeactivateAndDenyUnneededWrites" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.365" />
+  <testcase name="negativeProtectedSqlAndRestrictedAuditCapability" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.102" />
+  <testcase name="us010CampaignRecordIdempotencyAndAuditUsingProductionFactory" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.339" />
+  <testcase name="householdResidentCreateUpdateSearchAndAuditRollback" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.45" />
+  <testcase name="trustedAuthThreeRolesPasswordLogoutReloginAndAuditRead" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="1.301" />
+  <testcase name="billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants(Path)" classname="com.bluemoon.services.ScopedDesktopGrantsMySqlIT" time="0.694" />
+</testsuite>

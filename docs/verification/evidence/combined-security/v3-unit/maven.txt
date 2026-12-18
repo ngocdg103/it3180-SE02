@@ -1,0 +1,76 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\us013-us021-combined\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.config.DatabaseTlsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in com.bluemoon.config.DatabaseTlsTest
+[INFO] Running com.bluemoon.controllers.AppShellTest
+Dec 18, 2026 2:04:39 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.850 s -- in com.bluemoon.controllers.AppShellTest
+[INFO] Running com.bluemoon.controllers.AuditLogControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.487 s -- in com.bluemoon.controllers.AuditLogControllerTest
+[INFO] Running com.bluemoon.controllers.LoginUiTest
+Issue5 maximized: stage=1550x838 scene=1536x801
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.294 s -- in com.bluemoon.controllers.LoginUiTest
+[INFO] Running com.bluemoon.export.backend.ExportCodecTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.392 s -- in com.bluemoon.export.backend.ExportCodecTest
+[INFO] Running com.bluemoon.integration.AuthenticationContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.bluemoon.integration.AuthenticationContractTest
+[INFO] Running com.bluemoon.services.AuditServiceImplTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in com.bluemoon.services.AuditServiceImplTest
+[INFO] Running com.bluemoon.services.AuthServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.650 s -- in com.bluemoon.services.AuthServiceTest
+[INFO] Running com.bluemoon.services.CoreExportAuthBindingTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.32 s -- in com.bluemoon.services.CoreExportAuthBindingTest
+[INFO] Running com.bluemoon.services.HouseholdAuthorizationIntegrationTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.117 s -- in com.bluemoon.services.HouseholdAuthorizationIntegrationTest
+[INFO] Running com.bluemoon.services.NoticeExportServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in com.bluemoon.services.NoticeExportServiceTest
+[INFO] Running com.bluemoon.services.PersonalAccountDashboardIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.414 s -- in com.bluemoon.services.PersonalAccountDashboardIntegrationTest
+[INFO] Running com.bluemoon.services.PersonalAccountServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.740 s -- in com.bluemoon.services.PersonalAccountServiceTest
+[INFO] Running com.bluemoon.services.PersonalAccountUiTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.349 s -- in com.bluemoon.services.PersonalAccountUiTest
+[INFO] Running com.bluemoon.services.RoleBasedAuthorizationServiceTest
+[INFO] Tests run: 121, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.175 s -- in com.bluemoon.services.RoleBasedAuthorizationServiceTest
+[INFO] Running com.bluemoon.services.SessionAuditTrailTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.bluemoon.services.SessionAuditTrailTest
+[INFO] Running com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.808 s -- in com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 250, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  38.780 s
+[INFO] Finished at: 2026-12-18T14:05:14+07:00
+[INFO] ------------------------------------------------------------------------

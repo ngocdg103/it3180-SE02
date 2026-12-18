@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="2.857" tests="4" errors="0" skipped="0" failures="2">
+  <testcase name="auditFailureRollsBackResidenceAndOperatorRoleRechecks" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.417">
+    <failure message="VALIDATION_ERROR Dữ liệu không hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu. {so_cccd=Công dân từ 14 tuổi trở lên bắt buộc phải nhập số CCCD!} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: VALIDATION_ERROR Dữ liệu không hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu. {so_cccd=Công dân từ 14 tuổi trở lên bắt buộc phải nhập số CCCD!} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.require(TrustedMaintenanceMySqlIT.java:57)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.auditFailureRollsBackResidenceAndOperatorRoleRechecks(TrustedMaintenanceMySqlIT.java:111)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="approvedBackupRestoreAuditsAndDirectDesktopPrivilegeDenials(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="1.114" />
+  <testcase name="nonAdminRevokedAndForgedDesktopCacheCannotAuthorizeOperator(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.269" />
+  <testcase name="newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.161">
+    <failure message="VALIDATION_ERROR Dữ liệu không hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu. {so_cccd=Công dân từ 14 tuổi trở lên bắt buộc phải nhập số CCCD!} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: VALIDATION_ERROR Dữ liệu không hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu. {so_cccd=Công dân từ 14 tuổi trở lên bắt buộc phải nhập số CCCD!} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.require(TrustedMaintenanceMySqlIT.java:57)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt(TrustedMaintenanceMySqlIT.java:91)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+</testsuite>

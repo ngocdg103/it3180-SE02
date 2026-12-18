@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="42.041" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="staleDemotedOrLockedAccountAndForgedTokensOrFieldsDenied" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="4.406" />
+  <testcase name="exportEightHourTtlDoesNotExpireCoreSessionAndRefusesLoginIdResurrection" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="2.305" />
+  <testcase name="coreLoginThreeRolesCoreToExportBindingAndResidentDeniedPreservesCore" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="6.606" />
+  <testcase name="concurrentLoginLogoutMintAndCommitRacesHaveNoDeadlocksOrStaleAuthority" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="5.79" />
+  <testcase name="passwordChangeDuringMultiChunkDownloadAbortsAtCommitAndPreservesOtherCoreProcess" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="4.876" />
+  <testcase name="logoutReloginSameAccountAndDurableFenceWithoutCleanupRow" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="3.642" />
+  <testcase name="backendRestartFencesActiveAndRevokedSessionsWithoutResurrection" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="12.019" />
+</testsuite>

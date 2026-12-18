@@ -1,0 +1,1264 @@
+{
+  "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+  "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
+  "selector": "*Auth*Test,*Export*Test,*Tls*Test,*Session*Test,*Role*Test,*PersonalAccount*Test,*Audit*Test,*Login*Test,AppShellTest",
+  "exit": 0,
+  "counts": {
+    "tests": 250,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.config.DatabaseTlsTest",
+      "name": "verifiedIdentityRequiredAndAmbiguousDowngradesRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "loginSuccessWithoutAuthenticatedSessionCannotEnterDashboard",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "moduleFactoryFailureIsSanitizedAndRetryable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "moduleTransitionsPreserveMaximizedAndRestoredGeometry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "loginModuleHomeLogoutPreserveSceneAndReleaseListeners",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "permissionRevokedAfterMenuRenderIsRechecked",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "feeCreateThroughShellUsesRealServiceAndBlocksExitUntilWriteCompletes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "windowCloseBlockedWhileBusyThenClosesModuleAndClearsSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "actualProductionModulesHandleUnavailableDatabaseAndSwitchCleanly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "residentVisibilityAndDirectOpenDeniedBeforeFactory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "accountChangedAfterLoginCannotOpenProtectedModule",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "numberedPagingKeepsFiltersAndBackendOrder",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "loadingAndPermissionLossDiscardInFlightResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "validationEmptyAndSystemErrorDoNotDisplayOldRows",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "deniedRolesNeverReadAndRegistrationUsesAdminPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "rendersAuditPageForVisualReview",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "invalidCredentialsShowsOwnedWarningAndStaysOnLoginAfterDismissal",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "backgroundCallBlocksDuplicateAndPreservesInput",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "successAndLogoutClearSessionAndFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "forcedHideDuringLoginDropsLateDashboardAndClearsLateSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "maximizedNavigationKeepsRealSceneLayoutAndRestoresCustomSize",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "unexpectedExceptionIsSanitizedAndCanRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "inputIsPassedWithoutTrimming",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "missingConfigurationDisablesLoginWithoutLeakingDetails",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "firstLoginCreatesSceneWithStyledVisibleControls",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "fxmlAndMissingFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "repeatedNormalNavigationPreservesCustomGeometrySceneCssAndHandlers",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "failuresStayOnLoginAndRestoreControls",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.export.backend.ExportCodecTest",
+      "name": "strictWireRejectsMalformedCountsTrailingAndOversizeBeforeAllocation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.export.backend.ExportCodecTest",
+      "name": "csvIsUtf8NoBomCrlfNineColumnsAndProtectsFormula",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.export.backend.ExportCodecTest",
+      "name": "fingerprintCanonicalAndMetadataValidation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.integration.AuthenticationContractTest",
+      "name": "mockCanCreateEveryFailureStatusButCannotProduceInconsistentSuccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.integration.AuthenticationContractTest",
+      "name": "mockCanBeInjectedWithoutDatabaseOrRealServiceConstruction",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac02NoSessionIsDenied",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "databaseFailureIsASystemErrorNotAnEmptyList",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac02NonAdminIsDeniedBeforeAnyRead(Role)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac02NonAdminIsDeniedBeforeAnyRead(Role)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac03ReversedDateRangeIsAValidationError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "invalidPagingIsAValidationError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "databaseFailureClearsEarlierSessionAndDoesNotExposeSqlOrSecrets",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "missingAndMalformedInputsNeverQueryDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "everyDefinedRoleCanAuthenticateWithoutChangingRole",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "srsLocksOnSixthConsecutiveFailureAndExpiresAtExactlyFiveMinutes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "commitFailureDoesNotPublishAnAuthenticatedSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "invalidStoredHashIsSystemErrorAndCredentialToStringIsRedacted",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "administrativeLockWithoutDeadlineDoesNotAutoUnlock",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "wrongPasswordAfterLockExpiresStartsNewStreak",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "wrongPasswordAndUnknownAccountHaveSameErrorAndNoIdentity",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "passwordIsNotTrimmed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "successfulLoginBreaksConsecutiveFailureStreak",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "validLoginPublishesSafeGlobalSessionAndLogoutClearsIt",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "exportSessionEndpointRejectsForgedBodyFieldsAndInvalidTokens",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "mintExportSessionBindsAdminAndAccountantDeniesResidentAndPreservesResidentCoreSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "exportClientAuthorizeFromCoreSessionFencesUserSwitchReloginAndResident(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "postMintDurableFenceRaceRevokesNewlyMintedTokenAndFencesStaleDesktopGeneration",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "remoteAuthFencesAlreadyAuthorizedMintResponseWhenLocalSessionChangesMidFlight",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "negativeMintPostMintRacesAndBridgeExceptionPathsFailClosed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "contractInvariantsAndSecretRedactionHoldAcrossAllBindingRecords",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "failureBetweenDbCommitAndHttpResponsePreservesServerHealthAndClearsLocalClient",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "missingAuthorizationDependencyCannotConstructService",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "residentOwnershipNeverGrantsHouseholdProfileAccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "defaultConstructorUsesCurrentSessionWithoutCachingOrStaleUiPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "deniedUpdateDoesNotAlterExistingData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[12]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[13]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[14]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[15]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[16]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[17]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[18]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[19]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[20]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "ioFailureIsAuditedAsFailedAndLeavesNoFile(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "exportOneWritesStartedBeforeTheFileAndSuccessAfter(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "exportAllWritesEveryNoticeAndAuditsThePeriod(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "resultAuditFailureIsNeverReportedAsSuccess(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "failedAuditAfterIoErrorStillReportsTheIoErrorAndLeavesOnlyStarted(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "deniedRolesAndNoSessionWriteNoAuditAndNoFile(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "invalidRequestsWriteNothing(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "ioFailureOnAnExistingTargetDoesNotReplaceIt(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "auditPayloadHasNoHtmlNamesBankOrPath(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "intentAuditFailureWritesNoFileAndKeepsAnExistingOne(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountDashboardIntegrationTest",
+      "name": "passwordChangeLogoutAndRoleMismatchAndReloginStaleDashboardStillTriggerLogout",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountDashboardIntegrationTest",
+      "name": "renameRefreshesOpenDashboardAndHomeAndModuleNavigationKeepSessionAlive",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "passwordValidationIsByteAwareUntrimmedAndTouchesNothing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "nameBoundaries",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "writeOrAuditFailureIsSystemErrorWithoutLeakAndNeverPublishesOrSignsOut",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "sessionWhoseIdentityOrRoleDiffersFromStoredRowIsDeniedWithoutWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "wrongCurrentPasswordChangesNothingAndKeepsSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "lockedOrStaleRefusalsMapToSafeStatusesAndKeepSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "renamePreservesSessionIdNotifiesListenersAndRefusesIdentityOrRoleMutation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "everyRoleViewsAndRenamesOnlyItsOwnAccountAndSessionGetsTheExactReturnedAccount",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "logoutAndLoginWaitForAnInFlightOperationSoNoStaleSessionIsRepublished",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "noSessionIsDeniedBeforeAnyRepositoryCall",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "successfulPasswordChangeStoresCost12HashThenClearsThisProcessSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "ownProfileDoesNotUseAdminAccountViewPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "successfulPasswordServiceLogoutRoutesLoginAndClearsFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "allRolesCanLoadAndSaveOnlyOwnName",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "backendExceptionIsSanitizedAndBusyPreventsDuplicateSubmission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "noSessionNeverCallsServiceAndChangedSessionDropsInFlightResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "screenshotForVisualReview",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "conflictRequiresReloadAndBackendDetailsNeverSurface",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "uncertainPasswordResponseClearsFieldsAndRoutesBackToLogin",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "validationAndPasswordByteBoundaryPreserveExactWhitespace",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "nullPermissionAndNullOrBlankApartmentAlwaysDeny",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "productionConstructorReadsRealSessionAfterEveryRoleChangeAndLogout",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "ownershipGuardStopsFakeDaoReadOnForeignApartmentOrResolverFailure",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "expectedMatrixCoversExactlyAllPermissions",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "roleGuardStopsFakeDaoOperationEvenIfUiAllowsButton",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[12]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[13]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[14]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[15]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[16]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[17]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[18]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[19]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[20]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[21]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[22]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[23]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[24]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[25]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[26]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[27]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[28]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[29]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[30]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[31]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[32]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[33]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[34]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[35]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[36]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[37]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[38]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[39]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[40]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[41]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[42]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[43]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[44]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[45]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[46]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[47]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[48]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[49]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[50]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[51]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[52]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[53]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[54]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[55]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[56]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[57]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[58]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[59]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[60]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[61]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[62]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[63]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[64]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[65]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[66]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[67]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[68]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[69]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[70]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[71]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[72]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[73]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[74]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[75]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[76]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[77]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[78]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[79]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[80]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[81]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[82]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[83]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[84]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "roleOnlyPermissionsNeverConsultOwnership",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "absentResolverAndMissingLinkDenyWithMatchingGuard",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[12]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[13]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[14]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[15]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[16]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[17]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[18]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[19]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[20]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[21]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[22]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[23]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[24]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[25]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[26]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[27]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[28]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "residentScopeUsesTrustedUserIdAndExactApartmentAndCannotBypassOwnership",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "resolverFailureDeniesAndDoesNotLeakSensitiveDetailsOrCause",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "noSessionFailsSoTheBusinessTransactionRollsBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "ac06SecretsDroppedCccdMaskedNameAndBirthShortened",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "jsonEscapesQuotesBackslashAndControlCharacters",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "ac01ActorAndTimeComeFromSessionAndClockNotFromCaller",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "us013ThreeRoleProfileAndPasswordWithPerProcessSignOutAndExportStampSeparation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "threeRoleLoginLockoutParityAndNoJdbcFallbackOverHttps",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "staleUpdateNameCallbackIsFencedAndLostResponsePasswordClearsLocalAuthorityWithoutRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "backendRestartEpochInvalidatesOldTokensAndAuditFailureRollsBackAtomically",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "wireCodecAndHttpsRejectForgedSecurityFieldsAndInvalidEndpoints",
+      "status": "PASS"
+    }
+  ]
+}

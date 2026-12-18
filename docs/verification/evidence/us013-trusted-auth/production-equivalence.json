@@ -1,0 +1,9 @@
+{
+  "scope": "All tracked src/main, database, provisioning and TEST retirement files; excludes test harness/test fixtures/docs/POM test reporting",
+  "sha256_by_revision": {
+    "46d2ff7": "ad6bb015609b91bbd4efcaed0ab2c15bfdb6a146cb49bc08554c8d8c2c7391f5",
+    "91689b9": "ad6bb015609b91bbd4efcaed0ab2c15bfdb6a146cb49bc08554c8d8c2c7391f5",
+    "6026f91": "ad6bb015609b91bbd4efcaed0ab2c15bfdb6a146cb49bc08554c8d8c2c7391f5"
+  },
+  "files": 310
+}

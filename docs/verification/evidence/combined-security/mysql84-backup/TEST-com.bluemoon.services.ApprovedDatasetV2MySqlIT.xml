@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="44.321" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="negativeWrongChecksumInMarkerAlteredDatasetAndTamperedBackupRefused" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="4.284" />
+  <testcase name="negativeBackupManifestApprovalRefInvalidOrMismatchedRefusedAndValidPasses" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="6.156" />
+  <testcase name="negativeDemoCredentialsAndSyntheticUsersCannotLogInBeforeOrAfterRestore" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="5.965" />
+  <testcase name="negativeMismatchedSourceCommitOrConfirmerRefused" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="4.625" />
+  <testcase name="positiveBackupAndRestoreWithTrackedRegistryPreservesDataProvenanceAndAudit" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="3.92" />
+  <testcase name="negativeRegistryMissingMissingConfirmerMissingApprovalRefOrTamperedRefused" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="4.558" />
+  <testcase name="positiveManifestAndChecksumsMatchCleanV2RecipeBuild" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="3.167" />
+  <testcase name="negativeNonTestEnvironmentUntrustedDbDirtyTargetBadMarkerOverPrivilegedAndNonAdminRefused" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="6.611" />
+  <testcase name="negativeWrongOrMissingManifestIdAndV1CandidateRefused" classname="com.bluemoon.services.ApprovedDatasetV2MySqlIT" time="3.309" />
+</testsuite>

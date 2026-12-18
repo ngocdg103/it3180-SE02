@@ -1,0 +1,107 @@
+{
+  "code_head": "6026f91f7e5d92941676721e09ea0cc9d9920e20",
+  "combined_tree": "6651f611453306f7a52e527c1ca5212ba7409693",
+  "production_implementation": "665a0133ff365f14b507da80e58d953beec0c756",
+  "baselines": {
+    "main": "a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10",
+    "89": "06b5c1402a994d11ad51ae4ec013fc61eb999c44",
+    "92": "80d1a400c461e079ac188a07ff29f6182d14fd02"
+  },
+  "results": {
+    "auth80": {
+      "mysql": "8.0.46",
+      "tested_head": "46d2ff7cc55946670fdcf80cfcd6fd56f2f3065b",
+      "tree": "de805d8e4e777f057622fc8b0abc3b7b4b88ea88",
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit": 0,
+      "evidence": "us013-trusted-auth/mysql80-recovered/results.json"
+    },
+    "auth84": {
+      "mysql": "8.4.0",
+      "tested_head": "91689b912afc69ab71862aadb9e2b803211bb66f",
+      "tree": "c35d2a7c7f570021ef5b5dc83bafd2fa840c7c4f",
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit": 0,
+      "evidence": "us013-trusted-auth/mysql84-confirmed/results.json"
+    },
+    "grants80": {
+      "mysql": "8.0.46",
+      "tested_head": "6026f91f7e5d92941676721e09ea0cc9d9920e20",
+      "tree": "6651f611453306f7a52e527c1ca5212ba7409693",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit": 0,
+      "evidence": "us013-trusted-auth/mysql80-definer/results.json"
+    },
+    "grants84": {
+      "mysql": "8.4.0",
+      "tested_head": "6026f91f7e5d92941676721e09ea0cc9d9920e20",
+      "tree": "6651f611453306f7a52e527c1ca5212ba7409693",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit": 0,
+      "evidence": "us013-trusted-auth/mysql84-definer/results.json"
+    },
+    "export80": {
+      "mysql": "8.0.46",
+      "tested_head": "6026f91f7e5d92941676721e09ea0cc9d9920e20",
+      "integration_tree": "6651f611453306f7a52e527c1ca5212ba7409693",
+      "counts": {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "pass": 24
+      },
+      "exit": 0,
+      "evidence": "us021-production/auth-boundary80-confirmed/results.json"
+    },
+    "export84": {
+      "mysql": "8.4.0",
+      "tested_head": "46d2ff7cc55946670fdcf80cfcd6fd56f2f3065b",
+      "integration_tree": "de805d8e4e777f057622fc8b0abc3b7b4b88ea88",
+      "counts": {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "pass": 24
+      },
+      "exit": 0,
+      "evidence": "us021-production/auth-boundary84-recovered/results.json"
+    },
+    "unit": {
+      "tested_head": "9f1060be2d166f72fb41446e0442dc83c265ab10",
+      "counts": {
+        "tests": 961,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "evidence": "us013-trusted-auth/unit/results.json"
+    }
+  },
+  "blockers": [
+    "Dev-3 linked core/export mint and durable login fence",
+    "Replacement grants/regression for non-catalog desktop modules",
+    "Deployed inventory, OS/TLS/firewall/rollback qualification and independent QA/PO"
+  ]
+}

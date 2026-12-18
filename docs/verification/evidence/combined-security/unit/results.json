@@ -1,0 +1,4834 @@
+{
+  "tested_head": "ff6c19dd4c4625230a1f4fe80e04a8a7118fa6f6",
+  "tree": "542cf1c70d2402af52827f45cfb3116bcd92c1e8",
+  "selector": "*Test",
+  "exit": 0,
+  "counts": {
+    "tests": 964,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.config.BackupPolicyTest",
+      "name": "missingConfigurationIsNotATestEnvironment",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.BackupPolicyTest",
+      "name": "environmentOverridesTheLocalFile",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.DatabaseConfigTest",
+      "name": "missingConfigurationFailsWithoutExposingValues",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.DatabaseConfigTest",
+      "name": "environmentOnlyConfigurationNeedsNoFile",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.DatabaseConfigTest",
+      "name": "rejectsNonMysqlUrl",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.DatabaseConfigTest",
+      "name": "environmentOverridesLocalFileAndSecretsAreRedacted",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.DatabaseTlsTest",
+      "name": "verifiedIdentityRequiredAndAmbiguousDowngradesRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.FeeCategoryWiringTest",
+      "name": "productionGraphUsesJdbcAndRealSessionAuthorizationForAllFiveMethods",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.FeeRateWiringTest",
+      "name": "productionGraphReachesJdbcOnlyAfterSessionAuthorization",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.config.FeeRateWiringTest",
+      "name": "registrationIsLazyUsesViewPermissionAndRequiresFxOnlyWhenOpened",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ApartmentHistoryPanelTest",
+      "name": "disposeDuringLoadClearsBusyAndIgnoresLateResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ApartmentHistoryPanelTest",
+      "name": "emptyAndDatabaseErrorCanRetryWithoutLeakingSql",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ApartmentHistoryPanelTest",
+      "name": "revokedPermissionDiscardsCompletedResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ApartmentHistoryPanelTest",
+      "name": "residentDeniedBeforeServiceCall",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "loginSuccessWithoutAuthenticatedSessionCannotEnterDashboard",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "moduleFactoryFailureIsSanitizedAndRetryable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "moduleTransitionsPreserveMaximizedAndRestoredGeometry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "loginModuleHomeLogoutPreserveSceneAndReleaseListeners",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "permissionRevokedAfterMenuRenderIsRechecked",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "feeCreateThroughShellUsesRealServiceAndBlocksExitUntilWriteCompletes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "windowCloseBlockedWhileBusyThenClosesModuleAndClearsSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "actualProductionModulesHandleUnavailableDatabaseAndSwitchCleanly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "residentVisibilityAndDirectOpenDeniedBeforeFactory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AppShellTest",
+      "name": "accountChangedAfterLoginCannotOpenProtectedModule",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "numberedPagingKeepsFiltersAndBackendOrder",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "loadingAndPermissionLossDiscardInFlightResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "validationEmptyAndSystemErrorDoNotDisplayOldRows",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "deniedRolesNeverReadAndRegistrationUsesAdminPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogControllerTest",
+      "name": "rendersAuditPageForVisualReview",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "duplicateFromAnotherUserIsReportedAndTheExistingPeriodIsShown",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "closeIsIdempotentDropsLateCallbacksButAnInFlightPublishStillCommits",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "nothingToBillIsExplained",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "moduleOwnsNoSceneAndRejectsOffFxLifecycle",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "missingRateBlocksPublishingAndNamesTheFee",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "doubleSubmitCreatesOneWriteAndLocksTheControlsWhileRunning",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "zeroTotalAndWarningsAreListedAndSkippedHouseholdsAreNotBilled",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "databaseFailureShowsGenericMessageWithoutDetails",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "previewOfAnExistingPeriodShowsItIsClosed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "previewShowsServiceNumbersLinesAndWritesNothing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "busyDatabaseKeepsThePreviewSoTheUserCanRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "opensWithCurrentPeriodAndNoDataAndLoadsExistingPeriods",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "residentAndNoSessionCannotSeeActionsOrReachTheRepository",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.BillingControllerTest",
+      "name": "generateNeedsPreviewAndConfirmationThenShowsTheStoredSnapshot",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "emptySuccessShowsZeroButErrorsAndExceptionsClearDisplayWithoutSecretLeak",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "roleChangeWhileWorkerInFlightDiscardsResponseForBothAccountantAndResident",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "resultReturningAfterModuleCloseOnFxOrBackgroundThreadIsDiscarded",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "gatewayDtosEnforceInvariantsAndRejectFailurePayloads",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "logoutSameUserReloginAndRoleChangeClearOldDataAndDiscardInFlightResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "requiresFxThreadNonNullGatewayAndDeniesUnauthorizedSessionsBeforeGateway",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "sameAccountLogoutReloginAfterLoadClearsOldReportImmediately",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "strictValidationRejectsBadDatesHalfPairsFutureAndBadCodesBeforeGateway",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "loadsReportOffFxThreadFormats20DigitBigDecimalAndClearsOnFilterChangeOrReset",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "dateAndHouseholdBoundaryValidationAcceptsValidEdgesAndRejectsMalformed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "loadingPreventsDoubleSubmitAndFilterChangeOrCloseDiscardsStaleResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ContributionReportUiTest",
+      "name": "detailTableExcludesPayerAndNoteAndHouseholdTablePreservesAscendingOrder",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.DebtControllerTest",
+      "name": "logoutDuringPendingReadClearsDataAndDisablesFilters",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.DebtControllerTest",
+      "name": "invalidFloorAndPeriodDoNotQueryAndNoDataClearsOldKpis",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.DebtControllerTest",
+      "name": "sqlFailureIsGenericAndCanReload",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.DebtControllerTest",
+      "name": "slowOldRequestCannotOverwriteNewFilterAndFxRemainsResponsive",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.DebtControllerTest",
+      "name": "residentAndNoSessionCannotRead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.DebtControllerTest",
+      "name": "initialLatestAndOutstandingFloorFiltersShowWholePeriodKpisAndFilteredFooter",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.DebtControllerTest",
+      "name": "closeDropsLateResultAndLogoutPreventsPublication",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiTest",
+      "name": "editsAllowedFieldsKeepsCodeImmutableAndRefreshes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiTest",
+      "name": "revokedPermissionBlocksEditAndDeactivate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiTest",
+      "name": "statusChangeInEditAlsoRequiresConfirmation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryCompletionUiTest",
+      "name": "deactivateRequiresConfirmationCancelDoesNothingThenRefreshes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "accessDeniedOnListShowsDeniedStateAndNoData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "accessDeniedOnCreateDisablesFormWithSafeMessage",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "listShowsAllSixColumnsWithReadableValues",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "disposedScreenIgnoresFurtherUserActions",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "loadFailureShowsErrorStateWithRetryAndNoExceptionText",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "fxmlLoadsAndShowsDefaults",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "oldScreenCallbackDoesNotTouchNewScreen",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "secondSaveWhileFirstIsRunningIsIgnored",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "successSavesRefreshesListAndResetsForm",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "contributionForcesVoluntaryMethodAndZeroAndLocksFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "invalidCodeIsRejectedWithoutCallingService",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "leavingWhileCreatingDropsCallbackButDoesNotCancelTheService",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "switchingBackToMandatoryUnlocksFieldsAndClearsForcedValues",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "emptyListShowsEmptyState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "leavingWhileListIsLoadingDropsLateResultAndKeepsLoadingState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "tooShortOrTooLongNameIsRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "serviceCallsDoNotBlockTheFxThreadAndRunOffIt",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "leavingWhileListFailsDoesNotShowErrorOrDenial",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "systemErrorOnCreateShowsGenericMessageAndKeepsInput",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "codeFieldTurnsTypedTextIntoUpperCase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "negativeOrNonNumericAmountIsRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "filterByStatusCallsServiceWithThatStatus",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "duplicateCodeFromServiceIsShownAndInputKept",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "mandatoryKindOffersOnlyTheThreeCalculationMethods",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryControllerTest",
+      "name": "mandatoryWithBlankAmountSendsZero",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryModuleTest",
+      "name": "lifecycleRejectsCallsOffFxThread",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryModuleTest",
+      "name": "closingDuringWriteAllowsCompletionButDropsCallbackAndRefresh",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryModuleTest",
+      "name": "realDatabaseFailureDisplaysGenericErrorAndRetainsInput",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryModuleTest",
+      "name": "noSessionAndResidentAreDeniedByActualService",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeCategoryModuleTest",
+      "name": "realServiceSuccessDuplicateAndPrecisionValidationReachUi",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "loadFailureIsGenericAndRefreshRecovers",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "errorsAreMappedAndNeverExposeSqlOrLoseInput(String, int, String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "successAppendsHistoryAndDuplicateRetainsInputAndShowsDateError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "deniedSessionNeverStartsTasksAndModuleCloseDuringLoadDropsUiCallback",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "lifecycleRejectsOffFxThread",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "initialHistoryAndEffectivePriceUseServiceOffFxThreadAndStoppedTypeIsReadOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "invalidPriceDateAndLongNoteReachFieldErrorsWithoutInsert",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "busySettlesOnServiceFailureAndRejectedSubmission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "slowWriteDoesNotBlockFxOrDoubleSubmitAndCloseDropsCallback",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "moduleEmbedsInSceneAndClosesWithoutOwningStageOrScene",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "viewOnlyPermissionHidesCreateWhileHistoryRemainsAvailable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "busyStaysTrueAcrossChainedLoadsAndQueuedRefreshes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "logoutDuringPendingReadDoesNotPublishHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "selectionChangeDiscardsStaleHistoryAndLogoutDiscardsPendingData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.FeeRateControllerTest",
+      "name": "residentAndNoSessionHideCreateAndNeverCallRepositories",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "emptyLoadingErrorAndRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "createAc01RefreshesListWithExactMessage",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "detailLoadsAndEditAc03KeepsIdentifiersReadOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "unexpectedFailureIsSanitizedAndRestoresControls",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "accessDeniedClearsPreviouslyVisibleDataAndForm",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "areaConfirmationCancelDoesNotSubmitAgain",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "areaConfirmationReusesExactPayloadOnApproval",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "validationKeepsRawInputAndDisplaysAllBackendFieldErrors",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "realServiceInMemoryIntegrationCoversCreateUpdateAndRead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "detachedResultCannotOverwriteNewView",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "notFoundAndSystemErrorDoNotExposeDetail",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "listLoadsSixColumnsAndFiltersWithService",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "guiSnapshotsAndPrimaryControlsFit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "duplicateAc02ShowsWarningAndDoesNotNavigateOrAddData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.HouseholdUiTest",
+      "name": "doubleSubmissionIsBlockedAndFxThreadRemainsResponsive",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "invalidCredentialsShowsOwnedWarningAndStaysOnLoginAfterDismissal",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "backgroundCallBlocksDuplicateAndPreservesInput",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "successAndLogoutClearSessionAndFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "forcedHideDuringLoginDropsLateDashboardAndClearsLateSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "maximizedNavigationKeepsRealSceneLayoutAndRestoresCustomSize",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "unexpectedExceptionIsSanitizedAndCanRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "inputIsPassedWithoutTrimming",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "missingConfigurationDisablesLoginWithoutLeakingDetails",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "firstLoginCreatesSceneWithStyledVisibleControls",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "fxmlAndMissingFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "repeatedNormalNavigationPreservesCustomGeometrySceneCssAndHandlers",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.LoginUiTest",
+      "name": "failuresStayOnLoginAndRestoreControls",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.MemoryBillingHistoryTest",
+      "name": "fixtureFiltersApartmentOrdersNewestFirstAndPreservesSnapshot",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "ac01ShowsTheFullNoticeThatMatchesTheInvoice",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "unwritableTargetShowsAGenericMessage(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "invalidPeriodTextIsReported",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "exportOneUsesTheSelectedNoticeAndCancelWritesNothing(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "residentAndNoSessionSeeNothingAndCannotLoad",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "exportNeedsBankInfoThenWritesEscapedPrintableHtml(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "closeIsIdempotentAndModuleOwnsNoScene",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "periodNotGeneratedIsRefusedWithTheSrsMessage",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.NoticeControllerTest",
+      "name": "ac09AuditDownShowsTheErrorAndWritesNoFile(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.PaginationScreenTest",
+      "name": "residentSearchPagesRetainQueryAndResetOnEdit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.PaginationScreenTest",
+      "name": "householdRefreshClampsAndFilterResets",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+      "name": "residentCannotOpenEitherModuleEvenThroughDirectControllerCall",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+      "name": "registrationsUseRequiredPermissionsAndUniqueIds",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+      "name": "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+      "name": "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ReceiptControllerTest",
+      "name": "successRefreshesReceiptsAndCreatesNewIntentWithoutFxJdbc",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ReceiptControllerTest",
+      "name": "adminCannotRecordAndResidentCannotLoad",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ReceiptControllerTest",
+      "name": "logoutBeforeCallbackDoesNotPublishReceiptData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ReceiptControllerTest",
+      "name": "unknownCommitFreezesSaveAndReconcilesWithoutRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ReceiptControllerTest",
+      "name": "validationKeepsIntentAndInputWithoutWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ReceiptControllerTest",
+      "name": "slowWriteKeepsFxResponsiveBlocksDoubleSubmitAndCloseDropsCallbacks",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "previewRefusalIsShownOnTheFormAndOpensNothing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "recordWithoutEligibleCandidateSaysSoAndOffersNobody",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "verificationBannerNeverCallsSyntheticDataABqtVerification",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "newPersonIsRegisteredInOneCallWithAStableRequestIdAndSelectedAfterwards",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "selectingAResidentShowsTheirHistoryNewestFirstAndCurrentStatus",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "doubleSubmitWhileSavingRecordsOnce",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "ac16TwoAffectedHouseholdsEachNeedTheirOwnChoiceAndConfirmation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "ac14HouseholdWithoutAnEligibleCandidateBlocksTheWholeCorrection",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "eligibilityAndOtherUnplacedServiceErrorsAreShownInTheMessage",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "screenshot",
+      "status": "SKIP"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "cancellingTheConfirmationSendsNothing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "ac17StaleVersionAsksForAFreshPreviewAndNeverResendsTheOldConfirmation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "replacementIsOnlyOfferedWhenTheHeadLeaves",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "recordOffersOnlyServiceCandidatesAndReloadsThemWhenInputsChange",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "candidateLookupErrorsAreShownInVietnamese",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "correctionSendsOnlyTheAllowlistThroughCorrectPrefilledFromTheOriginal",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "accountantCanReadHistoryButCannotRecord",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "datesAfterTodayOrBeforeTheLatestEventAreRejectedBeforeSending",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "residentWithoutBaselineIsShownAsUnverifiedAndCannotBeRecorded",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "serviceValidationIsShownUnderTheFieldAndInputIsKept",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "ac17SystemErrorSaysNothingWasWrittenAndLocksTheDialog",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "eventChoicesFollowTheApprovedTransitionTable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "headTransferSendsTargetAndReplacementThenReloadsWithoutTheMovedResident",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "otherHistoryValidationErrorsAreNotShownAsUnverified",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "loadErrorShowsRetryWhichReloadsTheHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "callerWithoutViewPermissionGetsTheServiceRefusalWithoutRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "correctionRowShowsBeforeAndAfterAndTheOriginalStaysMarked",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidenceChangeUiTest",
+      "name": "staleVersionOnRecordKeepsInputAndReloadsCandidates",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "missingProfileShowsFailureAndCanBeRetried",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "accountantCannotOpenEditorAndEmptyListHasNoSelection",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "eligibilityRefusalDisplaysServerErrorAndRetainsDraft",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "exceptionRetainsDraftAndRetryWorks",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "readsDetailAndSavesAllowlistedFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "validationAndStaleDoNotEraseInputOrAdvanceVersion",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "replacementRequiresFreshReadAndExplicitConfirmation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "loadingDisablesSubmissionAndCloseIgnoresLateResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "screenshotOfEditorForReview",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentEditUiTest",
+      "name": "emptyListAndRevokedPermissionCannotSave",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentPanelUiTest",
+      "name": "headReplacementRequiresConfirmationAndDemotesOldHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentPanelUiTest",
+      "name": "createRefreshesListAndDuplicateClickDoesNotInsertTwice",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentPanelUiTest",
+      "name": "accountantCannotCreateAndClosedPanelClearsData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentPanelUiTest",
+      "name": "adultWithoutCccdRetainsInputAndDisplaysFieldError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentPanelUiTest",
+      "name": "vacantApartmentRefusalComesFromBackend",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentPanelUiTest",
+      "name": "duplicateCccdIsRejectedByExistingService",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentSearchUiTest",
+      "name": "closeDisablesOldHandlersAndIgnoresLateResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentSearchUiTest",
+      "name": "unexpectedErrorDoesNotLeakAndAllowsRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentSearchUiTest",
+      "name": "blockingSearchIsOffFxAndDuplicateEnterCannotSubmitAgain",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsModuleTest",
+      "name": "logoutAndSessionReplacementAutoCloseModuleAndDiscardInFlightResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsModuleTest",
+      "name": "dashboardHostEnforcesRbacNavigationAndLogoutLifecycle",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsModuleTest",
+      "name": "openRequiresFxThreadAndStaffPermissionWithoutCallingGateway",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsUiTest",
+      "name": "everyExplicitStatusAndLowerFloorBoundaryArePreserved",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsUiTest",
+      "name": "defaultAndCombinedFiltersUseOneSnapshot",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsUiTest",
+      "name": "snapshotRejectsDuplicateIdentitiesAndFailurePayloads",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsUiTest",
+      "name": "emptyIsZeroButIncompleteAndErrorsNeverAre",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsUiTest",
+      "name": "invalidInputDoesNotCallGateway",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentStatisticsUiTest",
+      "name": "loadingPreventsDoubleRequestAndCloseDiscardsResponse",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentUpdateWiringTest",
+      "name": "defaultFactoryEnablesRealUpdateServiceWithoutOpeningJdbc",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentUpdateWiringTest",
+      "name": "suppliedRepositoryReachesRealUpdateServiceWithPreservedVersion",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.ResidentUpdateWiringTest",
+      "name": "accountantReadRemainsPermittedButUpdateNeverReachesRepository",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.TablePagerTest",
+      "name": "boundariesDirectJumpAndMutation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.TablePagerTest",
+      "name": "sortingCoversAllPagesAndUsesPrimaryKeyForTies",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.TablePagerTest",
+      "name": "manyPagesUseBoundedWindowAndFirstLastNavigation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionDAOTest",
+      "name": "campaignFieldBoundaries",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionDAOTest",
+      "name": "refusesAutocommitAndWrongIsolationBeforeAnySqlOrAudit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionDAOTest",
+      "name": "moneyIsExactWholeVndWithExplicitStorageCapacity",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionDAOTest",
+      "name": "payerNoteAndRequiredReferenceBoundaries",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionReportDAOTest",
+      "name": "invalidFiltersFailClosedBeforeOpeningConnection",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionReportDAOTest",
+      "name": "sqlFailurePropagatesWithoutMaskingAsZeroAndSetsReadOnlyRepeatableRead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionReportDAOTest",
+      "name": "extraUnsupportedColumnOnCampaignFailsClosedWithIncompleteData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ContributionReportDAOTest",
+      "name": "snapshotEnforcesInvariantsLargeBigDecimalAndImmutability",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "invalidInputsNeverOpenConnectionAndConnectionFailurePropagates",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "vendorFailuresRemainIdenticalAndRollback",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "rejectsIneligibleOrMissingParentBeforeInsert",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "commitFailureDoesNotRetryAndRollbackFailureIsSuppressed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "insertLocksParentBindsExactlyAndClosesBeforeCommit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "invalidStoredRowIsSqlFailureAndCloses",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "historyAndEffectiveReadMappedRowsWithPreparedParameters",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeRateDAOTest",
+      "name": "generatedKeyAndAffectedRowFailuresRollback",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeDAOTest",
+      "name": "commitFailureRollsBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeDAOTest",
+      "name": "duplicatePreservesMysqlCodeAndRollsBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeDAOTest",
+      "name": "unavailableConnectionPropagates",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeDAOTest",
+      "name": "deactivateOnlyUpdatesStatusAndReadsBeforeCommit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeDAOTest",
+      "name": "insertCommitsPreparedStatementAndClosesResources",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.FeeTypeDAOTest",
+      "name": "rollbackFailureIsSuppressedAndConnectionClosed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+      "name": "emptyHouseholdUsesCurrentReadAfterHouseholdLockOnSameConnectionThenCommits",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+      "name": "missingHouseholdReturnsFalseAndRollsBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+      "name": "writeAndCommitFailuresRollback",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+      "name": "otherStatusesRetainUpdateBehaviourWithoutResidentRead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+      "name": "occupiedRollsBackWithoutAnyUpdate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+      "name": "rollbackFailureIsSuppressedOnDomainFailure",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.HouseholdQ17DAOTest",
+      "name": "residentReadFailureCannotBeTreatedAsZero",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidenceSyntheticBoundaryTest",
+      "name": "absentResidenceMigrationCannotImplicitlyApproveAnUnknownHeadCandidate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidenceSyntheticBoundaryTest",
+      "name": "syntheticEvidenceNeverAcceptedForProductionOrDemoCatalogsEvenWithTestOptIn",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidenceSyntheticBoundaryTest",
+      "name": "testCatalogStillRequiresExplicitTestProcessOptIn",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidentStatisticsDAOTest",
+      "name": "conjunctionEmptyAndBoundaries",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidentStatisticsDAOTest",
+      "name": "defaultCountsOnlyPresentAndExplicitStatusIncludesOthers",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.dao.ResidentStatisticsDAOTest",
+      "name": "missingNullAndDuplicateCannotProduceFalseTotalsEvenWhenFilteredOut",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.export.backend.ExportCodecTest",
+      "name": "strictWireRejectsMalformedCountsTrailingAndOversizeBeforeAllocation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.export.backend.ExportCodecTest",
+      "name": "csvIsUtf8NoBomCrlfNineColumnsAndProtectsFormula",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.export.backend.ExportCodecTest",
+      "name": "fingerprintCanonicalAndMetadataValidation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.integration.AuthenticationContractTest",
+      "name": "mockCanCreateEveryFailureStatusButCannotProduceInconsistentSuccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.integration.AuthenticationContractTest",
+      "name": "mockCanBeInjectedWithoutDatabaseOrRealServiceConstruction",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "periodDetailCopiesCharges",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "periodHanNopIsFifteenthOfNextMonth",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "statusAcceptsConsistentCombinations",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityAcceptsWholeNumbers(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityAcceptsWholeNumbers(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityAcceptsWholeNumbers(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityAcceptsWholeNumbers(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityAcceptsWholeNumbers(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "monthlyChargeRejectsInconsistentAmounts",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "chargeLineAllowsZeroQuantityLine",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "partiallyPaidRequiresSomePaidAndSomeOwing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "overpaidRequiresNegativeOwed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityRejectsFractionsAndNegatives(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityRejectsFractionsAndNegatives(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityRejectsFractionsAndNegatives(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityRejectsFractionsAndNegatives(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "peopleQuantityRejectsFractionsAndNegatives(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "monthlyChargeValidatesIdentityAndSnapshotFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "appliedRateRejectsMissingParts",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "fixedFeeRulesUnchanged",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "monthlyChargeAc01Snapshot",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "appliedRateKeepsValues",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuMustBeStrictYearMonth(String)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "paidInFullRequiresNothingOwing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "skippedAndWarningRequireText",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "monthlyChargeCopiesLinesDefensively",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "previewCopiesAllCollectionsAndChecksTotal",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "unpaidRequiresNothingPaid",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "areaQuantityStillAllowsDecimals",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "chargeLineRejectsInvalidInput",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "chargeStatusMatchesSrs",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "feeRateLookupReturnsEffectiveDateNotQueryDate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "chargeLineRequiresHalfUpRounding",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "noBillingRecordUsesFloatingPointTypes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "periodRejectsWrongDueDateAndNegatives",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "moneyHelperRoundsHalfUpToWholeVndAtScaleTwo",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "monthlyChargeAllowsHeaderOnlyListing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "kyThuAcceptsValidValuesAndRejectsNull",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "chargeLineStoresMoneyAtScaleTwo",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "appliedRateRejectsNonPositivePrice(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "appliedRateRejectsNonPositivePrice(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.BillingModelsTest",
+      "name": "appliedRateRejectsNonPositivePrice(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.FeeRateTest",
+      "name": "rejectsNulls",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.FeeRateTest",
+      "name": "rejectsInvalidValuesWithoutRounding",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.models.FeeRateTest",
+      "name": "normalizesExactlyAndAllowsFullRange",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ApprovedDatasetRegistryTest",
+      "name": "entrySha256ChangesIfAnyMetadataOrChecksumIsAltered",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ApprovedDatasetRegistryTest",
+      "name": "sourceCommitIsReachableAncestorAndRecipeFileHashesMatchExactCommittedBytes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ApprovedDatasetRegistryTest",
+      "name": "trackedRegistryContainsOnlyApprovedV2EntryWithExactContract",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac02NoSessionIsDenied",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "databaseFailureIsASystemErrorNotAnEmptyList",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac02NonAdminIsDeniedBeforeAnyRead(Role)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac02NonAdminIsDeniedBeforeAnyRead(Role)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "ac03ReversedDateRangeIsAValidationError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuditServiceImplTest",
+      "name": "invalidPagingIsAValidationError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "databaseFailureClearsEarlierSessionAndDoesNotExposeSqlOrSecrets",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "missingAndMalformedInputsNeverQueryDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "everyDefinedRoleCanAuthenticateWithoutChangingRole",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "srsLocksOnSixthConsecutiveFailureAndExpiresAtExactlyFiveMinutes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "commitFailureDoesNotPublishAnAuthenticatedSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "invalidStoredHashIsSystemErrorAndCredentialToStringIsRedacted",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "administrativeLockWithoutDeadlineDoesNotAutoUnlock",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "wrongPasswordAfterLockExpiresStartsNewStreak",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "wrongPasswordAndUnknownAccountHaveSameErrorAndNoIdentity",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "passwordIsNotTrimmed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "successfulLoginBreaksConsecutiveFailureStreak",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "name": "validLoginPublishesSafeGlobalSessionAndLogoutClearsIt",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "snapshotCarriesRateEffectiveDateAndInputs",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "ac01P1204",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "extremeAreaAndPeopleStayExact",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "vacantWithoutResidentsHasNoWarning",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "emptyHouseholdPaysManagementAndServiceButNoSanitation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "noHouseholdsMeansNoChargesAndNoMissing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "missingOrInvalidAreaSkipsOnlyThatHousehold",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "pricesComeFromInputsNotFromConstants",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "fixedFeeUsesQuantityOne",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "householdsAreIndependentAndKeepInputOrder",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "voluntaryFeeNeverBecomesALine",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "vacantApartmentWithResidentsWarnsButStillCountsResidents",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "zeroTotalHouseholdIsSkippedNotBilled",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "resultListsAreImmutable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "roundsEachLineHalfUp",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "halfUpBoundaryJustBelowAndAtHalf",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "missingRateAbortsWholePeriodAndListsCodes",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "name": "invoiceIdAndDueDateFollowThePeriod",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "statusSetMatchesContract",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "successRejectsNullData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "billingServiceSignaturesMatchContract",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "successCarriesDataAndNoFieldErrors",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureCannotUseSuccessStatus",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureRejectsNullStatusAndMessage",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureHasNoDataAndKeepsFieldErrors(Status)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureHasNoDataAndKeepsFieldErrors(Status)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureHasNoDataAndKeepsFieldErrors(Status)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureHasNoDataAndKeepsFieldErrors(Status)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureHasNoDataAndKeepsFieldErrors(Status)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureHasNoDataAndKeepsFieldErrors(Status)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "failureHasNoDataAndKeepsFieldErrors(Status)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingResultTest",
+      "name": "fieldErrorsAreCopiedAndUnmodifiable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "readsOfOlderPeriodsAreAllowedEvenThoughGenerateIsCurrentMonthOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "otherSqlFailuresAreGenericSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "deadlockWhenPeriodNowExistsMapsToDuplicate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "zeroTotalHouseholdsAreCountedAsSkipped",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "generateAc01StoresSnapshotAndCreator",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "readFailuresAreGenericSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "adminAndAccountantAreAllowedEverywhere",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "clockZoneOfTheInjectedClockDoesNotMatter",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "malformedPeriodIsRejected(String)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "generateDoesNotNeedAnyFeeRateLookup",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "justBeforeMidnightStillCurrentMonth",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "lockWaitTimeoutIsBusy",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "failureWhileWritingInvoicesRollsBackEverything",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "duplicateKeyFromDatabaseMapsToDuplicate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "listPeriodsReturnsEmptyListAsSuccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "previewDoesNotWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "residentAndNoSessionAreDeniedBeforeAnyStorageAccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "apartmentHistoryReturnsStoredHeadersOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "previewCarriesWarningsAndSkipped",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "previewOfExistingPeriodReturnsStoredSnapshotNotRecomputation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "monthBoundaryUsesVietnamTimeNotUtc",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "permissionIsCheckedBeforeValidation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "unexpectedRuntimeFailureIsSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "currentMonthPassesValidation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "pastAndFuturePeriodsAreRejectedForBothOperations(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "deadlockWithoutPeriodRetriesOnceAndSucceeds",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "previewReportsMissingRateAndNothingToBill",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "repeatedDeadlockWithoutPeriodIsBusyNotDuplicate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "nothingToBillWhenNoActiveFeeOrNoHouseholdOrAllSkipped",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "getPeriodAndInvoiceLifecycle",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "missingRateRollsBackWholePeriod",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "secondGenerateIsDuplicateAndWritesNothingMore",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "nullPeriodIsRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "name": "yearBoundary",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "verifiedEmptyIsSuccessButMissingReconciliationIsIncompleteEvenWithUnmatchedHousehold",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "dateAndHouseholdArePassedUnchangedAndInclusive",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "typedFailuresAndSqlAreRedacted",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "changedRoleOrLogoutDuringReadIsDenied",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "logoutReloginSameAccountDuringReadDiscardsOldSuccessAndFailure",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "oneSnapshotProducesExactTotalsGroupsAndImmutableDetails",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "mismatchedOrDuplicatedSnapshotCannotPublishSuccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "invalidFiltersNeverReachDao",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "aggregateIsNotLimitedToRowPrecision",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionReportServiceTest",
+      "name": "rolesAndNoSessionAreCheckedBeforeRepository",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "auditOrDatabaseFailureRollsBackWithoutLeakingDetails",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "sameUuidReplayIsSuccessWithReplayedFlag",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "failedCommitIsReconciledByOriginalUuid",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "roleMatrixIsEnforcedBeforeAnyConnectionOrDaoAccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "sessionClearedOrReplacedBeforeCommitIsRolledBackAndDenied",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "inputValidationAndEmptyLists",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "writeOwnsOneReadCommittedTransactionAndCommitsOnce",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "logoutWaitsForAnInFlightWriteSoAuditActorCannotChange",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "businessRulesMapToSafeStatusesAndRollBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionServiceTest",
+      "name": "deniedResultsAreDefinitiveNoWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "newRequestAfterCommittedSuccessAllowsLegitimateSecondContribution",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "emptyErrorAndChangedSessionDiscardSensitiveRows",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "rendersForVisualReview",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "roleVisibilityAndNoSessionNeverBypassServiceBoundary",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "doubleClickAndLoadingDispatchOnlyOnce",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "definitiveFailureNeedsExplicitNewOperationOtherwiseSameKeyRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "campaignAndNoteBoundariesMatchDtos",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "unresolvedUuidSurvivesCloseAndLaterDefinitiveRetryFailure",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "recordListAndReplayNeverAppendDuplicateRow",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "createCampaignAndListWithPreservedCaseCode",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "unknownCampaignCreateReconcilesByImmutablePayloadWithoutSecondCreate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ContributionUiTest",
+      "name": "validationMoneyDatesUnicodeCodeAndOptionalNote",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "exportSessionEndpointRejectsForgedBodyFieldsAndInvalidTokens",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "mintExportSessionBindsAdminAndAccountantDeniesResidentAndPreservesResidentCoreSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+      "name": "postMintDurableFenceRaceRevokesNewlyMintedTokenAndFencesStaleDesktopGeneration",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "outstandingFilterAndFloorRangeKeepWholePeriodKpisAndCorrectFooter",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "emptyPeriodAndEmptyFilterAreDifferentAndHouseholdCreditIsSeparate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "sqlFailureDoesNotBecomeEmptyReportOrLeak(int, Status)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "exactBillingStatusesAreReusableWithoutNewFinancialEnum(ChargeStatus)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "completedFilterIncludesSurplusButNeverNetsItAgainstOtherDebt",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "invalidPeriodNeverQueries(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "invalidPeriodNeverQueries(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "invalidPeriodNeverQueries(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "invalidPeriodNeverQueries(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "invalidPeriodNeverQueries(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "noSessionAndLogoutDenyBeforeIo",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "roleMatrixGuardsBothMethods(Role)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "roleMatrixGuardsBothMethods(Role)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "roleMatrixGuardsBothMethods(Role)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "invalidFloorAndNullStatusGiveFieldErrors",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.DebtServiceTest",
+      "name": "percentageUsesDecimalHalfUp",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "resultDefensivelyCopiesFieldErrors",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "sqlFailuresMapPreciselyWithoutLeakingOrRetrying(String, int, Status)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[12]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "invalidPricesAreFieldErrorsBeforeIo(String)[13]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "readFailuresNeverBecomeEmptySuccessAndAdapterPreservesEffectiveDate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "selectorsIncludeStoppedMandatoryAndExcludeVoluntaryWithoutExtraCategoryPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "readContentionIsBusyAndNotMissingRate(int)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "readContentionIsBusyAndNotMissingRate(int)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "readsValidateAndReturnImmutableHistoryAndMissingRateAsSuccessEmpty",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "roleMatrixProtectsAllOperationsAndAdapter(Role)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "roleMatrixProtectsAllOperationsAndAdapter(Role)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "roleMatrixProtectsAllOperationsAndAdapter(Role)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "adapterRejectsInvalidRequestBeforeRepository",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "noSessionDeniesBeforeInvalidInputAndSessionIsNeverCached",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "nullFormInvalidCodeDateAndNoteAreReportedTogether",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeRateServiceTest",
+      "name": "creationIsAppendOnlyAndKeepsExactDecimalDateAndUnicode",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "duplicateAndImmutableCode",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "rejectsAmountsWithoutRounding(String)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "validatesNameBoundariesAndEnums",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "initialPriceRequiresExplicitValidDateAndEligibleStatus",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "databaseFailuresAreGenericForAllOperations",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "initialDateIsPassedOnceAndUpdateDoesNotInsertAnotherRate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "unauthorizedOperationsFailBeforeRepositoryOrValidation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "invalidCodes(String)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "lifecycleAndBothAcceptanceCriteria",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "nullFormReportsAllFieldsTogether",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "decimalBoundaries(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "decimalBoundaries(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "decimalBoundaries(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "decimalBoundaries(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "decimalBoundaries(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.FeeTypeServiceTest",
+      "name": "decimalBoundaries(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "missingAuthorizationDependencyCannotConstructService",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "residentOwnershipNeverGrantsHouseholdProfileAccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "guardPrecedesValidationEvenWithNullInput(Operation)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "defaultConstructorUsesCurrentSessionWithoutCachingOrStaleUiPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "deniedUpdateDoesNotAlterExistingData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[12]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[13]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[14]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[15]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[16]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[17]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[18]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[19]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdAuthorizationIntegrationTest",
+      "name": "everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[20]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdQ17ServiceTest",
+      "name": "sqlFailureStillMapsToGenericSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdQ17ServiceTest",
+      "name": "areaConfirmationDoesNotBypassQ17",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdQ17ServiceTest",
+      "name": "domainRefusalMapsToStatusFieldAndLeavesEveryFieldUnchanged",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdQ17ServiceTest",
+      "name": "noResidentsAllowsVacantAndOtherStatusesRemainAllowed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "acceptsFloorBoundaries(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "acceptsFloorBoundaries(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "everyMissingFieldIsReportedTogether",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "emptyApartmentKeepsAreaBr03",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "noSessionIsDeniedAndNothingIsWritten",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsNonPositiveOrMalformedArea(String)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "accountantCanReadButNotWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "listIsSortedAndFilterableByStatus",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "updatesStatusAndLeavesOtherDataUntouchedAc03",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "areaChangeOnBilledApartmentNeedsConfirmation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "sameAreaOrUnbilledApartmentNeedsNoConfirmation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFutureMoveInDateButAcceptsToday",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBlankOrTooLongHouseholdCode",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "resultsExposeNoDataOnFailureAndAreImmutable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "createsValidHouseholdAndLinksItToItsApartment",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "updatesAllEditableFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "chargeLookupFailureIsSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "duplicateHouseholdCodeIsRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "duplicateApartmentIsRejectedAndNothingIsSavedAc02",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "residentIsDeniedEverything",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "updateOfUnknownHouseholdIsNotFound",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "acceptsAreaWithUpToTwoDecimals(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "acceptsAreaWithUpToTwoDecimals(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "acceptsAreaWithUpToTwoDecimals(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "acceptsAreaWithUpToTwoDecimals(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "acceptsAreaWithUpToTwoDecimals(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsBadApartmentNumber(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "invalidUpdateIsRejectedAndOldDataIsKept",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFloorOutside1To30(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFloorOutside1To30(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFloorOutside1To30(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFloorOutside1To30(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFloorOutside1To30(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFloorOutside1To30(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsFloorOutside1To30(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "databaseFailureBecomesGenericSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "unknownIdsAndEmptyListAreSoftResults",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "trimsInputWhitespace",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsMalformedDate(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsMalformedDate(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsMalformedDate(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsMalformedDate(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.HouseholdServiceTest",
+      "name": "rejectsMalformedDate(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "ioFailureIsAuditedAsFailedAndLeavesNoFile(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "exportOneWritesStartedBeforeTheFileAndSuccessAfter(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "exportAllWritesEveryNoticeAndAuditsThePeriod(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "resultAuditFailureIsNeverReportedAsSuccess(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "failedAuditAfterIoErrorStillReportsTheIoErrorAndLeavesOnlyStarted(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "deniedRolesAndNoSessionWriteNoAuditAndNoFile(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "invalidRequestsWriteNothing(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "ioFailureOnAnExistingTargetDoesNotReplaceIt(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "auditPayloadHasNoHtmlNamesBankOrPath(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeExportServiceTest",
+      "name": "intentAuditFailureWritesNoFileAndKeepsAnExistingOne(Path)",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeFormatterTest",
+      "name": "missingHeadAndBankUsePlaceholdersInsteadOfInventedData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeFormatterTest",
+      "name": "htmlEscapesEveryDynamicValueAndSeparatesNotices",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeFormatterTest",
+      "name": "textFollowsTheSrsTemplate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeFormatterTest",
+      "name": "fixedFeeUsesApartmentWording",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "residentAndNoSessionAreDeniedBeforeAnyRead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "failuresAreGenericAndNeverPartial",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "issueDateUsesVietnamTime",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "validationAndMissingApartment",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "wholePeriodReturnsEveryHouseholdInOrder",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "periodNotGeneratedIsRefusedWithTheSrsMessage",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "ac01NoticeMatchesTheStoredInvoiceExactly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.NoticeServiceTest",
+      "name": "missingHeadIsNotAnError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "configuredDatabaseValidationRejectsNonTestDemoProdAndInjectionNames",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "singleConnectionEnforcedForVerificationAndDropDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "ownerClassValidationRejectsBlankOversizedAndJsonUnsafeNames",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "createDatabaseCollisionExecutesZeroDropDatabaseAndLeavesNoManualCleanupNotice",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "raceBetweenPreflightAndDestructiveBoundaryRefusesDropDatabase",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "managedDatabaseValidationRejectsProtectedSharedDbAndUnsafeNames",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "unavailableAdvisoryLockRefusesCreateAndExecutesZeroDdl",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "failedBeforeOwnershipStampEmitsManualCleanupNoticeAndExecutesZeroDropDatabaseInFinally",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.OwnedTestDatabaseHarnessTest",
+      "name": "serverRootUrlStripsSchemaWhilePreservingQueryParametersAndLockNamesFitMysqlLimit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountDashboardIntegrationTest",
+      "name": "passwordChangeLogoutAndRoleMismatchAndReloginStaleDashboardStillTriggerLogout",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountDashboardIntegrationTest",
+      "name": "renameRefreshesOpenDashboardAndHomeAndModuleNavigationKeepSessionAlive",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "passwordValidationIsByteAwareUntrimmedAndTouchesNothing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "nameBoundaries",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "writeOrAuditFailureIsSystemErrorWithoutLeakAndNeverPublishesOrSignsOut",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "sessionWhoseIdentityOrRoleDiffersFromStoredRowIsDeniedWithoutWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "wrongCurrentPasswordChangesNothingAndKeepsSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "lockedOrStaleRefusalsMapToSafeStatusesAndKeepSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "renamePreservesSessionIdNotifiesListenersAndRefusesIdentityOrRoleMutation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "everyRoleViewsAndRenamesOnlyItsOwnAccountAndSessionGetsTheExactReturnedAccount",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "logoutAndLoginWaitForAnInFlightOperationSoNoStaleSessionIsRepublished",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "noSessionIsDeniedBeforeAnyRepositoryCall",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "successfulPasswordChangeStoresCost12HashThenClearsThisProcessSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountServiceTest",
+      "name": "ownProfileDoesNotUseAdminAccountViewPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "successfulPasswordServiceLogoutRoutesLoginAndClearsFields",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "allRolesCanLoadAndSaveOnlyOwnName",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "backendExceptionIsSanitizedAndBusyPreventsDuplicateSubmission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "noSessionNeverCallsServiceAndChangedSessionDropsInFlightResult",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "screenshotForVisualReview",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "conflictRequiresReloadAndBackendDetailsNeverSurface",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "uncertainPasswordResponseClearsFieldsAndRoutesBackToLogin",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.PersonalAccountUiTest",
+      "name": "validationAndPasswordByteBoundaryPreserveExactWhitespace",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "businessRefusalsAreNotSystemErrors(Reason, Status)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "readsRejectInvalidRequestsAndDatabaseFailureIsNotEmptySuccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "exactReplayIsDuplicateNotSecondSuccessAndErrorsAreImmutable",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "logoutIsNotCachedAndDeniesBeforeValidation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidFieldsAndUnicodeAreValidatedTogether",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "paymentDateUsesVietnamDateRatherThanClockZone",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "sqlMappingNeverRetriesOrLeaks(int, Status)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "invalidAmountNeverCallsRepository(String)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "onlyAccountantMayRecordButStaffCanRead(Role)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "onlyAccountantMayRecordButStaffCanRead(Role)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ReceiptServiceTest",
+      "name": "onlyAccountantMayRecordButStaffCanRead(Role)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentSearchServiceTest",
+      "name": "invalidInputNeverQueriesAndEmptyResultUsesAc03Message",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentSearchServiceTest",
+      "name": "normalizesEachCriterionAndUsesExistingStaffPermission",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentSearchServiceTest",
+      "name": "infrastructureFailureIsSanitized",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentSearchServiceTest",
+      "name": "deniedBeforeValidationAndRepository",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "sameChildWithoutCccdInTheSameHouseholdIsADuplicateCaseInsensitively",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "allErrorsAreReportedTogether",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "rentedApartmentAcceptsAResidentWithoutAnyRelationRestriction",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "namesDifferingByAccentBirthDateOrGenderAreDifferentPeople",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "vacantApartmentRefusesResidentsAndKeepsItsStatus",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "nameLengthBoundaries",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "confirmationIsIgnoredForNonHeadsAndNeverDemotesAnyone",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "unknownHouseholdIsNotFoundAndNothingIsSaved",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "aSecondHeadFromTheDatabaseConstraintIsReReadNotOverwritten",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "databaseFailureOnCreateIsAGenericSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "malformedBirthDateIsRejected(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "malformedBirthDateIsRejected(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "malformedBirthDateIsRejected(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "malformedBirthDateIsRejected(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "malformedBirthDateIsRejected(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "nameIsTrimmedAndWhitespaceCollapsed",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "ac02AdultWithoutCccdIsRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "missingHouseholdChoiceIsAValidationError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "accountantMayViewButNotCreate",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "confirmationForAnHeadlessFirstHeadIsNotAcceptedByTheRealRepository",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "confirmedReplacementDemotesTheOldHeadToKhacAndLeavesExactlyOneHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "underFourteenMayHaveNoCccd",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "ac01AddsFirstHeadAndHouseholdShowsHimWithCount",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "cccdIsRequiredFromTheFourteenthBirthdayInclusive",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "birthDateMustBeBeforeToday",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "moveInDateRules",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "databaseFailureOnReadIsAGenericSystemError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "firstMemberOfAnEmptyHouseholdMustBeTheHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "deniedUserLearnsNothingAboutWhetherAHouseholdExists",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "getHouseholdRules",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "invalidNamesAreRejected(String)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "afterTheHeadAnyRelationCanBeAddedAndCountGrows",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "residentAndAnonymousAreDeniedBothMethodsBeforeAnyDataAccess",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "nullFormIsAProgrammingError",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "nineAndTwelveDigitCccdAreAccepted(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "nineAndTwelveDigitCccdAreAccepted(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "adminMayCreateAndView",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "duplicateCccdIsRejectedSystemWideEvenAcrossHouseholdsAndForChildren",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "staleConfirmationForAnotherPersonAsksAgainAndWritesNothing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "staleConfirmationWhenTheHouseholdNowHasNoHeadIsNotAccepted",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "badCccdFormatsAreRejectedForAdultsAndChildren(String)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "ac03SecondHeadAsksForConfirmationAndWritesNothing",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentServiceTest",
+      "name": "genderAndRelationAreRequired",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "logoutOrSessionReplacementMidQueryDeniesResultWhileSameSessionRenameStillSucceeds",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "malformedOrDuplicateDaoSnapshotFailsClosedAsIncompleteData",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "emptyVerifiedSnapshotReturnsZeroWhileIncompleteValidationAndSqlErrorsNeverReturnZero",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "defenseInDepthDeniesResidentEvenWithPermissiveAuthorizationStub",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "rbacAllowsAdminAndAccountantAndDeniesResidentAndNoSessionBeforeDao",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "authorizationExceptionMapsToDeniedWithoutCallingDao",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "concurrentRequestsReturnIndependentSnapshotsWithoutCrossContamination",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "customSessionSupplierSupportsZeroContextAuthorizationTests",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentStatisticsServiceTest",
+      "name": "filterMappingCoversDefaultCombinedAndAllFiveExplicitStatusesInOneDaoCall",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "revokedSessionDuringReadStopsWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "differentAdminSessionDuringReadStopsWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "staleReadAndAtomicConflictNeverOverwrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "nullGenderAndNullPayloadAreValidationErrors",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "nineDigitCccdAccepted",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "accountantCanReadButResidentCannot",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "noSessionDeniedBeforeReads",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidBirthNeverWrites(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidBirthNeverWrites(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidBirthNeverWrites(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidBirthNeverWrites(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidBirthNeverWrites(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidBirthNeverWrites(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "ineligibleReplacementStopsBeforeApply",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "missingAndInvalidIdHaveDistinctResults",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidNamesNeverReachRepository(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidNamesNeverReachRepository(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidNamesNeverReachRepository(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidNamesNeverReachRepository(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidNamesNeverReachRepository(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidNamesNeverReachRepository(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "confirmedReplacementPassesBothVersionsToSingleAtomicWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "personalUpdateDoesNotRequireReplacementHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "deniedBeforeAnyReadOrWrite(Role)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "deniedBeforeAnyReadOrWrite(Role)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "replacementNeedsConfirmationAndSameHousehold",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "duplicateAndAuditFailureAreSanitizedAndPreserveState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "transactionEligibilityRefusalAfterSuccessfulPreflightIsPropagated",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "birthdayBoundaryAndLegacyCccd",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "staleReplacementSelfOrNonHeadCannotTransfer",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "readFailureIsSanitized",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "replacementChangedDuringEligibilityReadIsConflict",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "validUpdateNormalizesAndPreservesImmutableFieldsAndSession",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidOrMissingAdultCccdNeverWrites(String)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidOrMissingAdultCccdNeverWrites(String)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidOrMissingAdultCccdNeverWrites(String)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidOrMissingAdultCccdNeverWrites(String)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidOrMissingAdultCccdNeverWrites(String)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "invalidOrMissingAdultCccdNeverWrites(String)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidentUpdateServiceTest",
+      "name": "atomicRuleRefusalAndMissingReturnFailureWithoutMutation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "nullPermissionAndNullOrBlankApartmentAlwaysDeny",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "productionConstructorReadsRealSessionAfterEveryRoleChangeAndLogout",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "ownershipGuardStopsFakeDaoReadOnForeignApartmentOrResolverFailure",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "expectedMatrixCoversExactlyAllPermissions",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "roleGuardStopsFakeDaoOperationEvenIfUiAllowsButton",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[12]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[13]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[14]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[15]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[16]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[17]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[18]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[19]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[20]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[21]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[22]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[23]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[24]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[25]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[26]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[27]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[28]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[29]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[30]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[31]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[32]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[33]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[34]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[35]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[36]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[37]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[38]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[39]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[40]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[41]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[42]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[43]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[44]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[45]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[46]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[47]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[48]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[49]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[50]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[51]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[52]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[53]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[54]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[55]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[56]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[57]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[58]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[59]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[60]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[61]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[62]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[63]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[64]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[65]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[66]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[67]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[68]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[69]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[70]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[71]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[72]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[73]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[74]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[75]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[76]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[77]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[78]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[79]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[80]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[81]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[82]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[83]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "allPermissionsAcrossAllRoles(Permission, Role, boolean)[84]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "roleOnlyPermissionsNeverConsultOwnership",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "absentResolverAndMissingLinkDenyWithMatchingGuard",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[1]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[2]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[3]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[4]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[5]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[6]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[7]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[8]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[9]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[10]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[11]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[12]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[13]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[14]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[15]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[16]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[17]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[18]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[19]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[20]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[21]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[22]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[23]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[24]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[25]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[26]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[27]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[28]",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "residentScopeUsesTrustedUserIdAndExactApartmentAndCannotBypassOwnership",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.RoleBasedAuthorizationServiceTest",
+      "name": "resolverFailureDeniesAndDoesNotLeakSensitiveDetailsOrCause",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "noSessionFailsSoTheBusinessTransactionRollsBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "ac06SecretsDroppedCccdMaskedNameAndBirthShortened",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "jsonEscapesQuotesBackslashAndControlCharacters",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "name": "ac01ActorAndTimeComeFromSessionAndClockNotFromCaller",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "us013ThreeRoleProfileAndPasswordWithPerProcessSignOutAndExportStampSeparation",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "threeRoleLoginLockoutParityAndNoJdbcFallbackOverHttps",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "staleUpdateNameCallbackIsFencedAndLostResponsePasswordClearsLocalAuthorityWithoutRetry",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "backendRestartEpochInvalidatesOldTokensAndAuditFailureRollsBackAtomically",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+      "name": "wireCodecAndHttpsRejectForgedSecurityFieldsAndInvalidEndpoints",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.views.TableFillTest",
+      "name": "narrowTableShowsEveryColumnWithoutHorizontalScroll",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.views.TableFillTest",
+      "name": "wideTableFillsItsWidth",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.views.TableFillTest",
+      "name": "codesAreNeverCutAndCellTextIsKept",
+      "status": "PASS"
+    }
+  ]
+}

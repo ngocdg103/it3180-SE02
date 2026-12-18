@@ -48,7 +48,11 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
         }
         created.clear();
     }
-    @Override protected DatabaseConnection connections() { return database; }
+    private static DatabaseConnection scoped() {
+        try { return new DatabaseConnection(DatabaseConfig.load().withAccount(System.getenv("ME_DESKTOP_USER"),System.getenv("ME_DESKTOP_PASSWORD"))); }
+        catch(java.io.IOException error) { throw new RuntimeException(error); }
+    }
+    @Override protected DatabaseConnection connections() { return scoped(); }
     @Override protected void verifyLoaded(javafx.scene.Scene scene, String id) {
         var message=((javafx.scene.control.Label)scene.lookup("#messageLabel")).getText().trim();
         if(id.equals("receipts") && message.equals("Không còn hóa đơn cần thanh toán.")) {
@@ -58,7 +62,7 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
         assertTrue(message.isBlank() || id.equals("debt") && message.equals("Không có dữ liệu phù hợp."),
                 "Initial load through real JDBC must succeed: module="+id+", banner="+message);
     }
-    @Test void actualApplicationLogsInThroughMySqlVisitsAllModulesAndLogsOut() throws Exception {
+    @Test void actualHttpsCompositionLogsInVisitsExistingModulesAndLogsOut(@org.junit.jupiter.api.io.TempDir Path temp) throws Exception {
         String user="shellit"+Long.toUnsignedString(System.nanoTime());
         try(var connection=database.getConnection(); var command=connection.prepareStatement(
                 "INSERT INTO users(username,password_hash,ho_ten,role) VALUES(?,?,?,'ACCOUNTANT')")) {
@@ -67,9 +71,18 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
             command.setString(3,"Shell integration fixture"); command.executeUpdate();
         }
         var window=new java.util.concurrent.atomic.AtomicReference<javafx.stage.Stage>();
-        try {
+        var ssl=com.bluemoon.services.Dev2LoopbackTls.create(temp);
+        var backend=new com.bluemoon.services.TrustedAuthBackendService(
+                new com.bluemoon.dao.MySqlTrustedAuthRepository(
+                        com.bluemoon.export.backend.ExportDatabase.environment("ME_CORE")::open),
+                com.bluemoon.auth.ExportScopeBridge.NO_OP,java.util.UUID.randomUUID().toString());
+        try(var server=new com.bluemoon.auth.TrustedAuthHttpServer(new java.net.InetSocketAddress("127.0.0.1",0),ssl,backend)) {
+            server.start();
+            var remote=com.bluemoon.config.DesktopAuthComposition.create(java.net.URI.create("https://127.0.0.1:"+server.port()),ssl);
             ProductionNavigationTest.fx(() -> {
-                var stage=new javafx.stage.Stage(); window.set(stage); new com.bluemoon.BlueMoonApplication().start(stage);
+                var stage=new javafx.stage.Stage(); window.set(stage);
+                new com.bluemoon.views.AuthenticationNavigator(stage,remote.authentication(),
+                        com.bluemoon.views.ProductionModules.create(scoped())).showLogin();stage.show();
             });
             await(() -> window.get().getScene().lookup("#loginButton")!=null);
             ProductionNavigationTest.fx(() -> {
@@ -95,11 +108,18 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
             }
             ProductionNavigationTest.fx(() -> {
                 ((javafx.scene.control.Button)scene.lookup("#logoutButton")).fire();
+            });
+            await(() -> scene.lookup("#loginButton")!=null);
+            ProductionNavigationTest.fx(() -> {
                 assertTrue(com.bluemoon.services.SessionContext.getCurrentUser().isEmpty());
-                assertNotNull(scene.lookup("#loginButton")); assertSame(scene,window.get().getScene());
+                assertSame(scene,window.get().getScene());
             });
         } finally {
             ProductionNavigationTest.fx(() -> { if(window.get()!=null)window.get().hide(); });
+            try(var connection=database.getConnection();var command=connection.prepareStatement(
+                    "DELETE FROM core_sessions WHERE actor_user_id=(SELECT id FROM users WHERE username=?)")) {
+                command.setString(1,user);command.executeUpdate();
+            }
             try(var connection=database.getConnection();var command=connection.prepareStatement("DELETE FROM users WHERE username=?")) {
                 command.setString(1,user); command.executeUpdate();
             }
@@ -111,6 +131,6 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
             boolean[] ready={false}; ProductionNavigationTest.fx(() -> ready[0]=condition.getAsBoolean());
             if(ready[0])return; Thread.sleep(20);
         }
-        fail("Actual BlueMoonApplication did not complete navigation");
+        fail("HTTPS desktop composition did not complete navigation");
     }
 }

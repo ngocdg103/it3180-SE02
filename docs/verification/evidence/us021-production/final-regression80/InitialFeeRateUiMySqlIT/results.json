@@ -1,0 +1,21 @@
+{
+  "selector": "InitialFeeRateUiMySqlIT",
+  "mysql": "8.0.46",
+  "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+  "exit": 0,
+  "counts": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 1
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.controllers.InitialFeeRateUiMySqlIT",
+      "name": "createRequiresDateAndUs006ShowsOneCommittedInitialThenPreservesItOnAppend",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 6.226
+}

@@ -1,0 +1,209 @@
+{
+  "mysql": "8.0.46",
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_415bb150_test`.`audit_logs` TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_415bb150_test`.`backend_epoch` TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_415bb150_test`.`capacity` TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_415bb150_test`.`chunks` TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_415bb150_test`.`download_leases` TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_415bb150_test`.`previews` TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_415bb150_test`.`requests` TO `mp415bb150_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_415bb150_test`.`sessions` TO `mp415bb150_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_415bb150_test`.`audit_logs` TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_415bb150_test`.`backend_epoch` TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_415bb150_test`.`capacity` TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_415bb150_test`.`chunks` TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_415bb150_test`.`download_leases` TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_415bb150_test`.`previews` TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_415bb150_test`.`requests` TO `mp415bb150_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_415bb150_test`.`sessions` TO `mp415bb150_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mp415bb150_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_415bb150_test`.`backend_epoch` TO `mp415bb150_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_415bb150_test`.`sessions` TO `mp415bb150_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mp415bb150_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_415bb150_test`.`users` TO `mp415bb150_accounts`@`127.0.0.1`"
+    ],
+    "core": [
+      "GRANT USAGE ON *.* TO `mp415bb150_core`@`127.0.0.1`",
+      "GRANT INSERT ON `mep_src_415bb150_test`.`audit_logs` TO `mp415bb150_core`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE (`active`) ON `mep_src_415bb150_test`.`core_sessions` TO `mp415bb150_core`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`, `version`), UPDATE (`ho_ten`, `locked_until`, `password_hash`, `so_lan_sai`, `trang_thai`) ON `mep_src_415bb150_test`.`users` TO `mp415bb150_core`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mp415bb150_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_415bb150_test`.`fee_rates` TO `mp415bb150_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_415bb150_test`.`fee_types` TO `mp415bb150_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mp415bb150_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_415bb150_test`.`fee_rates` TO `mp415bb150_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_415bb150_test`.`fee_types` TO `mp415bb150_desktop`@`127.0.0.1`"
+    ]
+  },
+  "probes": [
+    "established legacy pool terminated",
+    "cutover: legacy fresh login denied",
+    "rollback: legacy fresh login denied",
+    "re-forward: legacy fresh login denied",
+    "desktop non-TLS login denied",
+    {
+      "sql": "SELECT * FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT ho_ten FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT password_hash FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET role='ADMIN'",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET password_hash='FORGED'",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM core_sessions",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO core_sessions VALUES('fake','fake',1,'fake','ADMIN','fake',1)",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM audit_logs",
+      "denied": 1142
+    },
+    {
+      "sql": "SET GLOBAL general_log=1",
+      "denied": 1227
+    },
+    {
+      "sql": "CREATE USER 'bt_forged'@'127.0.0.1' IDENTIFIED BY 'test1234'",
+      "denied": 1227
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`audit_logs`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`backend_epoch`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`capacity`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`chunks`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`download_leases`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`previews`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`requests`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_415bb150_test.`sessions`",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO mep_store_415bb150_test.sessions(token_hash,login_id,actor,role,credential_stamp,epoch,active,expires) VALUES(REPEAT('0',64),UUID(),1,'ADMIN',REPEAT('0',64),UUID(),1,UTC_TIMESTAMP())",
+      "denied": 1142
+    },
+    {
+      "sql": "CREATE VIEW mep_src_415bb150_test.bt_bypass AS SELECT * FROM mep_src_415bb150_test.users",
+      "denied": 1142
+    },
+    {
+      "sql": "CALL mep_src_415bb150_test.bt_bypass()",
+      "denied": 1370
+    }
+  ],
+  "inventory": [
+    {
+      "user": "bt_415bb150",
+      "host": "127.0.0.1",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_415bb150`@`127.0.0.1`",
+        "GRANT `bt_role_415bb150`@`127.0.0.1` TO `bt_415bb150`@`127.0.0.1`"
+      ],
+      "roles": [
+        [
+          "bt_role_415bb150",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        10
+      ]
+    }
+  ],
+  "cutover": {
+    "before": [
+      {
+        "user": "bt_415bb150",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_415bb150`@`127.0.0.1`",
+          "GRANT `bt_role_415bb150`@`127.0.0.1` TO `bt_415bb150`@`127.0.0.1`"
+        ],
+        "roles": [
+          [
+            "bt_role_415bb150",
+            "127.0.0.1"
+          ]
+        ],
+        "pools": [
+          10
+        ]
+      }
+    ],
+    "after": [
+      {
+        "user": "bt_415bb150",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_415bb150`@`127.0.0.1`"
+        ],
+        "roles": [],
+        "pools": []
+      }
+    ]
+  },
+  "tested_head": "2c5a8e906f1252e0e54537083012f21f809b7a50",
+  "tree": "3cf9f28d6fbce1d5cc310727d11c714c85c6dc29",
+  "dirty": true,
+  "selector": "Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest",
+  "exit": 0,
+  "counts": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "seconds": 86.54
+}
