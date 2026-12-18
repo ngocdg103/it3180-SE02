@@ -1,22 +1,24 @@
 {
-  "status": "BLOCKED ON DEV-3 OWNER-CODE FAILURE AT PR #95 HEAD 86dd4a4; NOT TECHNICAL PASS; independent QA/PO and deployment activation remain pending",
-  "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-  "integration_tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
-  "prior_baseline_head": "ff6c19dd4c4625230a1f4fe80e04a8a7118fa6f6",
-  "baseline_main": "a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10",
-  "integrated_refs": {
-    "pr95_new": "86dd4a491cccb0ba0f8d1f049bdc765ce2a2e62c",
-    "pr96": "6601b2b0d1082a83395a3c24b4657d507ad3798e",
-    "pr97_regressions_cherry_picked": [
+  "status": "COMBINED DEVELOPER TECHNICAL PASS \u2014 READY FOR INDEPENDENT QA VERIFICATION; deployment/release gates and QA/PO acceptance remain pending",
+  "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+  "integration_tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
+  "source_tree_listing_sha256": "48ee39a7e1273cbb73e3b13ed9cc4fe0105097cb6edcdc0d824017dd1822d4d7",
+  "dependency_matrix": {
+    "origin_main": "4ed896fd6e8ed79076ffcb177cf2ad098d08e209",
+    "pre_us016_main": "a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10",
+    "pr89_managed_export": "06b5c1402a994d11ad51ae4ec013fc61eb999c44",
+    "pr90_auth_contract": "3721957ec926f03e3a4c1799dad856b523db83a2",
+    "pr92_dev3_trusted_auth": "80d1a400c461e079ac188a07ff29f6182d14fd02",
+    "pr93_dev2_trusted_auth": "f24d52f11c12d9e13e371eb3a6e66b25044536fa",
+    "pr94_desktop_grants": "aac4061c87ed5a27a5eacdfdf99fe91daf8849bb",
+    "pr95_dev3_core_export_binding": "af5433b1534a44007de167abd2e9d8e7f1ab5423",
+    "pr96_dev2_maintenance_grants": "6601b2b0d1082a83395a3c24b4657d507ad3798e",
+    "pr97_dev1_regressions_head": "7cf61bd95a1e3653aa3639445c59adf694736c5d",
+    "pr97_cherry_picked_commits": [
       "c3cc2075c1db11897d3bb0134cb36f7abcb61e93",
       "a6cc519b97e33086178d834a938043628a94af1f"
-    ],
-    "pr97_head": "7cf61bd95a1e3653aa3639445c59adf694736c5d"
+    ]
   },
-  "tooling_fixes": {
-    "pymysql_non_tls_probe": "Forced ssl_disabled=True in tools/managed-export/run_auth_tests.py and tools/managed-export/test_operator_provision.py; verified under PyMySQL 1.4.6 on both MySQL 8.0.46 and 8.4.0"
-  },
-  "source_tree_listing_sha256": "bafe1eaf73816ba7c9d24176b664daa13989f78f5fec90dae7105e8966bd70a9",
   "owner_checks": {
     "95": {
       "unchanged_production_paths": [
@@ -62,44 +64,31 @@
     ],
     "all_identical": true
   },
-  "owner_handoff_blockers": [
+  "findings_classification": {
+    "product_defects": [],
+    "security_defects": [],
+    "test_tooling_issues": [],
+    "deployment_and_release_gates": [
+      "Real legacy BQT provenance and import verifier (legacy residence history stays fail-closed; TEST datasets do not substitute for production approval)",
+      "Production TLS/CA/DNS lifecycle, Windows OS ACLs, installed principal/alternate-host/role/PROXY/DEFINER/trigger inventory, secret/config/cache/backup retirement and rotation, and independently reviewed production rollback rehearsal",
+      "Independent QA verification on isolated MySQL 8.0.46 / 8.4.0, real OS save-dialog/DPI/load checks, required CI/Lead reviews, PO acceptance, and separate production-navigation activation decision"
+    ]
+  },
+  "v3_runs": [
     {
-      "owner": "Dev-3 (PR #95)",
-      "pr95_head": "86dd4a491cccb0ba0f8d1f049bdc765ce2a2e62c",
-      "combined_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "failing_class": "com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT",
-      "failing_method": "concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer",
-      "reproducible_on": [
-        "MySQL 8.0.46 (v2-mysql80-export)",
-        "MySQL 8.4.0 (v2-mysql84-export)"
-      ],
-      "assertion": "Stream did not reach chunk #2 for EXPORT_LOGOUT ==> expected: <true> but was: <false> (line 1041)",
-      "root_cause": "JDK 17.0.17 jdk.httpserver interaction in ExportHttpServer.download(...) (lines 98-104): try-with-resources closes FixedLengthOutputStream before HttpExchange.close(). FixedLengthOutputStream.close() sets closed=true before calling ExchangeImpl.close(), so ExchangeImpl.close()'s re-entrant uos.close() returns early without throwing IOException and bypasses HttpConnection.close(). The aborted TLS socket stays open after mid-stream revocation; in CoreExportAuthBindingMySqlIT (lines 1010, 1065-1071) the single-threaded executor stays blocked on iteration 0 (CORE_LOGOUT) after downloadFuture.get(15s) TimeoutException is swallowed, starving iteration 1 (EXPORT_LOGOUT).",
-      "dev2_action": "Dev-3 production file ExportHttpServer.java intentionally left untouched to preserve PR #95 ownership byte-identity; handed back to Dev-3 with bytecode-verified root cause."
-    }
-  ],
-  "v2_runs": [
-    {
-      "label": "v2-mysql80-export",
+      "label": "v3-mysql80-export",
       "mysql": "8.0.46",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
-      "exit": 1,
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
+      "exit": 0,
       "counts": {
         "tests": 38,
-        "failures": 1,
+        "failures": 0,
         "errors": 0,
         "skipped": 0
       },
       "selector": "CoreExportAuthBindingMySqlIT,ManagedExportMySqlIT",
       "probe_records": 55,
-      "failing_cases": [
-        {
-          "suite": "com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT",
-          "name": "concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer",
-          "message": "Stream did not reach chunk #2 for EXPORT_LOGOUT ==> expected: <true> but was: <false>"
-        }
-      ],
       "unique_case_ids": [
         [
           "com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT",
@@ -255,33 +244,26 @@
         ]
       ],
       "sha256_lf": {
-        "maven.txt": "5d3cd3e285571757b85d873fe38198e5f435329b40b8f8f6db41ccaafee13c19",
-        "results.json": "e2fd0d383ed4c2e477d9b7f42a739bea470c9fef8728cf6f1193140dcf5e196a",
-        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "a0d3149e1b02eae4c9aec6453a6f47ec2b1f74459ec93d51c345f01c21ec8885",
-        "TEST-com.bluemoon.export.backend.ManagedExportMySqlIT.xml": "9400d10e3834ec0cda7abcee15b7cc6291421bfeaca0e1e60c65384ccaad72de"
+        "maven.txt": "9f1c6ad7719dae8915cce61601930e56f1036ac74140e8aa9881b376ab950063",
+        "results.json": "80e8a86d40790f92a22fab1e77e2886f1a28f25db7decb2e0e47c813836c8d08",
+        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "4c6e12598b7fcf5526fb71beee054a2d51c58809497e47c925cd82768df66399",
+        "TEST-com.bluemoon.export.backend.ManagedExportMySqlIT.xml": "6460dddbb1ac360c4d8d556340734428080ace6073fda9fecca1816a311db2b0"
       }
     },
     {
-      "label": "v2-mysql84-export",
+      "label": "v3-mysql84-export",
       "mysql": "8.4.0",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
-      "exit": 1,
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
+      "exit": 0,
       "counts": {
         "tests": 38,
-        "failures": 1,
+        "failures": 0,
         "errors": 0,
         "skipped": 0
       },
       "selector": "CoreExportAuthBindingMySqlIT,ManagedExportMySqlIT",
       "probe_records": 55,
-      "failing_cases": [
-        {
-          "suite": "com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT",
-          "name": "concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer",
-          "message": "Stream did not reach chunk #2 for EXPORT_LOGOUT ==> expected: <true> but was: <false>"
-        }
-      ],
       "unique_case_ids": [
         [
           "com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT",
@@ -437,17 +419,17 @@
         ]
       ],
       "sha256_lf": {
-        "maven.txt": "de1de18c81cad36809879e13e6c2149b363b449c8f1c92698db9bd7a1f9daa29",
-        "results.json": "ee55bdff393f315e9b7c6f2b498a5f1e56e490e14519c49f9ffaa0c5d3c09f3b",
-        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "2a3ddff17eacf7ffba84f85ee9f40028bb3ca6c72043baf8959a1a991b95a4b9",
-        "TEST-com.bluemoon.export.backend.ManagedExportMySqlIT.xml": "841cd6cf66ca8fd2f8063adbc11c9c716018916308b04e9ca708bacb72efb8fb"
+        "maven.txt": "796c9ee7fd84d689402f4b9f6fd6016eace865131085837608063116e45f5bf6",
+        "results.json": "1725044e123f7f3414d6899c8b91824636bc8b029a42a1149be5e54d0fea85f2",
+        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "fab778844e43ff702ad496070deb0b1c0609aef007c5f656866503253528dc00",
+        "TEST-com.bluemoon.export.backend.ManagedExportMySqlIT.xml": "b5b50f0098c759d42a4b235001bff326226e888ee3325606f27e40c6326352a9"
       }
     },
     {
-      "label": "v2-mysql80-auth",
+      "label": "v3-mysql80-auth",
       "mysql": "8.0.46",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
       "exit": 0,
       "counts": {
         "tests": 51,
@@ -457,7 +439,6 @@
       },
       "selector": "Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest,DatabaseTlsTest,AuthMySqlIT,PersonalAccountMySqlIT,PersonalAccountServiceMySqlIT,AuditLogMySqlIT,ProductionNavigationMySqlIT",
       "probe_records": 55,
-      "failing_cases": [],
       "unique_case_ids": [
         [
           "com.bluemoon.config.DatabaseTlsTest",
@@ -665,23 +646,256 @@
         ]
       ],
       "sha256_lf": {
-        "maven.txt": "2e0f7992bd46520f86ed57c26f45d8a6b5d9e4c6ab550dcf31ddf157dfa6e67c",
-        "results.json": "b7f659e266b14ec686f61db6531cdda2646555a4beeea5e27a78404b351d50e4",
-        "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "43218bd596aae640d0bd3201364c18e6089247132a1e5709dfdb614356f2403c",
-        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "7f94696de8172cf2d2bf468b48c818b2f8b02467b16eea3fd541444a7b46e033",
-        "TEST-com.bluemoon.services.AuditLogMySqlIT.xml": "1a4b504a113c5976e0a93adb3cd7d29da1ad8cadea865aa69fce957978fad5c0",
-        "TEST-com.bluemoon.services.AuthMySqlIT.xml": "b20688c529d8c43255ca2ca45bd65b1c55f4239a16d515b0c5df7f9a7f33eaa2",
-        "TEST-com.bluemoon.services.Dev2TrustedAuthMySqlIT.xml": "1a6fb0ba924e055e29651977c412cee521afb03c7407cf86b7197ad8425fa709",
-        "TEST-com.bluemoon.services.PersonalAccountMySqlIT.xml": "d4d3f2758f8966bca4fafbcaa64f8aa2124980f43dc54478d264fd7674cf8024",
-        "TEST-com.bluemoon.services.PersonalAccountServiceMySqlIT.xml": "f0f660bdb457ae27b12defd460174e10e84a7884d3d525b870f1194adf8fed49",
-        "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "0ee36a75b23d9c1f2de2fa7a50d570263839f7b9dc38f6dd2e4b7ff5fce12f37"
+        "maven.txt": "c048a8ae66edb1428edbff354b8e90903ab462af72d01b86ecd5f415b56823d1",
+        "results.json": "5efa47b8ba6c4295592f2ef93909179c6f3b42dd794c31dc3a35a35b853b4ab2",
+        "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "d4dcd0832dab54af6945bda675ed45d38b3a102c6b80bfcb54029a8364d27b71",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "f8c55e53980b601b9baed0ac10e9edfb953fbf1ba5fc6d1b284ce8c864cb5cbf",
+        "TEST-com.bluemoon.services.AuditLogMySqlIT.xml": "cf88b97f7a1ec0c3cc2d3bab834031c58fba4479bca4574fc347df5b3589db3b",
+        "TEST-com.bluemoon.services.AuthMySqlIT.xml": "6e6fa33642eea85bcc8d3a594b79203368015855e62f606d78cbe6fa8229aa3d",
+        "TEST-com.bluemoon.services.Dev2TrustedAuthMySqlIT.xml": "adb2a50010c33ef86e59cab87ee104e2c486233c274189ea10d8bf2abadaa912",
+        "TEST-com.bluemoon.services.PersonalAccountMySqlIT.xml": "b6508aa5e1a6e0623d8fc5de462ffd221fa9406d5e2d25c4af90088dfaaf137d",
+        "TEST-com.bluemoon.services.PersonalAccountServiceMySqlIT.xml": "e59edd0bcd4626228a0b57c94e94b329d38601eda771b53aadca0e5bda61013d",
+        "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "77c1fa1543213d1e3187a731cf8f0700915d3bd834ae83d7a83a6c46fcbf3bf8"
       }
     },
     {
-      "label": "v2-mysql80-maintenance",
+      "label": "v3-mysql84-auth",
+      "mysql": "8.4.0",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
+      "exit": 0,
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest,DatabaseTlsTest,AuthMySqlIT,PersonalAccountMySqlIT,PersonalAccountServiceMySqlIT,AuditLogMySqlIT,ProductionNavigationMySqlIT",
+      "probe_records": 55,
+      "unique_case_ids": [
+        [
+          "com.bluemoon.config.DatabaseTlsTest",
+          "verifiedIdentityRequiredAndAmbiguousDowngradesRejected"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "actualHttpsCompositionLogsInVisitsExistingModulesAndLogsOut(Path)"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "registrationsUseRequiredPermissionsAndUniqueIds"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "residentCannotOpenEitherModuleEvenThroughDirectControllerCall"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "ac01HouseholdCreateAndUpdateLogSessionActorActionObjectAndBeforeAfter"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "ac02AccountantCannotReadLog"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "ac03FilterByUserAndBangkokDaysNewestFirstWithPaging"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "ac05AuditFailureRollsTheBusinessWriteBack"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "ac06ResidentAndHeadChangeStoreNoFullNameBirthDateOrCccd"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "auditRowsAreAppendOnly"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "duplicateHouseholdWritesNoAuditRow"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "productionWiringAuditsFeeCategoryAndRateWritesOnce"
+        ],
+        [
+          "com.bluemoon.services.AuditLogMySqlIT",
+          "replayedPaymentRequestWritesNoSecondAuditRow"
+        ],
+        [
+          "com.bluemoon.services.AuthMySqlIT",
+          "databaseRowLockPreventsLostUpdatesAcrossConnections"
+        ],
+        [
+          "com.bluemoon.services.AuthMySqlIT",
+          "jdbcLoginLockPersistsAcrossServicesAndExpiresAtDeadline"
+        ],
+        [
+          "com.bluemoon.services.AuthMySqlIT",
+          "preparedLookupTreatsInjectionAsLiteralUsername"
+        ],
+        [
+          "com.bluemoon.services.AuthMySqlIT",
+          "schemaAndSeedCanBeReappliedAndStoredAdminCanLogin"
+        ],
+        [
+          "com.bluemoon.services.AuthMySqlIT",
+          "srsAdminDisplayNameFixtureIsPreservedBySeedAndLogin"
+        ],
+        [
+          "com.bluemoon.services.AuthMySqlIT",
+          "transactionalFailureRollsBackFailureCounter"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "auditFailureRollsBackPasswordHashVersionAndCoreSessionOnSameConnection"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "authoritativeDbLockOrRoleChangeImmediatelyDeniesSessionAndRbac"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "concurrentSameVersionMutationsSerializeUnderInnoDbForUpdateWithSingleWinner"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "corePasswordCommitImmediatelyDeniesExistingManagedExportToken"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "endToEndHttpsWithMySqlVersionTriggerRedactedAuditPerProcessSignOutAndExportStamp"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "separateProtectedServerProcessStartsLogsInAndRestartInvalidatesCoreEpoch(Path)"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "swallowedAuditFailureStillPoisonsTransactionAndEscapedWriterCannotRun"
+        ],
+        [
+          "com.bluemoon.services.Dev2TrustedAuthMySqlIT",
+          "threeRoleLoginLockoutWrongCurrentAndScopedRoleDenial"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "auditFailureRollsBackBothWriteAndEarlierAuditEvenIfCallbackCatches"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "authCounterWriterInvalidatesOldProfileVersion"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "boundaryNamesAndMigrationReapplyPreserveVersions"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "concurrentSameVersionHasExactlyOneCommit"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "doubleWriteOrRuntimeFailureRollBackAndWriterCannotEscape"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "missingLockedAndBadInputsNeverInvokeOrCommit"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "passwordHashWriteIsAtomicAndAuthUsesExactNewPassword"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountMySqlIT",
+          "safeViewAndNameWritePreserveIdentityCountersAndRedactAudit"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac01Ac04RenameRefreshesExistingDashboardAndPreservesHomeThenPasswordChangeLogsOut"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac01RenamePersistsRefreshesSessionAndAuditsRedactedActor"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac02PasswordChangeCommitsCost12SignsOutAndOnlyNewPasswordLogsIn"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac03FailedRequestsLeaveHashCountersLockSessionAndAuditUntouched"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac04AuditFailureRollsBackWriteAndNeverPublishesOrSignsOut"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac04LockedAccountStaleVersionAndLogoutAreRefused"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac04LoginRacingPasswordChangeNeverLeavesASessionAfterACommittedChange"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "ac04SameVersionConcurrentRenamesCommitExactlyOnce"
+        ],
+        [
+          "com.bluemoon.services.PersonalAccountServiceMySqlIT",
+          "dev2ControllerOnRealServiceRenamesThenSignsOutAfterPasswordChange"
+        ],
+        [
+          "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+          "backendRestartEpochInvalidatesOldTokensAndAuditFailureRollsBackAtomically"
+        ],
+        [
+          "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+          "staleUpdateNameCallbackIsFencedAndLostResponsePasswordClearsLocalAuthorityWithoutRetry"
+        ],
+        [
+          "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+          "threeRoleLoginLockoutParityAndNoJdbcFallbackOverHttps"
+        ],
+        [
+          "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+          "us013ThreeRoleProfileAndPasswordWithPerProcessSignOutAndExportStampSeparation"
+        ],
+        [
+          "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+          "wireCodecAndHttpsRejectForgedSecurityFieldsAndInvalidEndpoints"
+        ]
+      ],
+      "sha256_lf": {
+        "maven.txt": "06d9f7c7623569bf39cf939ac2b31845df12d596fd333ba5d85d4cee200e6711",
+        "results.json": "74ed29438a509e5937128a0bd3a21f6ef5206f5d32422bf10f5d240c6f04471d",
+        "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "cfdafb555c4e4919a2434a9cdaa34f8da0d995b38ed112fee297eeee89ef8185",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "b3abf66a7919e6434233cc25a69ba2e85e663d6276e34c53a7871abb7c6c982f",
+        "TEST-com.bluemoon.services.AuditLogMySqlIT.xml": "e370a60409fc768202906aa5537cb9e67201663683d206bcb46b201c1a1e2d5b",
+        "TEST-com.bluemoon.services.AuthMySqlIT.xml": "94c31e56e8c46c41523626e7f6c241d103d119e0a3639e7d47f903b0c30ce71b",
+        "TEST-com.bluemoon.services.Dev2TrustedAuthMySqlIT.xml": "116ae694b9807fe774ede4504f8e3ec93668967ec79a3df39ef4443070b94419",
+        "TEST-com.bluemoon.services.PersonalAccountMySqlIT.xml": "973ffb2268adec825b0368284aea3d82d66e5c38df8ae9c2b57458ad1954ea23",
+        "TEST-com.bluemoon.services.PersonalAccountServiceMySqlIT.xml": "b451ff64a6d18be30491af652c295b4f6b10ae88082f87ea4fae28d46f72e171",
+        "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "0fd973ef5d8f4d46c8690047575c61de60f4bdf819c4746e40828128194d834f"
+      }
+    },
+    {
+      "label": "v3-mysql80-maintenance",
       "mysql": "8.0.46",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
       "exit": 0,
       "counts": {
         "tests": 20,
@@ -691,7 +905,6 @@
       },
       "selector": "TrustedMaintenanceMySqlIT,ScopedDesktopGrantsMySqlIT,ProductionNavigationMySqlIT,ApprovedDatasetRegistryTest",
       "probe_records": 57,
-      "failing_cases": [],
       "unique_case_ids": [
         [
           "com.bluemoon.controllers.ProductionNavigationMySqlIT",
@@ -775,18 +988,123 @@
         ]
       ],
       "sha256_lf": {
-        "maven.txt": "1fa4fb9e3f54f65769d82edf74888bd80dd91ec460161d0c645185e972ec4bd0",
-        "results.json": "7c8aad2276a5a63358786c407bd72f10d57d75e63d3113f2bb15b443a1da8b47",
-        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "1e6d049784230b84eca30e58e041266b6288edda6cd024713c662af5d2fd5b22",
-        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "a94d786f867b923fae1680920b31a5d9f61f1a7f059b14a33cb7c163657c3e2e",
-        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "a5d72a7adcc8165dcd764189523461990f2ff658a31c13bf5565c72974a3e77d",
-        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "dd4d18e89f117eacee43f5e7b4ece5bfd3e8ebd71fce2d5d3f1dd0d746f7e353"
+        "maven.txt": "255dd5a7890c5aef4dbc46247525f037e89c8802848e8901ea300ff26cbbb5e9",
+        "results.json": "76d58913f8ed6137cc6490164283f45fe3761c0d8fa4b5bf8f09e50cd26fbd42",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "ce37d0b60b78abf184cdc71fa8e176d0a88de94bfa84a579a62dd6efd4b4d92c",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "893ff355e13773f90551feb8d302442b11c83549913e2028f82bf31c09d46e37",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "eb7efad56d8f044734d7c1f1a3b76b3b4d117456c850cf808c99befea6f6f423",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "28cd82de88c5009112e9de6afb9521ec8b017eeca069d8cbe94596d38118b31b"
+      }
+    },
+    {
+      "label": "v3-mysql84-maintenance",
+      "mysql": "8.4.0",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
+      "exit": 0,
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selector": "TrustedMaintenanceMySqlIT,ScopedDesktopGrantsMySqlIT,ProductionNavigationMySqlIT,ApprovedDatasetRegistryTest",
+      "probe_records": 57,
+      "unique_case_ids": [
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "actualHttpsCompositionLogsInVisitsExistingModulesAndLogsOut(Path)"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "registrationsUseRequiredPermissionsAndUniqueIds"
+        ],
+        [
+          "com.bluemoon.controllers.ProductionNavigationMySqlIT",
+          "residentCannotOpenEitherModuleEvenThroughDirectControllerCall"
+        ],
+        [
+          "com.bluemoon.services.ApprovedDatasetRegistryTest",
+          "entrySha256ChangesIfAnyMetadataOrChecksumIsAltered"
+        ],
+        [
+          "com.bluemoon.services.ApprovedDatasetRegistryTest",
+          "sourceCommitIsReachableAncestorAndRecipeFileHashesMatchExactCommittedBytes"
+        ],
+        [
+          "com.bluemoon.services.ApprovedDatasetRegistryTest",
+          "trackedRegistryContainsOnlyApprovedV2EntryWithExactContract"
+        ],
+        [
+          "com.bluemoon.services.ScopedDesktopGrantsMySqlIT",
+          "billingReceiptDebtAndNoticeAuditWithUsersForeignKeysButZeroUsersGrants(Path)"
+        ],
+        [
+          "com.bluemoon.services.ScopedDesktopGrantsMySqlIT",
+          "householdResidentCreateUpdateSearchAndAuditRollback"
+        ],
+        [
+          "com.bluemoon.services.ScopedDesktopGrantsMySqlIT",
+          "negativeProtectedSqlAndRestrictedAuditCapability"
+        ],
+        [
+          "com.bluemoon.services.ScopedDesktopGrantsMySqlIT",
+          "receiptConcurrentReplayAndSurplusUseImmutableHistoryGrants"
+        ],
+        [
+          "com.bluemoon.services.ScopedDesktopGrantsMySqlIT",
+          "trustedAuthThreeRolesPasswordLogoutReloginAndAuditRead"
+        ],
+        [
+          "com.bluemoon.services.ScopedDesktopGrantsMySqlIT",
+          "us005Us006CreateInitialRateUpdateDeactivateAndDenyUnneededWrites"
+        ],
+        [
+          "com.bluemoon.services.ScopedDesktopGrantsMySqlIT",
+          "us010CampaignRecordIdempotencyAndAuditUsingProductionFactory"
+        ],
+        [
+          "com.bluemoon.services.TrustedMaintenanceMySqlIT",
+          "approvedBackupRestoreAuditsAndDirectDesktopPrivilegeDenials(Path)"
+        ],
+        [
+          "com.bluemoon.services.TrustedMaintenanceMySqlIT",
+          "auditFailureRollsBackResidenceAndOperatorRoleRechecks"
+        ],
+        [
+          "com.bluemoon.services.TrustedMaintenanceMySqlIT",
+          "concurrentNewResidentReplayWithOperatorCredentials"
+        ],
+        [
+          "com.bluemoon.services.TrustedMaintenanceMySqlIT",
+          "newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt"
+        ],
+        [
+          "com.bluemoon.services.TrustedMaintenanceMySqlIT",
+          "nonAdminRevokedAndForgedDesktopCacheCannotAuthorizeOperator(Path)"
+        ]
+      ],
+      "sha256_lf": {
+        "maven.txt": "d7388bf79bb5b7a522da1d530eed1346cbf833582c56d7a38be92a99e5e92d54",
+        "results.json": "5f7c886a801ead5e58423629387aba589a3171b26ce1015ee9a698c7b665cb55",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "8d523f8015ee7c5d4ede799dd750f83343363616ded6992c4e8cf8a6580396d5",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "746a4a4d375da65e74e0360edf33bb65354776aab014ff9b50dd6f3684e14f71",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "6091d19aca4a15d574bbbd7c1ff28105daa772eab862a82e109f00c556f68f3f",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "9cc5846faf40af03d8e6efcdea845e6f1768dec167f9fc02fc3550ddc51afd2f"
       }
     }
   ],
-  "v2_unit": {
-    "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-    "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+  "v3_unit": {
+    "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+    "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
     "selector": "*Auth*Test,*Export*Test,*Tls*Test,*Session*Test,*Role*Test,*PersonalAccount*Test,*Audit*Test,*Login*Test,AppShellTest",
     "exit": 0,
     "counts": {
@@ -796,32 +1114,32 @@
       "skipped": 0
     },
     "sha256_lf": {
-      "maven.txt": "decbb3b58fd8596110cc0f5fe52a7556b7bfac61e45b31726875c23e2f2c2d6b",
-      "results.json": "b8825972686f93021e4aab8602311ac4a36f5baa78353385130a3304742723b0",
-      "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "b4af7112c4bc4631774857c63bedcccc7a8b3b072851cd65dcac0a6ab30c5508",
-      "TEST-com.bluemoon.controllers.AppShellTest.xml": "4c7d5eb13424c13c7678c442f30ee4ea2a838d9526b68fefea40f857f9931cc5",
-      "TEST-com.bluemoon.controllers.AuditLogControllerTest.xml": "75634a0d264d1a4d6e7255109f36ace9d2ba30f6fa104ec12131e83fe9d995c3",
-      "TEST-com.bluemoon.controllers.LoginUiTest.xml": "d933f27e8bd82ce29556f78994862ae6624362c6ac4ec969d1eb877b78b64751",
-      "TEST-com.bluemoon.export.backend.ExportCodecTest.xml": "a57dd09c0a860521d6b7905f759c6173e2e57d2ec73d86ca1395f91d84da900a",
-      "TEST-com.bluemoon.integration.AuthenticationContractTest.xml": "a3b977dd114a375a1176a6a2da477ec2d173293c52aadb75298992b6a12fcc86",
-      "TEST-com.bluemoon.services.AuditServiceImplTest.xml": "64612dc69e6dd83ba32d21926311b1c2cefaf222da0997339fecf7787f211dd3",
-      "TEST-com.bluemoon.services.AuthServiceTest.xml": "0c69fe8eeba424ba3697e4d65df76a73bdc4dfb4ec1f272f631b353d54bcc79f",
-      "TEST-com.bluemoon.services.CoreExportAuthBindingTest.xml": "98fc8b20c557828ddf42b44ebbabba38044ef4d6eeb35bd617498d8cd4b40f0e",
-      "TEST-com.bluemoon.services.HouseholdAuthorizationIntegrationTest.xml": "eaf6e591b068248e31bf219f9349db655d048632c7a12a2ef5ebf145444cac08",
-      "TEST-com.bluemoon.services.NoticeExportServiceTest.xml": "213bc30fe92016ed4af2f8dee2fdf5c0a478a904b38f69a5745cc8caa93452fb",
-      "TEST-com.bluemoon.services.PersonalAccountDashboardIntegrationTest.xml": "33fe00c2f0e1219324c1dc3febadf6bdfbc3f0ed4d8daef8ea629e6d046b898e",
-      "TEST-com.bluemoon.services.PersonalAccountServiceTest.xml": "540fbdfcf86ab7307867c88c19d659ff0465ab6da53bab69f08d51548f1c7c53",
-      "TEST-com.bluemoon.services.PersonalAccountUiTest.xml": "c2fbcd4c572e0fa9b8716b1ace3acc269a496c315ccba8ad1d9c026591e7d916",
-      "TEST-com.bluemoon.services.RoleBasedAuthorizationServiceTest.xml": "287288ffedabee9b3995efea80d1d5fe847c3308c81804625f86c89f21f7fc3a",
-      "TEST-com.bluemoon.services.SessionAuditTrailTest.xml": "a0301708e054d8d76f44945693d5aba5a6aad13b98075a4ea571d0c0d13ef69d",
-      "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "d9194333da71fc3cdca86df0a8f41cb33e6490442e3762a2eb6172e98eb19a43"
+      "maven.txt": "46c185e0e32bc13a00eae2cc0892c9a078da6f054f713bfde910facc0f9211a8",
+      "results.json": "2ce821939ab2e46c426b6906154624a23f6ceafb9ffc9ee275b1b82ac973a415",
+      "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "37f609a0ecb21186e3ca9cf89ddd0ca59eb4bfa3980b4149bea81e3f894252a4",
+      "TEST-com.bluemoon.controllers.AppShellTest.xml": "a5dbf488d5c335ea9199caab6687f9e325c6a0413c6b11eafb8f2b9aa49c83a7",
+      "TEST-com.bluemoon.controllers.AuditLogControllerTest.xml": "81b1df299df885e9243bd10103ca847416910e9e51024fc372538b79873d753b",
+      "TEST-com.bluemoon.controllers.LoginUiTest.xml": "b934145d170678ce4caa89a132489dadd3df5f6b163f1ec1acd2974df5c490e9",
+      "TEST-com.bluemoon.export.backend.ExportCodecTest.xml": "2dedec57a66a0ae8c47b89356dfbd8964cdcf7879d37188166854ade234a6311",
+      "TEST-com.bluemoon.integration.AuthenticationContractTest.xml": "a51f9aad6f21772a28627702853053655eecefd318a4987cd5da71cdb94f58ea",
+      "TEST-com.bluemoon.services.AuditServiceImplTest.xml": "384e311a0f42f3a91940d8b030612bf6560ccb4e41b96f6a8c088ecf4514f645",
+      "TEST-com.bluemoon.services.AuthServiceTest.xml": "7fb1f5d108cdccd61efa3f01a1328cbeb4aba875cf4e7b60545b7f3001cf6d1d",
+      "TEST-com.bluemoon.services.CoreExportAuthBindingTest.xml": "c6fc4dbfc3144ea0a5355ed8d7460f72c38322575e04a7fe3b7f04f6c56a362f",
+      "TEST-com.bluemoon.services.HouseholdAuthorizationIntegrationTest.xml": "d58ffe598702559bf4268ecdc6e2d2f216e502199a26bf9e29b9dfcfcb233f4b",
+      "TEST-com.bluemoon.services.NoticeExportServiceTest.xml": "1f866f80abbab694e6387cdf286611d2a3889837a8b7f4f8bc31f446144292be",
+      "TEST-com.bluemoon.services.PersonalAccountDashboardIntegrationTest.xml": "80af4de6d510ac2cf583ad72f84d24180c2cdd4e6dd66139ee948cde960c10b7",
+      "TEST-com.bluemoon.services.PersonalAccountServiceTest.xml": "910a0abbb0a4de7a2c669b2d148ece8b757dbd8d71f6ded3b49f4f005765a2c2",
+      "TEST-com.bluemoon.services.PersonalAccountUiTest.xml": "dd0d5cb31a92b3515e752c410438766a21f376925963a48b6742bf0c89f2d3c6",
+      "TEST-com.bluemoon.services.RoleBasedAuthorizationServiceTest.xml": "e2c50412aac6407f451f200453a4091b1d7e5b1c93351a2929a4297c360e24d1",
+      "TEST-com.bluemoon.services.SessionAuditTrailTest.xml": "08e55ed8ef4dc84a0ec94da3198a21ade0866e2ae0399c2c63ad300295eb68f5",
+      "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "64f70cf09d21befe59dab49388bccc14abdf28cc875ae2c3d0780282485730c5"
     }
   },
-  "v2_python_provision": [
+  "v3_python_provision": [
     {
-      "label": "v2-mysql80-provision",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "label": "v3-mysql80-provision",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
       "mysql": "8.0.46",
       "exit": 0,
       "counts": {
@@ -839,14 +1157,14 @@
         "test_success_publishes_then_unlocks_scoped_tls_credentials"
       ],
       "sha256_lf": {
-        "python.txt": "3bda47653c832fa7843a0d15aabd6a14cf10495cba068095bcb472f5870a6cbe",
-        "results.json": "d22685a59239b40674b57345c866d9aa68dee0f387ed3d9da0a44571ae7c6dd3"
+        "python.txt": "fd98cdea0fb9c41b321e03f949e662d02447aec014f1533850a3b31095f52a76",
+        "results.json": "7fc86b2e8d59e6cfc5491b239d647cec0482243ebcc961c144f26bac183a21e8"
       }
     },
     {
-      "label": "v2-mysql84-provision",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "label": "v3-mysql84-provision",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
       "mysql": "8.4.0",
       "exit": 0,
       "counts": {
@@ -864,16 +1182,16 @@
         "test_success_publishes_then_unlocks_scoped_tls_credentials"
       ],
       "sha256_lf": {
-        "python.txt": "bd046c63f127c5f7ae4b2e5baf0a8d0fef0e6c7f247b43daa21a288a709de3a0",
-        "results.json": "1225384480dd31d22c7d2e9f7ddbda0f18233afc0be478a23acd65d9fcd98429"
+        "python.txt": "a1fc0f8c12cf3c4e876bede8f3e840806157df35acf04bb25808c83624c3ada3",
+        "results.json": "a34ed216b0a32578cb71445faa36f0082bf246cb51647aa3ee6e9896574bb424"
       }
     }
   ],
-  "v2_python_retired_pool": [
+  "v3_python_retired_pool": [
     {
-      "label": "v2-mysql80-retired-pool",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "label": "v3-mysql80-retired-pool",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
       "mysql": "8.0.46",
       "exit": 0,
       "counts": {
@@ -896,7 +1214,7 @@
           2013
         ],
         "transaction_rolled_back": true,
-        "seconds": 0.391,
+        "seconds": 0.406,
         "retirement_sha256": "3367e5d077653ae85a493a7d563469c6ec5320a8528be0df5ad69764d1bf1867"
       },
       "scope": "PR #97 checked-out prepared pool slot retirement and uncommitted write rollback regression; Python, separate from JUnit",
@@ -904,14 +1222,14 @@
         "test_retired_pool_mysql.run"
       ],
       "sha256_lf": {
-        "pool.json": "89f5408c3d101a73ba25198ebaec355ab8cdbd5c1d84f78d937da5f610349aa6",
-        "results.json": "d877587d0f170f2d477c0d4a55ae4c037283fc9c5c8a96db314ecad6a285434f"
+        "pool.json": "adab9a8d3ac30c08c97f41614d18837990f02efeae70affc1a8e8a7fd3b8fcfe",
+        "results.json": "21d9ae9ce94422fd1045c780f0d99f4bc8715b63b144a348702f7eda34c64f33"
       }
     },
     {
-      "label": "v2-mysql84-retired-pool",
-      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
-      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "label": "v3-mysql84-retired-pool",
+      "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+      "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
       "mysql": "8.4.0",
       "exit": 0,
       "counts": {
@@ -934,7 +1252,7 @@
           2013
         ],
         "transaction_rolled_back": true,
-        "seconds": 0.39,
+        "seconds": 1.688,
         "retirement_sha256": "3367e5d077653ae85a493a7d563469c6ec5320a8528be0df5ad69764d1bf1867"
       },
       "scope": "PR #97 checked-out prepared pool slot retirement and uncommitted write rollback regression; Python, separate from JUnit",
@@ -942,34 +1260,235 @@
         "test_retired_pool_mysql.run"
       ],
       "sha256_lf": {
-        "pool.json": "ec0bcaf9215d2f2feb6a0234c56199b2a4a5060acafa32684466d261bf41f45c",
-        "results.json": "3e8d820c1987f16d5e1e205c4eaadff06add55925a0742966692180faa059043"
+        "pool.json": "e1df28ed143b227e191fff274290a0aaae4cbc0e35e8b8b981a9aba6723e94ba",
+        "results.json": "9e4f5c3c295434a4423abd272beabcb7755e3ef2769e9344a7291054387562b3"
       }
     }
   ],
-  "v2_totals_by_mysql": {
+  "v3_totals_by_mysql": {
     "8.0.46": {
       "tests": 109,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "8.4.0": {
-      "tests": 38,
-      "failures": 1,
+      "tests": 109,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     }
   },
-  "v2_unique_and_repeated": {
-    "junit_executions": 397,
+  "v3_probe_totals_by_mysql": {
+    "8.0.46": 167,
+    "8.4.0": 167
+  },
+  "v3_unique_and_repeated": {
+    "junit_executions": 468,
     "unique_junit_case_ids": 348,
-    "repeat_junit_executions": 49,
+    "repeat_junit_executions": 120,
     "python_executions": 12,
     "unique_python_case_ids": 6,
     "repeat_python_executions": 6,
     "identity_rule": "Fully qualified JUnit testcase classname + testcase name; Python method name. Cross-version executions and overlapping selectors are repetitions, not new scenarios."
   },
+  "prior_v2_blocked_ede433b": [
+    {
+      "label": "v2-mysql80-export",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.0.46",
+      "exit": 1,
+      "counts": {
+        "tests": 38,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "maven.txt": "5d3cd3e285571757b85d873fe38198e5f435329b40b8f8f6db41ccaafee13c19",
+        "results.json": "e2fd0d383ed4c2e477d9b7f42a739bea470c9fef8728cf6f1193140dcf5e196a",
+        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "a0d3149e1b02eae4c9aec6453a6f47ec2b1f74459ec93d51c345f01c21ec8885",
+        "TEST-com.bluemoon.export.backend.ManagedExportMySqlIT.xml": "9400d10e3834ec0cda7abcee15b7cc6291421bfeaca0e1e60c65384ccaad72de"
+      }
+    },
+    {
+      "label": "v2-mysql84-export",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.4.0",
+      "exit": 1,
+      "counts": {
+        "tests": 38,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "maven.txt": "de1de18c81cad36809879e13e6c2149b363b449c8f1c92698db9bd7a1f9daa29",
+        "results.json": "ee55bdff393f315e9b7c6f2b498a5f1e56e490e14519c49f9ffaa0c5d3c09f3b",
+        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "2a3ddff17eacf7ffba84f85ee9f40028bb3ca6c72043baf8959a1a991b95a4b9",
+        "TEST-com.bluemoon.export.backend.ManagedExportMySqlIT.xml": "841cd6cf66ca8fd2f8063adbc11c9c716018916308b04e9ca708bacb72efb8fb"
+      }
+    },
+    {
+      "label": "v2-mysql80-auth",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.0.46",
+      "exit": 0,
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "maven.txt": "2e0f7992bd46520f86ed57c26f45d8a6b5d9e4c6ab550dcf31ddf157dfa6e67c",
+        "results.json": "b7f659e266b14ec686f61db6531cdda2646555a4beeea5e27a78404b351d50e4",
+        "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "43218bd596aae640d0bd3201364c18e6089247132a1e5709dfdb614356f2403c",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "7f94696de8172cf2d2bf468b48c818b2f8b02467b16eea3fd541444a7b46e033",
+        "TEST-com.bluemoon.services.AuditLogMySqlIT.xml": "1a4b504a113c5976e0a93adb3cd7d29da1ad8cadea865aa69fce957978fad5c0",
+        "TEST-com.bluemoon.services.AuthMySqlIT.xml": "b20688c529d8c43255ca2ca45bd65b1c55f4239a16d515b0c5df7f9a7f33eaa2",
+        "TEST-com.bluemoon.services.Dev2TrustedAuthMySqlIT.xml": "1a6fb0ba924e055e29651977c412cee521afb03c7407cf86b7197ad8425fa709",
+        "TEST-com.bluemoon.services.PersonalAccountMySqlIT.xml": "d4d3f2758f8966bca4fafbcaa64f8aa2124980f43dc54478d264fd7674cf8024",
+        "TEST-com.bluemoon.services.PersonalAccountServiceMySqlIT.xml": "f0f660bdb457ae27b12defd460174e10e84a7884d3d525b870f1194adf8fed49",
+        "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "0ee36a75b23d9c1f2de2fa7a50d570263839f7b9dc38f6dd2e4b7ff5fce12f37"
+      }
+    },
+    {
+      "label": "v2-mysql80-maintenance",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.0.46",
+      "exit": 0,
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "maven.txt": "1fa4fb9e3f54f65769d82edf74888bd80dd91ec460161d0c645185e972ec4bd0",
+        "results.json": "7c8aad2276a5a63358786c407bd72f10d57d75e63d3113f2bb15b443a1da8b47",
+        "TEST-com.bluemoon.controllers.ProductionNavigationMySqlIT.xml": "1e6d049784230b84eca30e58e041266b6288edda6cd024713c662af5d2fd5b22",
+        "TEST-com.bluemoon.services.ApprovedDatasetRegistryTest.xml": "a94d786f867b923fae1680920b31a5d9f61f1a7f059b14a33cb7c163657c3e2e",
+        "TEST-com.bluemoon.services.ScopedDesktopGrantsMySqlIT.xml": "a5d72a7adcc8165dcd764189523461990f2ff658a31c13bf5565c72974a3e77d",
+        "TEST-com.bluemoon.services.TrustedMaintenanceMySqlIT.xml": "dd4d18e89f117eacee43f5e7b4ece5bfd3e8ebd71fce2d5d3f1dd0d746f7e353"
+      }
+    },
+    {
+      "label": "v2-mysql80-provision",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.0.46",
+      "exit": 0,
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "python.txt": "3bda47653c832fa7843a0d15aabd6a14cf10495cba068095bcb472f5870a6cbe",
+        "results.json": "d22685a59239b40674b57345c866d9aa68dee0f387ed3d9da0a44571ae7c6dd3"
+      }
+    },
+    {
+      "label": "v2-mysql84-provision",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.4.0",
+      "exit": 0,
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "python.txt": "bd046c63f127c5f7ae4b2e5baf0a8d0fef0e6c7f247b43daa21a288a709de3a0",
+        "results.json": "1225384480dd31d22c7d2e9f7ddbda0f18233afc0be478a23acd65d9fcd98429"
+      }
+    },
+    {
+      "label": "v2-mysql80-retired-pool",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.0.46",
+      "exit": 0,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "pool.json": "89f5408c3d101a73ba25198ebaec355ab8cdbd5c1d84f78d937da5f610349aa6",
+        "results.json": "d877587d0f170f2d477c0d4a55ae4c037283fc9c5c8a96db314ecad6a285434f"
+      }
+    },
+    {
+      "label": "v2-mysql84-retired-pool",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": "8.4.0",
+      "exit": 0,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "pool.json": "ec0bcaf9215d2f2feb6a0234c56199b2a4a5060acafa32684466d261bf41f45c",
+        "results.json": "3e8d820c1987f16d5e1e205c4eaadff06add55925a0742966692180faa059043"
+      }
+    },
+    {
+      "label": "v2-unit",
+      "tested_head": "ede433bb22dfe705fdd002167f305254dc4a87c0",
+      "tree": "9121ceccb41fff9ee41e52b6871a6ff31b91f864",
+      "mysql": null,
+      "exit": 0,
+      "counts": {
+        "tests": 250,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Prior candidate at ede433b (PR #95 86dd4a4) that exposed the mid-stream TLS close blocker; superseded by clean PASS on 50977a5 after Dev-3 fix af5433b",
+      "sha256_lf": {
+        "maven.txt": "decbb3b58fd8596110cc0f5fe52a7556b7bfac61e45b31726875c23e2f2c2d6b",
+        "results.json": "b8825972686f93021e4aab8602311ac4a36f5baa78353385130a3304742723b0",
+        "TEST-com.bluemoon.config.DatabaseTlsTest.xml": "b4af7112c4bc4631774857c63bedcccc7a8b3b072851cd65dcac0a6ab30c5508",
+        "TEST-com.bluemoon.controllers.AppShellTest.xml": "4c7d5eb13424c13c7678c442f30ee4ea2a838d9526b68fefea40f857f9931cc5",
+        "TEST-com.bluemoon.controllers.AuditLogControllerTest.xml": "75634a0d264d1a4d6e7255109f36ace9d2ba30f6fa104ec12131e83fe9d995c3",
+        "TEST-com.bluemoon.controllers.LoginUiTest.xml": "d933f27e8bd82ce29556f78994862ae6624362c6ac4ec969d1eb877b78b64751",
+        "TEST-com.bluemoon.export.backend.ExportCodecTest.xml": "a57dd09c0a860521d6b7905f759c6173e2e57d2ec73d86ca1395f91d84da900a",
+        "TEST-com.bluemoon.integration.AuthenticationContractTest.xml": "a3b977dd114a375a1176a6a2da477ec2d173293c52aadb75298992b6a12fcc86",
+        "TEST-com.bluemoon.services.AuditServiceImplTest.xml": "64612dc69e6dd83ba32d21926311b1c2cefaf222da0997339fecf7787f211dd3",
+        "TEST-com.bluemoon.services.AuthServiceTest.xml": "0c69fe8eeba424ba3697e4d65df76a73bdc4dfb4ec1f272f631b353d54bcc79f",
+        "TEST-com.bluemoon.services.CoreExportAuthBindingTest.xml": "98fc8b20c557828ddf42b44ebbabba38044ef4d6eeb35bd617498d8cd4b40f0e",
+        "TEST-com.bluemoon.services.HouseholdAuthorizationIntegrationTest.xml": "eaf6e591b068248e31bf219f9349db655d048632c7a12a2ef5ebf145444cac08",
+        "TEST-com.bluemoon.services.NoticeExportServiceTest.xml": "213bc30fe92016ed4af2f8dee2fdf5c0a478a904b38f69a5745cc8caa93452fb",
+        "TEST-com.bluemoon.services.PersonalAccountDashboardIntegrationTest.xml": "33fe00c2f0e1219324c1dc3febadf6bdfbc3f0ed4d8daef8ea629e6d046b898e",
+        "TEST-com.bluemoon.services.PersonalAccountServiceTest.xml": "540fbdfcf86ab7307867c88c19d659ff0465ab6da53bab69f08d51548f1c7c53",
+        "TEST-com.bluemoon.services.PersonalAccountUiTest.xml": "c2fbcd4c572e0fa9b8716b1ace3acc269a496c315ccba8ad1d9c026591e7d916",
+        "TEST-com.bluemoon.services.RoleBasedAuthorizationServiceTest.xml": "287288ffedabee9b3995efea80d1d5fe847c3308c81804625f86c89f21f7fc3a",
+        "TEST-com.bluemoon.services.SessionAuditTrailTest.xml": "a0301708e054d8d76f44945693d5aba5a6aad13b98075a4ea571d0c0d13ef69d",
+        "TEST-com.bluemoon.services.TrustedAuthBackendAndRemoteTest.xml": "d9194333da71fc3cdca86df0a8f41cb33e6490442e3762a2eb6172e98eb19a43"
+      }
+    }
+  ],
   "prior_ff6c19d_baseline": [
     {
       "label": "mysql80-export",
@@ -983,7 +1502,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "145c64765973249b09c294a7372a3d158a43e458d48702fb1965f1ede4f48669",
         "results.json": "eaa77a8070dcd8b1feedb73cfbe1e3033b464ba768625c8a47156f9e1116c096",
@@ -1003,7 +1522,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "7c03be83c952063a43ef70cedff5454656a7fbc2a73d0ce10a0e0ad7a440ee22",
         "results.json": "17ddaefeea89c988e9140a809449899acfe2d1c59f0e43a48459e55896d0d1ba",
@@ -1025,7 +1544,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "da2039e51c0052f71363097b53632d8e9b6f4ed5c171a7416e0dc12a3b64e2c8",
         "results.json": "558c1314845ad6537bbc8d58b7e2e822ed61e2aa1ba9f091deb881d8f27c4698",
@@ -1051,7 +1570,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "5e1879de887501aa61a61cd91d9a9d89cb6445e8e86a781dcd8bc33bb4ea50e7",
         "results.json": "7af46eae798609d414fbc8c34c4f3e9a14eb255072336ca4fdaf72b920127420",
@@ -1073,7 +1592,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "5fe67329f0ab4d88396e4a9826278d1f2e0c66e2b51934a962d83dacbb0f0edd",
         "results.json": "811762ef9067a91daf71612cb73bce6bfbc7396219747ceefc5a251fa2a1d301",
@@ -1093,7 +1612,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "708a6c638c54a35a6425c6d48160be666831de166d7dfc38ab116a12a5d66a5a",
         "results.json": "1ceb426aa4df1ad1ff6aaddff3e423c56d2d939827375d122980a742cac136a5",
@@ -1112,7 +1631,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "1a8923779340efa90ccd5b4a76b0f519c01285e8385ccd772b6ddd175d2e4944",
         "results.json": "bd64e6f28fa44ab5ab995a000e7a6c37d7a099a8d51d746c7a01538b32559d12",
@@ -1132,7 +1651,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "83aef1a82e23c733e7e9e6fd849112c0bff552aee02fc5ac700af8a26ce576f5",
         "results.json": "07ec7ade29af33713203872316f2c113a1087b901148755d71048a8dbf7563b8",
@@ -1154,7 +1673,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "443c517ef5f0b765aa86e8e8b205fb200eb56e8b9f62f87f2c90b251b6255060",
         "results.json": "d4676932600d5d2b45f68da35d0b80200f28ef8c71f3c0930a69aa73a71d0ce3",
@@ -1180,7 +1699,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "ef4bee348670fef069b5a27fe7e7b57c04e6cc2d578d60ebb5d9bc9c7325ae21",
         "results.json": "94dac6d41c211098dca1ce1acd7610ebca579424f5935f5faa567c2b968e2596",
@@ -1202,7 +1721,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "3bb1a517d6c6876082c7743f82fd566c273332e1ce5cbd7d959d7b884ba3f40e",
         "results.json": "412cddcdee6e402e529a6f5ba1259d39c9776a10cefc6067a586e33976d5f533",
@@ -1222,7 +1741,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "22ae7fd3086ee752d82803415ac8a13dab9d2b75da63339bbb732a38b6ba4f65",
         "results.json": "dae47ddbdf364006b6ce38468d8015f0336a3c4dd809bd8308af97b40910edf8",
@@ -1241,7 +1760,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "python.txt": "9ab7f2ad9142f878db2c62b9e93fbe2c1863d16450ef53cc5f5bf548e5fe78a4",
         "results.json": "13bf66b3ce41715652c7f7c0e1243849ef06183d747f95f7c0010307b563fe72"
@@ -1259,7 +1778,7 @@
         "errors": 0,
         "skipped": 0
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "python.txt": "be9f2276e29163449f604f33c5370325186bc971c425dbb7987357948b2abfcc",
         "results.json": "c967531dc802cd4e3323dfc4b4842fea2f0918b70d97fdf06c09f1f703ef0211"
@@ -1277,7 +1796,7 @@
         "errors": 0,
         "skipped": 1
       },
-      "note": "Superseded baseline at ff6c19d (before PR #95 86dd4a4, PR #97 regressions, and ssl_disabled=True fix); NOT counted as technical pass for ede433b",
+      "note": "Verified unchanged regression baseline at ff6c19d (reused only for byte-identical residence/backup/reports sources; all Auth/Export/Maintenance/Provision/Unit suites independently re-executed on 50977a5)",
       "sha256_lf": {
         "maven.txt": "74e19b1446fea99585d8fbcfab923827f1db6a16d7c4d52195e236f23f5e3430",
         "results.json": "bd2cbf6bda50b163a665d61123655b1e9196f2d2583c6bdecd8b4b60caa1a970",
@@ -1362,14 +1881,15 @@
       "label": "mysql80-export-dev",
       "tested_head": "9a142d6df2860c7515bd32b694cc094f7eb989cc",
       "tree": "984b15f1cdf92dad73dfea109fe95919c9e0eaae",
+      "mysql": "8.0.46",
+      "exit": 0,
       "counts": {
         "tests": 28,
         "failures": 0,
         "errors": 0,
         "skipped": 0
       },
-      "exit": 0,
-      "reason": "Before linked crash-child follow-up ff6c19d; excluded from final totals",
+      "note": "Before linked crash-child follow-up ff6c19d; excluded from totals",
       "sha256_lf": {
         "maven.txt": "ba6c37e3446c7ef7e3a861c897510e66a3e2f30214b19c6664f00dc59d81b9ed",
         "results.json": "a7ee99049c51fa989049e1929c91406b2be5e2d063d8505e3f97803466557a69",
@@ -1381,14 +1901,15 @@
       "label": "unit-attempt1-flake",
       "tested_head": "ff6c19dd4c4625230a1f4fe80e04a8a7118fa6f6",
       "tree": "542cf1c70d2402af52827f45cfb3116bcd92c1e8",
+      "mysql": null,
+      "exit": 1,
       "counts": {
         "tests": 964,
         "failures": 0,
         "errors": 1,
         "skipped": 1
       },
-      "exit": 1,
-      "reason": "Initial full *Test attempt at ff6c19d hit transient JavaFX ScrollPane layout-pulse timing NPE in AppShellTest.loginModuleHomeLogoutPreserveSceneAndReleaseListeners; preserved for transparency and superseded by clean rerun in unit/ (ff6c19d) and v2-unit/ (ede433b)",
+      "note": "Initial full *Test attempt at ff6c19d hit transient JavaFX ScrollPane timing NPE in AppShellTest; preserved for transparency and superseded by clean unit/, v2-unit/, and v3-unit/ runs",
       "sha256_lf": {
         "maven.txt": "8520c5e8857cfcc5bcbe004225e70797635c0368370e045d9f0b2822e3d89e10",
         "results.json": "7b006c9577c66f7fa81279c31de900845f24deaf9ecc84bc2eab71561356f1f7",

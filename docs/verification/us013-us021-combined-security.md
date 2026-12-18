@@ -1,108 +1,72 @@
-# US-013 / US-021 combined security integration — Dev-2
+# US-013 / US-021 combined security integration — Dev-2 (PR #98)
 
-## Candidate and provenance
+## Candidate and dependency matrix
 
-This is an executable combined integration candidate for independent QA/PO and owner review, not a feasibility report. It does not merge the stack into `main`, alter AC/WBS, enable production navigation, operate production credentials, or declare US-021 DONE.
+This is the final combined developer integration candidate on `integration/us013-us021-security` (PR #98) handed off to **QA for independent verification**. It does not merge into `main`, alter AC/WBS, enable production navigation, operate production credentials, or declare US-013/US-021 DONE.
 
-| Ref fetched before integration | Exact SHA |
-|---|---|
-| `origin/main` | `a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10` |
-| #89 production managed export | `06b5c1402a994d11ad51ae4ec013fc61eb999c44` |
-| #90 approved Auth contract (immutable document) | `3721957ec926f03e3a4c1799dad856b523db83a2` |
-| #92 Dev-3 trusted Auth | `80d1a400c461e079ac188a07ff29f6182d14fd02` |
-| #93 Dev-2 persistence/HTTPS composition | `f24d52f11c12d9e13e371eb3a6e66b25044536fa` |
-| #94 scoped desktop grants/retirement | `aac4061c87ed5a27a5eacdfdf99fe91daf8849bb` |
-| #95 Dev-3 core/export binding (**updated HEAD**) | `86dd4a491cccb0ba0f8d1f049bdc765ce2a2e62c` (supersedes prior `d2ba6bc7e73f8b4e959ea0d0bafcbea8b750cb9d`) |
-| #96 Dev-2 protected maintenance/scoped regressions | `6601b2b0d1082a83395a3c24b4657d507ad3798e` |
-| #97 Dev-1 P0 security regressions (non-duplicate test commits integrated) | `7cf61bd95a1e3653aa3639445c59adf694736c5d` (cherry-picked `c3cc2075c1db11897d3bb0134cb36f7abcb61e93`, `a6cc519b97e33086178d834a938043628a94af1f`) |
+| Dependency / Ref | Exact SHA | Status in PR #98 |
+|---|---|---|
+| `origin/main` (current) | `4ed896fd6e8ed79076ffcb177cf2ad098d08e209` | Includes docs-only US-016 baseline PR #99 (`2e42f51`) |
+| Pre-US-016 `main` merge base | `a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10` | Security stack ancestor |
+| #89 production managed export | `06b5c1402a994d11ad51ae4ec013fc61eb999c44` | Ancestor via #93/#94/#96 |
+| #90 approved Auth contract (immutable) | `3721957ec926f03e3a4c1799dad856b523db83a2` | Normative contract |
+| #92 Dev-3 trusted Auth | `80d1a400c461e079ac188a07ff29f6182d14fd02` | Ancestor via #93/#95 |
+| #93 Dev-2 persistence/HTTPS composition | `f24d52f11c12d9e13e371eb3a6e66b25044536fa` | Ancestor via #94/#95/#96 |
+| #94 Dev-2 scoped desktop grants/retirement | `aac4061c87ed5a27a5eacdfdf99fe91daf8849bb` | Ancestor via #96 |
+| #95 Dev-3 core/export binding (**streaming fix**) | `af5433b1534a44007de167abd2e9d8e7f1ab5423` | Merged cleanly (`68be405`); all 10 production paths byte-identical |
+| #96 Dev-2 operator isolation & scoped grants | `6601b2b0d1082a83395a3c24b4657d507ad3798e` | Included; all 9 production paths byte-identical; `ProductionModules.java` unchanged |
+| #97 Dev-1 P0 security regressions | `7cf61bd95a1e3653aa3639445c59adf694736c5d` | Both non-duplicate test commits integrated (`c3cc207` `test_retired_pool_mysql.py`, `a6cc519` 2 tests in `CoreExportAuthBindingMySqlIT`) |
 
-### Branch progression
+- **Final tested code/tooling HEAD:** `50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a`
+- **Final tested tree SHA:** `d0a3ce73e68e0f7879e3cf36653871d2cd20f583`
+- **Source tree listing (`src`, `database`, `tools`, `pom.xml`) SHA-256:** `48ee39a7e1273cbb73e3b13ed9cc4fe0105097cb6edcdc0d824017dd1822d4d7`
+- Later handoff commits add documentation/evidence only. No force-push, no duplicate integration branch, and no edits to PR #102 (US-016 DAO).
 
-1. Initial combined baseline (`ff6c19dd4c4625230a1f4fe80e04a8a7118fa6f6`, tree `542cf1c70d2402af52827f45cfb3116bcd92c1e8`) merged #96 + old #95 (`d2ba6bc`) and its full dual-MySQL matrix + preserved `unit-attempt1-flake/` were committed at `b472656219903397544079befb5861fdaf5a52e3`. **No TECHNICAL PASS claim for the current HEAD relies on `ff6c19d`.**
-2. Merged **new PR #95 HEAD `86dd4a491cccb0ba0f8d1f049bdc765ce2a2e62c`** cleanly at `50568313000518388caa8d90a7214de853d41b35` (no conflicts, preserving Dev-3 history).
-3. Cherry-picked the two non-duplicate Dev-1 regression commits from **PR #97** (`7cf61bd`):
-   - `9e55aba` (from `c3cc207`): `tools/managed-export/test_retired_pool_mysql.py` (retiring 3 checked-out prepared pool slots and rolling back uncommitted writes).
-   - `64dd590` (from `a6cc519`): 2 distinct non-duplicate tests in `CoreExportAuthBindingMySqlIT` (`passwordCommittedAfterIntentBeforeArtifactCannotPublishOrReviveOnRelogin` using `ManagedStore.Point.AFTER_INTENT`, and `threeWayLogoutPasswordAndExportRaceCannotLeaveStaleAuthority` using `CyclicBarrier(3)`). Combined with Dev-3's 15 hardened tests in #95 `86dd4a4`, `CoreExportAuthBindingMySqlIT` executes **17 unique tests** with zero duplicates.
-4. Fixed Dev-2 Python tooling non-TLS probes (`ede433bb22dfe705fdd002167f305254dc4a87c0`): forced `ssl_disabled=True` in `tools/managed-export/run_auth_tests.py` and `tools/managed-export/test_operator_provision.py` so PyMySQL 1.2.x+ (tested on PyMySQL 1.4.6) cannot auto-upgrade non-TLS negative probes to TLS and cause false failures.
+## Verified fixes in combined tree
 
-The final tested code/tooling commit for this update is **`ede433bb22dfe705fdd002167f305254dc4a87c0`**, tree **`9121ceccb41fff9ee41e52b6871a6ff31b91f864`**. Later handoff commits add documentation/evidence only. No owner branch was edited or force-pushed.
+1. **Dev-3 mid-stream TLS close fix (`af5433b`, merged at `68be405`):**
+   - `ExportHttpServer.download(...)` closes `HttpExchange` (`x.close()`) before `FixedLengthOutputStream.close()` on mid-stream abort after `sent == true`, so JDK 17 `ExchangeImpl.close()` catches the incomplete-stream `IOException` and closes the underlying TLS `HttpConnection` immediately instead of hanging.
+   - `CoreExportAuthBindingMySqlIT#concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer` uses per-scenario executors, fails explicitly on `TimeoutException`, resets/uses distinct password on `CROSS_PROCESS_PASSWORD`, and verifies all **5 triggers** (`CORE_LOGOUT`, `EXPORT_LOGOUT`, `RELOGIN_MINT`, `CROSS_PROCESS_PASSWORD`, `DB_DEMOTE`) plus `ExportClient.download` mid-stream core logout and `.part` cleanup.
+2. **Dev-2 PyMySQL 1.2+ non-TLS probe fix (`ede433b`, `50977a5`):**
+   - `tools/managed-export/run_auth_tests.py` and `tools/managed-export/test_operator_provision.py` explicitly force `ssl_disabled=True` on plaintext negative probes (verified under PyMySQL 1.4.6 on both MySQL 8.0.46 and 8.4.0).
+3. **Owner production byte-identity:** All 10 PR #95 (`af5433b`) production paths and all 9 PR #96 (`6601b2b`) production paths are 100% byte-identical at `50977a5`; `ProductionModules.java` is unchanged from #96.
 
-## Integration work and contract review
+## Executed combined matrix on `50977a5` (MySQL 8.0.46 & MySQL 8.4.0)
 
-- **Owner production byte-identity verified at `ede433b`:** All production paths (`src/main`, `database`) changed by PR #95 (`86dd4a4`, 10 files) and PR #96 (`6601b2b`, 9 files) are byte-identical to their owner PR heads. `ProductionModules.java` is unchanged from #96. Source tree listing (`src`, `database`, `tools`, `pom.xml`) SHA-256: `bafe1eaf73816ba7c9d24176b664daa13989f78f5fec90dae7105e8966bd70a9` (indexed in [combined-summary.json](evidence/combined-security/combined-summary.json)).
-- **Dev-2 tooling fix (`ssl_disabled=True`):** Under PyMySQL 1.2.x+/1.4.6, omitting `ssl` allows automatic TLS negotiation against MySQL servers supporting SSL, breaking `REQUIRE SSL` negative assertions. Explicit `ssl_disabled=True` in `run_auth_tests.py` (all provisioned runtime roles + desktop) and `test_operator_provision.py` forces genuine plaintext handshakes that MySQL rejects with `1045`. Verified PASS on both MySQL 8.0.46 and MySQL 8.4.0.
-- **No Dev-3 production edits:** Per ownership rules, no Dev-3-owned Auth/export production file was altered after merging #95 `86dd4a4`. The deterministic failure discovered in Dev-3's updated #95 is documented and handed back below with exact class/method, immutable SHA, and JDK 17 bytecode root cause.
+Full sanitized JUnit XML (`268` XML files, zero `<properties>` tags), grants, probes, unique/repeated counts, and LF-normalized SHA-256 hashes are indexed in [combined-summary.json](evidence/combined-security/combined-summary.json).
 
-## Executed matrix on new combined HEAD (`ede433b`)
-
-Machine-readable results, exact per-run SHA/tree, selectors, grants, negative probes, sanitized JUnit XML, unique/repeated counts, and canonical LF-normalized SHA-256 hashes are indexed in [combined-summary.json](evidence/combined-security/combined-summary.json).
-
-Per testing scope, standard regression ran on **MySQL 8.0.46**, while DB-specific/security suites (`export` linked core/export binding + `ME-T01..13`, `provision` `ssl_disabled=True` checks, and PR #97 `retired-pool` prepared-slot retirement) ran on **both MySQL 8.0.46 and MySQL 8.4.0** without duplicating unchanged residence/backup/report regressions.
-
-| Executed suite at `ede433b` (JUnit unless stated) | MySQL 8.0.46 | MySQL 8.4.0 | Probes per run (separate) |
+| Executed suite at `50977a5` (`dirty=False`) | MySQL 8.0.46 | MySQL 8.4.0 | Real probes / run (separate) |
 |---|---:|---:|---:|
-| Linked core/export binding (15 #95 + 2 #97 = 17) + Managed Export ME-T01..13 (21) (`v2-mysql*-export`, `ME_LINKED_CORE_TEST=1`) | **37 PASS / 1 FAIL** / 0 ERR / 0 SKIP | **37 PASS / 1 FAIL** / 0 ERR / 0 SKIP | 55 (PASS) |
-| Auth US-012/013 + HTTPS/TLS + own account + Audit/navigation (`v2-mysql80-auth`) | **51 PASS** / 0 FAIL / 0 ERR / 0 SKIP | *(unchanged DB-generic; primary 8.0.46)* | 55 (PASS) |
-| Protected maintenance + scoped desktop grants + navigation + registry (`v2-mysql80-maintenance`) | **20 PASS** / 0 FAIL / 0 ERR / 0 SKIP | *(unchanged DB-generic; primary 8.0.46)* | 57 (PASS) |
-| **New-HEAD MySQL JUnit subtotal** | **108 PASS / 1 FAIL** / 0 ERR / 0 SKIP (109) | **37 PASS / 1 FAIL** / 0 ERR / 0 SKIP (38) | **222 total (all PASS)** |
-| Operator provisioner + `ssl_disabled=True` non-TLS checks (`v2-mysql*-provision`, Python `unittest`) | **5 PASS** / 0 FAIL / 0 ERR / 0 SKIP | **5 PASS** / 0 FAIL / 0 ERR / 0 SKIP | — |
-| PR #97 retired checked-out prepared pool slots + write rollback (`v2-mysql*-retired-pool`, Python) | **1 PASS** (`3` slots killed `[2013,2013,2013]`, write rolled back) | **1 PASS** (`3` slots killed `[2013,2013,2013]`, write rolled back) | — |
+| Linked core/export binding (15 #95 + 2 #97 = 17, incl. all 5 streaming revoke triggers) + Managed Export ME-T01..13 (21) (`v3-mysql*-export`, `ME_LINKED_CORE_TEST=1`) | **38 PASS** / 0 FAIL / 0 ERR / 0 SKIP | **38 PASS** / 0 FAIL / 0 ERR / 0 SKIP | 55 PASS |
+| Trusted Auth US-012/013 + HTTPS/TLS + own account + Audit + JavaFX `ProductionNavigationMySqlIT` (`v3-mysql*-auth`) | **51 PASS** / 0 FAIL / 0 ERR / 0 SKIP | **51 PASS** / 0 FAIL / 0 ERR / 0 SKIP | 55 PASS |
+| Operator isolation + scoped desktop grants + JavaFX `ProductionNavigationMySqlIT` + approved dataset registry (`v3-mysql*-maintenance`, `--maintenance-fixture`) | **20 PASS** / 0 FAIL / 0 ERR / 0 SKIP | **20 PASS** / 0 FAIL / 0 ERR / 0 SKIP | 57 PASS |
+| **Combined MySQL JUnit subtotal (on `50977a5`)** | **109 PASS / 0 FAIL / 0 ERR / 0 SKIP** | **109 PASS / 0 FAIL / 0 ERR / 0 SKIP** | **167 / server (334 total PASS)** |
+| Operator provisioner DCL + `ssl_disabled=True` checks (`v3-mysql*-provision`, Python `unittest`) | **5 PASS** / 0 FAIL / 0 ERR / 0 SKIP | **5 PASS** / 0 FAIL / 0 ERR / 0 SKIP | — |
+| PR #97 retired checked-out prepared pool slots + uncommitted write rollback (`v3-mysql*-retired-pool`, Python) | **1 PASS** (`3` slots `[2013,2013,2013]`, rollback=true) | **1 PASS** (`3` slots `[2013,2013,2013]`, rollback=true) | — |
 
-- **Targeted non-DB unit/UI regression at `ede433b` (`v2-unit`, DB env stripped):** **250 PASS / 0 FAIL / 0 ERROR / 0 SKIP** (`*Auth*Test,*Export*Test,*Tls*Test,*Session*Test,*Role*Test,*PersonalAccount*Test,*Audit*Test,*Login*Test,AppShellTest`), including Dev-3's expanded `CoreExportAuthBindingTest` (8/8 PASS) and `AppShellTest` (10/10 PASS).
-- **Unique vs. repeated executions at `ede433b` (`combined-summary.json`):**
-  - JUnit: **397 total executions = 348 unique case IDs + 49 repeat executions**.
-  - Python (`provision` + `retired-pool`): **12 total executions = 6 unique test methods + 6 cross-version repeats**.
-- **Unchanged regression baseline (not duplicated on `ede433b`):** Residence (`111`), legacy Backup/Approved Dataset v2 (`41`), and Supplemental Scoped Reports (`2`) production/test sources are byte-identical between `ff6c19d` and `ede433b` (verified in `combined-summary.json`); their prior dual-MySQL PASS evidence at `ff6c19d` (`253/253` per version) is retained under `prior_ff6c19d_baseline` for traceability only and is **not** counted as a TECHNICAL PASS for `ede433b`.
-- **Flake transparency (preserved, never hidden):**
-  - `unit-attempt1-flake/` (at `ff6c19d`): initial full `*Test` run hit 1 transient JavaFX `ScrollPane` layout-pulse timing `NullPointerException` in `AppShellTest.loginModuleHomeLogoutPreserveSceneAndReleaseListeners` (`962 PASS / 0 FAIL / 1 ERR / 1 SKIP`); preserved in git and indexed under `excluded_development_runs`.
-  - Clean reruns: `unit/` at `ff6c19d` (`963 PASS / 0 FAIL / 0 ERR / 1 expected conditional SKIP` for `ResidenceChangeUiTest.screenshot`), standalone `AppShellTest` (`10/10 PASS`), and `v2-unit/` at `ede433b` (`250/250 PASS`, including `AppShellTest` `10/10 PASS`).
+- **Non-DB targeted unit + JavaFX shell regression (`v3-unit`, DB env stripped):** **250 PASS / 0 FAIL / 0 ERROR / 0 SKIP** (`*Auth*Test,*Export*Test,*Tls*Test,*Session*Test,*Role*Test,*PersonalAccount*Test,*Audit*Test,*Login*Test,AppShellTest`), including `CoreExportAuthBindingTest` (`8/8 PASS`) and JavaFX `AppShellTest` (`10/10 PASS`).
+- **Unique vs. repeated executions at `50977a5`:**
+  - JUnit: **468 executions = 348 unique case IDs + 120 cross-version/selector repeats**.
+  - Python: **12 executions = 6 unique test methods + 6 cross-version repeats**.
+- **Reused verified unchanged regressions (`ff6c19d` baseline, byte-identical source equivalence verified):** Residence (`111`), legacy Backup/Approved Dataset v2 (`41`), and Supplemental Scoped Reports (`2`) production/test sources are byte-identical between `ff6c19d` and `50977a5` (`154/154 PASS` on MySQL 8.0.46 and `154/154 PASS` on MySQL 8.4.0, preserved under `prior_ff6c19d_baseline`).
+- **Historical transparency (preserved, excluded from `50977a5` pass counts):**
+  - `v2-*` (`ede433b`, PR #95 `86dd4a4`): preserved record of the previous mid-stream TLS close failure that drove Dev-3's fix `af5433b`.
+  - `unit-attempt1-flake/` (`ff6c19d`): preserved transient JavaFX `ScrollPane` timing flake in `AppShellTest`, superseded by clean `unit/`, `v2-unit/`, and `v3-unit/`.
+  - `mysql80-export-dev/` (`9a142d6`): pre-crash-child exploratory run.
 
-## Active technical blocker (Dev-3 owner-code handback on PR #95 `86dd4a4`)
+## Findings classification
 
-**Technical gate verdict: BLOCKED ON DEV-3 OWNER-CODE FAILURE AT `ede433b` (PR #95 HEAD `86dd4a4`) — NOT TECHNICAL PASS.**
+- **Product defects:** None (`0`).
+- **Security defects:** None (`0`).
+- **Test tooling issues:** None (`0`) — PyMySQL 1.2+ `ssl_disabled=True` fix verified on PyMySQL 1.4.6 across both MySQL 8.0.46 and 8.4.0; disposable schema cleanup recommended on long-lived local test hosts to prevent `C:` disk exhaustion.
+- **Deployment / release gates (outside developer coding scope — all remain OPEN):**
+  1. **Legacy BQT provenance & import verifier:** Unavailable; legacy residence history remains fail-closed. TEST new-resident registrations and TEST-only backup dataset (`SAMPLE-TESTONLY-0900c5a`) do not substitute for real BQT or production financial approvals.
+  2. **Production TLS / ACL / credential retirement & topology cutover:** Real installed MySQL principal/alternate-host/role/`PROXY`/`DEFINER`/trigger inventory, effective grant diff, admission closure, pool drain, secret/config/cache/backup retirement and rotation, production DNS/CA/hostname certificate lifecycle, Windows OS accounts & ACLs, firewall/host restrictions, verified binaries/classpath, and an independently reviewed production rollback rehearsal.
+  3. **Independent QA / PO / Lead governance:** Independent QA verification of this exact combined candidate (`50977a5`) on isolated MySQL 8.0.46 / 8.4.0, real OS save-dialog/cancel/disk/DPI qualification, required CI and Lead reviews, PO acceptance, and a separate production-navigation/activation decision.
 
-- **Failing test (deterministic on both MySQL 8.0.46 and MySQL 8.4.0):**
-  - Class / Method: `com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT#concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer` (line 1041)
-  - Failure: `org.opentest4j.AssertionFailedError: Stream did not reach chunk #2 for EXPORT_LOGOUT ==> expected: <true> but was: <false>` (`28.82s` on MySQL 8.0.46 `v2-mysql80-export`, `29.02s` on MySQL 8.4.0 `v2-mysql84-export`)
-  - Exact immutable SHAs: Combined `ede433bb22dfe705fdd002167f305254dc4a87c0`, PR #95 `86dd4a491cccb0ba0f8d1f049bdc765ce2a2e62c`.
-  - Note: All **14 other Dev-3 tests** in `CoreExportAuthBindingMySqlIT`, both **PR #97 tests** (`passwordCommittedAfterIntentBeforeArtifactCannotPublishOrReviveOnRelogin` and `threeWayLogoutPasswordAndExportRaceCannotLeaveStaleAuthority`), and all **21/21 `ManagedExportMySqlIT`** tests (ME-T01..13 + crash-boundary linked core) **PASSED** on both MySQL 8.0.46 and MySQL 8.4.0.
-- **Bytecode-verified root cause (JDK 17.0.17 `jdk.httpserver`):**
-  1. In `ExportHttpServer.download(...)` (`src/main/java/com/bluemoon/export/backend/ExportHttpServer.java:98-104`), the server sends fixed-length headers (`x.sendResponseHeaders(200, transfer.entry().bytes())`) and streams inside `try (var out = x.getResponseBody())`. When `service.store.stream(...)` aborts mid-stream on revocation (`Rejected(DENIED)` after chunk #1), try-with-resources invokes `FixedLengthOutputStream.close()` **before** `HttpExchange.close()`.
-  2. Verified via `javap -p -c` on JDK `17.0.17+10`: `FixedLengthOutputStream.close()` sets `this.closed = true` (offset 10), detects `remaining > 0`, and calls `ExchangeImpl.close()` (offset 26). `ExchangeImpl.close()` sets `this.closed = true` (offset 10) and calls `this.uos.close()` (offset 74), which re-enters `FixedLengthOutputStream.close()`, sees `this.closed == true` (offset 1), and returns silently without throwing `IOException`. Therefore `ExchangeImpl.close()` exits at offset 88 **without executing `HttpConnection.close()` (offset 82)**. The subsequent `finally { x.close(); }` in `ExportHttpServer.handle` is a no-op because `ExchangeImpl.closed` is already `true`.
-  3. Consequently, the aborted TLS/TCP socket stays open instead of closing immediately; the client's `in.readAllBytes()` blocks until timeout.
-  4. In `CoreExportAuthBindingMySqlIT` (lines 1010 & 1065-1071), `pool = Executors.newSingleThreadExecutor()` has only 1 thread, and iteration 0 (`CORE_LOGOUT`) catches `TimeoutException` from `downloadFuture.get(15, TimeUnit.SECONDS)` inside `catch (Exception expected)` without cancelling/closing the blocked stream, starving iteration 1 (`EXPORT_LOGOUT`) until `entered.await(10, TimeUnit.SECONDS)` fails on line 1041.
-- **Recommended Dev-3 fix on PR #95:**
-  - In `ExportHttpServer.download(...)`, call `x.close()` **before** closing `out` on mid-stream failure after `sent == true` (so `ExchangeImpl.close()` catches `FixedLengthOutputStream.close()`'s `IOException` and closes `HttpConnection` immediately), and avoid hiding `TimeoutException` / starving a single-threaded executor in `CoreExportAuthBindingMySqlIT.concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer`.
+## Technical readiness verdict & QA handoff
 
-## Reproduction
+**Verdict: COMBINED DEVELOPER TECHNICAL PASS — READY FOR INDEPENDENT QA VERIFICATION.**
 
-On isolated loopback MySQL 8.0.46 (port 33680) and MySQL 8.4.0 (port 33684) TEST servers with SAN-verified CA material and PyMySQL 1.4.6, from `ede433bb22dfe705fdd002167f305254dc4a87c0`:
-
-```powershell
-python tools/managed-export/run_auth_tests.py --port 33680 --ca <mysql80-ca.pem> --scratch <new-private-dir> --tools <jdk-maven-root> --label <new-label> --evidence-group combined-security --desktop-migration --export-binding --selector CoreExportAuthBindingMySqlIT,ManagedExportMySqlIT
-python tools/managed-export/run_auth_tests.py --port 33684 --ca <mysql84-ca.pem> --scratch <new-private-dir> --tools <jdk-maven-root> --label <new-label> --evidence-group combined-security --desktop-migration --export-binding --selector CoreExportAuthBindingMySqlIT,ManagedExportMySqlIT
-python tools/managed-export/run_auth_tests.py --port 33680 --ca <mysql80-ca.pem> --scratch <new-private-dir> --tools <jdk-maven-root> --label <new-label> --evidence-group combined-security --desktop-migration --selector Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest,DatabaseTlsTest,AuthMySqlIT,PersonalAccountMySqlIT,PersonalAccountServiceMySqlIT,AuditLogMySqlIT,ProductionNavigationMySqlIT
-python tools/managed-export/run_auth_tests.py --port 33680 --ca <mysql80-ca.pem> --scratch <new-private-dir> --tools <jdk-maven-root> --label <new-label> --evidence-group combined-security --desktop-migration --maintenance-fixture --selector TrustedMaintenanceMySqlIT,ScopedDesktopGrantsMySqlIT,ProductionNavigationMySqlIT,ApprovedDatasetRegistryTest
-```
-
-Run Python checks on each MySQL version (`8.0.46` and `8.4.0`):
-
-```powershell
-$env:ME_OPERATOR_PROVISION_TEST = '1'; $env:ME_OPERATOR_TEST_PORT = '<port>'; $env:ME_OPERATOR_TEST_CA = '<ca.pem>'
-python tools/managed-export/test_operator_provision.py
-python tools/managed-export/test_retired_pool_mysql.py --port <port> --ca <ca.pem> --version <8.0.46|8.4.0> --output <new-output.json>
-```
-
-Run targeted non-DB unit regression with `ME_*`, `BLUEMOON_DB_*`, and `BLUEMOON_MYSQL_TEST` unset:
-
-```powershell
-mvn -o "-Dtest=*Auth*Test,*Export*Test,*Tls*Test,*Session*Test,*Role*Test,*PersonalAccount*Test,*Audit*Test,*Login*Test,AppShellTest" test
-```
-
-## Release blockers outside coding scope
-
-Independent of resolving the Dev-3 mid-stream close defect above, the following non-coding release gates remain open and block production activation:
-
-- **Real legacy BQT provenance & import verifier:** Unavailable; production residence history mutation for unverified legacy residents remains fail-closed. TEST new-resident registrations and the TEST-only approved backup dataset (`SAMPLE-TESTONLY-0900c5a`) do not substitute for real BQT or production financial approvals.
-- **Production TLS / ACL / credentials & topology cutover:** Real installed MySQL principal/alternate-host/role/`PROXY`/`DEFINER`/trigger inventory, effective grant diff, admission closure, pool drain, installed secret/config/cache/backup retirement and rotation, production DNS/CA/hostname certificate lifecycle, backend/routine-owner secrets, Windows OS accounts & ACLs, firewall/host restrictions, verified binaries/classpath, and an independently reviewed production rollback rehearsal.
-- **Independent QA / PO / Lead acceptance & release governance:** Required CI, Lead review of the combined immutable code/schema/tooling, independent QA/PO acceptance (including real OS save-dialog/cancel/disk and visual/DPI qualification), and a separate production-navigation/activation decision. This Draft PR does not merge #89/#92/#93/#94/#95/#96/#97, enable production navigation, alter WBS/AC, or declare US-021 DONE.
+- QA should check out exact code/tooling HEAD `50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a` (tree `d0a3ce73e68e0f7879e3cf36653871d2cd20f583`) or PR #98 HEAD (adds docs/evidence only) and execute independent verification on isolated disposable MySQL 8.0.46 and 8.4.0 TEST instances using fresh scratch directories.
+- **Do NOT merge #93–#98, enable production navigation, or declare US-013/US-021 DONE** until independent QA, Lead, PO, and deployment gates are satisfied.

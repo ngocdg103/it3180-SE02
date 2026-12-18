@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.CoreExportAuthBindingTest" time="10.319" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="exportSessionEndpointRejectsForgedBodyFieldsAndInvalidTokens" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="1.856" />
+  <testcase name="mintExportSessionBindsAdminAndAccountantDeniesResidentAndPreservesResidentCoreSession" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="1.075" />
+  <testcase name="exportClientAuthorizeFromCoreSessionFencesUserSwitchReloginAndResident(Path)" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="0.163" />
+  <testcase name="postMintDurableFenceRaceRevokesNewlyMintedTokenAndFencesStaleDesktopGeneration" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="1.123" />
+  <testcase name="remoteAuthFencesAlreadyAuthorizedMintResponseWhenLocalSessionChangesMidFlight" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="0.047" />
+  <testcase name="negativeMintPostMintRacesAndBridgeExceptionPathsFailClosed" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="2.76" />
+  <testcase name="contractInvariantsAndSecretRedactionHoldAcrossAllBindingRecords" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="0.014" />
+  <testcase name="failureBetweenDbCommitAndHttpResponsePreservesServerHealthAndClearsLocalClient" classname="com.bluemoon.services.CoreExportAuthBindingTest" time="2.389" />
+</testsuite>
