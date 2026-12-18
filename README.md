@@ -184,7 +184,7 @@ Các quyết định nghiệp vụ đã được PO và Ban Điều Phối phê 
 1. **BR-13 (Cấn trừ nợ tự động kỳ sau):** Số tiền nộp thừa đã được ghi nhận an toàn vào bảng `apartment_credit`. Logic tự động khấu trừ vào hóa đơn kỳ sau được xếp lịch triển khai trong Sprint 2 cùng với module tính phí nâng cao.
 2. **BR-17 (Xuất thông báo thu tiền):** Xuất tệp HTML định dạng in ấn (`page-break`) chuẩn mực để in hoặc chuyển lưu thành PDF qua trình duyệt máy tính; chưa nhúng thư viện sinh file PDF nhị phân nội bộ.
 3. **Household BR-02 UI (PR #28):** Đã hoàn tất merge (commit `aff01b6`); hộp thoại xác nhận khi đổi diện tích căn hộ có hóa đơn và bảng lịch sử thu phí đã hoạt động hoàn thiện trên `main`.
-4. **US-016 & Quản lý Phương tiện (Vehicle Management):** Thuộc phạm vi của Sprint 2.
+4. **US-016: Báo cáo thu phí/công nợ (Must)** theo WBS. Quản lý phương tiện/phí gửi xe là **US-022 (Could)**, chờ quyết định commit riêng.
 
 Chi tiết xem tại tệp: [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 

@@ -14,7 +14,7 @@ Nhằm bảo đảm tiến độ chuyển giao trước thời hạn và duy tr�
 | **BR-17: Định dạng xuất thông báo thu tiền** | **Printable HTML:** Xuất tệp HTML định dạng in ấn chuyên nghiệp (sử dụng CSS `page-break`), in trực tiếp hoặc lưu thành PDF qua trình duyệt. | **Native PDF Export:** Tích hợp thư viện sinh PDF nhị phân nội bộ (nếu yêu cầu triển khai không phụ thuộc trình duyệt). | Tránh phụ thuộc thêm thư viện ngoài nặng nề trong Sprint 1; giải pháp HTML đáp ứng 100% nhu cầu in ấn thực tế. |
 | **BR-23: Cư dân tự tra cứu** | **Tra cứu BQL:** Cung cấp công cụ tra cứu cư dân đa tiêu chí hiệu năng cao dành riêng cho Quản trị viên (`ADMIN`). | **Cổng thông tin Cư dân:** Giao diện tự phục vụ dành cho vai trò `RESIDENT` chỉ tra cứu dữ liệu trong phạm vi căn hộ của mình. | Tập trung hoàn thiện công cụ quản trị cốt lõi cho BQL trước theo thứ tự ưu tiên nghiệp vụ. |
 | **PR #28: Household BR-02 UI** | **ĐÃ HOÀN THÀNH & MERGE:** Backend (PR #25) và UI (PR #28 - Merge commit `aff01b6`) đã tích hợp hoàn tất vào `main`. Xác nhận diện tích khi đổi và hiển thị bảng lịch sử thu phí. | Tiếp tục phát triển mở rộng tính năng theo dõi tiến độ thanh toán thời gian thực. | Đã đạt đầy đủ Quality Gates: Dev-3 Peer Review APPROVE, QA APPROVE và Regression PASS. |
-| **US-016: Quản lý Phương tiện (Vehicle Management)** | **Chưa triển khai trong Sprint 1:** Phí gửi xe tạm thời hạch toán theo biểu phí định mức cố định. | **Triển khai toàn diện:** Bổ sung thực thể xe, biển số, thẻ xe và phân loại phí gửi xe theo từng loại phương tiện. | Thuộc phạm vi chính thức của Sprint 2 theo kế hoạch WBS tổng thể. |
+| **US-022: Quản lý Phương tiện / Phí gửi xe (Could)** | **Chưa triển khai trong Sprint 1:** Phí gửi xe tạm thời hạch toán theo biểu phí định mức cố định. | **Triển khai toàn diện:** Bổ sung thực thể xe, biển số, thẻ xe và phân loại phí gửi xe theo từng loại phương tiện. | Candidate Could theo WBS; chưa commit, chưa mở code. |
 
 ---
 
@@ -35,9 +35,12 @@ Nhằm bảo đảm tiến độ chuyển giao trước thời hạn và duy tr�
 1. **Sprint 2 - Epic Thu Phí Nâng Cao:**
    - Triển khai thuật toán tự động tiêu thụ số dư `apartment_credit` khi lập kỳ thu phí mới.
    - Tích hợp cổng thanh toán trực tuyến hoặc đối soát tự động sao kê ngân hàng qua mã QR.
-2. **Sprint 2 - Epic Quản Lý Phương Tiện (US-016):**
+2. **Sprint 2 - Candidate Quản Lý Phương Tiện (US-022, Could chưa commit):**
    - Quản lý danh sách phương tiện (ô tô, xe máy, xe đạp điện) theo từng căn hộ.
    - Tính toán phí trông giữ xe linh hoạt theo số lượng phương tiện thực tế.
 3. **Sprint 2 - Epic Tương Tác Cư Dân:**
    - Giao diện đăng nhập và tự tra cứu dành riêng cho Cư dân (Mobile-friendly hoặc Web Portal).
    - Tiếp nhận phản ánh, khiếu nại và đánh giá dịch vụ tòa nhà.
+
+
+Mapping cập nhật PO18/12/2026: US016=report thu phí/công nợ Must theo WBS02 row20; các mô tả phương tiện phía trên chỉ là candidate US022 Could, không phải quyết định commit hay mở implementation. Scope/AC tài chính US007/008/009 không thay; xem SRS Sprint2 US016.
