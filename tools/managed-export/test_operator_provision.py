@@ -80,7 +80,7 @@ class OperatorProvisionMySqlTest(unittest.TestCase):
                     for sql in ['SELECT * FROM '+self.base['managed']+'.sessions','CREATE TABLE bypass(id INT)']:
                         with self.assertRaises(pymysql.Error) as failure:q.execute(sql)
                         self.assertIn(failure.exception.args[0],[1044,1142,1227])
-            args.pop('ssl')
+            args.pop('ssl');args['ssl_disabled']=True
             with self.assertRaises(pymysql.Error) as failure:pymysql.connect(**args)
             self.assertEqual(1045,failure.exception.args[0])
     def test_missing_verified_ca_refused_before_connect(self):

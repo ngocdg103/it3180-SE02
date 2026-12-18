@@ -104,11 +104,11 @@ with pymysql.connect(**admin_args) as c:
  d=r['identities']['desktop'];args=dict(host='127.0.0.1',port=a.port,user=d['user'],password=d['password'],database=source,ssl=ssl,autocommit=True)
  for role,identity in r['identities'].items():
   try:
-   with pymysql.connect(host='127.0.0.1',port=a.port,user=identity['user'],password=identity['password'],database=identity['schema']) as plain:
+   with pymysql.connect(host='127.0.0.1',port=a.port,user=identity['user'],password=identity['password'],database=identity['schema'],ssl_disabled=True) as plain:
     raise AssertionError('Plaintext accepted: '+role)
   except pymysql.Error as e:
    assert e.args[0]==1045,e.args;evidence['probes'].append(role+': non-TLS login denied')
- try:pymysql.connect(**{k:v for k,v in args.items() if k!='ssl'});raise AssertionError('Desktop plaintext accepted')
+ try:pymysql.connect(**{k:v for k,v in args.items() if k!='ssl'},ssl_disabled=True);raise AssertionError('Desktop plaintext accepted')
  except pymysql.Error as e:
   assert e.args[0] == 1045,e.args;evidence['probes'].append('desktop non-TLS login denied')
  with pymysql.connect(**args) as desktop:
