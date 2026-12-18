@@ -2,19 +2,32 @@
 
 Unlike run_auth_tests.py's single autocommit connection, three physical pool slots retain
 prepared access to users/core_sessions/managed store, including an uncommitted write.
-Usage: python test_retired_pool_mysql.py --port PORT --ca CA --version 8.0.46 --output NEW.json
+Usage: python test_retired_pool_mysql.py --port PORT --ca CA --version 8.4.13 --output NEW.json
 """
 import argparse
 import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import time
 import pymysql
 
+SUPPORTED_VERSION_RE = re.compile(r'^8\.(0|4)\.(0|[1-9][0-9]*)$')
+
+
+def parse_supported_version(value):
+    if not SUPPORTED_VERSION_RE.fullmatch(value):
+        raise argparse.ArgumentTypeError(
+            f'Unsupported MySQL version {value!r}; expected supported 8.0.x or 8.4.x patch version'
+        )
+    return value
+
 
 def run(port, ca, version, retirement_path):
+    if not SUPPORTED_VERSION_RE.fullmatch(version):
+        raise ValueError(f'Unsupported MySQL version {version!r}; expected supported 8.0.x or 8.4.x patch version')
     spec = importlib.util.spec_from_file_location('retirement_under_test', retirement_path)
     retirement = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(retirement)
@@ -32,6 +45,7 @@ def run(port, ca, version, retirement_path):
             with admin.cursor() as q:
                 q.execute('SELECT VERSION()')
                 actual_version = q.fetchone()[0]
+                assert SUPPORTED_VERSION_RE.fullmatch(actual_version), ('unsupported_server_version', actual_version)
                 assert actual_version == version, (actual_version, version)
                 for schema in [source, managed]:
                     q.execute('CREATE DATABASE ' + schema)
@@ -91,7 +105,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, required=True)
     parser.add_argument('--ca', type=Path, required=True)
-    parser.add_argument('--version', choices=['8.0.46', '8.4.0'], required=True)
+    parser.add_argument('--version', type=parse_supported_version, required=True,
+                        help='Expected supported MySQL 8.0.x or 8.4.x patch version (e.g. 8.0.46, 8.4.0, 8.4.13)')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--retirement-module', type=Path,
                         default=Path(__file__).with_name('retire_test_credentials.py'))
