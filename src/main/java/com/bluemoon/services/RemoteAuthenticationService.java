@@ -1,6 +1,7 @@
 package com.bluemoon.services;
 
 import com.bluemoon.auth.TrustedAuthHttpClient;
+import com.bluemoon.auth.TrustedAuthHttpClient.ExportSessionWireResponse;
 import com.bluemoon.auth.TrustedAuthHttpClient.LoginWireResponse;
 import com.bluemoon.auth.TrustedAuthHttpClient.TransportException;
 import com.bluemoon.models.Account;
@@ -56,7 +57,14 @@ public final class RemoteAuthenticationService implements AuthenticationService 
 
         synchronized (AuthService.AUTH_LOCK) {
             // Ensure no stale state remains before publishing a new login.
-            clearLocalStateLocked();
+            String displaced = clearLocalStateLocked();
+            if (displaced != null) {
+                try {
+                    client.logout(displaced);
+                } catch (TransportException ignored) {
+                    // Best-effort revocation of concurrently displaced session.
+                }
+            }
             try {
                 LoginWireResponse response = client.login(username, password);
                 AuthResult auth = response.authResult();
@@ -134,6 +142,33 @@ public final class RemoteAuthenticationService implements AuthenticationService 
             }
             SessionContext.refreshCurrentUser(live, updated);
             return Optional.of(updated);
+        }
+    }
+
+    /**
+     * Exchanges the active core session for a server-minted export bearer token (contract #90).
+     * Fences against stale local session generation so a concurrent logout/relogin cannot leak
+     * a minted export token into the new session.
+     */
+    public Optional<String> mintExportTokenForCurrentSession() {
+        ActiveSessionToken snapshot = captureActiveSession();
+        if (snapshot == null) {
+            return Optional.empty();
+        }
+        ExportSessionWireResponse response;
+        try {
+            response = client.mintExportSession(snapshot.bearerToken());
+        } catch (TransportException | RuntimeException failure) {
+            return Optional.empty();
+        }
+        if (!response.authorized()) {
+            return Optional.empty();
+        }
+        synchronized (AuthService.AUTH_LOCK) {
+            if (!isSameActiveSessionLocked(snapshot)) {
+                return Optional.empty();
+            }
+            return Optional.of(response.exportBearerToken());
         }
     }
 
