@@ -1,0 +1,10 @@
+test_failure_after_first_unlock_relocks_both (__main__.OperatorProvisionMySqlTest.test_failure_after_first_unlock_relocks_both) ... ok
+test_missing_verified_ca_refused_before_connect (__main__.OperatorProvisionMySqlTest.test_missing_verified_ca_refused_before_connect) ... ok
+test_second_principal_collision_leaves_first_locked_and_existing_unchanged (__main__.OperatorProvisionMySqlTest.test_second_principal_collision_leaves_first_locked_and_existing_unchanged) ... ok
+test_secret_publication_failure_keeps_both_locked (__main__.OperatorProvisionMySqlTest.test_secret_publication_failure_keeps_both_locked) ... ok
+test_success_publishes_then_unlocks_scoped_tls_credentials (__main__.OperatorProvisionMySqlTest.test_success_publishes_then_unlocks_scoped_tls_credentials) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.295s
+
+OK

@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="106.182" tests="17" errors="0" skipped="0" failures="1">
+  <testcase name="staleDemotedOrLockedAccountAndForgedTokensOrFieldsDenied" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="2.9" />
+  <testcase name="failuresBetweenDbCommitAndHttpResponseReconcileCleanly" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="7.762" />
+  <testcase name="threeWayLogoutPasswordAndExportRaceCannotLeaveStaleAuthority" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="3.311" />
+  <testcase name="additionalNegativeCoverageOnUnifiedEndpointAndGuard" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="2.515" />
+  <testcase name="exportEightHourTtlDoesNotExpireCoreSessionAndRefusesLoginIdResurrection" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="1.899" />
+  <testcase name="coreLoginThreeRolesCoreToExportBindingAndResidentDeniedPreservesCore" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="5.42" />
+  <testcase name="concurrentLoginLogoutMintAndCommitRacesHaveNoDeadlocksOrStaleAuthority" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="6.406" />
+  <testcase name="forcibleCrashRestartFencesActiveRevokedAndStaleCredentialStampWithoutResurrection" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="5.659" />
+  <testcase name="concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="29.024">
+    <failure message="Stream did not reach chunk #2 for EXPORT_LOGOUT ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Stream did not reach chunk #2 for EXPORT_LOGOUT ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer(CoreExportAuthBindingMySqlIT.java:1041)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="multiWayLogoutReloginPasswordChangeExportMintRacesAndAdvisoryLockBusy" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="16.078" />
+  <testcase name="passwordChangeDuringMultiChunkDownloadAbortsAtCommitAndPreservesOtherCoreProcess" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="3.733" />
+  <testcase name="passwordCommittedAfterIntentBeforeArtifactCannotPublishOrReviveOnRelogin" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="2.865" />
+  <testcase name="logoutReloginSameAccountAndDurableFenceWithoutCleanupRow" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="3.488" />
+  <testcase name="coreSessionNotSubjectToExportEightHourTtlUnderAdvancedMySqlClock" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="2.565" />
+  <testcase name="cleanupAndReconcilePreserveDurableSessionsAndLedgers" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="3.862" />
+  <testcase name="backendRestartFencesActiveAndRevokedSessionsWithoutResurrection" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="6.129" />
+  <testcase name="residentCoreLoginRemainsValidWhileAllExportSurfacesDenied" classname="com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT" time="1.796" />
+</testsuite>
