@@ -71,21 +71,24 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
             ProductionNavigationTest.fx(() -> {
                 var stage=new javafx.stage.Stage(); window.set(stage); new com.bluemoon.BlueMoonApplication().start(stage);
             });
-            await(() -> window.get().getScene().lookup("#loginButton")!=null);
+            FxLayoutAwait.until(() -> window.get().getScene(), () -> window.get().getScene().lookup("#loginButton")!=null);
             ProductionNavigationTest.fx(() -> {
                 var scene=window.get().getScene();
                 ((javafx.scene.control.TextField)scene.lookup("#username")).setText(user);
                 ((javafx.scene.control.PasswordField)scene.lookup("#password")).setText("shell-fixture-password");
                 ((javafx.scene.control.Button)scene.lookup("#loginButton")).fire();
             });
-            await(() -> window.get().getScene().lookup("#greeting")!=null);
+            FxLayoutAwait.until(() -> window.get().getScene(), () -> window.get().getScene().lookup("#greeting")!=null
+                    && List.of("feeRates","billing","notices","receipts","debt").stream()
+                    .allMatch(id -> window.get().getScene().lookup("#"+id+"Button")!=null));
             var scene=window.get().getScene();
             for(String id:List.of("feeRates","billing","notices","receipts","debt")) {
                 ProductionNavigationTest.fx(() -> {
                     assertSame(scene,window.get().getScene());
                     ((javafx.scene.control.Button)scene.lookup("#"+id+"Button")).fire();
                 });
-                await(() -> !((javafx.scene.control.Button)scene.lookup("#homeButton")).isDisabled());
+                FxLayoutAwait.until(() -> scene, () -> scene.lookup("#messageLabel")!=null
+                        && scene.lookup("#homeButton") instanceof javafx.scene.control.Button home && !home.isDisabled());
                 ProductionNavigationTest.fx(() -> {
                     assertSame(scene,window.get().getScene());
                     assertTrue(((javafx.scene.control.Label)scene.lookup("#shellStatus")).getText().isBlank());
@@ -104,13 +107,5 @@ class ProductionNavigationMySqlIT extends ProductionNavigationTest {
                 command.setString(1,user); command.executeUpdate();
             }
         }
-    }
-    private static void await(java.util.function.BooleanSupplier condition) throws Exception {
-        long end=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
-        while(System.nanoTime()<end) {
-            boolean[] ready={false}; ProductionNavigationTest.fx(() -> ready[0]=condition.getAsBoolean());
-            if(ready[0])return; Thread.sleep(20);
-        }
-        fail("Actual BlueMoonApplication did not complete navigation");
     }
 }
