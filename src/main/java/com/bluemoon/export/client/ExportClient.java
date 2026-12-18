@@ -60,25 +60,32 @@ public final class ExportClient implements AutoCloseable {
         Objects.requireNonNull(coreAuth,"coreAuth");
         if(localBinding!=null){localBinding.close();localBinding=null;}if(token!=null)logout();
         token=null;
+        Account initialAccount=com.bluemoon.services.SessionContext.getCurrentUser().orElse(null);
+        long initialSessionId=com.bluemoon.services.SessionContext.sessionIdFor(initialAccount);
+        if(initialAccount==null||initialSessionId<=0L)throw new Rejected(Outcome.DENIED);
         String minted=coreAuth.mintExportTokenForCurrentSession().orElseThrow(()->new Rejected(Outcome.DENIED));
-        Account account=coreAuth.currentUser().orElse(null);
-        if(account==null){
+        Account current=com.bluemoon.services.SessionContext.currentAccountForSession(initialSessionId).orElse(null);
+        if(current==null){
             try{call("DELETE","/session",null,minted);}catch(Exception ignored){}
             throw new Rejected(Outcome.DENIED);
         }
         token=minted;
-        bindToDesktopSession();
-        if(coreAuth.currentUser().isEmpty()){
+        bindToDesktopSession(initialSessionId);
+        Account verified=com.bluemoon.services.SessionContext.currentAccountForSession(initialSessionId).orElse(null);
+        if(verified==null){
             if(localBinding!=null){localBinding.close();localBinding=null;}
-            try{logout();}catch(Exception ignored){}
+            try{call("DELETE","/session",null,minted);}catch(Exception ignored){}
             token=null;
             throw new Rejected(Outcome.DENIED);
         }
-        return account;
+        return verified;
     }
     public void bindToDesktopSession()throws Exception {
-        if(localBinding!=null)localBinding.close();
         long session=com.bluemoon.services.SessionContext.sessionIdFor(com.bluemoon.services.SessionContext.getCurrentUser().orElse(null));
+        bindToDesktopSession(session);
+    }
+    private void bindToDesktopSession(long session)throws Exception {
+        if(localBinding!=null)localBinding.close();
         String original=token;
         localBinding=com.bluemoon.services.SessionContext.addListener(account->{
             if(com.bluemoon.services.SessionContext.currentAccountForSession(session).isEmpty()&&Objects.equals(original,token)){

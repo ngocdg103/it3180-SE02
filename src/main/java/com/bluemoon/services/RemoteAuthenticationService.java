@@ -57,7 +57,14 @@ public final class RemoteAuthenticationService implements AuthenticationService 
 
         synchronized (AuthService.AUTH_LOCK) {
             // Ensure no stale state remains before publishing a new login.
-            clearLocalStateLocked();
+            String displaced = clearLocalStateLocked();
+            if (displaced != null) {
+                try {
+                    client.logout(displaced);
+                } catch (TransportException ignored) {
+                    // Best-effort revocation of concurrently displaced session.
+                }
+            }
             try {
                 LoginWireResponse response = client.login(username, password);
                 AuthResult auth = response.authResult();

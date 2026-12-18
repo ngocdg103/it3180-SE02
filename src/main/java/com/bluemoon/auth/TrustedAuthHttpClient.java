@@ -32,7 +32,7 @@ public final class TrustedAuthHttpClient {
 
     public record ExportSessionWireResponse(boolean authorized, String exportBearerToken, Account account) {
         public ExportSessionWireResponse {
-            if (authorized != (exportBearerToken != null && account != null)) {
+            if (authorized ? (exportBearerToken == null || account == null) : (exportBearerToken != null || account != null)) {
                 throw new IllegalArgumentException("Only authorized export response carries token and account");
             }
         }

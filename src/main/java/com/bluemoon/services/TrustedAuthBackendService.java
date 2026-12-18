@@ -87,7 +87,7 @@ public final class TrustedAuthBackendService {
 
     public record ExportMintResult(boolean authorized, String exportBearerToken, Account account) {
         public ExportMintResult {
-            if (authorized != (exportBearerToken != null && account != null)) {
+            if (authorized ? (exportBearerToken == null || account == null) : (exportBearerToken != null || account != null)) {
                 throw new IllegalArgumentException("Only authorized export mint carries bearer token and Account");
             }
         }

@@ -82,10 +82,10 @@ public final class ExportHttpServer implements AutoCloseable {
                 if(parts.length==3&&method.equals("DELETE")){var d=ExportWire.decode(x.getRequestBody(),4096);fields(d,"confirmed");service.store.delete(token,id,"true".equals(d.get("confirmed")));reply(x,Reply.ok(Map.of()));return;}
             }
             throw new Rejected(NOT_FOUND);
-        }catch(Rejected denied){reply(x,new Reply(denied.outcome,Map.of()));}
-        catch(com.bluemoon.models.FeeCatalog.SelectionNotFoundException missing){reply(x,new Reply(NOT_FOUND,Map.of()));}
-        catch(IllegalArgumentException|NullPointerException|EOFException invalid){reply(x,new Reply(VALIDATION_ERROR,Map.of()));}
-        catch(Exception failure){reply(x,new Reply(SYSTEM_ERROR,Map.of()));}
+        }catch(Rejected denied){tryReply(x,new Reply(denied.outcome,Map.of()));}
+        catch(com.bluemoon.models.FeeCatalog.SelectionNotFoundException missing){tryReply(x,new Reply(NOT_FOUND,Map.of()));}
+        catch(IllegalArgumentException|NullPointerException|EOFException invalid){tryReply(x,new Reply(VALIDATION_ERROR,Map.of()));}
+        catch(Exception failure){tryReply(x,new Reply(SYSTEM_ERROR,Map.of()));}
         finally{x.close();}
     }
     private void download(HttpExchange x,String token,String id)throws Exception {
@@ -102,6 +102,10 @@ public final class ExportHttpServer implements AutoCloseable {
             if(transfer!=null)try{service.store.finishDownload(transfer,false);}catch(Exception ignored){System.err.println("MANAGED_EXPORT_DELIVERY_UNKNOWN");}
             if(!sent)throw failure; // After response starts, terminate transfer; never append a success/error body to CSV.
         }finally{downloads.release();}
+    }
+    private static void tryReply(HttpExchange x,Reply reply){
+        if(x.getResponseCode()!=-1)return;
+        try{reply(x,reply);}catch(IOException ignored){}
     }
     private static void reply(HttpExchange x,Reply reply)throws IOException {
         var data=new TreeMap<>(reply.data());data.put("outcome",reply.outcome().name());byte[] b=ExportWire.encode(data);
