@@ -33,11 +33,7 @@ class AppShellTest {
         done.get(10,TimeUnit.SECONDS);
     }
     private void until(BooleanSupplier test) throws Exception {
-        long end = System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
-        while (System.nanoTime()<end) {
-            boolean[] ok={false}; fx(() -> ok[0]=test.getAsBoolean()); if(ok[0]) return; Thread.sleep(15);
-        }
-        fail("UI did not settle");
+        FxLayoutAwait.until(() -> stage.getScene(), test);
     }
     private Button button(String id) { return (Button)stage.getScene().lookup("#"+id); }
     private Label label(String id) { return (Label)stage.getScene().lookup("#"+id); }
@@ -49,7 +45,8 @@ class AppShellTest {
             ((PasswordField)stage.getScene().lookup("#password")).setText("secret123");
             button("loginButton").fire();
         });
-        until(() -> stage.getScene().lookup("#greeting")!=null);
+        until(() -> stage.getScene().lookup("#greeting")!=null
+                && modules.stream().allMatch(module -> button(module.id()+"Button")!=null));
     }
     @AfterEach void close() throws Exception {
         fx(() -> { if(stage!=null) stage.hide(); }); FeeCategorySessionFixture.use(null);

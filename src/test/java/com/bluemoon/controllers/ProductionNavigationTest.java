@@ -53,15 +53,12 @@ class ProductionNavigationTest {
             catch (Exception e) { throw new RuntimeException(e); }
             stage = new javafx.stage.Stage(); stage.setScene(scene); stage.show();
         });
+        FxLayoutAwait.until(() -> scene, () -> button("homeButton") != null
+                && ProductionModules.create(connections).stream().allMatch(module -> button(module.id()+"Button") != null));
     }
     private void settled() throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
-        while (System.nanoTime() < deadline) {
-            boolean[] ready = {false}; fx(() -> ready[0] = !controller.isBusy());
-            if (ready[0]) return;
-            Thread.sleep(20);
-        }
-        fail("Production module did not release shell busy state");
+        FxLayoutAwait.until(() -> scene, () -> !controller.isBusy()
+                && scene.lookup("#messageLabel") != null);
     }
     @AfterEach void close() throws Exception {
         fx(() -> { if (controller != null) controller.close(); if (stage != null) stage.hide(); });
