@@ -1283,8 +1283,14 @@ class CoreExportAuthBindingMySqlIT {
         String adminCorePw = authClient.login("admin01", "Admin@123").bearerToken();
         String adminExportPw = authClient.mintExportSession(adminCorePw).exportBearerToken();
         var realRepo = new MySqlTrustedAuthRepository(core::open);
-        var serverHolder = new AtomicReference<TrustedAuthHttpServer>();
+        var pwTxAttempts = new AtomicInteger();
         var pwTxCommits = new AtomicInteger();
+        var pwCommitted = new CountDownLatch(1);
+        var cleanupEntered = new CountDownLatch(1);
+        var allowCleanup = new CountDownLatch(1);
+        var cleanupFinished = new CountDownLatch(1);
+        var holdBeforeResponse = new CountDownLatch(1);
+        var cleanupFailure = new AtomicReference<Throwable>();
         TrustedAuthRepository dropAfterPwRepo = new TrustedAuthRepository() {
             @Override
             public <T> T inLoginTransaction(String username, LoginWork<T> work) throws SQLException {
@@ -1301,30 +1307,104 @@ class CoreExportAuthBindingMySqlIT {
             @Override
             public <T> T inAccountTransaction(String tokenHash, String expectedEpoch, long expectedVersion, AccountWork<T> work)
                     throws SQLException {
+                pwTxAttempts.incrementAndGet();
                 T out = realRepo.inAccountTransaction(tokenHash, expectedEpoch, expectedVersion, work);
                 pwTxCommits.incrementAndGet();
-                TrustedAuthHttpServer srv = serverHolder.get();
-                if (srv != null) {
-                    srv.close();
-                }
+                pwCommitted.countDown();
                 return out;
             }
         };
-        var dropBackend = new TrustedAuthBackendService(dropAfterPwRepo, bridge, lease.epoch);
+        ExportScopeBridge syncBridge = new ExportScopeBridge() {
+            @Override
+            public Optional<MintedExportSession> mintExportSession(ExportAuthority authority) {
+                return bridge.mintExportSession(authority);
+            }
+            @Override
+            public void revokeExportToken(String exportBearerToken) {
+                bridge.revokeExportToken(exportBearerToken);
+            }
+            @Override
+            public void onCoreLogout(String loginId) {
+                bridge.onCoreLogout(loginId);
+            }
+            @Override
+            public void onPasswordCommitted(long actorUserId, String initiatingLoginId) {
+                cleanupEntered.countDown();
+                try {
+                    if (!allowCleanup.await(20, TimeUnit.SECONDS)) {
+                        cleanupFailure.compareAndSet(null, new AssertionError("Timed out waiting to release post-commit export cleanup"));
+                        return;
+                    }
+                    bridge.onPasswordCommitted(actorUserId, initiatingLoginId);
+                } catch (Throwable failure) {
+                    cleanupFailure.compareAndSet(null, failure);
+                    if (failure instanceof InterruptedException) {
+                        Thread.currentThread().interrupt();
+                    }
+                } finally {
+                    cleanupFinished.countDown();
+                }
+                try {
+                    // Hold before TrustedAuthHttpServer writes the HTTP response until dropServer.close() aborts the connection.
+                    holdBeforeResponse.await(20, TimeUnit.SECONDS);
+                } catch (InterruptedException expectedShutdown) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        };
+        var dropBackend = new TrustedAuthBackendService(dropAfterPwRepo, syncBridge, lease.epoch);
         var tls = ExportServerMain.tls(Path.of(System.getenv("ME_TLS_KEYSTORE")), System.getenv("ME_TLS_PASSWORD").toCharArray());
         var dropServer = new TrustedAuthHttpServer(new InetSocketAddress("127.0.0.1", 0), tls, dropBackend);
-        serverHolder.set(dropServer);
+        var dropServerClosed = new AtomicBoolean(false);
         dropServer.start();
+        var pwExec = Executors.newSingleThreadExecutor();
         try {
             URI dropUri = URI.create("https://127.0.0.1:" + dropServer.port());
-            var dropClient = new TrustedAuthHttpClient(dropUri, clientSsl, Duration.ofSeconds(2), Duration.ofSeconds(2));
+            // Bounded timeout with headroom for BCrypt(12) + MySQL TLS commit + deterministic post-commit synchronization.
+            var dropClient = new TrustedAuthHttpClient(dropUri, clientSsl, Duration.ofSeconds(5), Duration.ofSeconds(30));
             var remoteAuth = new RemoteAuthenticationService(dropClient);
             var remoteAccount = new RemotePersonalAccountService(dropClient, remoteAuth);
             assertEquals(AuthStatus.SUCCESS, remoteAuth.login("admin01", "Admin@123").status());
             long ver = remoteAccount.view().profile().version();
 
-            var lostRes = remoteAccount.changePassword(new PasswordChangeForm(ver, "Admin@123", "Admin@Drop1", "Admin@Drop1"));
+            var pwFuture = pwExec.submit(() ->
+                    remoteAccount.changePassword(new PasswordChangeForm(ver, "Admin@123", "Admin@Drop1", "Admin@Drop1")));
+            assertTrue(pwCommitted.await(20, TimeUnit.SECONDS), "Password change DB transaction did not commit in time");
+            assertTrue(cleanupEntered.await(20, TimeUnit.SECONDS), "Post-commit export cleanup hook was not reached in time");
+
+            // Durable authorization fence must reject immediately after DB commit, BEFORE best-effort cleanup finishes.
+            assertEquals(1, pwTxAttempts.get(), "Must never auto-retry password change");
+            assertEquals(1, pwTxCommits.get(), "Must never auto-retry password change");
+            assertEquals(ver + 1, countQuery(false, "SELECT version FROM users WHERE id=200"));
+            assertEquals(1L, countQuery(true, "SELECT active FROM sessions WHERE token_hash=?", ExportCsv.hash(adminExportPw)),
+                    "Precondition: managed.sessions.active must still be 1 before best-effort cleanup executes");
+            try (var c = store.open()) {
+                assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> auth.require(c, adminExportPw, false)).outcome);
+            }
+            try (var c = store.open()) {
+                assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> {
+                    try (var ignored = auth.guard(c, adminExportPw)) {
+                        fail("Durable fence must reject export guard immediately after password commit");
+                    }
+                }).outcome);
+            }
+            assertEquals(Outcome.DENIED, assertThrows(Rejected.class, () -> exportService.preview(adminExportPw, FILTER)).outcome);
+
+            // Allow best-effort cleanup to finish deterministically, then drop the HTTP server before any response is written.
+            allowCleanup.countDown();
+            assertTrue(cleanupFinished.await(20, TimeUnit.SECONDS), "Best-effort export cleanup did not finish in time");
+            assertNull(cleanupFailure.get(), () -> "Unexpected post-commit export cleanup failure: " + cleanupFailure.get());
+            assertEquals(0L, countQuery(true, "SELECT active FROM sessions WHERE token_hash=?", ExportCsv.hash(adminExportPw)));
+            assertFalse(pwFuture.isDone(), "Client must still await HTTP response until simulated post-commit response drop");
+
+            if (dropServerClosed.compareAndSet(false, true)) {
+                dropServer.close();
+            }
+            holdBeforeResponse.countDown();
+
+            var lostRes = pwFuture.get(20, TimeUnit.SECONDS);
             assertEquals(Status.SYSTEM_ERROR, lostRes.status());
+            assertEquals(1, pwTxAttempts.get(), "Must never auto-retry password change");
             assertEquals(1, pwTxCommits.get(), "Must never auto-retry password change");
             assertTrue(com.bluemoon.services.SessionContext.getCurrentUser().isEmpty());
             assertEquals(ver + 1, countQuery(false, "SELECT version FROM users WHERE id=200"));
@@ -1334,7 +1414,13 @@ class CoreExportAuthBindingMySqlIT {
             }
             assertEquals(AuthStatus.SUCCESS, authClient.login("admin01", "Admin@Drop1").authResult().status());
         } finally {
-            dropServer.close();
+            allowCleanup.countDown();
+            holdBeforeResponse.countDown();
+            if (dropServerClosed.compareAndSet(false, true)) {
+                dropServer.close();
+            }
+            pwExec.shutdownNow();
+            pwExec.awaitTermination(5, TimeUnit.SECONDS);
         }
 
         // 3. Real MySQL POST /exports commit followed by dropped HTTP response (AFTER_COMMIT) -> resolve reconciles without duplicate audit.
