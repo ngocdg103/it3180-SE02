@@ -1,8 +1,8 @@
 {
-  "status": "COMBINED DEVELOPER TECHNICAL PASS \u2014 READY FOR INDEPENDENT QA VERIFICATION; deployment/release gates and QA/PO acceptance remain pending",
-  "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
-  "integration_tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
-  "source_tree_listing_sha256": "48ee39a7e1273cbb73e3b13ed9cc4fe0105097cb6edcdc0d824017dd1822d4d7",
+  "status": "COMBINED DEVELOPER TECHNICAL PASS (BLK-01 + TOOL-01 INTEGRATED) \u2014 READY FOR INDEPENDENT QA VERIFICATION; deployment/release gates and QA/PO acceptance remain pending",
+  "tested_head": "850139cab73c64395876d2bf855f429bbbec129d",
+  "integration_tree": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
+  "source_tree_listing_sha256": "81fac76969f978250da81cd035f3c4a1d62db81af6dd0f9d43cf47e2d10e2ecf",
   "dependency_matrix": {
     "origin_main": "4ed896fd6e8ed79076ffcb177cf2ad098d08e209",
     "pre_us016_main": "a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10",
@@ -11,13 +11,25 @@
     "pr92_dev3_trusted_auth": "80d1a400c461e079ac188a07ff29f6182d14fd02",
     "pr93_dev2_trusted_auth": "f24d52f11c12d9e13e371eb3a6e66b25044536fa",
     "pr94_desktop_grants": "aac4061c87ed5a27a5eacdfdf99fe91daf8849bb",
-    "pr95_dev3_core_export_binding": "af5433b1534a44007de167abd2e9d8e7f1ab5423",
+    "pr95_dev3_core_export_binding": "d9e631ba9a9779afb4215aa5f93869d0e4b0b3a5",
     "pr96_dev2_maintenance_grants": "6601b2b0d1082a83395a3c24b4657d507ad3798e",
     "pr97_dev1_regressions_head": "7cf61bd95a1e3653aa3639445c59adf694736c5d",
     "pr97_cherry_picked_commits": [
       "c3cc2075c1db11897d3bb0134cb36f7abcb61e93",
       "a6cc519b97e33086178d834a938043628a94af1f"
-    ]
+    ],
+    "origin_main_latest": "92e8d17662d380c1c511fd61d79dec94983ee7a4",
+    "origin_main_us016_prs_merged": [
+      "#99 (4ed896f)",
+      "#102 (d12ada2)",
+      "#103 (22492aa)",
+      "#101 (92e8d17)"
+    ],
+    "pr95_dev3_tree": "7366d24ae3c44f7596dc986e1d7d564da53cdfa6",
+    "pr95_dev3_previous_head": "af5433b1534a44007de167abd2e9d8e7f1ab5423",
+    "pr98_previous_head_with_tool01": "299e7a6e2b70f8fedda0f9f0573fdc9ab4af2dc2",
+    "pr98_blk01_merge_head": "850139cab73c64395876d2bf855f429bbbec129d",
+    "pr100_timing_hardening_included": false
   },
   "owner_checks": {
     "95": {
@@ -67,7 +79,9 @@
   "findings_classification": {
     "product_defects": [],
     "security_defects": [],
-    "test_tooling_issues": [],
+    "test_tooling_issues": [
+      "Observed transient unit-test harness timing race in CoreExportAuthBindingTest:747 during main dry-merge smoke attempt 1 (server.close() in postCommitHook raced assertEquals(1, passwordCleanupCalls.get()); clean rerun passed 35/35). Non-blocking; untouched in BLK-01 merge to preserve exact Dev-3 tested tree 2b551461."
+    ],
     "deployment_and_release_gates": [
       "Real legacy BQT provenance and import verifier (legacy residence history stays fail-closed; TEST datasets do not substitute for production approval)",
       "Production TLS/CA/DNS lifecycle, Windows OS ACLs, installed principal/alternate-host/role/PROXY/DEFINER/trigger inventory, secret/config/cache/backup retirement and rotation, and independently reviewed production rollback rehearsal",
@@ -1989,5 +2003,108 @@
       }
     }
   ],
-  "hash_normalization": "SHA-256 of artifact bytes after CRLF to LF normalization; per-run runner manifest_sha256 in raw results retains its original raw-worktree checksum"
+  "hash_normalization": "SHA-256 of artifact bytes after CRLF to LF normalization; per-run runner manifest_sha256 in raw results retains its original raw-worktree checksum",
+  "dev3_dry_merge_tree": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
+  "matches_dev3_dry_merge_tree_exact": true,
+  "src_main_tree_sha": "a242e99f0096c821c5687b203c6578f25c4abe44",
+  "src_main_identical_to_50977a5_and_299e7a6": true,
+  "production_modules_path": "src/main/java/com/bluemoon/views/ProductionModules.java",
+  "core_export_auth_binding_unique_test_count": 17,
+  "current_main_dry_merge_verification": {
+    "origin_main": "92e8d17662d380c1c511fd61d79dec94983ee7a4",
+    "pr98_code_head": "850139cab73c64395876d2bf855f429bbbec129d",
+    "merge_tree_exit": 0,
+    "dry_merge_tree": "8b3f553042a4e2bc15aa141a2b585348e7c95101",
+    "compiled_main_files": 264,
+    "compiled_test_files": 138,
+    "smoke_selector": "CoreExportAuthBindingTest,FinanceReportServiceTest,FinanceReportGatewayAdapterTest,FinanceReportDAOTest",
+    "attempt_1": {
+      "counts": {
+        "tests": 35,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "note": "Non-blocking unit-test harness race in CoreExportAuthBindingTest:747 (passwordCleanupCalls read 0 before server handler thread ran bridge.onPasswordCommitted after postCommitHook called server.close()); all 27 US-016 tests PASS."
+    },
+    "attempt_2_clean_rerun": {
+      "counts": {
+        "tests": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "v4_blk01_runs": [
+    {
+      "label": "v4-mysql80-blk01",
+      "mysql": "8.0.46",
+      "tested_head": "850139cab73c64395876d2bf855f429bbbec129d",
+      "tree": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
+      "dirty": false,
+      "exit": 0,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 24.99,
+      "selector": "CoreExportAuthBindingMySqlIT#failuresBetweenDbCommitAndHttpResponseReconcileCleanly",
+      "probe_records": 55,
+      "cases": [
+        {
+          "suite": "com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT",
+          "name": "failuresBetweenDbCommitAndHttpResponseReconcileCleanly",
+          "status": "PASS"
+        }
+      ],
+      "sha256_lf": {
+        "maven.txt": "f099b3d6217e43d5d71878f096b00a6c742f372553ffb1a5e402e070a47b8256",
+        "results.json": "2367aa6b3071ddba12e8ade45c5dea6f59e835fefe30d439b81e3f657e735951",
+        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "35b26576eae03d1dec089beb20327ddcbe6fedc328e8cb518b55184be7603f96"
+      }
+    },
+    {
+      "label": "v4-mysql84-blk01",
+      "mysql": "8.4.0",
+      "tested_head": "850139cab73c64395876d2bf855f429bbbec129d",
+      "tree": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
+      "dirty": false,
+      "exit": 0,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 25.53,
+      "selector": "CoreExportAuthBindingMySqlIT#failuresBetweenDbCommitAndHttpResponseReconcileCleanly",
+      "probe_records": 55,
+      "cases": [
+        {
+          "suite": "com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT",
+          "name": "failuresBetweenDbCommitAndHttpResponseReconcileCleanly",
+          "status": "PASS"
+        }
+      ],
+      "sha256_lf": {
+        "maven.txt": "af509c4d04273a037794e3c02f9ff545143439ef11fb7279111aba72d0270af0",
+        "results.json": "d8fc4e763440e9119842697e3bfa3f4060bcb053aaea6aad7fc1c80c9009aab1",
+        "TEST-com.bluemoon.export.backend.CoreExportAuthBindingMySqlIT.xml": "ebe9067986a4a83f29d260ef552ba5a68240d2dcfc51acca8bb06e96d0fa9019"
+      }
+    }
+  ],
+  "reused_dev3_regression_evidence": {
+    "dev3_tested_dry_merge_tree": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
+    "pr98_merged_code_tree": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
+    "tree_bit_for_bit_identical": true,
+    "dev3_reported_results": {
+      "blk01_repeated_per_version": "3/3 PASS (MySQL 8.0.46 and 8.4.13)",
+      "combined_export_regression_per_version": "38/38 PASS (MySQL 8.0.46 and 8.4.13)",
+      "durable_authorization_fence_before_cleanup": true,
+      "production_code_changes": 0
+    }
+  }
 }
