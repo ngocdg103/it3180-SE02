@@ -645,6 +645,7 @@ class CoreExportAuthBindingTest {
         var repo = new FakeRepo();
         repo.addUser(1L, "admin01", "Admin One", Role.ADMIN, "Admin@123");
         var postCommitHook = new AtomicReference<Runnable>();
+        var txAttempts = new AtomicInteger();
         var commitCount = new AtomicInteger();
 
         TrustedAuthRepository hookedRepo = new TrustedAuthRepository() {
@@ -666,6 +667,7 @@ class CoreExportAuthBindingTest {
             @Override
             public <T> T inAccountTransaction(String tokenHash, String expectedEpoch, long expectedVersion, AccountWork<T> work)
                     throws SQLException {
+                txAttempts.incrementAndGet();
                 T out = repo.inAccountTransaction(tokenHash, expectedEpoch, expectedVersion, work);
                 commitCount.incrementAndGet();
                 Runnable hook = postCommitHook.get();
@@ -677,26 +679,61 @@ class CoreExportAuthBindingTest {
         };
 
         var passwordCleanupCalls = new AtomicInteger();
+        var cleanupEntered = new CountDownLatch(1);
+        var cleanupFinished = new CountDownLatch(1);
+        var holdBeforeResponse = new CountDownLatch(1);
+        var cleanupFailure = new AtomicReference<Throwable>();
         ExportScopeBridge bridge = new ExportScopeBridge() {
             @Override public void onCoreLogout(String loginId) { }
-            @Override public void onPasswordCommitted(long actorUserId, String initiatingLoginId) { passwordCleanupCalls.incrementAndGet(); }
+
+            @Override
+            public void onPasswordCommitted(long actorUserId, String initiatingLoginId) {
+                cleanupEntered.countDown();
+                try {
+                    passwordCleanupCalls.incrementAndGet();
+                } catch (Throwable failure) {
+                    cleanupFailure.compareAndSet(null, failure);
+                } finally {
+                    cleanupFinished.countDown();
+                }
+                try {
+                    // Hold before TrustedAuthHttpServer writes the HTTP response until server.close() aborts the connection.
+                    if (!holdBeforeResponse.await(20, TimeUnit.SECONDS)) {
+                        cleanupFailure.compareAndSet(null,
+                                new AssertionError("Timed out waiting to release post-commit response-drop hold"));
+                    }
+                } catch (InterruptedException expectedShutdown) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         };
         var backend = new TrustedAuthBackendService(hookedRepo, bridge, UUID.randomUUID().toString());
-        try (var server = new TrustedAuthHttpServer(new InetSocketAddress("127.0.0.1", 0), testSsl, backend)) {
-            server.start();
+        var server = new TrustedAuthHttpServer(new InetSocketAddress("127.0.0.1", 0), testSsl, backend);
+        var serverClosed = new AtomicBoolean(false);
+        server.start();
+        try {
             var baseUri = URI.create("https://127.0.0.1:" + server.port());
-            var authClient = new TrustedAuthHttpClient(baseUri, testSsl, Duration.ofSeconds(2), Duration.ofSeconds(2));
+            // Bounded timeout with headroom for BCrypt(12) + TLS + deterministic post-commit synchronization.
+            var authClient = new TrustedAuthHttpClient(baseUri, testSsl, Duration.ofSeconds(5), Duration.ofSeconds(30));
             String core1 = authClient.login("admin01", "Admin@123").bearerToken();
 
             // 1. Client drops socket via RST right after DB commit of name update and before HTTP response is written.
             var committed = new CountDownLatch(1);
             var dropped = new CountDownLatch(1);
+            var nameHookFinished = new CountDownLatch(1);
+            var nameHookFailure = new AtomicReference<Throwable>();
             postCommitHook.set(() -> {
                 committed.countDown();
                 try {
-                    assertTrue(dropped.await(5, TimeUnit.SECONDS));
+                    if (!dropped.await(20, TimeUnit.SECONDS)) {
+                        nameHookFailure.compareAndSet(null,
+                                new AssertionError("Timed out waiting for client RST after name commit"));
+                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
+                    nameHookFailure.compareAndSet(null, e);
+                } finally {
+                    nameHookFinished.countDown();
                 }
             });
 
@@ -708,21 +745,21 @@ class CoreExportAuthBindingTest {
                     + "Content-Length: " + patchBytes.length + "\r\n"
                     + "Connection: close\r\n\r\n";
 
-            var exec = Executors.newSingleThreadExecutor();
             try (Socket raw = testSsl.getSocketFactory().createSocket("127.0.0.1", server.port())) {
                 ((SSLSocket) raw).startHandshake();
                 OutputStream out = raw.getOutputStream();
                 out.write(reqHead.getBytes(StandardCharsets.US_ASCII));
                 out.write(patchBytes);
                 out.flush();
-                assertTrue(committed.await(5, TimeUnit.SECONDS));
+                assertTrue(committed.await(20, TimeUnit.SECONDS), "Name update DB transaction did not commit in time");
                 raw.setSoLinger(true, 0);
                 raw.close();
                 dropped.countDown();
+                assertTrue(nameHookFinished.await(20, TimeUnit.SECONDS), "Name update post-commit hook did not finish in time");
+                assertNull(nameHookFailure.get(), () -> "Unexpected name post-commit hook failure: " + nameHookFailure.get());
             } finally {
                 postCommitHook.set(null);
                 dropped.countDown();
-                exec.shutdownNow();
             }
 
             // Server stays healthy and DB has the committed update.
@@ -735,20 +772,56 @@ class CoreExportAuthBindingTest {
             var remoteAuth = new RemoteAuthenticationService(authClient);
             var remoteAccount = new RemotePersonalAccountService(authClient, remoteAuth);
             assertTrue(remoteAuth.login("admin01", "Admin@123").isSuccess());
+            int attemptsBefore = txAttempts.get();
             int commitsBefore = commitCount.get();
-            postCommitHook.set(() -> {
-                // Close server right after commit before HTTP response returns to client.
+            var pwCommitted = new CountDownLatch(1);
+            postCommitHook.set(pwCommitted::countDown);
+
+            var pwExec = Executors.newSingleThreadExecutor();
+            try {
+                Future<PersonalAccountResult> pwFuture = pwExec.submit(() -> remoteAccount.changePassword(
+                        new PasswordChangeForm(1L, "Admin@123", "Admin@AfterDrop1", "Admin@AfterDrop1")));
+                assertTrue(pwCommitted.await(20, TimeUnit.SECONDS), "Password change DB transaction did not commit in time");
+                assertTrue(cleanupEntered.await(20, TimeUnit.SECONDS), "Post-commit export cleanup hook was not reached in time");
+                assertTrue(cleanupFinished.await(20, TimeUnit.SECONDS), "Best-effort export cleanup did not finish in time");
+                assertNull(cleanupFailure.get(), () -> "Unexpected post-commit cleanup failure: " + cleanupFailure.get());
+
+                assertEquals(attemptsBefore + 1, txAttempts.get(), "Must never retry password mutation attempt after commit");
+                assertEquals(commitsBefore + 1, commitCount.get(), "Must never retry password mutation after commit");
+                assertEquals(1, passwordCleanupCalls.get());
+                assertFalse(pwFuture.isDone(), "Client must still await HTTP response until simulated post-commit response drop");
+
+                // Controlled connection termination before any HTTP response is written.
+                if (serverClosed.compareAndSet(false, true)) {
+                    server.close();
+                }
+                holdBeforeResponse.countDown();
+
+                PersonalAccountResult pwLost = pwFuture.get(20, TimeUnit.SECONDS);
+                assertEquals(Status.SYSTEM_ERROR, pwLost.status());
+                assertEquals(attemptsBefore + 1, txAttempts.get(), "Must never retry password mutation attempt after commit");
+                assertEquals(commitsBefore + 1, commitCount.get(), "Must never retry password mutation after commit");
+                assertEquals(1, passwordCleanupCalls.get());
+                assertNull(cleanupFailure.get(), () -> "Unexpected post-commit cleanup failure: " + cleanupFailure.get());
+                assertTrue(SessionContext.getCurrentUser().isEmpty());
+                assertNull(remoteAuth.captureActiveSession());
+                assertEquals(2L, repo.users.get("admin01").version());
+                assertTrue(BCrypt.checkpw("Admin@AfterDrop1", repo.users.get("admin01").passwordHash()));
+            } finally {
+                postCommitHook.set(null);
+                holdBeforeResponse.countDown();
+                if (serverClosed.compareAndSet(false, true)) {
+                    server.close();
+                }
+                pwExec.shutdownNow();
+                pwExec.awaitTermination(5, TimeUnit.SECONDS);
+            }
+        } finally {
+            postCommitHook.set(null);
+            holdBeforeResponse.countDown();
+            if (serverClosed.compareAndSet(false, true)) {
                 server.close();
-            });
-            PersonalAccountResult pwLost = remoteAccount.changePassword(
-                    new PasswordChangeForm(1L, "Admin@123", "Admin@AfterDrop1", "Admin@AfterDrop1"));
-            assertEquals(Status.SYSTEM_ERROR, pwLost.status());
-            assertEquals(commitsBefore + 1, commitCount.get(), "Must never retry password mutation after commit");
-            assertEquals(1, passwordCleanupCalls.get());
-            assertTrue(SessionContext.getCurrentUser().isEmpty());
-            assertNull(remoteAuth.captureActiveSession());
-            assertEquals(2L, repo.users.get("admin01").version());
-            assertTrue(BCrypt.checkpw("Admin@AfterDrop1", repo.users.get("admin01").passwordHash()));
+            }
         }
     }
 
