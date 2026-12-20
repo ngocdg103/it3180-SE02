@@ -1,0 +1,68 @@
+[
+  {
+    "suite": "com.bluemoon.controllers.FinancialReportUiTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "f16T01AndF16T02RenderSummary12ColumnsOrderOverpaymentAndFollowUpPaymentOffFx",
+      "f16T09AndT10AndT12EnforceRbacSafeErrorsLoadingDoubleSubmitAndSessionDisposeDiscard",
+      "f16T08Formats20DigitBigDecimalWithoutOverflowOrRounding",
+      "f16T05AndT06AndT07AndT11ValidateStrictPeriodNoBillingZeroAndDistinguishEmptyVsErrors",
+      "gatewayDtosEnforceExact12PiiFreeFieldsAndUs008Us009Invariants"
+    ]
+  },
+  {
+    "suite": "com.bluemoon.services.FinanceReportContractTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "resultInvariantsForbidPartialPayloadsOnEveryFailureOutcome",
+      "sourceDtoRemainsImmutableAndExposesOnlyApprovedDetailFields",
+      "periodListingDeniesBeforeIoAndFencesChangedSessionAndSqlFailure",
+      "malformedMissingDuplicateOrUnorderedChoicesFailClosed",
+      "fakeRepositoryReadsOnlyChosenPeriodAndDoesNotAlterSource",
+      "guardedPeriodListingCopiesRealOrderedChoicesAndAcceptsVerifiedEmpty"
+    ]
+  },
+  {
+    "suite": "com.bluemoon.services.FinanceReportGatewayAdapterTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "emptySuccessRetainsNoBillingConventionAndAvailablePeriods",
+      "realServiceProjectionMapsAllTwelveFieldsTotalsAndAsOfWithoutRequery",
+      "everyFailureKeepsOriginalOutcomeAndNoFakeSuccessOrPartialData"
+    ]
+  },
+  {
+    "suite": "com.bluemoon.services.FinanceReportServiceTest",
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "F16_T08_aggregateBeyondStoragePrecisionIsExact",
+      "F16_T07_zeroBillingKeepsStoredStatusWithoutReclassifying",
+      "F16_T06_nullWrongPeriodAndUnreconciledSourceRefuseWholeReport",
+      "F16_T04_oneSnapshotReadNoSeparateCountOrPeriodLookup",
+      "F16_T09_errorsAreTypedSafeAndNeverRetried",
+      "F16_T09_rolesCheckedBeforeValidationIoAndStaffShareScope",
+      "F16_T02_overpaymentAndNextMonthPaymentRetainInvoicePeriod",
+      "F16_T12_systemErrorNeverReusesPreviousSuccess",
+      "F16_T01_exactTotalsDetailsAndNoCrossInvoiceNetting",
+      "F16_T11_verifiedEmptyDiffersFromMissingPeriod",
+      "F16_T10_principalRoleAndFailedResponseChangesAreFenced",
+      "rateUsesHalfUpAtExactHalfBoundary",
+      "F16_T10_sameUserReloginDuringBlockedReadRejectsOldResponse",
+      "permissionCheckedWithDebtReportPermissionAndRecheckedAfterRead",
+      "F16_T03_repeatedReadDoesNotDuplicateOrMixOtherLedgers",
+      "F16_T05_strictPeriodRejectsWithoutIoAndDoesNotDefaultLatest"
+    ]
+  }
+]

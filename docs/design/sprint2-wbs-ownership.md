@@ -96,3 +96,7 @@ PO – Đỗ Gia Ngọc; Dev-1 – Nguyễn Quang Minh; Dev-2 – Nguyễn Hữu
 Xác nhận: US-003 DAO Dev-2, UI/Service Dev-1; US-004 DAO/Service Dev-2, UI Dev-3; US-019 AuditLog DAO/Service và backup/restore Dev-3, UI Audit Log Dev-2. Các task sửa lỗi giữ đúng owner WBS, không chuyển sang owner tầng mặc định.
 
 Gate bổ sung của Lead áp dụng ngoài dependency gốc: Dev-1/Dev-3 phải đợi approval + merge SRS/AC liên quan. Không sửa cột dependency trong workbook.
+
+## Current US-016 final PO gate — merged92e8d17
+
+[Formal PO acceptance and current WBS/backlog ledger](../verification/us016-po-final-acceptance.md): #99/#102/#103/#101 merged; tree48c574235afc6bc738036647739a683a2cc7b3b2 equals accepted candidate. Lead APPROVE and independent QA ACCEPT238/238 per final handoff. PO targeted Service/contract/adapter/JavaFX30/30 PASS,0FAIL/ERROR/SKIP. AC01–03 PASS within executed scope; AC04 BLOCKED pending PO independent MySQL8 TEST execution. Overall PO BLOCKED, US-016 NOT DONE, navigation disabled. WBS2.4.2.4.1 remains open; ownership/AC unchanged. Navigation activation is separate from AC acceptance, but final release approval and the outstanding PO gate are not waived. This current-state record supersedes historical READY-business and pre-baseline US-016 PENDING labels only; US-013/021 gates remain independent.
