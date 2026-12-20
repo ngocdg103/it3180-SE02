@@ -2324,10 +2324,10 @@
     "full_mysql_matrix_rerun": false,
     "pr100_included": false,
     "artifact_sha256_lf": {
-      "combined-unit-maven.txt": "17d4d644a1c22f7512c143b344b0fae604ac336b1b040024c7362d9f394aac0f",
+      "combined-unit-maven.txt": "2648351b4b1187e9e8d29107d69df7fca634f889f5c094247048dea5a681221c",
       "combined-unit-TEST-com.bluemoon.services.CoreExportAuthBindingTest.xml": "5dcaaffe4bef0c7be50f226bedaeb87326bedb5978172fb98289191723196da7",
-      "compile.txt": "6b60c667e284a5a43e8d3ee388c48ff6cf4d73321c72d4af45810e99c9f4a61d",
-      "latest-main-smoke-maven.txt": "cf8bb373a8617dacd13924847f145bc5ad4a41899ef0cbc9de1edeb91f4ebeee",
+      "compile.txt": "605d0872b1ef26d03b8ea3836e4f04ae8fffe272ee46a595048826e963a20d04",
+      "latest-main-smoke-maven.txt": "d18ad29b224bc879b43b724c5f1a5c957a1fccc20121084af2cc6ae04a695a62",
       "latest-main-smoke-TEST-com.bluemoon.dao.FinanceReportDAOTest.xml": "47102939d9e8a38fdf16ff439b4e092042ed99be845c71efdc01b04e9d1a4264",
       "latest-main-smoke-TEST-com.bluemoon.services.CoreExportAuthBindingTest.xml": "3111e8aeda4d0f0062476b7b10305d292ff9001d778e70ef5fb0db37401068ea",
       "latest-main-smoke-TEST-com.bluemoon.services.FinanceReportGatewayAdapterTest.xml": "9daa687211c32ccf96e51aeb96ff2cbaa1cb88a9125bbde60b2793df29fd07a6",
@@ -2344,6 +2344,7 @@
         "retained_cherry_pick": "64dd590",
         "stable_patch_id": "2a34bec9264f23a8c227707b249e1a1865e217f4"
       }
-    ]
+    ],
+    "log_normalization": "CRLF to LF; trailing line whitespace removed; test outcomes unchanged"
   }
 }
