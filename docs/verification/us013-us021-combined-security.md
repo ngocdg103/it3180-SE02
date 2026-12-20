@@ -1,6 +1,35 @@
 # US-013 / US-021 combined security integration — Dev-2 (PR #98)
 
-## Candidate and dependency matrix
+## Current OBS-UNIT-01 integration — 2026-12-20
+
+**Current developer result: targeted PASS; final combined candidate requires independent QA retest.** BLK-01 is already independently closed by QA per the requesting handoff. This update does not reopen that closure or claim QA closure of OBS-UNIT-01.
+
+Normal merge commit `416d4ef93510fe67f039538a5c8449a88a425552` has parents `ce819aa107a2c1c3c04475123c6c4765ef5ff240` and PR #95 `b6c7877dfc128001bf8f48616b1b9c891b61baab`. Its complete tree is **`59517b8c419e35aefdf8e9127bbe49b249e95d07`**, exactly Dev-3's dry-merge tree. Only `src/test/java/com/bluemoon/services/CoreExportAuthBindingTest.java` changes against `ce819aa` (+93/-20). The following documentation/evidence commit changes only `docs/verification/`; the published PR comment records its exact final HEAD/tree.
+
+| Dependency | Current exact identity | Verification |
+|---|---|---|
+| Latest main / merged US-016 | `92e8d17662d380c1c511fd61d79dec94983ee7a4` | Separate clean dry merge, tree `e5171681218b265f044d7cf8a61844b39f79e568`; latest main retained as parent/base, no main integration into PR #98 required |
+| PR #95 OBS-UNIT-01 | HEAD `b6c7877dfc128001bf8f48616b1b9c891b61baab`, tree `74331b5bbd8b41160bd5a26af274ef53e036e417` | Exact fetched identity; normal merge; prior HEAD `d9e631ba9a9779afb4215aa5f93869d0e4b0b3a5` preserved as ancestor |
+| PR #98 pre-update | HEAD `ce819aa107a2c1c3c04475123c6c4765ef5ff240`, tree `1f0f7758f1088a72347b786adc85fe3519289b5b` | First merge parent; only the approved unit-test file changed |
+| PR #97 coverage | HEAD `7cf61bd95a1e3653aa3639445c59adf694736c5d`; selected commits `c3cc2075c1db11897d3bb0134cb36f7abcb61e93`, `a6cc519b97e33086178d834a938043628a94af1f` | Both selected commits retained; tooling/MySQL sources unchanged |
+| BLK-01 / TOOL-01 | `d9e631ba9a9779afb4215aa5f93869d0e4b0b3a5` / `299e7a6e2b70f8fedda0f9f0573fdc9ab4af2dc2` | Ancestors preserved; no MySQL IT/tool changes |
+| PR #100 | Excluded | No integration |
+
+`src/main`, `database`, `pom.xml`, `tools` and every tracked `*MySqlIT.java` have identical Git object IDs before/after this merge. All **17 unique** `CoreExportAuthBindingMySqlIT` cases are unchanged, including BLK-01 and both PR #97 cases. `ProductionModules.java` is unchanged; production navigation is not activated. Exact per-path identities and unique case names are recorded in [OBS-UNIT-01 results](evidence/combined-security/obs-unit01/results.json).
+
+Fresh DEV-2 verification, Java17.0.17/Maven3.9.9 offline:
+
+- `mvn -o test-compile`: PASS (131 test sources compiled).
+- `mvn -o -Dtest=CoreExportAuthBindingTest test`: **8/8 PASS**, 0 failures/errors/skips, on merge HEAD `416d4ef` / tree `59517b8`.
+- Separate latest-main dry merge: compiles 264 production / 138 test sources; `mvn -o -Dtest=CoreExportAuthBindingTest,FinanceReportServiceTest,FinanceReportGatewayAdapterTest,FinanceReportDAOTest test`: **35/35 PASS**, 0 failures/errors/skips, on dry-merge tree `e517168`. The 27 US-016 cases pass alongside all 8 binding cases; merged US-016 remains preserved in the prospective integration.
+
+Existing MySQL regression evidence below remains attributed to its original runs, never relabelled as executions on the new HEAD. Reuse is justified by identical production, database, build, tooling, MySQL IT and runtime/configuration artifacts; this unit-only update changes no DB configuration. No MySQL matrix was rerun. Historical non-DB results do not substitute for fresh OBS-UNIT-01 verification. Dev-3's 20/20 affected-method, 40/40 class, 203/203 regression and two slow-BCrypt reproductions remain attributed to [Dev-3's handoff](https://github.com/ngocdg103/it3180-SE02/pull/98#issuecomment-7888640645).
+
+QA should independently retest OBS-UNIT-01 on the final published PR #98 candidate, including repeated affected-method/full-class runs and the reported slow-BCrypt scenarios. Preserve all assertions and confirm no source/config changes before reusing the independently closed BLK-01/MySQL evidence. QA/PO/Lead and deployment decisions remain separate; no US-013/US-021 DONE declaration or main merge is authorized by this report.
+
+The PO US-016 MySQL TEST server remains listening on `127.0.0.1:33326`; no connection to its schema, fixture, credentials or configuration was made during this task.
+
+## Historical pre-OBS-UNIT-01 candidate and dependency matrix
 
 This is the final combined developer integration candidate on `integration/us013-us021-security` (PR #98) with **BLK-01** (`#95 d9e631b`) and **TOOL-01** (`#98 299e7a6`) integrated, handed off to **QA for independent verification**. It does not merge into `main`, integrate PR #100, alter AC/WBS, enable production navigation, operate production credentials, or declare US-013/US-021 DONE.
 

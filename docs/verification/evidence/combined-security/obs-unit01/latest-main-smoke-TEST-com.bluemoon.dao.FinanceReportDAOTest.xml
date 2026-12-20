@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.FinanceReportDAOTest" time="0.097" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="invalidPeriodSyntaxRejectedBeforeOpeningConnection" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.036" />
+  <testcase name="detailRowHasExactTwelveNonPiiFields" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.007" />
+  <testcase name="f16T02_overpaidPeriodAllowsRateAbove100Percent" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.002" />
+  <testcase name="f16T01_exactFixtureFormulasWithoutCrossInvoiceNetting" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.001" />
+  <testcase name="f16T07_zeroDenominatorConventionAndInconsistentZeroBilledWithPositivePaid" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.002" />
+  <testcase name="snapshotRejectsUnsortedDuplicatesFractionalAndMismatchedTotals" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.002" />
+  <testcase name="f16T08_exactBigDecimalAggregatesExceeding19DigitsAndLongMaxWithoutOverflow" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.007" />
+  <testcase name="financeReportExceptionCarriesOnlySafeReasonCode" classname="com.bluemoon.dao.FinanceReportDAOTest" time="0.001" />
+</testsuite>

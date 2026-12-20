@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.FinanceReportServiceTest" time="0.125" tests="16" errors="0" skipped="0" failures="0">
+  <testcase name="F16_T08_aggregateBeyondStoragePrecisionIsExact" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.046" />
+  <testcase name="F16_T07_zeroBillingKeepsStoredStatusWithoutReclassifying" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.001" />
+  <testcase name="F16_T06_nullWrongPeriodAndUnreconciledSourceRefuseWholeReport" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.009" />
+  <testcase name="F16_T04_oneSnapshotReadNoSeparateCountOrPeriodLookup" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.004" />
+  <testcase name="F16_T09_errorsAreTypedSafeAndNeverRetried" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.019" />
+  <testcase name="F16_T09_rolesCheckedBeforeValidationIoAndStaffShareScope" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.01" />
+  <testcase name="F16_T02_overpaymentAndNextMonthPaymentRetainInvoicePeriod" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.004" />
+  <testcase name="F16_T12_systemErrorNeverReusesPreviousSuccess" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.001" />
+  <testcase name="F16_T01_exactTotalsDetailsAndNoCrossInvoiceNetting" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.002" />
+  <testcase name="F16_T11_verifiedEmptyDiffersFromMissingPeriod" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.002" />
+  <testcase name="F16_T10_principalRoleAndFailedResponseChangesAreFenced" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.002" />
+  <testcase name="rateUsesHalfUpAtExactHalfBoundary" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.0" />
+  <testcase name="F16_T10_sameUserReloginDuringBlockedReadRejectsOldResponse" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.002" />
+  <testcase name="permissionCheckedWithDebtReportPermissionAndRecheckedAfterRead" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.011" />
+  <testcase name="F16_T03_repeatedReadDoesNotDuplicateOrMixOtherLedgers" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.001" />
+  <testcase name="F16_T05_strictPeriodRejectsWithoutIoAndDoesNotDefaultLatest" classname="com.bluemoon.services.FinanceReportServiceTest" time="0.002" />
+</testsuite>

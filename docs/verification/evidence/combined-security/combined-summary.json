@@ -1,8 +1,8 @@
 {
-  "status": "COMBINED DEVELOPER TECHNICAL PASS (BLK-01 + TOOL-01 INTEGRATED) \u2014 READY FOR INDEPENDENT QA VERIFICATION; deployment/release gates and QA/PO acceptance remain pending",
-  "tested_head": "850139cab73c64395876d2bf855f429bbbec129d",
-  "integration_tree": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
-  "source_tree_listing_sha256": "81fac76969f978250da81cd035f3c4a1d62db81af6dd0f9d43cf47e2d10e2ecf",
+  "status": "COMBINED DEVELOPER TARGETED PASS: OBS-UNIT-01 integrated; BLK-01 independently closed, TOOL-01 preserved; final candidate independent QA retest PENDING; no DONE/activation",
+  "tested_head": "416d4ef93510fe67f039538a5c8449a88a425552",
+  "integration_tree": "59517b8c419e35aefdf8e9127bbe49b249e95d07",
+  "source_tree_listing_sha256": "fab678453b133794320ce23cee88120b0bbe5d980c4ee61e58895ac1abed89e6",
   "dependency_matrix": {
     "origin_main": "4ed896fd6e8ed79076ffcb177cf2ad098d08e209",
     "pre_us016_main": "a75c78c018e8264e9a4f0dd51f6f3c1487b6cd10",
@@ -11,7 +11,7 @@
     "pr92_dev3_trusted_auth": "80d1a400c461e079ac188a07ff29f6182d14fd02",
     "pr93_dev2_trusted_auth": "f24d52f11c12d9e13e371eb3a6e66b25044536fa",
     "pr94_desktop_grants": "aac4061c87ed5a27a5eacdfdf99fe91daf8849bb",
-    "pr95_dev3_core_export_binding": "d9e631ba9a9779afb4215aa5f93869d0e4b0b3a5",
+    "pr95_dev3_core_export_binding": "b6c7877dfc128001bf8f48616b1b9c891b61baab",
     "pr96_dev2_maintenance_grants": "6601b2b0d1082a83395a3c24b4657d507ad3798e",
     "pr97_dev1_regressions_head": "7cf61bd95a1e3653aa3639445c59adf694736c5d",
     "pr97_cherry_picked_commits": [
@@ -25,11 +25,13 @@
       "#103 (22492aa)",
       "#101 (92e8d17)"
     ],
-    "pr95_dev3_tree": "7366d24ae3c44f7596dc986e1d7d564da53cdfa6",
-    "pr95_dev3_previous_head": "af5433b1534a44007de167abd2e9d8e7f1ab5423",
+    "pr95_dev3_tree": "74331b5bbd8b41160bd5a26af274ef53e036e417",
+    "pr95_dev3_previous_head": "d9e631ba9a9779afb4215aa5f93869d0e4b0b3a5",
     "pr98_previous_head_with_tool01": "299e7a6e2b70f8fedda0f9f0573fdc9ab4af2dc2",
     "pr98_blk01_merge_head": "850139cab73c64395876d2bf855f429bbbec129d",
-    "pr100_timing_hardening_included": false
+    "pr100_timing_hardening_included": false,
+    "pr98_pre_obs_unit01_head": "ce819aa107a2c1c3c04475123c6c4765ef5ff240",
+    "pr98_obs_unit01_merge_head": "416d4ef93510fe67f039538a5c8449a88a425552"
   },
   "owner_checks": {
     "95": {
@@ -2106,5 +2108,242 @@
       "durable_authorization_fence_before_cleanup": true,
       "production_code_changes": 0
     }
+  },
+  "previous_tested_head_before_obs_unit01": "850139cab73c64395876d2bf855f429bbbec129d",
+  "previous_integration_tree_before_obs_unit01": "2b5514618aed94310088fe5b08c7c16efe6d35c3",
+  "previous_source_tree_listing_sha256": "81fac76969f978250da81cd035f3c4a1d62db81af6dd0f9d43cf47e2d10e2ecf",
+  "source_tree_listing_hash_method": "SHA256 UTF-8 git ls-tree -r HEAD -- src database tools pom.xml, LF and final newline",
+  "obs_unit01_final_integration": {
+    "tested_head": "416d4ef93510fe67f039538a5c8449a88a425552",
+    "integration_tree": "59517b8c419e35aefdf8e9127bbe49b249e95d07",
+    "previous_head": "ce819aa107a2c1c3c04475123c6c4765ef5ff240",
+    "changed_source_files": [
+      "src/test/java/com/bluemoon/services/CoreExportAuthBindingTest.java"
+    ],
+    "production_identity": {
+      "src/main": {
+        "before": "a242e99f0096c821c5687b203c6578f25c4abe44",
+        "after": "a242e99f0096c821c5687b203c6578f25c4abe44"
+      },
+      "database": {
+        "before": "c1902923e2430ce0cbed53d22445fb69e7a770f6",
+        "after": "c1902923e2430ce0cbed53d22445fb69e7a770f6"
+      },
+      "pom.xml": {
+        "before": "acda1b6b184eae425958bc835a55f783b5b15146",
+        "after": "acda1b6b184eae425958bc835a55f783b5b15146"
+      },
+      "tools": {
+        "before": "ae3e2ecf72c6ff6bce95fd19e482766b056fff87",
+        "after": "ae3e2ecf72c6ff6bce95fd19e482766b056fff87"
+      }
+    },
+    "mysql_it_files_unchanged": {
+      "src/test/java/com/bluemoon/controllers/AuditLogUiMySqlIT.java": "0369aa64b783ef5cea14781c9ccd19f14d5826d9",
+      "src/test/java/com/bluemoon/controllers/BillingNoticeModulesMySqlIT.java": "79c7ecc5bea1662925cdef101617acadeb5b3184",
+      "src/test/java/com/bluemoon/controllers/FeeCategoryCompletionUiMySqlIT.java": "7e8430bd35ece8b00f08396b7d8104e21a1178d3",
+      "src/test/java/com/bluemoon/controllers/HouseholdBr02MySqlIT.java": "8c87423ecdf22cfa42b2c6178ffd3550b60375a9",
+      "src/test/java/com/bluemoon/controllers/InitialFeeRateUiMySqlIT.java": "b4737abe554412a368e06b99f20c5cbe72750655",
+      "src/test/java/com/bluemoon/controllers/ProductionNavigationMySqlIT.java": "7fa2d2cae432494b882df81f70c984766cfe09da",
+      "src/test/java/com/bluemoon/controllers/ResidentPanelUiMySqlIT.java": "b078e67caea5d52739a3c8dab407dd87aad1e36e",
+      "src/test/java/com/bluemoon/controllers/ResidentSearchMySqlIT.java": "1c8c31362a5cfa28475b40767d19c8bc48e5ee4b",
+      "src/test/java/com/bluemoon/dao/BillingMySqlIT.java": "95ab6fa5fb64240ebd265780bc37a1c5516f5bf7",
+      "src/test/java/com/bluemoon/dao/ContributionMySqlIT.java": "4396f550f666326080dd09182bb5fb88b916a1de",
+      "src/test/java/com/bluemoon/dao/ContributionReportE2eMySqlIT.java": "31127bfe234ccd4edda316e1888f24da9981ba45",
+      "src/test/java/com/bluemoon/dao/ContributionReportMySqlIT.java": "c7bf431e90302da0a9743490ea95950c82c9e0c1",
+      "src/test/java/com/bluemoon/dao/DebtMySqlIT.java": "57f099984e8dcef29325f7e2bf3c14afa5c82005",
+      "src/test/java/com/bluemoon/dao/FeeRateMySqlIT.java": "e3af214083b14d97209d3ff9053854f0d09cc63c",
+      "src/test/java/com/bluemoon/dao/FeeTypeMySqlIT.java": "dc5e2c38407048cfc918a6b5d97a8ee5f48d7979",
+      "src/test/java/com/bluemoon/dao/HouseholdMySqlIT.java": "1472931e3eb997ad8e4801c0b94a99a592807e20",
+      "src/test/java/com/bluemoon/dao/HouseholdQ17MySqlIT.java": "f211d778919b94ff29ee65dc374e6e6e3d73e81e",
+      "src/test/java/com/bluemoon/dao/ReceiptMySqlIT.java": "2c724c376a1ed7dcf2d078cd9bfdd9e8170133d7",
+      "src/test/java/com/bluemoon/dao/ResidentMySqlIT.java": "a3f563237b6c06fde2c418d43681d913b64a0805",
+      "src/test/java/com/bluemoon/dao/ResidentStatisticsMySqlIT.java": "f324e492d7cce6ce3e1bfef264db2552e311c8e7",
+      "src/test/java/com/bluemoon/dao/ResidentUpdateMySqlIT.java": "9f473c3e8e2f4d203e77e97c8457cf1b79c28dfb",
+      "src/test/java/com/bluemoon/export/backend/CoreExportAuthBindingMySqlIT.java": "448b97284eab73d16924c8f7099fef79d6cbd8d5",
+      "src/test/java/com/bluemoon/export/backend/ManagedExportMySqlIT.java": "63956d2e496a58a78522ea19a807150037b65f58",
+      "src/test/java/com/bluemoon/services/AbstractResidentUpdateMySqlIT.java": "6934cb2806d4d6a6d14dd57784ffac8d1fd59419",
+      "src/test/java/com/bluemoon/services/ApprovedDatasetV2MySqlIT.java": "d9381d0532f539989b4965ef4105d7bac7b51181",
+      "src/test/java/com/bluemoon/services/AuditLogMySqlIT.java": "76ed6601c3018b1dbcb45c60cee811c0bbba79d1",
+      "src/test/java/com/bluemoon/services/AuthMySqlIT.java": "af022709b39471e0fdd1409b97735caa6ae137ae",
+      "src/test/java/com/bluemoon/services/BackupRestoreMySqlIT.java": "cdd5b7dc5b9e83def2c4da2dc09b7b225fff089d",
+      "src/test/java/com/bluemoon/services/ContributionServiceMySqlIT.java": "a388b2dd345b42305ff08347b86bbc7ce3d6ed03",
+      "src/test/java/com/bluemoon/services/ContributionUiMySqlIT.java": "dfb6bf366602a13a836aa4f61e8213b91a767829",
+      "src/test/java/com/bluemoon/services/Dev2TrustedAuthMySqlIT.java": "ab017650f6a1c235740a09ecdbd2ba04de132f8e",
+      "src/test/java/com/bluemoon/services/FeeRateServiceMySqlIT.java": "83ff78a8df0310df2cb126669a38eb4081ba58a0",
+      "src/test/java/com/bluemoon/services/NoticeExportReconciliationMySqlIT.java": "f88cab97ea6e94b64fc76aa8df43a5c979dc76cf",
+      "src/test/java/com/bluemoon/services/PersonalAccountMySqlIT.java": "3fa170dd3d2b3f87a84f02f0d66dceb015f8832e",
+      "src/test/java/com/bluemoon/services/PersonalAccountServiceMySqlIT.java": "f53efa083cf6b77ffa642b3c8110d93c00561df8",
+      "src/test/java/com/bluemoon/services/ResidenceCandidatesMySqlIT.java": "33848886f39de473859bd69f0d43d28921121be6",
+      "src/test/java/com/bluemoon/services/ResidenceCompletionMySqlIT.java": "e529ccf9f9c734861d55c459709b4d49737fcd02",
+      "src/test/java/com/bluemoon/services/ResidenceHeadReconciliationMySqlIT.java": "78943c57d2917d8d9316888861f16fdf443fd534",
+      "src/test/java/com/bluemoon/services/ResidenceMySqlIT.java": "96fc178c19c7b196889bc9d598d00342a4a6fe86",
+      "src/test/java/com/bluemoon/services/ResidentEligibilityMySqlIT.java": "3cacc8fbb5f8401338e436bec4639603015e81eb",
+      "src/test/java/com/bluemoon/services/ResidentStatisticsServiceMySqlIT.java": "8c5d3d8dede99a94b2792a2fd5982dd2d16672f5",
+      "src/test/java/com/bluemoon/services/ResidentUpdateIntegratedMySqlIT.java": "bfa24b97f6dc2388fca4d4b2a2f19df4fbd0919a",
+      "src/test/java/com/bluemoon/services/ResidentUpdateUiMySqlIT.java": "372f24ceb869109bdfeda8aedad070fc7ebc9615",
+      "src/test/java/com/bluemoon/services/ScopedDesktopGrantsMySqlIT.java": "5eed5a592a5f1676fd0e50f7d0507e7b3ab3526d",
+      "src/test/java/com/bluemoon/services/SupplementalScopedReportsMySqlIT.java": "fa68dd37174cf8ad11cb0989c4b0993b9ae08533",
+      "src/test/java/com/bluemoon/services/TrustedAuthMySqlIT.java": "03b4777564053f58d9da267b6f01a67a30268ea0",
+      "src/test/java/com/bluemoon/services/TrustedMaintenanceMySqlIT.java": "737ec9783aca81da84c7c42c4811445d23e71141"
+    },
+    "core_export_mysql_unique_cases": [
+      "coreLoginThreeRolesCoreToExportBindingAndResidentDeniedPreservesCore",
+      "exportEightHourTtlDoesNotExpireCoreSessionAndRefusesLoginIdResurrection",
+      "logoutReloginSameAccountAndDurableFenceWithoutCleanupRow",
+      "passwordChangeDuringMultiChunkDownloadAbortsAtCommitAndPreservesOtherCoreProcess",
+      "backendRestartFencesActiveAndRevokedSessionsWithoutResurrection",
+      "concurrentLoginLogoutMintAndCommitRacesHaveNoDeadlocksOrStaleAuthority",
+      "passwordCommittedAfterIntentBeforeArtifactCannotPublishOrReviveOnRelogin",
+      "threeWayLogoutPasswordAndExportRaceCannotLeaveStaleAuthority",
+      "staleDemotedOrLockedAccountAndForgedTokensOrFieldsDenied",
+      "forcibleCrashRestartFencesActiveRevokedAndStaleCredentialStampWithoutResurrection",
+      "multiWayLogoutReloginPasswordChangeExportMintRacesAndAdvisoryLockBusy",
+      "concurrentRevokeDuringActiveMultiChunkStreamingAbortsTransfer",
+      "coreSessionNotSubjectToExportEightHourTtlUnderAdvancedMySqlClock",
+      "residentCoreLoginRemainsValidWhileAllExportSurfacesDenied",
+      "failuresBetweenDbCommitAndHttpResponseReconcileCleanly",
+      "cleanupAndReconcilePreserveDurableSessionsAndLedgers",
+      "additionalNegativeCoverageOnUnifiedEndpointAndGuard"
+    ],
+    "jdk": "17.0.17",
+    "maven": "3.9.9",
+    "compile": "PASS",
+    "runs": [
+      {
+        "label": "combined-unit",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": [
+          {
+            "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "exportSessionEndpointRejectsForgedBodyFieldsAndInvalidTokens",
+              "mintExportSessionBindsAdminAndAccountantDeniesResidentAndPreservesResidentCoreSession",
+              "exportClientAuthorizeFromCoreSessionFencesUserSwitchReloginAndResident(Path)",
+              "postMintDurableFenceRaceRevokesNewlyMintedTokenAndFencesStaleDesktopGeneration",
+              "remoteAuthFencesAlreadyAuthorizedMintResponseWhenLocalSessionChangesMidFlight",
+              "negativeMintPostMintRacesAndBridgeExceptionPathsFailClosed",
+              "contractInvariantsAndSecretRedactionHoldAcrossAllBindingRecords",
+              "failureBetweenDbCommitAndHttpResponsePreservesServerHealthAndClearsLocalClient"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "latest-main-smoke",
+        "tests": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": [
+          {
+            "suite": "com.bluemoon.services.CoreExportAuthBindingTest",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "exportSessionEndpointRejectsForgedBodyFieldsAndInvalidTokens",
+              "mintExportSessionBindsAdminAndAccountantDeniesResidentAndPreservesResidentCoreSession",
+              "exportClientAuthorizeFromCoreSessionFencesUserSwitchReloginAndResident(Path)",
+              "postMintDurableFenceRaceRevokesNewlyMintedTokenAndFencesStaleDesktopGeneration",
+              "remoteAuthFencesAlreadyAuthorizedMintResponseWhenLocalSessionChangesMidFlight",
+              "negativeMintPostMintRacesAndBridgeExceptionPathsFailClosed",
+              "contractInvariantsAndSecretRedactionHoldAcrossAllBindingRecords",
+              "failureBetweenDbCommitAndHttpResponsePreservesServerHealthAndClearsLocalClient"
+            ]
+          },
+          {
+            "suite": "com.bluemoon.services.FinanceReportServiceTest",
+            "tests": 16,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "F16_T08_aggregateBeyondStoragePrecisionIsExact",
+              "F16_T07_zeroBillingKeepsStoredStatusWithoutReclassifying",
+              "F16_T06_nullWrongPeriodAndUnreconciledSourceRefuseWholeReport",
+              "F16_T04_oneSnapshotReadNoSeparateCountOrPeriodLookup",
+              "F16_T09_errorsAreTypedSafeAndNeverRetried",
+              "F16_T09_rolesCheckedBeforeValidationIoAndStaffShareScope",
+              "F16_T02_overpaymentAndNextMonthPaymentRetainInvoicePeriod",
+              "F16_T12_systemErrorNeverReusesPreviousSuccess",
+              "F16_T01_exactTotalsDetailsAndNoCrossInvoiceNetting",
+              "F16_T11_verifiedEmptyDiffersFromMissingPeriod",
+              "F16_T10_principalRoleAndFailedResponseChangesAreFenced",
+              "rateUsesHalfUpAtExactHalfBoundary",
+              "F16_T10_sameUserReloginDuringBlockedReadRejectsOldResponse",
+              "permissionCheckedWithDebtReportPermissionAndRecheckedAfterRead",
+              "F16_T03_repeatedReadDoesNotDuplicateOrMixOtherLedgers",
+              "F16_T05_strictPeriodRejectsWithoutIoAndDoesNotDefaultLatest"
+            ]
+          },
+          {
+            "suite": "com.bluemoon.services.FinanceReportGatewayAdapterTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "emptySuccessRetainsNoBillingConventionAndAvailablePeriods",
+              "realServiceProjectionMapsAllTwelveFieldsTotalsAndAsOfWithoutRequery",
+              "everyFailureKeepsOriginalOutcomeAndNoFakeSuccessOrPartialData"
+            ]
+          },
+          {
+            "suite": "com.bluemoon.dao.FinanceReportDAOTest",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "invalidPeriodSyntaxRejectedBeforeOpeningConnection",
+              "detailRowHasExactTwelveNonPiiFields",
+              "f16T02_overpaidPeriodAllowsRateAbove100Percent",
+              "f16T01_exactFixtureFormulasWithoutCrossInvoiceNetting",
+              "f16T07_zeroDenominatorConventionAndInconsistentZeroBilledWithPositivePaid",
+              "snapshotRejectsUnsortedDuplicatesFractionalAndMismatchedTotals",
+              "f16T08_exactBigDecimalAggregatesExceeding19DigitsAndLongMaxWithoutOverflow",
+              "financeReportExceptionCarriesOnlySafeReasonCode"
+            ]
+          }
+        ]
+      }
+    ],
+    "latest_main": "92e8d17662d380c1c511fd61d79dec94983ee7a4",
+    "latest_main_dry_merge_tree": "e5171681218b265f044d7cf8a61844b39f79e568",
+    "blk01_status": "QA independently closed per requesting handoff; preserved unchanged",
+    "independent_qa_final_candidate": "PENDING",
+    "full_mysql_matrix_rerun": false,
+    "pr100_included": false,
+    "artifact_sha256_lf": {
+      "combined-unit-maven.txt": "17d4d644a1c22f7512c143b344b0fae604ac336b1b040024c7362d9f394aac0f",
+      "combined-unit-TEST-com.bluemoon.services.CoreExportAuthBindingTest.xml": "5dcaaffe4bef0c7be50f226bedaeb87326bedb5978172fb98289191723196da7",
+      "compile.txt": "6b60c667e284a5a43e8d3ee388c48ff6cf4d73321c72d4af45810e99c9f4a61d",
+      "latest-main-smoke-maven.txt": "cf8bb373a8617dacd13924847f145bc5ad4a41899ef0cbc9de1edeb91f4ebeee",
+      "latest-main-smoke-TEST-com.bluemoon.dao.FinanceReportDAOTest.xml": "47102939d9e8a38fdf16ff439b4e092042ed99be845c71efdc01b04e9d1a4264",
+      "latest-main-smoke-TEST-com.bluemoon.services.CoreExportAuthBindingTest.xml": "3111e8aeda4d0f0062476b7b10305d292ff9001d778e70ef5fb0db37401068ea",
+      "latest-main-smoke-TEST-com.bluemoon.services.FinanceReportGatewayAdapterTest.xml": "9daa687211c32ccf96e51aeb96ff2cbaa1cb88a9125bbde60b2793df29fd07a6",
+      "latest-main-smoke-TEST-com.bluemoon.services.FinanceReportServiceTest.xml": "59a020183d8cd9d20affac0869d669813f33c8acf492003e061cd53def4f43d5"
+    },
+    "pr97_preserved_patch_identity": [
+      {
+        "original": "c3cc2075c1db11897d3bb0134cb36f7abcb61e93",
+        "retained_cherry_pick": "9e55aba",
+        "stable_patch_id": "2ced7df59368a251af4295d3fc743f896975c55e"
+      },
+      {
+        "original": "a6cc519b97e33086178d834a938043628a94af1f",
+        "retained_cherry_pick": "64dd590",
+        "stable_patch_id": "2a34bec9264f23a8c227707b249e1a1865e217f4"
+      }
+    ]
   }
 }
