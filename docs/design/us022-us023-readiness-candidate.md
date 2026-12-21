@@ -1,3 +1,5 @@
+**CURRENT:** [Lead review resolution and approved R1/R2 business rules](us022-review-resolution.md) supersede unresolved-policy/unchanged-US017-owner passages below. This analysis is retained as history; effective US017 UI is Dev-3. US022 DAO remains conditional, capacity and engineering ACK open.
+
 # US-022 candidate baseline / US-023 parallel readiness
 
 **Requirements-only draft. Both remain Could / NOT YET COMMITTED / BLOCKED FOR CODING. Current operator decisions below confirm selected US022 business rules and synthetic fixture prices only; unresolved policy remains PROPOSED.** This task authorizes preparation, not a Sprint commitment, pricing approval or implementation. PO Đỗ Gia Ngọc recommends preparing US-022 first while preparing US-023 decisions in parallel; operator requests commitment of BOTH only after Lead capacity/dependency/engineering ACK. No AC or ownership is promoted silently.

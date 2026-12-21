@@ -361,36 +361,22 @@ Lead final gate theo chỉ thị “FINAL ARCHITECTURE APPROVAL & AC03-R1 BASELI
 
 [AC03-R1 đầy đủ, ME-T01..13, TF-01..06 và BR deltas](../design/us021-managed-export-po-proposal.md) là normative revision được duyệt. AC01 data/CSV, AC02 input/stale, AC04 UI/no false-success giữ nguyên wording/scope và regression mapping ME-T13; chỉ các BR delivery/audit/session/resource được revision cho managed artifact/gateway/download riêng. Dev-2 được triển khai sau baseline merge; production release/navigation BLOCKED tới TF-01..06 evidence và QA/PO độc lập trên implementation mới. Các test cases production NOT RUN. Không thêm thuế/công nợ hoặc thay WBS.
 
-## US-022 — Phí gửi xe
+## US-022 — Phí gửi xe (Could; commitment pending)
 
-- **Mục tiêu / phạm vi kế hoạch:** Phí gửi xe; Danh sách phương tiện theo hộ, phí theo kỳ. WBS `02 THEO USER STORY!B26:J26`; ưu tiên **Could** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ADMIN quản lý xe, ACCOUNTANT xem phí — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Xe, biển số, loại xe, hộ, kỳ, biểu phí; danh sách xe/phí. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Đăng ký xe; chọn giá theo loại và kỳ; tính phí
-- **Business rules / quyết định mở:** Could theo DEC-11; PENDING quyết định commit scope, biển số trùng, xe ra/vào giữa tháng, prorate, quota, giá và ngày áp dụng
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-001/006/007/018. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-022`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED PO business subset:** prior operator MOTO/CAR/full-month/no-prorate/no-retroactivity and TEST tariffs; current human R1 lifecycle and R2 TEST configuration approvals. **Coding BLOCKED pending Lead C22/M22 contract ACK, capacity/commitment and baseline merge.** Could is not silently promoted.
 
-### AC đề xuất — chờ PO/Lead duyệt
+[Current normative review resolution/BR22/contract/migration/20 scenarios](../design/us022-review-resolution.md) supersedes older unapproved candidate wording only for this US022 synthetic scope. [Original readiness analysis](../design/us022-us023-readiness-candidate.md) retained as history; US023 policy unaffected.
 
-- **US-022-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When đăng ký xe; chọn giá theo loại và kỳ; tính phí, Then kết quả phí gửi xe khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-022-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-022-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-022-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+MOTO→GUI_XE_MOTO100000, CAR→GUI_XE_CAR1000000 VNĐ/vehicle/month; configured synthetic rates effective2027-01-01, activation2027-01, never business-logic constants. Before activation preserve legacy; from activation replace exact configured legacy PHI_GUI_XE only; ambiguous/missing mapping/rate/legacy list or both old/new charged=>INCOMPLETE_DATA, rollback whole period. No actual operational tariff, production seed or activation authorized.
 
-### US022 candidate — PROPOSED ONLY,16/12/2026
+Stable canonical identity; raw<=20, ASCII uppercase/remove ASCII space/dot/hyphen, canonical2..20 A-Z/0-9, not legal validation. Half-open membership intervals globally nonoverlapping including future; reuse after end and end=start permitted. ADMIN register/end/transfer/correct, no hard-delete; transfer atomic. Any edit changing plate/type/household eligibility at any issued first-day00:00 Asia/Bangkok cutoff rejected FROZEN_ISSUED_CUTOFF; raw-only correction with unchanged canonical/billed meaning allowed. Full month/no prorate; no invoice retroactivity. Registry/version/UUID/audit atomic; DB canonical key+row locks, not pre-check alone.
 
-**Chưa quyết định commit Could; AC01..04 trên vẫn PROPOSED, không mở code.** Đề xuất một lượt tối thiểu nếu Lead có capacity: ADMIN quản lý phương tiện gắn hộ, ADMIN/ACCOUNTANT xem; RESIDENT/no session deny. Field candidate: vehicleId hệ thống bất biến, hộ tồn tại code<=20, loại MOTO/CAR, biển số input<=20. Canonical uppercase ASCII bỏ space/dot/hyphen, kết quả2..20 chữ/số; reject ký tự khác, không khẳng định đây là validation pháp lý biển số VN. Canonical plate duy nhất toàn hệ thống cho đăng ký còn hiệu lực, chuyển hộ phải kết thúc khoảng cũ và mở khoảng mới nguyên tử, không hai hộ đồng thời; giữ lịch sử, không hard-delete/hồi tố hóa đơn. Xe không biển/loại khác nằm ngoài candidate này và cần Lead/PO quyết định nếu muốn thêm.
+- **US-022-S2-AC01 [CONFIRMED PO business; Lead/commit/merge pending]:** Approved lifecycle/read/preview yields exact globally valid registry and cutoff quantity×configured effective prices through single billing pipeline, exact activation switch and immutable reproducible snapshots;2MOTO+1CAR=1200000 synthetic VNĐ.
+- **US-022-S2-AC02 [CONFIRMED PO business; Lead/commit/merge pending]:** Invalid/missing/overlap/frozen/stale/config errors typed safely, null output/no partial writes; conflicting old/new fee config=>INCOMPLETE_DATA whole-period rollback; original unique-period behavior retained.
+- **US-022-S2-AC03 [CONFIRMED PO business; Lead/commit/merge pending]:** ADMIN mutations, ADMIN/ACCOUNTANT view/preview, RESIDENT/no session denied; existing BILLING_PERIOD_CREATE unchanged. Trusted session recheck, version/UUID/payload reconciliation and canonical locks prevent concurrent duplicates; safe metadata audit same transaction, error rollback.
+- **US-022-S2-AC04 [CONFIRMED PO business; Lead/commit/merge pending]:** Verified zero vehicles=>0/empty, missing registry/history/mapping/rate=>error; off-FX/no stale UI. Independent MySQL8 synthetic tests on exact integrated SHA include old-invoice migration compatibility, source/finance invariance, new line snapshots and concurrency; no docs PASS substitutes.
 
-Đề xuất kỳ YYYY-MM, cutoff00:00 ngày1 Asia/Bangkok; chỉ xe có interval start<=cutoff<end (end null=infinite) tính tháng đó, full-month **không prorate**. Thêm/rút xe giữa tháng có hiệu lực cho kỳ sau, không tự sửa snapshot đã lập. Mức giá không bịa: mapping MOTO/CAR tới biểu phí hiệu lực được đơn vị phê duyệt, latest effective<=cutoff; thiếu giá/mapping trả INCOMPLETE_DATA, không dùng0/default. FeeRate US006 có thể làm nguồn nhưng ChargeMethod hiện không có THEO_PHUONG_TIEN; không tự dùng THEO_CAN_HO nhân số xe rồi chèn vào Billing. Lead cần ACK schema/method/mapping và chống tính trùng phí gửi xe fixed Sprint1 trước tích hợp US007. Đề xuất preview tính phí trước, posting invoice chỉ theo contract Billing được Lead duyệt, không tự mở rộng.
-
-Validation/RBAC lỗi không write; đăng ký/chuyển/kết thúc phải version/transaction/audit cùng rule mới được duyệt, concurrent duplicate biển chỉ một winner. Test candidates: cùng biển khác separator bị trùng; hộ/loại/plate sai; hai hộ tranh một xe; cutoff đầu tháng/ngày giữa tháng; rate chưa hiệu lực/thiếu; no role; rollback audit; unchanged historical invoice. Đây là phương án cụ thể để Lead xét, **không CONFIRMED** vì chưa có commit Could, bảng giá thật hoặc contract per-vehicle.
-
-Gate: C022-01 Lead commit Could và capacity lịch Dev1/Dev3; C022-02 PO+Lead duyệt fields/normalization/cutoff/no-prorate/roles; C022-03 Lead chốt price authority/mapping/method/Billing compatibility. Tất cả PENDING. Giữ WBS DAO Dev1 2.2.2.2.1, UI Dev3 .2.2, Service Dev1 .2.3; QA .3.1, fix Dev2 .3.2, PO .4.1. Không để các gate này chặn US020.
-
+WBS task dependencies unchanged. Effective DAO/API/Service Dev-1, UI Dev-3, fixes Dev-2. Preferred DAO Dev-2 remains conditional, not effective. Proposed per-vehicle BillingInputs/ChargeMethod/ChargeLine/BillingTx/snapshot extension and additive migration require Lead/owner ACK; no parallel invoice generator, guessed backfill or incompatible rollback. US017 implementation and #98 gates independent.
 ## US-023 — Thu hộ điện/nước/internet
 
 - **Mục tiêu / phạm vi kế hoạch:** Thu hộ điện/nước/internet; Bảng thu hộ theo nhà cung cấp, kỳ, hộ. WBS `02 THEO USER STORY!B27:J27`; ưu tiên **Could** (CONFIRMED phân công kế hoạch).
