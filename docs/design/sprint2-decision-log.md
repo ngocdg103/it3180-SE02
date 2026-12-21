@@ -256,3 +256,23 @@ Human instruction authorizes continuation in isolated synthetic demo scope only.
 ## D-US017-FINAL — operator-approved synthetic demo baseline
 
 PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS BASELINE PR #106: simulated ward police / residence management department, BM-US017-DEMO-001, residence verification/reporting; ADMIN, explicit households/statuses, preview, exact5fields. [Full matrix/AC/12cases/contracts](us017-requirements-draft.md). CONFIRMED PO synthetic scope only, no actual legal authority/disclosure. Internal HTML selected from SRS-supported formats; no CSV or new gateway. Lead ACK required for controlled internal render/temp lifecycle, audit/source/session fencing and1000rows/4MiB safety limits before baseline merge/coding. No added PII DB copy, metadata audit under existing retention/no purge. Business READY for Lead review; coding BLOCKED pending engineering ACK+merge. WBS2.4.3 unchanged; US013/021 gates independent. Earlier pending receiver/format paragraphs are historical and superseded only for this bounded synthetic scope.
+
+
+## US022/023 parallel preparation — PROPOSED / Could uncommitted
+
+[Readiness/dependency matrix and US022 candidate with12 scenarios](us022-us023-readiness-candidate.md), based on maind65a06f. Recommend US022 preparation first; neither Could has a commit or coding approval. Existing SRS16/12 candidate reused; actual pricing/scope/cutoff and per-vehicle BillingTx/model/legacy-charge compatibility require approval. US023 provider/collection/import policies open, final E2E retains US017/US022 task predecessors. Shared Dev-1/Dev-3 capacity must not interrupt US017. Lead feasibility review requested, no task/AC/ownership promotion; US016/#98 unchanged.
+
+
+### Operator response — supersedes uncommitted-scope recommendation only
+
+Human requests BOTH US022/US023 commitments after Lead confirms capacity/dependencies/contracts; no commitment/coding gate closed yet. US022 MOTO/CAR, effective canonical uniqueness, first-day full-month/no-prorate/no retrospective invoice edits CONFIRMED PO; synthetic TEST/DEMO configurable prices MOTO100000 and CAR1000000 approved, no actual tariff/hardcoding. [Current candidate and12scenarios](us022-us023-readiness-candidate.md) updated incl1200000 subtotal for2MOTO+1CAR. US023 policies remain pending. Lead review required before coding; WBS unchanged.
+
+
+## US022 R1/R2 approved; R3/C1 re-review; US017 UI ownership amendment
+
+[Resolution matrix/BR22/C22/M22/20scenarios](us022-review-resolution.md), source [Lead REQUEST CHANGES](https://github.com/ngocdg103/it3180-SE02/pull/108#issuecomment-7911164865) plus explicit human R1/R2 approvals in this session. R1 globally nonoverlapping/reusable canonical plate intervals, atomic transfer and issued-cutoff freeze CONFIRMED PO. R2 TEST/DEMO GUI_XE_MOTO100000/GUI_XE_CAR1000000 effective2027-01-01, activation2027-01, exact PHI_GUI_XE replacement with INCOMPLETE_DATA whole rollback on conflict CONFIRMED PO. SRS four business AC updated, additive shared contract/migration proposed for Lead ACK; capacity/commitment NOT confirmed. US017 UI2.4.3.2.2 now Dev-3, prior Dev-1 retained as history; Service/API stays Dev-1. Workbook01F152/G152 +03G21 updated, only3values; all other values/formulas preserved. US022 DAO workbookF107/G107 stays Dev-1 until explicit capacity activation to preferred Dev-2. No simultaneous Dev-2 US022 DAO/US023 Service. READY FOR LEAD RE-REVIEW; coding BLOCKED, no deadline/hours fabricated; US016/#98 untouched.
+
+
+## US022 focused R3 refinement — all-publication fence
+
+[Focused C22-03/V16 resolution](us022-review-resolution.md) now covers preactivation/enabled/feature-disabled invoice publications whenever registry mutations are available. Fence before source snapshot, fresh issued-cutoff locking read, both race orders; unsafe unfenced coexistence blocks registry mutation capability until all publication paths are upgraded/excluded. Legacy BillingTx/BillingCalculator arithmetic and R1/R2 remain unchanged. R3 awaiting focused Lead ACK; coding/commitment/DAO reassignment remain blocked. Workbook presentation normalization disclosure corrected: ALL sheets00/01/02/03/04 affected, not only00/03/04; prior readback guarantees3changed values and unchanged other values/formulas, not presentation identity. No workbook re-export or source code change in this refinement.

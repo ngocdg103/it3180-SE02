@@ -73,7 +73,7 @@ PO – Đỗ Gia Ngọc; Dev-1 – Nguyễn Quang Minh; Dev-2 – Nguyễn Hữu
 | US-016 | 2.4.2.4.1 | Kiểm tra theo tiêu chí chấp nhận | PO/SM – Đỗ Gia Ngọc | 2.4.2.3.2 | US-016-S2-AC* (PROPOSED) | sheet 01 dòng 149 |
 | US-017 | 2.4.3.1.1 | Chốt thông tin và quy tắc | PO/SM – Đỗ Gia Ngọc | — | US-017-S2-AC* (PROPOSED) | sheet 01 dòng 150 |
 | US-017 | 2.4.3.2.1 | Làm phần lưu và đọc dữ liệu | Dev-2 – Nguyễn Hữu Gia Vinh | 2.4.3.1.1, 2.1.1.2.1, 2.1.2.2.1 | US-017-S2-AC* (PROPOSED) | sheet 01 dòng 151 |
-| US-017 | 2.4.3.2.2 | Làm giao diện | Dev-1 – Nguyễn Quang Minh | 2.4.3.1.1 | US-017-S2-AC* (PROPOSED) | sheet 01 dòng 152 |
+| US-017 | 2.4.3.2.2 | Làm giao diện | Dev-3 – Bùi Bằng Nam | 2.4.3.1.1 | US-017-S2-AC* (PROPOSED) | sheet 01 dòng 152 |
 | US-017 | 2.4.3.2.3 | Xử lý nghiệp vụ và ghép giao diện | Dev-1 – Nguyễn Quang Minh | 2.4.3.2.1, 2.4.3.2.2, 2.1.1.2.3, 2.1.2.2.3 | US-017-S2-AC* (PROPOSED) | sheet 01 dòng 153 |
 | US-017 | 2.4.3.3.1 | Kiểm thử chức năng | QA – Phạm Gia Kiên | 2.4.3.2.3, 2.1.1.3.2, 2.1.2.3.2 | US-017-S2-AC* (PROPOSED) | sheet 01 dòng 154 |
 | US-017 | 2.4.3.3.2 | Sửa lỗi và chạy lại | Dev-1 – Nguyễn Quang Minh | 2.4.3.3.1 | US-017-S2-AC* (PROPOSED) | sheet 01 dòng 155 |
@@ -101,3 +101,8 @@ Gate bổ sung của Lead áp dụng ngoài dependency gốc: Dev-1/Dev-3 phải
 ## D-US017-FINAL — operator-approved synthetic demo baseline
 
 PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS BASELINE PR #106: simulated ward police / residence management department, BM-US017-DEMO-001, residence verification/reporting; ADMIN, explicit households/statuses, preview, exact5fields. [Full matrix/AC/12cases/contracts](us017-requirements-draft.md). CONFIRMED PO synthetic scope only, no actual legal authority/disclosure. Internal HTML selected from SRS-supported formats; no CSV or new gateway. Lead ACK required for controlled internal render/temp lifecycle, audit/source/session fencing and1000rows/4MiB safety limits before baseline merge/coding. No added PII DB copy, metadata audit under existing retention/no purge. Business READY for Lead review; coding BLOCKED pending engineering ACK+merge. WBS2.4.3 unchanged; US013/021 gates independent. Earlier pending receiver/format paragraphs are historical and superseded only for this bounded synthetic scope.
+
+
+## US022 R1/R2 approved; R3/C1 re-review; US017 UI ownership amendment
+
+[Resolution matrix/BR22/C22/M22/20scenarios](us022-review-resolution.md), source [Lead REQUEST CHANGES](https://github.com/ngocdg103/it3180-SE02/pull/108#issuecomment-7911164865) plus explicit human R1/R2 approvals in this session. R1 globally nonoverlapping/reusable canonical plate intervals, atomic transfer and issued-cutoff freeze CONFIRMED PO. R2 TEST/DEMO GUI_XE_MOTO100000/GUI_XE_CAR1000000 effective2027-01-01, activation2027-01, exact PHI_GUI_XE replacement with INCOMPLETE_DATA whole rollback on conflict CONFIRMED PO. SRS four business AC updated, additive shared contract/migration proposed for Lead ACK; capacity/commitment NOT confirmed. US017 UI2.4.3.2.2 now Dev-3, prior Dev-1 retained as history; Service/API stays Dev-1. Workbook01F152/G152 +03G21 updated, only3values; all other values/formulas preserved. US022 DAO workbookF107/G107 stays Dev-1 until explicit capacity activation to preferred Dev-2. No simultaneous Dev-2 US022 DAO/US023 Service. READY FOR LEAD RE-REVIEW; coding BLOCKED, no deadline/hours fabricated; US016/#98 untouched.
