@@ -158,3 +158,8 @@ Human instruction authorizes continuation in isolated synthetic demo scope only.
 ## D-US017-FINAL — operator-approved synthetic demo baseline
 
 PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS BASELINE PR #106: simulated ward police / residence management department, BM-US017-DEMO-001, residence verification/reporting; ADMIN, explicit households/statuses, preview, exact5fields. [Full matrix/AC/12cases/contracts](us017-requirements-draft.md). CONFIRMED PO synthetic scope only, no actual legal authority/disclosure. Internal HTML selected from SRS-supported formats; no CSV or new gateway. Lead ACK required for controlled internal render/temp lifecycle, audit/source/session fencing and1000rows/4MiB safety limits before baseline merge/coding. No added PII DB copy, metadata audit under existing retention/no purge. Business READY for Lead review; coding BLOCKED pending engineering ACK+merge. WBS2.4.3 unchanged; US013/021 gates independent. Earlier pending receiver/format paragraphs are historical and superseded only for this bounded synthetic scope.
+
+
+## US022/023 parallel preparation — PROPOSED / Could uncommitted
+
+[Readiness/dependency matrix and US022 candidate with12 scenarios](us022-us023-readiness-candidate.md), based on maind65a06f. Recommend US022 preparation first; neither Could has a commit or coding approval. Existing SRS16/12 candidate reused; actual pricing/scope/cutoff and per-vehicle BillingTx/model/legacy-charge compatibility require approval. US023 provider/collection/import policies open, final E2E retains US017/US022 task predecessors. Shared Dev-1/Dev-3 capacity must not interrupt US017. Lead feasibility review requested, no task/AC/ownership promotion; US016/#98 unchanged.
