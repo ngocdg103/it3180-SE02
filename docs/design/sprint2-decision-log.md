@@ -241,3 +241,8 @@ Quyết định PO: US016=report theo WBS row20, phương tiện=US022 Could; RE
 [AC/cases/owner/coding handoff](sprint2-next-us-handoff.md) current18/12 supersedes các câu US016 PENDING PO cũ về lựa chọn business trong tài liệu lịch sử; Lead review/ACK mapping + merge baseline vẫn cần theo quy trình trước code. Không giả final Lead approval hoặc implementation PASS. WBS2.4.2 DAO Dev2/UI Dev3/Service Dev1/fix Dev3 giữ nguyên. Naming/query/DTO contract ACK trong code PR đầu bởi owner/Lead, không thêm dependency chờ US023. Các source financial AC US007/008/009 không đổi.
 
 D-US023-Could giữ PROPOSED: chưa có commit Could/capacity/provider/import/hoàn-hủy/batch policy, không đủ căn cứ mở coding. Đề xuất defer và tập trung US016; giữ DAO Dev1/UI Dev3/Service Dev2/fix Dev1 và E2E dependency workbook. Không tự thêm nghiệp vụ thuế/ngân hàng hoặc phê duyệt dataset provider. Không chặn US016 bằng quyết định US023.
+
+
+## US-017 draft decision matrix — review only
+
+[Concrete decision matrix, proposed AC/scenarios and unchanged WBS dependencies](us017-requirements-draft.md). Receiver/mandate/PII allowlist and delivery/retention remain unapproved; all new wording PROPOSED. BLOCKED / NOT READY FOR CODING. Human stakeholder responses and Lead baseline review/merge required; no authority fabricated. Independent of US-016 and unrelated release gates.
