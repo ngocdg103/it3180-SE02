@@ -96,3 +96,8 @@ PO – Đỗ Gia Ngọc; Dev-1 – Nguyễn Quang Minh; Dev-2 – Nguyễn Hữu
 Xác nhận: US-003 DAO Dev-2, UI/Service Dev-1; US-004 DAO/Service Dev-2, UI Dev-3; US-019 AuditLog DAO/Service và backup/restore Dev-3, UI Audit Log Dev-2. Các task sửa lỗi giữ đúng owner WBS, không chuyển sang owner tầng mặc định.
 
 Gate bổ sung của Lead áp dụng ngoài dependency gốc: Dev-1/Dev-3 phải đợi approval + merge SRS/AC liên quan. Không sửa cột dependency trong workbook.
+
+
+## D-US017-FINAL — operator-approved synthetic demo baseline
+
+PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS BASELINE PR #106: simulated ward police / residence management department, BM-US017-DEMO-001, residence verification/reporting; ADMIN, explicit households/statuses, preview, exact5fields. [Full matrix/AC/12cases/contracts](us017-requirements-draft.md). CONFIRMED PO synthetic scope only, no actual legal authority/disclosure. Internal HTML selected from SRS-supported formats; no CSV or new gateway. Lead ACK required for controlled internal render/temp lifecycle, audit/source/session fencing and1000rows/4MiB safety limits before baseline merge/coding. No added PII DB copy, metadata audit under existing retention/no purge. Business READY for Lead review; coding BLOCKED pending engineering ACK+merge. WBS2.4.3 unchanged; US013/021 gates independent. Earlier pending receiver/format paragraphs are historical and superseded only for this bounded synthetic scope.

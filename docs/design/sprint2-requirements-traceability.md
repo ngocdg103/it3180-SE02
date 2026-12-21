@@ -143,3 +143,18 @@ ME-T01..13 are unchanged and production NOT RUN. TF01..06 are release gates, not
 US016 AC01..04 CONFIRMED PO, code NOT RUN, not DONE. [Existing handoff updated with12 F16 scenarios and exact WBS](sprint2-next-us-handoff.md): AC01 T01..04; AC02 T05..08; AC03 T09..10; AC04 T11..12. Maina75c78c có US007/008/009/RBAC/session; no US023 or managed-export dependency. DAO Dev2 .2.1, UI Dev3 .2.2, Service Dev1 .2.3 sau baseline merge/owner contract ACK. Lead review mapping README vehicle→US022 theo WBS trong PR này; không giả approval trước merge.
 
 US023 AC01..04 PROPOSED, Could commitment/business rules PENDING, không mở code. Các ghi chú US016 PENDING PO cũ là lịch sử; cập nhật này chốt business trong thẩm quyền nhiệm vụ, giữ Lead merge gate và WBS. Không tạo lại backlog/workbook hoặc sửa AC đã CONFIRMED khác.
+
+
+## US-017 draft decision matrix — review only
+
+[Concrete decision matrix, proposed AC/scenarios and unchanged WBS dependencies](us017-requirements-draft.md). Receiver/mandate/PII allowlist and delivery/retention remain unapproved; all new wording PROPOSED. BLOCKED / NOT READY FOR CODING. Human stakeholder responses and Lead baseline review/merge required; no authority fabricated. Independent of US-016 and unrelated release gates.
+
+
+## US-017 operator update — synthetic demo scope authorized
+
+Human instruction authorizes continuation in isolated synthetic demo scope only. [Current scoped decision](us017-requirements-draft.md) selects fictional receiver/purpose and synthetic five-column demo for Lead review; no actual receiver/mandate/PII authority claimed. Delivery/publication/retention/resource contract and Lead baseline review/merge remain open. BLOCKED / NOT READY FOR CODING; no real-data sharing, code or owner change.
+
+
+## D-US017-FINAL — operator-approved synthetic demo baseline
+
+PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS BASELINE PR #106: simulated ward police / residence management department, BM-US017-DEMO-001, residence verification/reporting; ADMIN, explicit households/statuses, preview, exact5fields. [Full matrix/AC/12cases/contracts](us017-requirements-draft.md). CONFIRMED PO synthetic scope only, no actual legal authority/disclosure. Internal HTML selected from SRS-supported formats; no CSV or new gateway. Lead ACK required for controlled internal render/temp lifecycle, audit/source/session fencing and1000rows/4MiB safety limits before baseline merge/coding. No added PII DB copy, metadata audit under existing retention/no purge. Business READY for Lead review; coding BLOCKED pending engineering ACK+merge. WBS2.4.3 unchanged; US013/021 gates independent. Earlier pending receiver/format paragraphs are historical and superseded only for this bounded synthetic scope.

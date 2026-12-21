@@ -279,26 +279,20 @@ ADMIN/ACCOUNTANT chỉ đọc theo DEBT_REPORT_VIEW hiện có; RESIDENT/no sess
 
 Dependencies đã có maina75c78c: US007 published invoices/lines; US008 committed receipts/idempotency/credit; US009 current debt formulas; US012/013 session và US018 DEBT_REPORT_VIEW. Không phụ thuộc US021 gateway hoặc US023 Could. DAO Dev2 2.4.2.2.1; UI Dev3 .2.2; Service Dev1 .2.3; QA .3.1; fix Dev3 .3.2; PO .4.1. Contract/query/DTO ACK bởi owner/Lead trong first implementation handoff, không tự mở lại BR hoặc gate chờ tài liệu khác.
 
-## US-017 — Thông tin cho cơ quan chức năng
+## US-017 — Thông tin cho cơ quan chức năng (Should, synthetic demo only)
 
-- **Mục tiêu / phạm vi kế hoạch:** Thông tin cho cơ quan chức năng; Bộ lọc và màn hình xuất danh sách có kiểm soát. WBS `02 THEO USER STORY!B21:J21`; ưu tiên **Should** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ADMIN xuất theo phạm vi đã được phép — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Cơ quan nhận, mục đích, filter, danh sách field; file xuất có kiểm soát. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Xác minh quyền/phạm vi; xem trước; xuất và ghi audit
-- **Business rules / quyết định mở:** PENDING căn cứ chia sẻ, danh sách field/PII, actor, định dạng và thời hạn lưu; không tự cho phép xuất toàn bộ cư dân
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-002/003/004/018/019. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-017`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED PO under operator instruction “FINALIZE US-017 REQUIREMENTS BASELINE PR #106”; pending Lead engineering ACK and baseline merge.** WBS2.4.3 ownership/dependencies unchanged. No real legal mandate or resident disclosure authorization.
 
-### AC đề xuất — chờ PO/Lead duyệt
+Simulated local ward police authority / residence management department, request BM-US017-DEMO-001; purpose residence information verification and reporting. ADMIN only; explicit selected households/statuses and preview before confirmation. Exactly five fields: resident code, full name, household code, apartment code, residence status. All other attributes excluded, including national ID, birth date, contacts, account and financial data. Synthetic verified TEST source only; read-only. Internal UTF-8 HTML report, no external transmission/public endpoint/new export platform; ephemeral application-controlled data, no DB PII copy; release on close/session invalidation. Audit metadata only under existing retention (no invented purge deadline).
 
-- **US-017-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When xác minh quyền/phạm vi; xem trước; xuất và ghi audit, Then kết quả thông tin cho cơ quan chức năng khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-017-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-017-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-017-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+[Normative decision matrix, full contract and12 scenarios](../design/us017-requirements-draft.md). HTML is selected from SRS-supported formats, not inherited US-011 permission; Lead must ACK US-017 controlled temporary-file/internal-render implementation,1000row/4MiB safety bounds, source/session fencing, cleanup and audit publication semantics before coding. No US-013/021 deployment gate is added as unrelated dependency.
 
+- **US-017-S2-AC01 [CONFIRMED PO; Lead/merge pending]:** ADMIN explicitly filters synthetic households/statuses, previews and selects rows; confirmed internal HTML has exactly selected rows/five fields, stable order/simulated header, consistent verified snapshot; source changes invalidate preview; no source writes or external delivery.
+- **US-017-S2-AC02 [CONFIRMED PO; Lead/merge pending]:** Invalid/empty/duplicate/out-of-scope input, missing/incomplete source or stale preview yields safe typed rejection and null report; no partial output/false0. Audit/I/O/cleanup failure cannot claim successful generation/cleanup; resource boundaries tested after Lead ACK; no PII payload in logs.
+- **US-017-S2-AC03 [CONFIRMED PO; Lead/merge pending]:** ACCOUNTANT/RESIDENT/no session denied before source I/O; forged authority/token cannot expand scope; session/principal/role/login generation changes discard/clear report; trusted metadata-only audit and no extra DB PII copies or source-data mutation.
+- **US-017-S2-AC04 [CONFIRMED PO; Lead/merge pending]:** Verified empty gives0/list-empty and confirmation disabled; unverified source errors rather than0. UI off-FX/loading/error, stale content cleared; temporary content released on report/session closure, failures surfaced safely. Independent QA/PO exact integrated SHA/MySQL8 TEST evidence required before acceptance; no DONE claim.
+
+Coding gate: **BLOCKED pending Lead engineering review/contract ACK and baseline merge**. Business decisions no longer wait for actual receiver/mandate because scope is explicitly simulated; real-data disclosure remains prohibited.
 ## US-020 — Báo cáo đóng góp (Should)
 
 **CONFIRMED PO — Đỗ Gia Ngọc,16/12/2026**, D-US020-P0 theo chỉ thị “P0 UNBLOCK US-020 & US-022 FOR IMPLEMENTATION” trong hội thoại. READY nghiệp vụ; chỉ mở implementation sau Lead review/merge baseline. Không chờ quyết định Could US022. Không phải code acceptance/DONE.
