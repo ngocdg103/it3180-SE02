@@ -1,0 +1,30 @@
+[INFO] /C:/Users/ThinkPad/Desktop/SE02-bluemoon/.worktrees/po-us016-final/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/ThinkPad/Desktop/SE02-bluemoon/.worktrees/po-us016-final/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.controllers.FinancialReportUiTest
+Dec 20, 2026 4:56:40 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4b53f538'
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.637 s -- in com.bluemoon.controllers.FinancialReportUiTest
+[INFO] Running com.bluemoon.services.FinanceReportContractTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in com.bluemoon.services.FinanceReportContractTest
+[INFO] Running com.bluemoon.services.FinanceReportGatewayAdapterTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.bluemoon.services.FinanceReportGatewayAdapterTest
+[INFO] Running com.bluemoon.services.FinanceReportServiceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.220 s -- in com.bluemoon.services.FinanceReportServiceTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  57.927 s
+[INFO] Finished at: 2026-12-20T16:56:43+07:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,16 @@
+{
+  "candidate": "92e8d17662d380c1c511fd61d79dec94983ee7a4",
+  "tree": "48c574235afc6bc738036647739a683a2cc7b3b2",
+  "engine": "8.4.0",
+  "schema": "bluemoon_dev1_us016_po_self_test",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    "realF16T01ServiceDaoFixtureOffFxAndDatabaseUnchanged",
+    "staffSameScopeAndDeniedCallsKeepEveryTableUnchanged",
+    "corruptionAndMissingPeriodReturnNullReportWithNoWrites",
+    "realUiModuleLoadsFixtureAndClearsRowsAndTotalsAfterInvalidPeriodAndLogout"
+  ]
+}

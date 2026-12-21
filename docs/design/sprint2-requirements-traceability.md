@@ -143,3 +143,11 @@ ME-T01..13 are unchanged and production NOT RUN. TF01..06 are release gates, not
 US016 AC01..04 CONFIRMED PO, code NOT RUN, not DONE. [Existing handoff updated with12 F16 scenarios and exact WBS](sprint2-next-us-handoff.md): AC01 T01..04; AC02 T05..08; AC03 T09..10; AC04 T11..12. Maina75c78c có US007/008/009/RBAC/session; no US023 or managed-export dependency. DAO Dev2 .2.1, UI Dev3 .2.2, Service Dev1 .2.3 sau baseline merge/owner contract ACK. Lead review mapping README vehicle→US022 theo WBS trong PR này; không giả approval trước merge.
 
 US023 AC01..04 PROPOSED, Could commitment/business rules PENDING, không mở code. Các ghi chú US016 PENDING PO cũ là lịch sử; cập nhật này chốt business trong thẩm quyền nhiệm vụ, giữ Lead merge gate và WBS. Không tạo lại backlog/workbook hoặc sửa AC đã CONFIRMED khác.
+
+## Current US-016 final PO gate — merged92e8d17
+
+[Formal PO acceptance and current WBS/backlog ledger](../verification/us016-po-final-acceptance.md): #99/#102/#103/#101 merged; tree48c574235afc6bc738036647739a683a2cc7b3b2 equals accepted candidate. Lead APPROVE and independent QA ACCEPT238/238 per final handoff. PO targeted Service/contract/adapter/JavaFX30/30 PASS,0FAIL/ERROR/SKIP. AC01–03 PASS within executed scope; AC04 BLOCKED pending PO independent MySQL8 TEST execution. Overall PO BLOCKED, US-016 NOT DONE, navigation disabled. WBS2.4.2.4.1 remains open; ownership/AC unchanged. Navigation activation is separate from AC acceptance, but final release approval and the outstanding PO gate are not waived. This current-state record supersedes historical READY-business and pre-baseline US-016 PENDING labels only; US-013/021 gates remain independent.
+
+## Final US-016 PO sign-off — supersedes prior PO BLOCKED
+
+[Final ACCEPT and evidence](../verification/us016-po-final-acceptance.md): exact merged92e8d17/tree48c5742, independent PO MySQL8.4.0 four cases4/4 PASS,0FAIL/ERROR/SKIP; prior30/30 retained. AC01–04 PASS. WBS2.4.2.4.1 COMPLETE; US-016 DONE according to approved AC after merged code, Lead APPROVE, QA ACCEPT and PO ACCEPT. No open product defect. Navigation remains disabled, separate release approval/wiring required; no requirement/owner change. Workbook historical statuses preserved; this current-state ledger supersedes earlier PO access blockers only. US-013/021 gates independent.
