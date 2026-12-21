@@ -153,3 +153,8 @@ US023 AC01..04 PROPOSED, Could commitment/business rules PENDING, không mở co
 ## US-017 operator update — synthetic demo scope authorized
 
 Human instruction authorizes continuation in isolated synthetic demo scope only. [Current scoped decision](us017-requirements-draft.md) selects fictional receiver/purpose and synthetic five-column demo for Lead review; no actual receiver/mandate/PII authority claimed. Delivery/publication/retention/resource contract and Lead baseline review/merge remain open. BLOCKED / NOT READY FOR CODING; no real-data sharing, code or owner change.
+
+
+## D-US017-FINAL — operator-approved synthetic demo baseline
+
+PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS BASELINE PR #106: simulated ward police / residence management department, BM-US017-DEMO-001, residence verification/reporting; ADMIN, explicit households/statuses, preview, exact5fields. [Full matrix/AC/12cases/contracts](us017-requirements-draft.md). CONFIRMED PO synthetic scope only, no actual legal authority/disclosure. Internal HTML selected from SRS-supported formats; no CSV or new gateway. Lead ACK required for controlled internal render/temp lifecycle, audit/source/session fencing and1000rows/4MiB safety limits before baseline merge/coding. No added PII DB copy, metadata audit under existing retention/no purge. Business READY for Lead review; coding BLOCKED pending engineering ACK+merge. WBS2.4.3 unchanged; US013/021 gates independent. Earlier pending receiver/format paragraphs are historical and superseded only for this bounded synthetic scope.
