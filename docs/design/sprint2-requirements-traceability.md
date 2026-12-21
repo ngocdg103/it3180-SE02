@@ -178,3 +178,13 @@ Human requests BOTH US022/US023 commitments after Lead confirms capacity/depende
 ## US022 focused R3 refinement — all-publication fence
 
 [Focused C22-03/V16 resolution](us022-review-resolution.md) now covers preactivation/enabled/feature-disabled invoice publications whenever registry mutations are available. Fence before source snapshot, fresh issued-cutoff locking read, both race orders; unsafe unfenced coexistence blocks registry mutation capability until all publication paths are upgraded/excluded. Legacy BillingTx/BillingCalculator arithmetic and R1/R2 remain unchanged. R3 awaiting focused Lead ACK; coding/commitment/DAO reassignment remain blocked. Workbook presentation normalization disclosure corrected: ALL sheets00/01/02/03/04 affected, not only00/03/04; prior readback guarantees3changed values and unchanged other values/formulas, not presentation identity. No workbook re-export or source code change in this refinement.
+
+
+## D-US023-MANUAL — human-approved selected business scope; Lead review pending
+
+[Draft baseline/12 scenarios/coding vs E2E dependencies](us023-requirements-draft.md). Human approves synthetic manual one-invoice entry (no batch), ACCOUNTANT obligation+separate full receipt confirmation, ADMIN read, provider+bill unique/idempotent and changed payload conflict; no partial/overpayment/refund/cancel/bank/settlement, no US016 contamination/new payment platform. Four selected business AC CONFIRMED PO; exact normalization/bounds/schema/API/capacity/commit/Lead ACK+merge still pending. WBS owners unchanged; US017 UI effective change and conditional US022 DAO traced to #108 Lead approval. US023 E2E2.2.3.3.3 retains all original predecessors incl US017/022; local independent coding only after its own gate opens. READY FOR REVIEW, BLOCKED FOR CODING; no additional Could commit or DONE.
+
+
+## US023 confirmed synthetic input refinements / engineering ACK pending
+
+Human explicitly approved catalog PWR_DEMO/WATER_DEMO/NET_DEMO, surrounding-whitespace trim/preserve case+zeros/no aliases, entry-time apartment snapshot and max17integer whole-VND exactBigDecimal/DECIMAL(19,2). [C01..09 contract and20cases](us023-requirements-draft.md) now specify Service-owned atomic transaction, durable UUID namespace/payload comparison, business key/lock order, one confirmation, permissions/redacted audit, additive migration/restricted rollback and US016 isolation. No engineering ACK, capacity or Sprint commitment assumed; coding BLOCKED. Existing obligation vs full-receipt semantics and exclusions unchanged.

@@ -377,22 +377,15 @@ Stable canonical identity; raw<=20, ASCII uppercase/remove ASCII space/dot/hyphe
 - **US-022-S2-AC04 [CONFIRMED PO business; Lead/commit/merge pending]:** Verified zero vehicles=>0/empty, missing registry/history/mapping/rate=>error; off-FX/no stale UI. Independent MySQL8 synthetic tests on exact integrated SHA include old-invoice migration compatibility, source/finance invariance, new line snapshots and concurrency; no docs PASS substitutes.
 
 WBS task dependencies unchanged. Effective DAO/API/Service Dev-1, UI Dev-3, fixes Dev-2. Preferred DAO Dev-2 remains conditional, not effective. Proposed per-vehicle BillingInputs/ChargeMethod/ChargeLine/BillingTx/snapshot extension and additive migration require Lead/owner ACK; no parallel invoice generator, guessed backfill or incompatible rollback. US017 implementation and #98 gates independent.
-## US-023 — Thu hộ điện/nước/internet
+## US-023 — Thu hộ điện/nước/internet (Could; no commitment/coding approval)
 
-- **Mục tiêu / phạm vi kế hoạch:** Thu hộ điện/nước/internet; Bảng thu hộ theo nhà cung cấp, kỳ, hộ. WBS `02 THEO USER STORY!B27:J27`; ưu tiên **Could** (CONFIRMED phân công kế hoạch).
-- **Actor / quyền (PROPOSED):** ACCOUNTANT ghi thu hộ, ADMIN xem — đề xuất
-- **Preconditions (PROPOSED):** SRS/AC này đã được duyệt và merge; session hợp lệ; dữ liệu nguồn tồn tại; schema tương thích. Chỉ cấp quyền sau khi ma trận action/role được chốt.
-- **Input / output (PROPOSED):** Nhà cung cấp, hóa đơn, hộ, kỳ, số tiền; kết quả đối chiếu. Field length, required, unique, null và error code chưa có nguồn phải chốt trước contract cuối.
-- **Main flow (PROPOSED):** Nhập hóa đơn nhà cung cấp; đối chiếu hộ/kỳ; ghi khoản thu hộ
-- **Business rules / quyết định mở:** Could theo DEC-11; không tự thêm ngân hàng. PENDING định dạng import, khóa trùng, hoàn/hủy, đối soát và nguyên tử toàn lô/từng dòng
-- **Alternative / exception flows (PROPOSED):** Không đủ quyền, dữ liệu thiếu/sai, bản ghi nguồn không tồn tại hoặc lỗi DB/I/O: đề xuất báo lỗi rõ, không ghi dữ liệu dở dang; chi tiết message và xử lý trùng cần quyết định.
-- **Dependencies:** US-001/007/008/018. Dependency task chính xác xem bảng WBS, không thay bằng danh sách US này.
-- **Điều kiện nghiệm thu:** QA chạy các AC đã phê duyệt trên SHA cụ thể, kiểm DB và quyền, negative/boundary/rollback khi ghi; evidence + peer review + dry merge không conflict + PO signoff theo DEC-12/13. Không coi build hoặc code sẵn là PASS.
-- **Gate:** BLOCKED cho nghiệp vụ; xem `D-US-023`. Các AC dưới đây chưa là hợp đồng triển khai.
+**CONFIRMED PO selected synthetic-demo business scope** per explicit human response in current PR preparation; engineering detail/capacity/commitment/Lead baseline merge pending. [Full obligation/confirmation contract,12 scenarios,WBS/E2E matrix](../design/us023-requirements-draft.md).
 
-### AC đề xuất — chờ PO/Lead duyệt
+Manual single provider-invoice entry, no file/batch. ACCOUNTANT records obligation and separately confirms full actual receipt attestation; ADMIN read-only, RESIDENT/no-session denied. Provider+external invoice number is business unique key; equal payload resolves original/current state, changed payload rejects. Entry never implies money received; one full confirmation only. No partial/overpayment/refund/cancel/bank/settlement. Synthetic-only; keep provider obligations/confirmations separate from internal fee revenue/invoices/receipts and US016 reports. Reuse trusted session/transaction/audit patterns without a new payment subsystem.
 
-- **US-023-S2-AC01 [PROPOSED]:** Given actor/phạm vi và fixture hợp lệ đã được duyệt, When nhập hóa đơn nhà cung cấp; đối chiếu hộ/kỳ; ghi khoản thu hộ, Then kết quả thu hộ điện/nước/internet khớp bản ghi nguồn và các rule đã phê duyệt.
-- **US-023-S2-AC02 [PROPOSED]:** Given input thiếu/sai hoặc nguồn không tồn tại, When gửi request, Then báo lỗi phân biệt validation/not found; dữ liệu trước/sau không đổi.
-- **US-023-S2-AC03 [PROPOSED]:** Given role ngoài phạm vi được duyệt hoặc không có session, When gọi Service trực tiếp, Then bị từ chối và không lộ dữ liệu.
-- **US-023-S2-AC04 [PROPOSED]:** Given không có dữ liệu phù hợp, When truy vấn, Then trả kết quả rỗng có thông báo, không báo lỗi hệ thống.
+- **US-023-S2-AC01 [CONFIRMED PO selected scope; contract/commit/merge pending]:** Valid manual entry creates one UNPAID obligation; explicit full-amount confirmation creates one PAID attestation; exact household/provider/bill/period/amount, no internal fee/report changes.
+- **US-023-S2-AC02 [CONFIRMED PO selected scope; contract/commit/merge pending]:** Invalid/missing source/input safe rejection/no write; same provider+bill/payload idempotent, changed payload conflict; no partial/excess/duplicate distinct collection or overwrite of accepted record.
+- **US-023-S2-AC03 [CONFIRMED PO selected scope; contract/commit/merge pending]:** ACCOUNTANT-only writes, staff read, no-session/RESIDENT deny; session/version/UUID/locks fence duplicate confirmation, audit failure atomic rollback; no sensitive error/log payload.
+- **US-023-S2-AC04 [CONFIRMED PO selected scope; contract/commit/merge pending]:** Verified empty vs source errors distinct, UI off-FX/stale response safe and obligation/payment states explicit. QA/PO exact-SHA/MySQL8 synthetic source/report invariance and unchanged WBS E2E predecessors required.
+
+Human confirms synthetic catalog PWR_DEMO/WATER_DEMO/NET_DEMO; trim invoice surrounding whitespace, preserve case/leading zeros, no alias merging; retain entry-time apartment snapshot after relocation. Positive whole-VND max17integer digits, exact BigDecimal/DECIMAL(19,2), no rounding/overflow; respect stricter existing domain constraints. Field/storage/schema/transaction/UUID/locks/confirmation-isolation engineering contract still requires explicit Lead ACK; never rely on default collation. Existing broad “nhập” flow is manual for this approved scope; no hidden import requirement added. **BLOCKED FOR CODING**, not DONE, no actual Sprint commitment.
