@@ -1,0 +1,9 @@
+engine
+8.4.0
+Variable_name	Value
+bind_address	127.0.0.1
+port	33416
+require_secure_transport	ON
+Grants for po016@127.0.0.1
+GRANT USAGE ON *.* TO `po016`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES ON `bluemoon_dev1_us016_po_self_test`.* TO `po016`@`127.0.0.1`

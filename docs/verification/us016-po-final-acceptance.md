@@ -72,3 +72,31 @@ Dev-2 subsequently published [environment READY handoff](https://github.com/ngoc
 **PO's actual environment probes:** `V:\it3180-SE02` is absent; `$env:LOCALAPPDATA\BlueMoon\us016-po\po-db.properties` is absent; a bounded TCP connection to127.0.0.1:33326 is unavailable. No configuration contents/credentials were printed or retrieved, and no database test was invoked. Thus the handoff's same-host assumption does not hold for the current agent environment. Provisioning readiness on another session/host is not evidence that PO can execute here.
 
 **Verdict remains BLOCKED solely at the outstanding independent PO MySQL8 evidence gate.** Operator/Lead must arrange the runtime and private PO config on the actual PO execution host, or provide an authorized reachable TEST endpoint with private credential delivery. Do not post credentials to GitHub or open production access. Then PO runs only the four existing integration cases and updates this same evidence PR; no duplicate baseline/report, full QA rerun, production-code change or scope expansion is required. Existing30/30 PO non-DB PASS remains valid; no new PASS/FAIL/SKIP is claimed for AC04.
+## FINAL PO SIGN-OFF — ACCEPT / DONE according to approved AC
+
+This final decision supersedes the historical BLOCKED verdicts above. PO independently provisioned a TEST-only MySQL8.4.0 instance on the actual execution host and ran the four missing cases successfully. **AC01 PASS; AC02 PASS; AC03 PASS; AC04 PASS. US-016 DONE according to approved AC/WBS acceptance gates.** Baseline/DAO/UI/integration are merged; engineering APPROVE, independent QA ACCEPT and this PO ACCEPT complete the recorded acceptance gates. This is not production deployment or navigation authorization; no additional Lead production approval is fabricated. No navigation activation is needed to satisfy the approved report AC, and navigation remains disabled pending separate release/wiring review.
+
+Actual environment: Windows NT10.0.26300 x64 on host DGN, locally executed Windows processes through the agent command runner (not Dev-2's V: host; no remote DB). About565GB disk free at discovery. No Docker/Podman/mysql command on PATH; no administrator token. An existing portable MySQL8.4.0 binary was discovered in the old US012 worktree and reused read-only, without downloads/installation/service registration. This proved portable process provisioning is permitted without Administrator; no system installation permission is assumed.
+
+Fresh private data directory, loopback-only127.0.0.1:33416, MySQL X disabled, require_secure_transport=ON; schema `bluemoon_dev1_us016_po_self_test`; PO account restricted to this schema, REQUIRE SSL. Config/operator credentials randomized and held only in ignored ACL-restricted local runtime files (current user and SYSTEM). Startup used a fresh initialize-insecure data directory, then immediately set the operator password and schema-scoped account before tests; no old instance/data/credential reused. No public port/firewall/remote access configured. Existing TLS requirement preserved with sslMode=REQUIRED; this TEST result is not a production hostname/CA qualification claim.
+
+Exact application source/pom/database equals merged92e8d17 despite documentation commits on this evidence branch (`git diff --quiet92e8d17 --src pom.xml database`, exit0). Ran only:
+
+```powershell
+$env:BLUEMOON_DB_CONFIG='<private local PO properties>'
+# Remove stale individual BLUEMOON_DB_URL/USERNAME/PASSWORD overrides without printing values.
+$env:BLUEMOON_MYSQL_TEST='1'
+$env:BLUEMOON_US016_SERVICE_IT_ISOLATED='1'
+# Same JDK17.0.14+7 and Maven3.9.9 used in the prior targeted run.
+mvn -o '-Dtest=FinanceReportServiceMySqlIT' test
+```
+
+Actual **4 executed /4 PASS /0 FAIL /0 ERROR /0 SKIP**, Maven exit0; test run finished2026-12-21T17:17:54+07:00. [Case-level results](evidence/us016-po-final/po-mysql-results.json), [sanitized log](evidence/us016-po-final/po-mysql-log.txt), [actual runtime/grants](evidence/us016-po-final/mysql-runtime.txt). Raw Surefire properties and config were not published. The prior30/30 PO tests and238/238 QA were not rerun or added together as one new suite.
+
+Four actual cases: `realF16T01ServiceDaoFixtureOffFxAndDatabaseUnchanged`, `corruptionAndMissingPeriodReturnNullReportWithNoWrites`, `staffSameScopeAndDeniedCallsKeepEveryTableUnchanged`, `realUiModuleLoadsFixtureAndClearsRowsAndTotalsAfterInvalidPeriodAndLogout`. These independently prove the previously outstanding live DAO/Service/UI source invariance, exact7KPIs/12fields, F16-T01 B3000/P1700/D1500/S200/rate56.67/count3/settled1, later receipt retained in invoice period, safe invalid/incomplete source and staff/denied behavior. Prior accepted evidence supplies the other approved boundary/concurrency scenarios; no full QA repetition or scope extension.
+
+Current WBS/backlog ledger:2.4.2.1.1 baseline COMPLETE;2.4.2.2.1 DAO COMPLETE;2.4.2.2.2 UI COMPLETE;2.4.2.2.3 integration COMPLETE;2.4.2.3.1 QA ACCEPT;2.4.2.3.2 no open defect/fix required;2.4.2.4.1 PO ACCEPT/COMPLETE. Overall **US-016 DONE (approved report scope)**. WBS owners and definitions unchanged; workbook historical statuses remain preserved, current ledger/RTM governs this sign-off.
+
+Owned local TEST server shut down cleanly after runtime evidence capture; data/logs retained, no destructive cleanup. Dev-2's separate runtime was never accessed or used: PO no longer needs it for US-016; its operator may retire it after checking no other consumer. PO did not stop any unrelated process.
+
+Lead activation handoff: a separate reviewed staff-only DEBT_REPORT_VIEW entry to FinancialReportModule, ADMIN/ACCOUNTANT guard, RESIDENT/no-session deny, lifecycle/logout/relogin/empty/error checks and entry-disable rollback. This document authorizes acceptance of the report scope, **not automatic merge or runtime navigation activation**. US-013/021 gates remain independent and untouched.
