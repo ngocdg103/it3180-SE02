@@ -154,3 +154,42 @@ ResidenceStatus/ResidenceEventType also passed, without Maven/JavaFX/JDBC/DAO im
 This is developer contract evidence only; QA/PO acceptance and isolated MySQL8 exact integrated SHA evidence remain pending.
 Open coordination: Dev-2 interface ACK; Dev-3 receipt of mock boundary; verified synthetic manifest/admission and
 original predecessor evidence before real integration. No new business decision requested. No US017 DONE claim.
+
+## Published contract and subsequent Dev-1 foundation
+
+API-only publication: [draft PR107](https://github.com/ngocdg103/it3180-SE02/pull/107),
+HEAD `1c16c8d55fee6b6444bd0fe43d152a2ff7dfe27d`, tree `92bcd5838cfb6f02e030e82963cabd5f67a7b601`.
+[Dev-2 ACK request / Dev-3 mock notification](https://github.com/ngocdg103/it3180-SE02/pull/107#issuecomment-7909641358)
+was published before foundation work. Neither owner's response is fabricated. The shared API files and
+DAO signature/DTO are unchanged by the foundation increment.
+
+Subsequent changed-file matrix (all Dev-1, after shared contract publication):
+
+| Files | Foundation behavior |
+|---|---|
+|services/AgencyReportServiceImpl.java|One Service per view; one process worker, exclusive admission and no accepted backlog. A single bounded executor handoff slot avoids a completed-worker rendezvous race, not an accumulating request queue. Preview/selection binding, full-scope fresh source comparison before and after staging, metadata-only max1000 UUID ledger, durable audit UUID lookup before generation, no replay/regeneration, timeout/cancel/late-result fencing, revocation on session change.|
+|services/AgencyReportHtmlRenderer.java|Nonvisible capped UTF-8 stage; escape all dynamic text before append/growth, whole-document 4MiB and 1000row checks; five columns/no active or network content. Only internal orchestrator can publish after terminal audit. Handle checks live view/session before present, releases encoded content on close; no report files.|
+|services/AgencyReportSessionGuard.java|Capture trusted account/generation, ADMIN at entry and rechecks, lifecycle subscription for revocation; no session restoration.|
+|services/AgencyReportAudit.java|Explicit deadline-aware Appender and read-only durable Lookup injection; SessionAuditTrail.entry for original session actor/time, strict fixed metadata selection, no global redaction edits. Proven-not-written -> AUDIT_ERROR; uncertain write/lookup -> UNKNOWN, no payload/retry. STARTED/SUCCESS/FAILED remain existing storage enums.|
+|models/Permission.java, models/AuditAction.java, services/RoleBasedAuthorizationService.java|Small serial additions of AGENCY_REPORT_GENERATE, ADMIN only, object type AGENCY_REPORT; no wildcard/schema/retention changes; existing generic audit readers recognize enum through valueOf/values.|
+|tests/services/AgencyReportFoundationTest.java, RoleBasedAuthorizationServiceTest.java|Renderer exact UTF-8 bytes and +1,1000rows/+1, staging/close, cancellation, source/filter/selection failures, session/relogin, audit failures/ambiguity/privacy, durable UUID refusal, one worker/BUSY; existing role matrix updated for dedicated permission.|
+
+This foundation is deliberately unwired: no default constructor chooses a database, no navigation activation,
+no UI or AgencyReportDAO implementation, no actual report against a resident catalog. Real integration must
+supply the Dev-2 ACKed bounded synthetic-admitting repository, deadline-aware durable Appender and UUID
+Lookup over existing audit logs. Existing AuditLogDAO.append demonstrates independent commit but lacks
+per-operation deadline controls; plugging it directly into the injected port does not satisfy this gate.
+No extra database copy/ledger table is introduced. A durable Lookup must report any previous request UUID
+across relogin/restart; STARTED/UNKNOWN returns UNKNOWN and terminal metadata returns BUSY with null report.
+Cross-process uniqueness requires integration evidence; the process-local admission/ledger does not claim
+a distributed lock. An interrupted request is never automatically regenerated.
+
+The original 10 API-only tests remain the publication evidence. Final foundation run on JDK17,
+2026-12-21 18:00 Asia/Bangkok: BUILD SUCCESS, 157 tests, zero failures/errors/skips:
+AgencyReportContractTest10, AgencyReportFoundationTest18, RoleBasedAuthorizationServiceTest125,
+SessionAuditTrailTest4. Command: `mvn -o test -Dsurefire.useManifestOnlyJar=false -Dtest=AgencyReportContractTest,AgencyReportFoundationTest,RoleBasedAuthorizationServiceTest,SessionAuditTrailTest`.
+Full source/test compilation passed; `git diff --check` passed; shared API diff against published
+`1c16c8d` is empty. Exact final HEAD/tree are in the PR update. Remaining acceptance evidence is the
+bounded DAO/source manifest, deadline-aware MySQL audit integration, request-capacity/adversarial history
+and JDBC cancel/timeout stress, embedded viewer before-fetch isolation/native memory/FX lifecycle, independent
+QA/PO and original predecessor signoffs. No full AC or source-before/after integration PASS is claimed.
