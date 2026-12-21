@@ -256,17 +256,125 @@ class AgencyReportUiTest {
         });
     }
 
-    // AC02 / T06: controlled viewer rejects active/network HTML constructs
+    // AC02 / T06 + P2: controlled viewer preserves escaped URL-like text and rejects unsafe HTML/external resources
     @Test
-    void ac02ViewerRejectsActiveOrNetworkHtml() throws Exception {
+    void ac02ViewerPreservesEscapedUrlLikeTextAndRejectsUnsafeHtml() throws Exception {
         FeeCategorySessionFixture.use(Role.ADMIN);
         AgencyReportInternalViewer viewer = new AgencyReportInternalViewer();
         fx(() -> {
-            String malicious = "<!doctype html><html><body>SYNTHETIC DEMO " + AgencyReportLimits.REFERENCE
-                    + "<script>alert(1)</script><tbody><tr><td>1</td><td>A</td><td>H</td><td>P</td><td>THUONG_TRU</td></tr></tbody></body></html>";
-            boolean ok = viewer.displayHtml(malicious, 1, AS_OF, malicious.getBytes(StandardCharsets.UTF_8).length);
-            assertFalse(ok);
-            assertFalse(viewer.hasContent());
+            var escapedRow = new AgencyReportRow(
+                    2101L, "Nguyen https://demo.test &amp; &lt;unit&gt;", "HO-URL", "B101", ResidenceStatus.THUONG_TRU);
+            String validHtml = buildStaticHtml(List.of(escapedRow));
+            assertTrue(viewer.displayHtml(validHtml, 1, AS_OF, validHtml.getBytes(StandardCharsets.UTF_8).length));
+            assertTrue(viewer.hasContent());
+            TableView<?> viewerTable = (TableView<?>) viewer.view().lookup("#agencyReportViewerTable");
+            assertEquals(1, viewerTable.getItems().size());
+            assertTrue(viewerTable.getItems().get(0).toString().contains("https://demo.test & <unit>"));
+
+            List<String> unsafeSamples = List.of(
+                    buildRawHtmlWithBody("<script>alert(1)</script>"),
+                    buildRawHtmlWithBody("<iframe src=\"https://evil.test\"></iframe>"),
+                    buildRawHtmlWithBody("<a href=\"https://evil.test\">link</a>"),
+                    buildRawHtmlWithBody("<img src=\"x\" onerror=\"alert(1)\">"),
+                    "<!doctype html><html><head><meta charset=\"UTF-8\"><title>SYNTHETIC DEMO</title></head><body>"
+                            + "<h1>SYNTHETIC DEMO</h1><p>" + AgencyReportLimits.REFERENCE + "</p>"
+                            + "<table><tbody><tr><td>1</td><td>bad<tag</td><td>H</td><td>P</td><td>THUONG_TRU</td></tr></tbody></table></body></html>"
+            );
+            for (String unsafe : unsafeSamples) {
+                boolean ok = viewer.displayHtml(unsafe, 1, AS_OF, unsafe.getBytes(StandardCharsets.UTF_8).length);
+                assertFalse(ok, "Viewer must reject unsafe HTML: " + unsafe);
+                assertFalse(viewer.hasContent());
+            }
+        });
+    }
+
+    // P1: document-close failure surfaces CLEANUP_ERROR and blocks subsequent generation
+    @Test
+    void p1DocumentCloseFailureBlocksSubsequentGeneration() throws Exception {
+        FeeCategorySessionFixture.use(Role.ADMIN);
+        var row = new AgencyReportRow(2201L, "Synthetic Close Fail", "HO-CLOSE", "B202", ResidenceStatus.THUONG_TRU);
+        UUID token = UUID.randomUUID();
+
+        Supplier<AgencyReportService> factory = () -> new AgencyReportService() {
+            @Override
+            public AgencyReportResult<AgencyReportPreview> preview(AgencyReportScope scope) {
+                return AgencyReportResult.success(new AgencyReportPreview(List.of(row), 1, AS_OF, token));
+            }
+
+            @Override
+            public AgencyReportResult<AgencyReportDocument> exportResidentsWithScope(AgencyReportRequest request) {
+                return AgencyReportResult.success(new MockDocument(buildStaticHtml(List.of(row)), 1, AS_OF) {
+                    @Override
+                    public void close() {
+                        throw new IllegalStateException("close failed");
+                    }
+                });
+            }
+
+            @Override
+            public AgencyReportResult<Boolean> close() {
+                return AgencyReportResult.success(true);
+            }
+        };
+
+        fx(() -> {
+            ui = new AgencyReportController(factory);
+            textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-CLOSE");
+            checkBox(ui.view(), "#agencyReportStatus_THUONG_TRU").setSelected(true);
+            button(ui.view(), "#agencyReportPreviewButton").fire();
+        });
+
+        waitUntil(() -> fxGet(() -> !ui.busyProperty().get()
+                && table(ui.view(), "#agencyReportPreviewTable").getItems().size() == 1));
+
+        fx(() -> {
+            TableView<PreviewRowItem> previewTable = table(ui.view(), "#agencyReportPreviewTable");
+            previewTable.getItems().get(0).selectedProperty().set(true);
+            button(ui.view(), "#agencyReportConfirmButton").fire();
+        });
+
+        waitUntil(() -> fxGet(() -> !ui.busyProperty().get() && node(ui.view(), "#agencyReportViewer").isVisible()));
+
+        fx(() -> {
+            button(ui.view(), "#agencyReportCloseReportButton").fire();
+            assertTrue(ui.view().isDisable());
+            assertTrue(label(ui.view(), "#agencyReportMessage").getText().contains("CLEANUP_ERROR"));
+            assertTrue(button(ui.view(), "#agencyReportPreviewButton").isDisabled());
+            assertTrue(button(ui.view(), "#agencyReportConfirmButton").isDisabled());
+        });
+    }
+
+    // P1: service cleanup failure during session invalidation surfaces CLEANUP_ERROR and blocks view
+    @Test
+    void p1ServiceCleanupFailureDuringSessionInvalidationSurfacesCleanupError() throws Exception {
+        FeeCategorySessionFixture.use(Role.ADMIN);
+        Supplier<AgencyReportService> factory = () -> new AgencyReportService() {
+            @Override
+            public AgencyReportResult<AgencyReportPreview> preview(AgencyReportScope scope) {
+                return AgencyReportResult.failure(Status.NOT_FOUND, Field.SCOPE);
+            }
+
+            @Override
+            public AgencyReportResult<AgencyReportDocument> exportResidentsWithScope(AgencyReportRequest request) {
+                return AgencyReportResult.failure(Status.NOT_FOUND, Field.SCOPE);
+            }
+
+            @Override
+            public AgencyReportResult<Boolean> close() {
+                return AgencyReportResult.failure(Status.CLEANUP_ERROR, Field.DOCUMENT);
+            }
+        };
+
+        fx(() -> ui = new AgencyReportController(factory));
+
+        // Trigger session invalidation via logout
+        FeeCategorySessionFixture.use(null);
+        waitUntil(() -> fxGet(() -> ui.view().isDisable()));
+
+        fx(() -> {
+            String msg = label(ui.view(), "#agencyReportMessage").getText();
+            assertTrue(msg.contains("CLEANUP_ERROR"), "Expected CLEANUP_ERROR, got: " + msg);
+            assertFalse(msg.contains("Dữ liệu báo cáo đã được xóa"), "Must not claim cleanup success");
         });
     }
 
@@ -289,10 +397,13 @@ class AgencyReportUiTest {
             ui = null;
         });
 
-        // 2. Stale result rejection when filter changes while preview is in flight, plus same-user relogin
+        // 2. Stale result rejection when filter changes while preview & confirm are in flight,
+        // including actual late-confirmation document cleanup (T09) and same-user relogin
         FeeCategorySessionFixture.use(Role.ADMIN);
-        var inFlightStarted = new CountDownLatch(1);
-        var releaseInFlight = new CountDownLatch(1);
+        var inFlightPreviewStarted = new CountDownLatch(1);
+        var releaseInFlightPreview = new CountDownLatch(1);
+        var inFlightConfirmStarted = new CountDownLatch(1);
+        var releaseInFlightConfirm = new CountDownLatch(1);
         var lateDocClosed = new AtomicBoolean(false);
         var rowOld = new AgencyReportRow(3001L, "Old Synthetic", "HO-OLD", "C101", ResidenceStatus.THUONG_TRU);
         var rowNew = new AgencyReportRow(3002L, "New Synthetic", "HO-NEW", "C102", ResidenceStatus.THUONG_TRU);
@@ -301,9 +412,9 @@ class AgencyReportUiTest {
             @Override
             public AgencyReportResult<AgencyReportPreview> preview(AgencyReportScope scope) {
                 if (scope.householdCodes().contains("HO-OLD")) {
-                    inFlightStarted.countDown();
+                    inFlightPreviewStarted.countDown();
                     try {
-                        releaseInFlight.await(5, TimeUnit.SECONDS);
+                        releaseInFlightPreview.await(5, TimeUnit.SECONDS);
                     } catch (InterruptedException ignored) {
                     }
                     return AgencyReportResult.success(
@@ -315,6 +426,11 @@ class AgencyReportUiTest {
 
             @Override
             public AgencyReportResult<AgencyReportDocument> exportResidentsWithScope(AgencyReportRequest request) {
+                inFlightConfirmStarted.countDown();
+                try {
+                    releaseInFlightConfirm.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException ignored) {
+                }
                 return AgencyReportResult.success(new MockDocument(buildStaticHtml(List.of(rowNew)), 1, AS_OF) {
                     @Override
                     public void close() {
@@ -337,22 +453,36 @@ class AgencyReportUiTest {
             button(ui.view(), "#agencyReportPreviewButton").fire();
         });
 
-        assertTrue(inFlightStarted.await(5, TimeUnit.SECONDS));
+        assertTrue(inFlightPreviewStarted.await(5, TimeUnit.SECONDS));
 
         // Change filter while HO-OLD preview is still in flight -> invalidates old generation
         fx(() -> textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-NEW"));
-        releaseInFlight.countDown();
+        releaseInFlightPreview.countDown();
 
         // Wait for old task to finish; stale result must NOT populate table
         Thread.sleep(150);
         fx(() -> assertEquals(0, table(ui.view(), "#agencyReportPreviewTable").getItems().size()));
 
-        // Now run HO-NEW preview, then same-user relogin invalidates session
+        // Run HO-NEW preview, select row, start confirm, and change filter while confirm is in flight
         fx(() -> button(ui.view(), "#agencyReportPreviewButton").fire());
         waitUntil(() -> fxGet(() -> !ui.busyProperty().get()
                 && table(ui.view(), "#agencyReportPreviewTable").getItems().size() == 1));
 
-        // Same-user relogin (new sessionId)
+        fx(() -> {
+            TableView<PreviewRowItem> previewTable = table(ui.view(), "#agencyReportPreviewTable");
+            previewTable.getItems().get(0).selectedProperty().set(true);
+            button(ui.view(), "#agencyReportConfirmButton").fire();
+        });
+
+        assertTrue(inFlightConfirmStarted.await(5, TimeUnit.SECONDS));
+        fx(() -> textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-NEWER"));
+        releaseInFlightConfirm.countDown();
+
+        // Late-confirmation document MUST be closed and NOT presented in viewer
+        waitUntil(lateDocClosed::get);
+        fx(() -> assertFalse(node(ui.view(), "#agencyReportViewer").isVisible()));
+
+        // Same-user relogin (new sessionId) invalidates session
         FeeCategorySessionFixture.use(Role.ADMIN);
         waitUntil(() -> fxGet(() -> ui.view().isDisable()));
         fx(() -> {
@@ -424,6 +554,14 @@ class AgencyReportUiTest {
         }
         sb.append("</tbody></table></body></html>");
         return sb.toString();
+    }
+
+    private static String buildRawHtmlWithBody(String extraTag) {
+        return "<!doctype html><html><head><meta charset=\"UTF-8\"><title>SYNTHETIC DEMO</title></head><body>"
+                + "<h1>SYNTHETIC DEMO</h1><p>" + AgencyReportLimits.REFERENCE + "</p>"
+                + extraTag
+                + "<table><tbody><tr><td>1</td><td>A</td><td>H</td><td>P</td><td>THUONG_TRU</td></tr></tbody></table>"
+                + "</body></html>";
     }
 
     private static class MockDocument implements AgencyReportDocument {

@@ -400,15 +400,25 @@ public final class AgencyReportController implements AutoCloseable {
         }
 
         closeActiveDocumentOnly();
+        if (blocked || closed || currentService == null) {
+            return;
+        }
         long capturedGen = viewGeneration;
         AgencyReportService serviceForCall = currentService;
         setBusy(true);
         messageLabel.setText("Đang tạo báo cáo nội bộ...");
+        var cancelCleanupFailed = new java.util.concurrent.atomic.AtomicBoolean(false);
 
         Task<AgencyReportResult<AgencyReportDocument>> task = new Task<>() {
             @Override
             protected AgencyReportResult<AgencyReportDocument> call() {
-                return serviceForCall.exportResidentsWithScope(request);
+                AgencyReportResult<AgencyReportDocument> result = serviceForCall.exportResidentsWithScope(request);
+                if (isCancelled() && result != null && result.payload() != null) {
+                    if (!closeDocumentSafely(result.payload())) {
+                        cancelCleanupFailed.set(true);
+                    }
+                }
+                return result;
             }
         };
         activeTask = task;
@@ -421,7 +431,10 @@ public final class AgencyReportController implements AutoCloseable {
             AgencyReportResult<AgencyReportDocument> result = task.getValue();
             if (closed || blocked || capturedGen != viewGeneration || !isLiveAuthorizedSession()) {
                 if (result != null && result.payload() != null) {
-                    closeDocumentSafely(result.payload());
+                    if (!closeDocumentSafely(result.payload())) {
+                        enterBlockedState();
+                        return;
+                    }
                 }
                 if (!isLiveAuthorizedSession() && !closed) {
                     invalidateOnUnauthorizedSession();
@@ -449,7 +462,11 @@ public final class AgencyReportController implements AutoCloseable {
                 activeTask = null;
             }
             setBusy(false);
-            updateActionStates();
+            if (cancelCleanupFailed.get() && !blocked) {
+                enterBlockedState();
+            } else {
+                updateActionStates();
+            }
         });
 
         startWorker(task, "us017-ui-confirm");
@@ -477,7 +494,10 @@ public final class AgencyReportController implements AutoCloseable {
 
         AgencyReportDocument doc = result.payload();
         if (!isLiveAuthorizedSession() || closed || blocked) {
-            closeDocumentSafely(doc);
+            if (!closeDocumentSafely(doc)) {
+                enterBlockedState();
+                return;
+            }
             if (!isLiveAuthorizedSession() && !closed) {
                 invalidateOnUnauthorizedSession();
             }
@@ -490,19 +510,22 @@ public final class AgencyReportController implements AutoCloseable {
             doc.present(html -> presented[0] = internalViewer.displayHtml(
                     html, doc.count(), doc.asOf(), doc.utf8Bytes()));
         } catch (RuntimeException ex) {
-            closeActiveDocumentOnly();
-            messageLabel.setText(formatSafeFailure(Status.SYSTEM_ERROR, Field.DOCUMENT));
-            updateActionStates();
+            if (closeActiveDocumentOnly()) {
+                messageLabel.setText(formatSafeFailure(Status.SYSTEM_ERROR, Field.DOCUMENT));
+                updateActionStates();
+            }
             return;
         }
 
         if (!presented[0]) {
-            closeActiveDocumentOnly();
-            messageLabel.setText(formatSafeFailure(Status.INCOMPLETE_DATA, Field.DOCUMENT));
+            if (closeActiveDocumentOnly()) {
+                messageLabel.setText(formatSafeFailure(Status.INCOMPLETE_DATA, Field.DOCUMENT));
+                updateActionStates();
+            }
         } else {
             messageLabel.setText("Đã tạo báo cáo nội bộ (" + doc.count() + " cư dân).");
+            updateActionStates();
         }
-        updateActionStates();
     }
 
     private AgencyReportScope parseScopeOrShowError() {
@@ -557,8 +580,11 @@ public final class AgencyReportController implements AutoCloseable {
     private void invalidateCurrentWorkAndData(boolean rotateService) {
         viewGeneration++;
         cancelActiveTask();
-        closeActiveDocumentOnly();
+        boolean docClosed = closeActiveDocumentOnly();
         clearPreviewAndViewer();
+        if (!docClosed || blocked) {
+            return;
+        }
         if (rotateService && currentService != null) {
             AgencyReportResult<Boolean> closeResult = safeCloseService(currentService);
             if (closeResult.status() == Status.CLEANUP_ERROR) {
@@ -571,21 +597,24 @@ public final class AgencyReportController implements AutoCloseable {
         updateActionStates();
     }
 
-    private void closeActiveDocumentOnly() {
+    private boolean closeActiveDocumentOnly() {
         AgencyReportDocument doc = activeDocument;
         activeDocument = null;
-        if (doc != null) {
-            closeDocumentSafely(doc);
-        }
         internalViewer.clear();
+        if (doc != null && !closeDocumentSafely(doc)) {
+            enterBlockedState();
+            return false;
+        }
         updateActionStates();
+        return true;
     }
 
-    private static void closeDocumentSafely(AgencyReportDocument doc) {
+    private static boolean closeDocumentSafely(AgencyReportDocument doc) {
         try {
             doc.close();
-        } catch (RuntimeException ignored) {
-            // Best-effort local handle close.
+            return true;
+        } catch (RuntimeException ex) {
+            return false;
         }
     }
 
@@ -689,16 +718,23 @@ public final class AgencyReportController implements AutoCloseable {
         closed = true;
         viewGeneration++;
         cancelActiveTask();
-        closeActiveDocumentOnly();
+        boolean docClosed = closeActiveDocumentOnly();
         clearPreviewAndViewer();
+        boolean serviceCleanupFailed = false;
         if (currentService != null) {
-            safeCloseService(currentService);
+            AgencyReportResult<Boolean> closeResult = safeCloseService(currentService);
             currentService = null;
+            serviceCleanupFailed = closeResult.status() == Status.CLEANUP_ERROR;
         }
         unsubscribeSession();
         setBusy(false);
         setControlsDisabled(true);
-        messageLabel.setText("Phiên đăng nhập đã thay đổi hoặc hết hạn. Dữ liệu báo cáo đã được xóa.");
+        if (!docClosed || serviceCleanupFailed) {
+            blocked = true;
+            messageLabel.setText(formatSafeFailure(Status.CLEANUP_ERROR, Field.DOCUMENT));
+        } else {
+            messageLabel.setText("Phiên đăng nhập đã thay đổi hoặc hết hạn. Dữ liệu báo cáo đã được xóa.");
+        }
     }
 
     private boolean isLiveAuthorizedSession() {
@@ -777,15 +813,17 @@ public final class AgencyReportController implements AutoCloseable {
         closed = true;
         viewGeneration++;
         cancelActiveTask();
-        closeActiveDocumentOnly();
+        boolean docClosed = closeActiveDocumentOnly();
         clearPreviewAndViewer();
+        boolean serviceCleanupFailed = false;
         if (currentService != null) {
             AgencyReportResult<Boolean> result = safeCloseService(currentService);
             currentService = null;
-            if (result.status() == Status.CLEANUP_ERROR) {
-                blocked = true;
-                messageLabel.setText(formatSafeFailure(Status.CLEANUP_ERROR, Field.DOCUMENT));
-            }
+            serviceCleanupFailed = result.status() == Status.CLEANUP_ERROR;
+        }
+        if (!docClosed || serviceCleanupFailed) {
+            blocked = true;
+            messageLabel.setText(formatSafeFailure(Status.CLEANUP_ERROR, Field.DOCUMENT));
         }
         unsubscribeSession();
         setBusy(false);
