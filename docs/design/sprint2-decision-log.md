@@ -246,3 +246,8 @@ D-US023-Could giữ PROPOSED: chưa có commit Could/capacity/provider/import/ho
 ## US-017 draft decision matrix — review only
 
 [Concrete decision matrix, proposed AC/scenarios and unchanged WBS dependencies](us017-requirements-draft.md). Receiver/mandate/PII allowlist and delivery/retention remain unapproved; all new wording PROPOSED. BLOCKED / NOT READY FOR CODING. Human stakeholder responses and Lead baseline review/merge required; no authority fabricated. Independent of US-016 and unrelated release gates.
+
+
+## US-017 operator update — synthetic demo scope authorized
+
+Human instruction authorizes continuation in isolated synthetic demo scope only. [Current scoped decision](us017-requirements-draft.md) selects fictional receiver/purpose and synthetic five-column demo for Lead review; no actual receiver/mandate/PII authority claimed. Delivery/publication/retention/resource contract and Lead baseline review/merge remain open. BLOCKED / NOT READY FOR CODING; no real-data sharing, code or owner change.
