@@ -54,9 +54,38 @@ public final class ExportClient implements AutoCloseable {
         token=null;var r=success(call("POST","/session",Map.of("username",username,"password",password)));token=r.get("token");
         return new Account(Long.parseLong(r.get("id")),r.get("username"),r.get("name"),Role.valueOf(r.get("role")));
     }
+    /** Exchanges an active core Auth session for a server-minted export token without prompting for password again. */
+    public Account authorizeFromCoreSession(com.bluemoon.services.RemoteAuthenticationService coreAuth)throws Exception {
+        if(javafx.application.Platform.isFxApplicationThread())throw new IllegalStateException("Network work must be off FX");
+        Objects.requireNonNull(coreAuth,"coreAuth");
+        if(localBinding!=null){localBinding.close();localBinding=null;}if(token!=null)logout();
+        token=null;
+        Account initialAccount=com.bluemoon.services.SessionContext.getCurrentUser().orElse(null);
+        long initialSessionId=com.bluemoon.services.SessionContext.sessionIdFor(initialAccount);
+        if(initialAccount==null||initialSessionId<=0L)throw new Rejected(Outcome.DENIED);
+        String minted=coreAuth.mintExportTokenForCurrentSession().orElseThrow(()->new Rejected(Outcome.DENIED));
+        Account current=com.bluemoon.services.SessionContext.currentAccountForSession(initialSessionId).orElse(null);
+        if(current==null){
+            try{call("DELETE","/session",null,minted);}catch(Exception ignored){}
+            throw new Rejected(Outcome.DENIED);
+        }
+        token=minted;
+        bindToDesktopSession(initialSessionId);
+        Account verified=com.bluemoon.services.SessionContext.currentAccountForSession(initialSessionId).orElse(null);
+        if(verified==null){
+            if(localBinding!=null){localBinding.close();localBinding=null;}
+            try{call("DELETE","/session",null,minted);}catch(Exception ignored){}
+            token=null;
+            throw new Rejected(Outcome.DENIED);
+        }
+        return verified;
+    }
     public void bindToDesktopSession()throws Exception {
-        if(localBinding!=null)localBinding.close();
         long session=com.bluemoon.services.SessionContext.sessionIdFor(com.bluemoon.services.SessionContext.getCurrentUser().orElse(null));
+        bindToDesktopSession(session);
+    }
+    private void bindToDesktopSession(long session)throws Exception {
+        if(localBinding!=null)localBinding.close();
         String original=token;
         localBinding=com.bluemoon.services.SessionContext.addListener(account->{
             if(com.bluemoon.services.SessionContext.currentAccountForSession(session).isEmpty()&&Objects.equals(original,token)){

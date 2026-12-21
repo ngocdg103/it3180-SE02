@@ -30,6 +30,19 @@ import javax.net.ssl.SSLContext;
 public final class TrustedAuthHttpClient {
     public record LoginWireResponse(AuthResult authResult, String bearerToken) { }
 
+    public record ExportSessionWireResponse(boolean authorized, String exportBearerToken, Account account) {
+        public ExportSessionWireResponse {
+            if (authorized ? (exportBearerToken == null || account == null) : (exportBearerToken != null || account != null)) {
+                throw new IllegalArgumentException("Only authorized export response carries token and account");
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "ExportSessionWireResponse[authorized=" + authorized + ", account=" + account + "]";
+        }
+    }
+
     public static final class TransportException extends IOException {
         public TransportException(String message, Throwable cause) {
             super(message, cause);
@@ -108,6 +121,26 @@ public final class TrustedAuthHttpClient {
             return false;
         }
         throw new TransportException("Unexpected /auth/session logout response");
+    }
+
+    public ExportSessionWireResponse mintExportSession(String coreBearerToken) throws TransportException {
+        if (!TrustedAuthWire.isValidBearerFormat(coreBearerToken)) {
+            return new ExportSessionWireResponse(false, null, null);
+        }
+        Map<String, String> data = send("POST", "/auth/export-session", coreBearerToken, null);
+        String status = data.get("status");
+        if ("AUTHORIZED".equals(status)) {
+            String exportToken = requireField(data, "token");
+            if (!TrustedAuthWire.isValidBearerFormat(exportToken)) {
+                throw new TransportException("Invalid export bearer token from backend");
+            }
+            Account account = parseAccount(data);
+            return new ExportSessionWireResponse(true, exportToken, account);
+        }
+        if ("DENIED".equals(status)) {
+            return new ExportSessionWireResponse(false, null, null);
+        }
+        throw new TransportException("Unexpected /auth/export-session response");
     }
 
     public PersonalAccountResult viewOwnAccount(String bearerToken) throws TransportException {
