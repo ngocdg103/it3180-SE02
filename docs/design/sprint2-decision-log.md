@@ -261,3 +261,8 @@ PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS B
 ## D-US023-MANUAL — human-approved selected business scope; Lead review pending
 
 [Draft baseline/12 scenarios/coding vs E2E dependencies](us023-requirements-draft.md). Human approves synthetic manual one-invoice entry (no batch), ACCOUNTANT obligation+separate full receipt confirmation, ADMIN read, provider+bill unique/idempotent and changed payload conflict; no partial/overpayment/refund/cancel/bank/settlement, no US016 contamination/new payment platform. Four selected business AC CONFIRMED PO; exact normalization/bounds/schema/API/capacity/commit/Lead ACK+merge still pending. WBS owners unchanged; US017 UI effective change and conditional US022 DAO traced to #108 Lead approval. US023 E2E2.2.3.3.3 retains all original predecessors incl US017/022; local independent coding only after its own gate opens. READY FOR REVIEW, BLOCKED FOR CODING; no additional Could commit or DONE.
+
+
+## US023 confirmed synthetic input refinements / engineering ACK pending
+
+Human explicitly approved catalog PWR_DEMO/WATER_DEMO/NET_DEMO, surrounding-whitespace trim/preserve case+zeros/no aliases, entry-time apartment snapshot and max17integer whole-VND exactBigDecimal/DECIMAL(19,2). [C01..09 contract and20cases](us023-requirements-draft.md) now specify Service-owned atomic transaction, durable UUID namespace/payload comparison, business key/lock order, one confirmation, permissions/redacted audit, additive migration/restricted rollback and US016 isolation. No engineering ACK, capacity or Sprint commitment assumed; coding BLOCKED. Existing obligation vs full-receipt semantics and exclusions unchanged.
