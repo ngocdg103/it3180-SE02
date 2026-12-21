@@ -1,6 +1,6 @@
 # US-022 candidate baseline / US-023 parallel readiness
 
-**Requirements-only draft. US-022 and US-023 remain Could / PROPOSED / NOT COMMITTED / BLOCKED FOR CODING.** This task authorizes preparation, not a Sprint commitment, pricing approval or implementation. PO Đỗ Gia Ngọc recommends US-022 first, conditional on explicit commitment and Lead capacity/engineering ACK. No AC or ownership is promoted silently.
+**Requirements-only draft. Both remain Could / NOT YET COMMITTED / BLOCKED FOR CODING. Current operator decisions below confirm selected US022 business rules and synthetic fixture prices only; unresolved policy remains PROPOSED.** This task authorizes preparation, not a Sprint commitment, pricing approval or implementation. PO Đỗ Gia Ngọc recommends preparing US-022 first while preparing US-023 decisions in parallel; operator requests commitment of BOTH only after Lead capacity/dependency/engineering ACK. No AC or ownership is promoted silently.
 
 ## Source and commitment evidence
 
@@ -69,8 +69,8 @@ These refine four still-PROPOSED SRS AC; not implementation tests or scope appro
 
 | Case | Synthetic input | Expected under proposed policy |
 |---|---|---|
-|V01 /01|H-DEMO with2 MOTO+1 CAR at cutoff; synthetic MOTO100/CAR300|Parking subtotal500, correct3 vehicle quantities and single approved fee mapping; **fixture values only**|
-|V02 /01|MOTO rate100 effective before cutoff,120 after cutoff|Current period100; next qualifying cutoff120, latest<=cutoff only|
+|V01 /01|H-DEMO with2 MOTO+1 CAR at cutoff; approved synthetic MOTO100000/CAR1000000|Parking subtotal1200000 VNĐ, correct3 vehicle quantities and single approved fee mapping; **fixture values only**|
+|V02 /01|MOTO100000 effective before cutoff, configured future synthetic rate R_new after cutoff|Current period100000; next qualifying cutoff exactly R_new loaded from fixture configuration, latest<=cutoff only; do not hardcode a new tariff|
 |V03 /01|Add at cutoff; end at cutoff; add one second after|Added at cutoff included; ended at cutoff excluded; later add not included until next eligible cutoff|
 |V04 /01|Transfer H1→H2 at cutoff then midmonth|At each cutoff exactly one household; no overlap, no issued snapshot rewrite|
 |V05 /02|Plate “AB-12.34” vs “ab 1234”; invalid symbol/blank/21chars|Both valid examples canonicalAB1234 collide while active; malformed input rejected before mutation|
@@ -119,3 +119,16 @@ After commitment + approved baseline merge + contract ACK, **conditional tasks**
 Human: choose Could commitment/scope, approve or amend22-D02..09, provide actual approved pricing/mapping or explicitly synthetic-demo scope, authorize exact cutoff/full-month/no-prorate and legacy fixed-fee replacement policy. Questions presented in-session; no unanswered question is approval. Lead: confirm available capacity/sequence with current US017 work, per-vehicle model/BillingTx/quantity/snapshot extension and compatibility, atomic registry/audit and regression boundaries. Independent QA/PO required after implementation, not a docs PASS.
 
 **Ready for Lead engineering feasibility review; business baseline remains PROPOSED / coding BLOCKED.** No actual tariff or Could commitment supplied. No production implementation/navigation, no changes to US016 acceptance, #98 gates or US017 baseline. No new US DONE claim.
+## Current human PO decision — conditional two-Could proposal / US022 synthetic pricing
+
+Source: explicit operator response to the two questions in this session, following preparation of this document. Operator requests **commit both US022 and US023 only after Lead confirms capacity**; this is a conditional scope proposal, not an actual Sprint commitment or coding authorization. Earlier recommendation to defer US023 implementation is superseded by parallel requirements preparation for both and capacity-dependent scheduling. US022 remains the more complete baseline; US023 unresolved policies below are not implicitly approved.
+
+**CONFIRMED PO US022:** MOTO/CAR; canonical plate unique among effective registrations; full-month charge for vehicle membership effective at00:00 first day of billing period; no prorate; vehicle/rate changes never retrospectively modify issued invoices. Confirm existing SRS proposed cutoff timezone Asia/Bangkok as the documented baseline candidate; Lead must flag any deployment timezone conflict before ACK, not silently use machine-local time. Registration/end intervals use the existing candidate half-open convention; corrections/transfers/backdate permissions and migration details remain review items unless explicitly covered by approved rules.
+
+**Approved synthetic TEST/DEMO prices:** MOTO100000 VNĐ/vehicle/month; CAR1000000 VNĐ/vehicle/month. These are not actual operational tariffs. Use configured fee category/rate records and existing effective-date/invoice infrastructure after Lead contract ACK, never hardcode rates in calculation/UI or infer a new real price. Test/demo data scope only; no production activation authorized. Sample effective-date reference must be fixture metadata declared in tests, not a guessed operational approval date. Future rate-change tests supply R_new as a clearly synthetic test parameter/configuration, expected amount/count computed from that exact fixture; R_new is not an approved production tariff.
+
+Updated concrete expectations:2 MOTO+1 CAR=>1200000 VNĐ/month;3 MOTO=>300000; zero eligible vehicles=>verified0; one CAR=>1000000. CasesV03/04 explicitly cover registration/new membership and stop-effective exactly at cutoff versus one second after, and multiple vehicles in one household. V05 covers duplicate after canonicalization; V02 covers effective-rate change and date selection, while a saved earlier invoice remains byte-identical after rate/vehicle changes. Synthetic fixture migration/fee-code mapping must avoid double billing legacy fixed parking lines. No legal plate-validation claim or real price approval.
+
+Decision status now:22-D01 requested for BOTH Could, pending Lead capacity confirmation;22-D02 type/active canonical uniqueness CONFIRMED PO, remaining format/interval validation candidate detail still for contract ACK;22-D04 full-month/cutoff/no-prorate/no invoice retroactivity CONFIRMED PO;22-D05 synthetic prices/data scope CONFIRMED PO but exact fee-code mapping/effective fixture date and per-vehicle model require contract ACK.22-D03/D06..09 detailed implementation/business proposals not explicitly covered by the operator response remain identified proposals. US023 provider/format/identity/collection/refund/batch semantics still open. Earlier generic “all choices pending” statements are superseded only for these named decisions.
+
+**Gate unchanged: NOT READY FOR CODING.** Lead must confirm capacity for both, actual owner availability without interrupting US017, dependency feasibility and US022 shared fee/BillingTx/calculator/snapshot/legacy-switch contract; then approve/merge required business baseline before implementation. Human decisions for US023 remain necessary and are not replaced by capacity approval.

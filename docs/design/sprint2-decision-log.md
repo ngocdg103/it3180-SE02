@@ -261,3 +261,8 @@ PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS B
 ## US022/023 parallel preparation — PROPOSED / Could uncommitted
 
 [Readiness/dependency matrix and US022 candidate with12 scenarios](us022-us023-readiness-candidate.md), based on maind65a06f. Recommend US022 preparation first; neither Could has a commit or coding approval. Existing SRS16/12 candidate reused; actual pricing/scope/cutoff and per-vehicle BillingTx/model/legacy-charge compatibility require approval. US023 provider/collection/import policies open, final E2E retains US017/US022 task predecessors. Shared Dev-1/Dev-3 capacity must not interrupt US017. Lead feasibility review requested, no task/AC/ownership promotion; US016/#98 unchanged.
+
+
+### Operator response — supersedes uncommitted-scope recommendation only
+
+Human requests BOTH US022/US023 commitments after Lead confirms capacity/dependencies/contracts; no commitment/coding gate closed yet. US022 MOTO/CAR, effective canonical uniqueness, first-day full-month/no-prorate/no retrospective invoice edits CONFIRMED PO; synthetic TEST/DEMO configurable prices MOTO100000 and CAR1000000 approved, no actual tariff/hardcoding. [Current candidate and12scenarios](us022-us023-readiness-candidate.md) updated incl1200000 subtotal for2MOTO+1CAR. US023 policies remain pending. Lead review required before coding; WBS unchanged.
