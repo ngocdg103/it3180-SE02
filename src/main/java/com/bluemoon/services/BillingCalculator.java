@@ -96,6 +96,18 @@ public final class BillingCalculator {
             case THEO_DIEN_TICH -> household.dienTich();
             case THEO_NHAN_KHAU -> BigDecimal.valueOf(household.soNhanKhau());
             case THEO_CAN_HO -> BigDecimal.ONE;
+            case THEO_XE_MAY -> {
+                if (household.vehicleSource() instanceof com.bluemoon.dao.VehicleBillingSource.Verified v) {
+                    yield BigDecimal.valueOf(v.motoCount());
+                }
+                throw new IllegalStateException("INCOMPLETE_DATA: active THEO_XE_MAY requires Verified vehicleSource");
+            }
+            case THEO_O_TO -> {
+                if (household.vehicleSource() instanceof com.bluemoon.dao.VehicleBillingSource.Verified v) {
+                    yield BigDecimal.valueOf(v.carCount());
+                }
+                throw new IllegalStateException("INCOMPLETE_DATA: active THEO_O_TO requires Verified vehicleSource");
+            }
             case TU_NGUYEN -> throw new IllegalArgumentException("Voluntary fees are not billed monthly");
         };
     }
