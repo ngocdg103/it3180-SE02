@@ -9,5 +9,5 @@
 "Existing RTM DONE under Lead14/12 instruction","DONE","Existing TEST-only audit/backup scope; retention no purge","US-019","Must","True"
 "Existing authorized final US020 merge/PO acceptance history, PR87","DONE","Approved campaign report scope","US-020","Should","True"
 "PO98 formal sign-off7954977233","DONE","Managed-export synthetic TEST Sprint scope; RG01–06 open","US-021","Should","True"
-"Approved108/112 and retained conditional commitment","UNCOMMITTED / CODING GATED","Requirements/engineering approved only; no scope/capacity/DAO activation","US-022","Could","False"
+"Formal owner-authorized Lead activation112 comment7955244747 (2026-12-22T14:44:34Z)","IMPLEMENTATION AUTHORIZED / IN PROGRESS — NOT DONE","Coding ACTIVE; Dev-2 VehicleDAO/test assignment ACTIVE; Dev-1 shared API/Service/DDL/billing; Dev-3 UI; rolling implementation excluded from original10-US acceptance denominator","US-022","Could","False"
 "Approved111 and explicit no commitment","UNCOMMITTED / BLOCKED FOR CODING","Approved synthetic manual obligation/full-confirm design only","US-023","Could","False"

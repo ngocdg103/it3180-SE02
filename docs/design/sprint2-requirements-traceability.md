@@ -2,7 +2,7 @@
 
 ## Current final PO acceptance snapshot — supersedes historical status below
 
-Owner confirms committed Sprint2 set003/004/010/013/015/016/017/019/020/021 (10US). [Current acceptance ledger/dashboard](../verification/sprint2-acceptance-ledger.md):8/10 evidence-backed DONE =80% story completion;004AC12 remains BLOCKED and015 finalDONE is not reconciled by this task. Could022/023 uncommitted, excluded and notDONE. US017AC01–04/T01–12, US013AC01–04 and US021AC01/02/AC03-R1/04+ME01–13 accepted in approved synthetic TEST Sprint scope on merged940e3584/treee2379d9b. Production RG01–06 remain OPEN and navigation disabled. Historical READY/BLOCKED/NotStarted rows below do not override this dated/source-linked snapshot; requirements themselves unchanged.
+Owner confirms committed Sprint2 set003/004/010/013/015/016/017/019/020/021 (10US). [Current acceptance ledger/dashboard](../verification/sprint2-acceptance-ledger.md):8/10 evidence-backed DONE =80% story completion;004AC12 remains BLOCKED and015 finalDONE is not reconciled by this task. US022 rolling implementation authorized/IN PROGRESS with Dev-2 VehicleDAO/test assignment ACTIVE under [formal activation112/7955244747](https://github.com/ngocdg103/it3180-SE02/pull/112#issuecomment-7955244747), excluded from the original10-story denominator and notDONE. US023 remains uncommitted/BLOCKED, excluded and notDONE. US017AC01–04/T01–12, US013AC01–04 and US021AC01/02/AC03-R1/04+ME01–13 accepted in approved synthetic TEST Sprint scope on merged940e3584/treee2379d9b. Production RG01–06 remain OPEN and navigation disabled. Historical READY/BLOCKED/NotStarted rows below do not override this dated/source-linked snapshot; requirements themselves unchanged.
 
 ## Trạng thái Sprint 2 — 14/12/2026 (lịch sử)
 
