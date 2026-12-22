@@ -95,7 +95,13 @@ public final class VehicleDAO implements VehicleRepository {
                 || c.getTransactionIsolation()!=Connection.TRANSACTION_REPEATABLE_READ) {
             throw invalid("US022_SOURCE_TRANSACTION_REQUIRED");
         }
-        // Caller owns connection, fence, configuration/snapshot and lifetime. Never open another connection here.
+        if(c.getNetworkTimeout()==0||c.getNetworkTimeout()>5000) { c.setNetworkTimeout(DIRECT,5000); }
+        // Caller must enter before its first consistent read. Reentrant acquisition also fences direct callers.
+        // Configuration/snapshot and connection lifetime remain caller-owned; never open another connection here.
+        try (PreparedStatement s=c.prepareStatement("SELECT id FROM billing_vehicle_fence WHERE id=1 FOR UPDATE");
+             ResultSet r=s.executeQuery()) {
+            if(!r.next()) { throw invalid("US022_FENCE_MISSING"); }
+        }
         Map<String,VehicleBillingSource> result = new LinkedHashMap<>();
         try (PreparedStatement s=c.prepareStatement("SELECT ma_ho FROM households ORDER BY ma_ho");ResultSet r=s.executeQuery()) {
             while(r.next()) { result.put(r.getString(1),new VehicleBillingSource.Verified(List.of(),List.of(),cutoff,configVersion)); }
@@ -134,6 +140,7 @@ public final class VehicleDAO implements VehicleRepository {
         Tx(Connection c) { this.c=c; }
         private void live() { if(!active) { throw new IllegalStateException("US022_TRANSACTION_CLOSED"); } }
         private void fenced() throws SQLException { live();if(!fence) { throw invalid("US022_FENCE_REQUIRED"); } }
+        private void writable() throws SQLException { fenced();if(!enabled) { throw invalid("US022_MUTATIONS_DISABLED"); } }
         @Override public Connection connection() { live();if(!fence) { throw new IllegalStateException("US022_FENCE_REQUIRED"); }return c; }
         @Override public void rollbackOnly() { live();rollback=true; }
         @Override public void acquirePublicationFence() throws SQLException {
@@ -146,7 +153,7 @@ public final class VehicleDAO implements VehicleRepository {
         }
         @Override public boolean isMutationCapabilityEnabled() throws SQLException { fenced();return enabled; }
         @Override public Optional<MutationReceipt> claimOrLoadRequest(UUID id,String action,long actor,int version,String hash) throws SQLException {
-            fenced();Objects.requireNonNull(id);
+            writable();Objects.requireNonNull(id);
             if(pending.contains(id)) { throw invalid("US022_DUPLICATE_LOCAL_CLAIM"); }
             try(PreparedStatement s=c.prepareStatement("INSERT INTO vehicle_mutation_requests "
                     + "(request_id,action_kind,actor_user_id,payload_version,payload_sha256,state,created_at) "
@@ -166,7 +173,7 @@ public final class VehicleDAO implements VehicleRepository {
             }
         }
         @Override public void completeRequest(UUID id,long vehicle,long identity,long type,long membership) throws SQLException {
-            fenced();if(!pending.contains(id)) { throw invalid("US022_REQUEST_NOT_OWNED"); }
+            writable();if(!pending.contains(id)) { throw invalid("US022_REQUEST_NOT_OWNED"); }
             result(vehicle,identity,type,membership); // validates the complete projection and same-vehicle references
             try(PreparedStatement s=c.prepareStatement("UPDATE vehicle_mutation_requests SET state='COMPLETED',"
                     + "vehicle_id=?,result_identity_revision_id=?,result_type_revision_id=?,result_membership_revision_id=?,"
@@ -183,7 +190,7 @@ public final class VehicleDAO implements VehicleRepository {
             }return List.copyOf(rows);
         }
         @Override public void lockPlateKeysOrdered(List<String> plates) throws SQLException {
-            fenced();for(String plate:new TreeSet<>(plates)) {
+            writable();for(String plate:new TreeSet<>(plates)) {
                 try(PreparedStatement s=c.prepareStatement("INSERT INTO vehicle_plate_keys(canonical_plate) VALUES (?) ON DUPLICATE KEY UPDATE canonical_plate=canonical_plate")) {
                     s.setString(1,plate);s.executeUpdate();
                 }
@@ -240,7 +247,7 @@ public final class VehicleDAO implements VehicleRepository {
         }
 
         @Override public VehicleIdentityRevision appendIdentityRevision(VehicleIdentityRevision rev,Long predecessor) throws SQLException {
-            fenced();samePredecessor(rev.supersedesRevisionId(),predecessor);long vehicle=rev.vehicleId();
+            writable();samePredecessor(rev.supersedesRevisionId(),predecessor);long vehicle=rev.vehicleId();
             if(vehicle==0) {
                 if(predecessor!=null||rev.vehicleVersion()!=0) { throw invalid("US022_INITIAL_IDENTITY_INVALID"); }
                 try(PreparedStatement s=c.prepareStatement("INSERT INTO vehicles(canonical_plate,version,created_at,updated_at) VALUES (?,0,?,?)",Statement.RETURN_GENERATED_KEYS)) {
@@ -262,7 +269,7 @@ public final class VehicleDAO implements VehicleRepository {
             try(PreparedStatement s=c.prepareStatement("SELECT * FROM vehicle_identity_revisions WHERE identity_revision_id=?")) { s.setLong(1,id);try(ResultSet r=s.executeQuery()) { r.next();return identity(r); } }
         }
         @Override public VehicleTypeRevision appendTypeRevision(VehicleTypeRevision rev,Long predecessor) throws SQLException {
-            fenced();samePredecessor(rev.supersedesRevisionId(),predecessor);
+            writable();samePredecessor(rev.supersedesRevisionId(),predecessor);
             checkReplacement("vehicle_type_revisions","type_revision_id",rev.vehicleId(),predecessor,rev.validFrom(),rev.validTo());
             long id;
             try(PreparedStatement s=c.prepareStatement("INSERT INTO vehicle_type_revisions(vehicle_id,vehicle_type,valid_from,valid_to,supersedes_revision_id,reason_code,created_at) VALUES (?,?,?,?,?,?,?)",Statement.RETURN_GENERATED_KEYS)) {
@@ -272,7 +279,7 @@ public final class VehicleDAO implements VehicleRepository {
             try(PreparedStatement s=c.prepareStatement("SELECT * FROM vehicle_type_revisions WHERE type_revision_id=?")) { s.setLong(1,id);try(ResultSet r=s.executeQuery()) { r.next();return type(r); } }
         }
         @Override public VehicleMembershipRevision appendMembershipRevision(VehicleMembershipRevision rev,Long predecessor) throws SQLException {
-            fenced();samePredecessor(rev.supersedesRevisionId(),predecessor);
+            writable();samePredecessor(rev.supersedesRevisionId(),predecessor);
             checkReplacement("vehicle_membership_revisions","membership_revision_id",rev.vehicleId(),predecessor,rev.validFrom(),rev.validTo());
             long id;
             try(PreparedStatement s=c.prepareStatement("INSERT INTO vehicle_membership_revisions(vehicle_id,ma_ho,valid_from,valid_to,supersedes_revision_id,reason_code,created_at) VALUES (?,?,?,?,?,?,?)",Statement.RETURN_GENERATED_KEYS)) {
