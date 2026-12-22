@@ -17,5 +17,7 @@ public enum Permission {
     // US-010 (Sprint 2): ACCOUNTANT writes, ADMIN/ACCOUNTANT read.
     CONTRIBUTION_VIEW, CONTRIBUTION_CAMPAIGN_CREATE, CONTRIBUTION_RECORD,
     // US-017: isolated synthetic report only; ADMIN-only dedicated authorization.
-    AGENCY_REPORT_GENERATE
+    AGENCY_REPORT_GENERATE,
+    // US-023: ACCOUNTANT read/write, ADMIN read-only.
+    UTILITY_VIEW, UTILITY_OBLIGATION_CREATE, UTILITY_FULL_CONFIRM
 }
