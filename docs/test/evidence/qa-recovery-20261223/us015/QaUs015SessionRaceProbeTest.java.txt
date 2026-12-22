@@ -1,0 +1,333 @@
+package com.bluemoon.services;
+
+import com.bluemoon.dao.ResidentStatisticsRepository;
+import com.bluemoon.models.Account;
+import com.bluemoon.models.Gender;
+import com.bluemoon.models.Permission;
+import com.bluemoon.models.Role;
+import com.bluemoon.views.ResidentStatisticsGateway.Filter;
+import com.bluemoon.views.ResidentStatisticsGateway.Outcome;
+import com.bluemoon.views.ResidentStatisticsGateway.Result;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * RECONSTRUCTED independent deterministic session-race probe suite for US-015 (PR #122).
+ *
+ * <p>Provenance notice: Original temporary probe source from the earlier 22/22 run was cleaned
+ * with .qa-tmp/. This file is a fresh reconstruction from documented verification requirements,
+ * executed against PR #122 HEAD 7c02f3fc20a0308b7d388ca61fbaee3dd0f2a2ac.
+ */
+class QaUs015SessionRaceProbeTest {
+    private static final Account ADMIN_A = new Account(100, "qaadmin1", "QA Admin One", Role.ADMIN);
+    private static final Account ADMIN_B = new Account(101, "qaadmin2", "QA Admin Two", Role.ADMIN);
+    private static final Account ACCOUNTANT = new Account(200, "qaacc1", "QA Accountant", Role.ACCOUNTANT);
+    private static final Account RESIDENT = new Account(300, "qares1", "QA Resident", Role.RESIDENT);
+    private static final Filter DEFAULT_FILTER = new Filter(null, null, null, null);
+
+    @AfterEach
+    void cleanup() {
+        SessionContext.clear();
+    }
+
+    private static ResidentStatisticsRepository.Snapshot sampleSnapshot() {
+        return new ResidentStatisticsRepository.Snapshot(List.of(
+                new ResidentStatisticsRepository.Row(
+                        1L, "SYNTHETIC Resident", Gender.NAM, "HK-QA", "P0101", 1,
+                        ResidentStatisticsRepository.Status.THUONG_TRU)));
+    }
+
+    private static AuthorizationService permissiveAuth() {
+        return new AuthorizationService() {
+            @Override public boolean canAccess(Permission permission) { return true; }
+            @Override public void requirePermission(Permission permission) { }
+            @Override public boolean canAccessApartment(String apartmentCode, Permission permission) { return true; }
+            @Override public void requireApartmentPermission(String apartmentCode, Permission permission) { }
+        };
+    }
+
+    @Test
+    void probe01_validAdminAndAccountantSessionsSucceed() {
+        var calls = new AtomicInteger();
+        var svc = new ResidentStatisticsServiceImpl(filter -> {
+            calls.incrementAndGet();
+            return sampleSnapshot();
+        }, new RoleBasedAuthorizationService(null));
+
+        SessionContext.setCurrentUser(ADMIN_A);
+        Result rAdmin = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.SUCCESS, rAdmin.outcome());
+        assertNotNull(rAdmin.snapshot());
+        assertEquals(1, rAdmin.snapshot().count());
+
+        SessionContext.setCurrentUser(ACCOUNTANT);
+        Result rAcc = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.SUCCESS, rAcc.outcome());
+        assertNotNull(rAcc.snapshot());
+        assertEquals(1, rAcc.snapshot().count());
+        assertEquals(2, calls.get());
+    }
+
+    @Test
+    void probe02_logoutBeforeInitialCaptureCompletesDeniedZeroRepoAccess() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        var calls = new AtomicInteger();
+        var svc = new ResidentStatisticsServiceImpl(
+                filter -> { calls.incrementAndGet(); return sampleSnapshot(); },
+                new RoleBasedAuthorizationService(null),
+                () -> {
+                    SessionContext.clear();
+                    return SessionContext.getCurrentUser();
+                },
+                SessionContext::sessionIdFor);
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, r.outcome());
+        assertNull(r.snapshot());
+        assertEquals(0, calls.get());
+    }
+
+    @Test
+    void probe03_logoutBetweenAuthorizationCheckAndPrincipalCaptureDeniedZeroRepoAccess() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        var calls = new AtomicInteger();
+        var authChecks = new AtomicInteger();
+        var svc = new ResidentStatisticsServiceImpl(
+                filter -> { calls.incrementAndGet(); return sampleSnapshot(); },
+                new AuthorizationService() {
+                    @Override public boolean canAccess(Permission permission) {
+                        if (authChecks.incrementAndGet() == 1) {
+                            SessionContext.clear();
+                        }
+                        return true;
+                    }
+                    @Override public void requirePermission(Permission permission) { }
+                    @Override public boolean canAccessApartment(String apartmentCode, Permission permission) { return false; }
+                    @Override public void requireApartmentPermission(String apartmentCode, Permission permission) {
+                        throw new AccessDeniedException("denied");
+                    }
+                });
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, r.outcome());
+        assertNull(r.snapshot());
+        assertEquals(0, calls.get());
+    }
+
+    @Test
+    void probe04_sameAccountReplacementBetweenPrincipalCaptureAndGenerationLookupDeniedZeroRepoAccess() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        var calls = new AtomicInteger();
+        var swapped = new AtomicBoolean(false);
+        var svc = new ResidentStatisticsServiceImpl(
+                filter -> { calls.incrementAndGet(); return sampleSnapshot(); },
+                new RoleBasedAuthorizationService(null),
+                SessionContext::getCurrentUser,
+                actor -> {
+                    if (swapped.compareAndSet(false, true)) {
+                        Account freshSameAdmin = new Account(
+                                ADMIN_A.userId(), ADMIN_A.username(), ADMIN_A.hoTen(), ADMIN_A.role());
+                        SessionContext.clear();
+                        SessionContext.setCurrentUser(freshSameAdmin);
+                    }
+                    return SessionContext.sessionIdFor(actor);
+                });
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, r.outcome());
+        assertNull(r.snapshot());
+        assertEquals(0, calls.get());
+    }
+
+    @Test
+    void probe05_differentAccountReplacementBetweenPrincipalCaptureAndGenerationLookupDeniedZeroRepoAccess() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        var calls = new AtomicInteger();
+        var swapped = new AtomicBoolean(false);
+        var svc = new ResidentStatisticsServiceImpl(
+                filter -> { calls.incrementAndGet(); return sampleSnapshot(); },
+                new RoleBasedAuthorizationService(null),
+                SessionContext::getCurrentUser,
+                actor -> {
+                    if (swapped.compareAndSet(false, true)) {
+                        SessionContext.setCurrentUser(ADMIN_B);
+                    }
+                    return SessionContext.sessionIdFor(actor);
+                });
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, r.outcome());
+        assertNull(r.snapshot());
+        assertEquals(0, calls.get());
+    }
+
+    @Test
+    void probe06_logoutAndReloginDuringRepoExecutionDeniedWithBarriers() throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            SessionContext.setCurrentUser(ADMIN_A);
+            assertDeniedAfterBarrier(pool, SessionContext::clear);
+
+            SessionContext.setCurrentUser(ADMIN_A);
+            assertDeniedAfterBarrier(pool, () -> {
+                SessionContext.clear();
+                SessionContext.setCurrentUser(new Account(
+                        ADMIN_A.userId(), ADMIN_A.username(), ADMIN_A.hoTen(), ADMIN_A.role()));
+            });
+
+            SessionContext.setCurrentUser(ADMIN_A);
+            assertDeniedAfterBarrier(pool, () -> SessionContext.setCurrentUser(ADMIN_B));
+
+            SessionContext.setCurrentUser(ADMIN_A);
+            assertDeniedAfterBarrier(pool, () -> SessionContext.setCurrentUser(ACCOUNTANT));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static void assertDeniedAfterBarrier(ExecutorService pool, Runnable transition) throws Exception {
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var svc = new ResidentStatisticsServiceImpl(filter -> {
+            entered.countDown();
+            try {
+                assertTrue(release.await(5, TimeUnit.SECONDS));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return sampleSnapshot();
+        }, new RoleBasedAuthorizationService(null));
+
+        Future<Result> future = pool.submit(() -> svc.summarize(DEFAULT_FILTER));
+        assertTrue(entered.await(5, TimeUnit.SECONDS));
+        transition.run();
+        release.countDown();
+        Result r = future.get(5, TimeUnit.SECONDS);
+        assertEquals(Outcome.DENIED, r.outcome());
+        assertNull(r.snapshot());
+    }
+
+    @Test
+    void probe07_invalidSessionGenerationsDeniedZeroRepoAccess() {
+        for (long invalidGen : new long[]{0L, -1L, Long.MIN_VALUE}) {
+            SessionContext.setCurrentUser(ADMIN_A);
+            var calls = new AtomicInteger();
+            var svc = new ResidentStatisticsServiceImpl(
+                    filter -> { calls.incrementAndGet(); return sampleSnapshot(); },
+                    new RoleBasedAuthorizationService(null),
+                    () -> Optional.of(ADMIN_A),
+                    actor -> invalidGen);
+
+            Result r = svc.summarize(DEFAULT_FILTER);
+            assertEquals(Outcome.DENIED, r.outcome(), "expected DENIED for generation=" + invalidGen);
+            assertNull(r.snapshot());
+            assertEquals(0, calls.get());
+        }
+    }
+
+    @Test
+    void probe08_unauthorizedInitialSessionsNeverTouchRepository() {
+        var calls = new AtomicInteger();
+        var svc = new ResidentStatisticsServiceImpl(
+                filter -> { calls.incrementAndGet(); return sampleSnapshot(); },
+                new RoleBasedAuthorizationService(null));
+
+        SessionContext.clear();
+        Result noSession = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, noSession.outcome());
+        assertNull(noSession.snapshot());
+        assertEquals(0, calls.get());
+
+        SessionContext.setCurrentUser(RESIDENT);
+        Result resident = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, resident.outcome());
+        assertNull(resident.snapshot());
+        assertEquals(0, calls.get());
+
+        // Even with permissive auth stub, defense-in-depth blocks RESIDENT before repository.
+        var defenseSvc = new ResidentStatisticsServiceImpl(
+                filter -> { calls.incrementAndGet(); return sampleSnapshot(); },
+                permissiveAuth());
+        Result residentPermissive = defenseSvc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, residentPermissive.outcome());
+        assertNull(residentPermissive.snapshot());
+        assertEquals(0, calls.get());
+    }
+
+    @Test
+    void probe09_originalGenerationFinalAuthorizationRejectsChangedGeneration() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        long initialGen = SessionContext.sessionIdFor(ADMIN_A);
+        var currentGen = new AtomicLong(initialGen);
+        var svc = new ResidentStatisticsServiceImpl(
+                filter -> {
+                    currentGen.set(initialGen + 1L);
+                    return sampleSnapshot();
+                },
+                permissiveAuth(),
+                () -> Optional.of(ADMIN_A),
+                actor -> currentGen.get());
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.DENIED, r.outcome());
+        assertNull(r.snapshot());
+    }
+
+    @Test
+    void probe10_repositoryExecutionDoesNotHoldSessionContextMonitor() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        var holdsLock = new AtomicBoolean(true);
+        var svc = new ResidentStatisticsServiceImpl(filter -> {
+            holdsLock.set(Thread.holdsLock(SessionContext.class));
+            return sampleSnapshot();
+        }, new RoleBasedAuthorizationService(null));
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.SUCCESS, r.outcome());
+        assertFalse(holdsLock.get(), "SessionContext.class monitor must NOT be held during repository execution");
+    }
+
+    @Test
+    void probe11_sameSessionProfileRefreshPreservesGenerationAndSucceeds() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        long genBefore = SessionContext.sessionIdFor(ADMIN_A);
+        var svc = new ResidentStatisticsServiceImpl(filter -> {
+            Account renamed = new Account(ADMIN_A.userId(), ADMIN_A.username(), "QA Admin Renamed", ADMIN_A.role());
+            assertTrue(SessionContext.refreshCurrentUser(ADMIN_A, renamed));
+            return sampleSnapshot();
+        }, new RoleBasedAuthorizationService(null));
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.SUCCESS, r.outcome());
+        assertNotNull(r.snapshot());
+        assertEquals(1, r.snapshot().count());
+        assertEquals(genBefore, SessionContext.sessionIdFor(SessionContext.getCurrentUser().orElseThrow()));
+    }
+
+    @Test
+    void probe12_readOnlySnapshotDoesNotMutateSessionContext() {
+        SessionContext.setCurrentUser(ADMIN_A);
+        long genBefore = SessionContext.sessionIdFor(ADMIN_A);
+        Account userBefore = SessionContext.getCurrentUser().orElseThrow();
+        var svc = new ResidentStatisticsServiceImpl(filter -> sampleSnapshot(), new RoleBasedAuthorizationService(null));
+
+        Result r = svc.summarize(DEFAULT_FILTER);
+        assertEquals(Outcome.SUCCESS, r.outcome());
+        assertThrows(UnsupportedOperationException.class, () -> r.snapshot().residents().clear());
+        assertEquals(userBefore, SessionContext.getCurrentUser().orElseThrow());
+        assertEquals(genBefore, SessionContext.sessionIdFor(userBefore));
+    }
+}
