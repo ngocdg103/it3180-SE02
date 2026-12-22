@@ -330,14 +330,24 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
                 } else {
                     VehicleBillingConfig cfg = cfgOpt.get();
                     if (cfg.isActiveFor(period)) {
-                        if (!cfg.isCompleteForActivePeriod()) {
+                        String motoCode = cfg.typeToFeeCode().get(com.bluemoon.models.VehicleType.MOTO);
+                        String carCode = cfg.typeToFeeCode().get(com.bluemoon.models.VehicleType.CAR);
+                        boolean motoFeePresent = fees.stream().anyMatch(f -> f.maKhoanThu().equals(motoCode)
+                                && f.hinhThuc() == ChargeMethod.THEO_XE_MAY);
+                        boolean carFeePresent = fees.stream().anyMatch(f -> f.maKhoanThu().equals(carCode)
+                                && f.hinhThuc() == ChargeMethod.THEO_O_TO);
+                        if (!cfg.isCompleteForActivePeriod() || !motoFeePresent || !carFeePresent) {
                             defaultSource = new VehicleBillingSource.IncompleteData();
                         } else {
                             fees.removeIf(f -> cfg.legacyReplacementCodes().contains(f.maKhoanThu()));
                             Instant cutoffUtc = period.atDay(1)
                                     .atStartOfDay(com.bluemoon.services.VehicleServiceImpl.BUSINESS_ZONE).toInstant();
                             vehicleSources = loadVerifiedVehicleSourcesAt(cutoffUtc, cfg.configVersion());
-                            defaultSource = new VehicleBillingSource.Verified(List.of(), List.of(), cutoffUtc, cfg.configVersion());
+                            boolean anyIncomplete = vehicleSources.values().stream()
+                                    .anyMatch(v -> v instanceof VehicleBillingSource.IncompleteData);
+                            defaultSource = anyIncomplete
+                                    ? new VehicleBillingSource.IncompleteData()
+                                    : new VehicleBillingSource.Verified(List.of(), List.of(), cutoffUtc, cfg.configVersion());
                         }
                     } else {
                         fees.removeIf(f -> f.hinhThuc() == ChargeMethod.THEO_XE_MAY
@@ -373,15 +383,18 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
             var motosByHo = new java.util.HashMap<String, List<VehicleSourceRef>>();
             var carsByHo = new java.util.HashMap<String, List<VehicleSourceRef>>();
             var allHos = new java.util.HashSet<String>();
+            var seenVehicles = new java.util.HashSet<Long>();
+            boolean incompleteDetected = false;
             try (var s = c.prepareStatement(
                     "SELECT m.ma_ho, m.vehicle_id, i.identity_revision_id, t.type_revision_id, "
                     + "m.membership_revision_id, t.vehicle_type "
                     + "FROM vehicle_membership_revisions m "
-                    + "JOIN vehicle_type_revisions t ON t.vehicle_id = m.vehicle_id "
+                    + "LEFT JOIN vehicle_type_revisions t ON t.vehicle_id = m.vehicle_id "
                     + "  AND t.superseded_at IS NULL AND t.valid_from <= ? AND (t.valid_to IS NULL OR ? < t.valid_to) "
-                    + "JOIN vehicle_identity_revisions i ON i.vehicle_id = m.vehicle_id AND i.superseded_at IS NULL "
+                    + "LEFT JOIN vehicle_identity_revisions i ON i.vehicle_id = m.vehicle_id AND i.superseded_at IS NULL "
                     + "WHERE m.superseded_at IS NULL AND m.valid_from <= ? AND (m.valid_to IS NULL OR ? < m.valid_to) "
                     + "ORDER BY m.ma_ho, m.vehicle_id")) {
+                s.setQueryTimeout(5);
                 LocalDateTime cut = utc(cutoffUtc);
                 s.setObject(1, cut);
                 s.setObject(2, cut);
@@ -391,17 +404,35 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
                     while (rows.next()) {
                         String maHo = rows.getString("ma_ho");
                         allHos.add(maHo);
-                        var ref = new VehicleSourceRef(rows.getLong("vehicle_id"), rows.getLong("identity_revision_id"),
-                                rows.getLong("type_revision_id"), rows.getLong("membership_revision_id"));
-                        if ("MOTO".equals(rows.getString("vehicle_type"))) {
+                        long vehicleId = rows.getLong("vehicle_id");
+                        long identId = rows.getLong("identity_revision_id");
+                        boolean identNull = rows.wasNull();
+                        long typeId = rows.getLong("type_revision_id");
+                        boolean typeNull = rows.wasNull();
+                        String vType = rows.getString("vehicle_type");
+                        // OBS-US022-F2-01: fail closed on missing identity/type revision or overlapping duplicate vehicle_id.
+                        if (identNull || typeNull || vType == null || !seenVehicles.add(vehicleId)) {
+                            incompleteDetected = true;
+                            continue;
+                        }
+                        var ref = new VehicleSourceRef(vehicleId, identId, typeId, rows.getLong("membership_revision_id"));
+                        if ("MOTO".equals(vType)) {
                             motosByHo.computeIfAbsent(maHo, k -> new ArrayList<>()).add(ref);
-                        } else {
+                        } else if ("CAR".equals(vType)) {
                             carsByHo.computeIfAbsent(maHo, k -> new ArrayList<>()).add(ref);
+                        } else {
+                            incompleteDetected = true;
                         }
                     }
                 }
             }
             var result = new java.util.HashMap<String, VehicleBillingSource>();
+            if (incompleteDetected) {
+                for (String maHo : allHos) {
+                    result.put(maHo, new VehicleBillingSource.IncompleteData());
+                }
+                return result;
+            }
             for (String maHo : allHos) {
                 result.put(maHo, new VehicleBillingSource.Verified(
                         motosByHo.getOrDefault(maHo, List.of()),
