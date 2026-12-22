@@ -32,6 +32,16 @@ import java.util.function.BooleanSupplier;
 public final class UtilityDAO implements UtilityRepository {
     private static final int DUPLICATE_KEY = 1062;
     private static final int TIMEOUT_SECONDS = 5;
+
+    /**
+     * Rev 5 outcome boundary: thrown when commit outcome is ambiguous or rollback fails,
+     * so Service maps to {@code UNKNOWN} rather than claiming definitive non-commit.
+     */
+    public static final class UncertainCommitException extends SQLException {
+        public UncertainCommitException(String reason, Throwable cause) {
+            super(reason, cause);
+        }
+    }
     private static final String SELECT_VIEW =
             "SELECT o.obligation_id, o.provider_code, o.external_invoice_key, o.ma_ho, o.entry_apartment_code, "
             + "o.period, o.amount, o.status, o.version, o.created_by, o.created_at, "
@@ -65,19 +75,34 @@ public final class UtilityDAO implements UtilityRepository {
             try {
                 T result = work.execute(tx);
                 if (tx.rollbackOnly) {
-                    conn.rollback();
+                    rollbackOrUncertain(conn, "US023_ROLLBACK_ONLY_FAILED", null);
                     return result;
                 }
                 if (!admitCommit.getAsBoolean()) {
-                    conn.rollback();
+                    rollbackOrUncertain(conn, "US023_ADMIT_DENIED_ROLLBACK_FAILED", null);
                     throw new AccessDeniedException("Phiên làm việc đã hết hiệu lực trước khi xác nhận giao dịch.");
                 }
-                conn.commit();
+                try {
+                    conn.commit();
+                } catch (SQLException commitFailure) {
+                    throw new UncertainCommitException("US023_AMBIGUOUS_COMMIT", commitFailure);
+                }
                 return result;
+            } catch (UncertainCommitException | AccessDeniedException propagated) {
+                throw propagated;
             } catch (SQLException | RuntimeException failure) {
-                try { conn.rollback(); } catch (SQLException rb) { failure.addSuppressed(rb); }
+                rollbackOrUncertain(conn, "US023_FAILURE_ROLLBACK_FAILED", failure);
                 throw failure;
             }
+        }
+    }
+
+    private static void rollbackOrUncertain(Connection conn, String code, Throwable primary) throws UncertainCommitException {
+        try {
+            conn.rollback();
+        } catch (SQLException rbFailure) {
+            if (primary != null) { rbFailure.addSuppressed(primary); }
+            throw new UncertainCommitException(code, rbFailure);
         }
     }
 
