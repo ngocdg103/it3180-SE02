@@ -34,9 +34,15 @@ public final class AuditLogDAO {
 
     /** Inside the caller's transaction: does not open, commit or close the connection. */
     public static void insert(Connection connection, AuditEntry entry) throws SQLException {
-        try (var statement = connection.prepareStatement("INSERT INTO audit_logs (occurred_at, actor_user_id, "
-                + "actor_username, actor_role, action, object_type, object_id, outcome, before_data, after_data) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
+        // Auth and operator-only backup events retain the trusted raw INSERT path. Desktop has no such grant.
+        boolean trusted = switch(entry.action()) {
+            case ACCOUNT_PROFILE_UPDATE, ACCOUNT_PASSWORD_CHANGE, DATA_BACKUP, DATA_RESTORE -> true;
+            default -> false;
+        };
+        String sql = trusted ? "INSERT INTO audit_logs (occurred_at, actor_user_id, actor_username, actor_role, action, "
+                + "object_type, object_id, outcome, before_data, after_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                : "CALL append_desktop_audit(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (var statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setObject(1, LocalDateTime.ofInstant(entry.occurredAt(), ZoneOffset.UTC));
             statement.setLong(2, entry.actorUserId());
             statement.setString(3, entry.actorUsername());

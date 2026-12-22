@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ContributionUiTest" time="0.967" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="newRequestAfterCommittedSuccessAllowsLegitimateSecondContribution" classname="com.bluemoon.services.ContributionUiTest" time="0.073" />
+  <testcase name="emptyErrorAndChangedSessionDiscardSensitiveRows" classname="com.bluemoon.services.ContributionUiTest" time="0.1" />
+  <testcase name="rendersForVisualReview" classname="com.bluemoon.services.ContributionUiTest" time="0.252" />
+  <testcase name="roleVisibilityAndNoSessionNeverBypassServiceBoundary" classname="com.bluemoon.services.ContributionUiTest" time="0.052" />
+  <testcase name="doubleClickAndLoadingDispatchOnlyOnce" classname="com.bluemoon.services.ContributionUiTest" time="0.042" />
+  <testcase name="definitiveFailureNeedsExplicitNewOperationOtherwiseSameKeyRetry" classname="com.bluemoon.services.ContributionUiTest" time="0.053" />
+  <testcase name="campaignAndNoteBoundariesMatchDtos" classname="com.bluemoon.services.ContributionUiTest" time="0.056" />
+  <testcase name="unresolvedUuidSurvivesCloseAndLaterDefinitiveRetryFailure" classname="com.bluemoon.services.ContributionUiTest" time="0.083" />
+  <testcase name="recordListAndReplayNeverAppendDuplicateRow" classname="com.bluemoon.services.ContributionUiTest" time="0.078" />
+  <testcase name="createCampaignAndListWithPreservedCaseCode" classname="com.bluemoon.services.ContributionUiTest" time="0.055" />
+  <testcase name="unknownCampaignCreateReconcilesByImmutablePayloadWithoutSecondCreate" classname="com.bluemoon.services.ContributionUiTest" time="0.059" />
+  <testcase name="validationMoneyDatesUnicodeCodeAndOptionalNote" classname="com.bluemoon.services.ContributionUiTest" time="0.058" />
+</testsuite>

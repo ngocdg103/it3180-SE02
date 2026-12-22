@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.FeeCategoryControllerTest" time="4.714" tests="25" errors="0" skipped="0" failures="0">
+  <testcase name="accessDeniedOnListShowsDeniedStateAndNoData" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.152" />
+  <testcase name="accessDeniedOnCreateDisablesFormWithSafeMessage" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.107" />
+  <testcase name="listShowsAllSixColumnsWithReadableValues" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.118" />
+  <testcase name="disposedScreenIgnoresFurtherUserActions" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.398" />
+  <testcase name="loadFailureShowsErrorStateWithRetryAndNoExceptionText" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.1" />
+  <testcase name="fxmlLoadsAndShowsDefaults" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.147" />
+  <testcase name="oldScreenCallbackDoesNotTouchNewScreen" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.521" />
+  <testcase name="secondSaveWhileFirstIsRunningIsIgnored" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.46" />
+  <testcase name="successSavesRefreshesListAndResetsForm" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.103" />
+  <testcase name="contributionForcesVoluntaryMethodAndZeroAndLocksFields" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.151" />
+  <testcase name="invalidCodeIsRejectedWithoutCallingService" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.19" />
+  <testcase name="leavingWhileCreatingDropsCallbackButDoesNotCancelTheService" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.406" />
+  <testcase name="switchingBackToMandatoryUnlocksFieldsAndClearsForcedValues" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.096" />
+  <testcase name="emptyListShowsEmptyState" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.078" />
+  <testcase name="leavingWhileListIsLoadingDropsLateResultAndKeepsLoadingState" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.402" />
+  <testcase name="tooShortOrTooLongNameIsRejected" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.112" />
+  <testcase name="serviceCallsDoNotBlockTheFxThreadAndRunOffIt" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.123" />
+  <testcase name="leavingWhileListFailsDoesNotShowErrorOrDenial" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.377" />
+  <testcase name="systemErrorOnCreateShowsGenericMessageAndKeepsInput" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.072" />
+  <testcase name="codeFieldTurnsTypedTextIntoUpperCase" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.062" />
+  <testcase name="negativeOrNonNumericAmountIsRejected" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.115" />
+  <testcase name="filterByStatusCallsServiceWithThatStatus" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.086" />
+  <testcase name="duplicateCodeFromServiceIsShownAndInputKept" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.148" />
+  <testcase name="mandatoryKindOffersOnlyTheThreeCalculationMethods" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.081" />
+  <testcase name="mandatoryWithBlankAmountSendsZero" classname="com.bluemoon.controllers.FeeCategoryControllerTest" time="0.079" />
+</testsuite>

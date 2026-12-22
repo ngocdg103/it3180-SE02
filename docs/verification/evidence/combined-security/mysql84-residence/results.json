@@ -1,0 +1,1039 @@
+{
+  "mysql": "8.4.0",
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_dbc20700_test`.`audit_logs` TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_dbc20700_test`.`backend_epoch` TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_dbc20700_test`.`capacity` TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_dbc20700_test`.`chunks` TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_dbc20700_test`.`download_leases` TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_dbc20700_test`.`previews` TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_dbc20700_test`.`requests` TO `mpdbc20700_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_dbc20700_test`.`sessions` TO `mpdbc20700_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_dbc20700_test`.`audit_logs` TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_dbc20700_test`.`backend_epoch` TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_dbc20700_test`.`capacity` TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_dbc20700_test`.`chunks` TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_dbc20700_test`.`download_leases` TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_dbc20700_test`.`previews` TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_dbc20700_test`.`requests` TO `mpdbc20700_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_dbc20700_test`.`sessions` TO `mpdbc20700_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mpdbc20700_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_dbc20700_test`.`backend_epoch` TO `mpdbc20700_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_dbc20700_test`.`sessions` TO `mpdbc20700_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mpdbc20700_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_dbc20700_test`.`users` TO `mpdbc20700_accounts`@`127.0.0.1`"
+    ],
+    "core": [
+      "GRANT USAGE ON *.* TO `mpdbc20700_core`@`127.0.0.1`",
+      "GRANT INSERT ON `mep_src_dbc20700_test`.`audit_logs` TO `mpdbc20700_core`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE (`active`) ON `mep_src_dbc20700_test`.`core_sessions` TO `mpdbc20700_core`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`, `version`), UPDATE (`ho_ten`, `locked_until`, `password_hash`, `so_lan_sai`, `trang_thai`) ON `mep_src_dbc20700_test`.`users` TO `mpdbc20700_core`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mpdbc20700_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_dbc20700_test`.`fee_rates` TO `mpdbc20700_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_dbc20700_test`.`fee_types` TO `mpdbc20700_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`so_can_ho`, `so_du`), UPDATE (`so_du`) ON `mep_src_dbc20700_test`.`apartment_credit` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`dien_tich`, `so_can_ho`, `tang`, `trang_thai`), UPDATE (`dien_tich`, `tang`, `trang_thai`) ON `mep_src_dbc20700_test`.`apartments` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_dbc20700_test`.`audit_logs` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `created_by`, `han_nop`, `ky_thu`, `so_ho_bo_qua`, `so_hoa_don`, `tong_tien`), UPDATE (`so_ho_bo_qua`, `so_hoa_don`, `tong_tien`) ON `mep_src_dbc20700_test`.`billing_periods` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`code`, `ends_on`, `name`, `starts_on`) ON `mep_src_dbc20700_test`.`contribution_campaigns` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`amount`, `campaign_code`, `ma_ho`, `note`, `paid_on`, `payer`, `request_id`) ON `mep_src_dbc20700_test`.`contributions` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`don_gia`, `ghi_chu`, `ma_loai_thu`, `ngay_ap_dung`) ON `mep_src_dbc20700_test`.`fee_rates` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`loai_thu`, `ma_loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`), UPDATE (`loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`) ON `mep_src_dbc20700_test`.`fee_types` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`ma_ho`, `ngay_nhan_nha`, `so_can_ho`), UPDATE (`ngay_nhan_nha`) ON `mep_src_dbc20700_test`.`households` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`don_gia`, `ma_hoa_don`, `ma_loai_thu`, `ngay_ap_dung_gia`, `phuong_thuc_tinh`, `so_luong`, `ten_loai_thu`, `thanh_tien`) ON `mep_src_dbc20700_test`.`invoice_lines` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `da_thanh_toan`, `dien_tich`, `han_nop`, `ky_thu`, `ma_ho`, `ma_hoa_don`, `so_can_ho`, `so_nhan_khau`, `tong_tien`, `trang_thai`), UPDATE (`da_thanh_toan`, `trang_thai`) ON `mep_src_dbc20700_test`.`invoices` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `created_by`, `ghi_chu`, `hinh_thuc`, `ma_hoa_don`, `ma_phieu_thu`, `ngay_nop`, `nguoi_nop`, `request_id`, `so_tien_nop`) ON `mep_src_dbc20700_test`.`phieu_thu` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_dbc20700_test`.`residence_baseline_evidence` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_dbc20700_test`.`residence_changes` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_chuyen_den`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`), UPDATE (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`) ON `mep_src_dbc20700_test`.`residents` TO `mrdbc20700_desktop`@`127.0.0.1`",
+      "GRANT EXECUTE ON PROCEDURE `mep_src_dbc20700_test`.`append_desktop_audit` TO `mrdbc20700_desktop`@`127.0.0.1`"
+    ]
+  },
+  "probes": [
+    "omitted legacy host variant refused before DCL",
+    "actual cutover interrupted after first retired host; admission remains closed",
+    "cutover failure: ALL alternate-host identities locked and pools terminated before rollback",
+    "established legacy pool terminated",
+    {
+      "phase": "cutover",
+      "credential": "legacy",
+      "sql": "SELECT password_hash FROM users",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "cutover",
+      "credential": "legacy",
+      "sql": "SELECT * FROM mep_store_dbc20700_test.sessions",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "cutover",
+      "credential": "legacy",
+      "sql": "SET ROLE ALL",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "cutover",
+      "credential": "legacy",
+      "sql": "SELECT * FROM bt_user_view",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "cutover",
+      "credential": "legacy",
+      "sql": "CALL bt_user_probe()",
+      "denied_at_login": 1045
+    },
+    "cutover: replacement scoped credential works; users denied (admission remains maintenance)",
+    {
+      "phase": "rollback",
+      "credential": "legacy",
+      "sql": "SELECT password_hash FROM users",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "rollback",
+      "credential": "legacy",
+      "sql": "SELECT * FROM mep_store_dbc20700_test.sessions",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "rollback",
+      "credential": "legacy",
+      "sql": "SET ROLE ALL",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "rollback",
+      "credential": "legacy",
+      "sql": "SELECT * FROM bt_user_view",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "rollback",
+      "credential": "legacy",
+      "sql": "CALL bt_user_probe()",
+      "denied_at_login": 1045
+    },
+    "rollback: replacement scoped credential works; users denied (admission remains maintenance)",
+    {
+      "phase": "re-forward",
+      "credential": "legacy",
+      "sql": "SELECT password_hash FROM users",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "re-forward",
+      "credential": "legacy",
+      "sql": "SELECT * FROM mep_store_dbc20700_test.sessions",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "re-forward",
+      "credential": "legacy",
+      "sql": "SET ROLE ALL",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "re-forward",
+      "credential": "legacy",
+      "sql": "SELECT * FROM bt_user_view",
+      "denied_at_login": 1045
+    },
+    {
+      "phase": "re-forward",
+      "credential": "legacy",
+      "sql": "CALL bt_user_probe()",
+      "denied_at_login": 1045
+    },
+    "re-forward: replacement scoped credential works; users denied (admission remains maintenance)",
+    "rollback/re-forward preserves hash/version/audit; core fence remains revoked",
+    "runtime: non-TLS login denied",
+    "worker: non-TLS login denied",
+    "auth_store: non-TLS login denied",
+    "accounts: non-TLS login denied",
+    "core: non-TLS login denied",
+    "source: non-TLS login denied",
+    "desktop: non-TLS login denied",
+    "desktop non-TLS login denied",
+    {
+      "sql": "SELECT * FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT ho_ten FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT password_hash FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET role='ADMIN'",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET password_hash='FORGED'",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM core_sessions",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO core_sessions VALUES('fake','fake',1,'fake','ADMIN','fake',1)",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO audit_logs(occurred_at,actor_user_id,actor_username,actor_role,action,object_type,outcome) VALUES(UTC_TIMESTAMP(),1,'fake','ADMIN','ACCOUNT_PASSWORD_CHANGE','ACCOUNT','SUCCESS')",
+      "denied": 1142
+    },
+    {
+      "sql": "SET GLOBAL general_log=1",
+      "denied": 1227
+    },
+    {
+      "sql": "CREATE USER 'bt_forged'@'127.0.0.1' IDENTIFIED BY 'test1234'",
+      "denied": 1227
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`audit_logs`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`backend_epoch`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`capacity`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`chunks`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`download_leases`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`previews`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`requests`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_dbc20700_test.`sessions`",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO mep_store_dbc20700_test.sessions(token_hash,login_id,actor,role,credential_stamp,epoch,active,expires) VALUES(REPEAT('0',64),UUID(),1,'ADMIN',REPEAT('0',64),UUID(),1,UTC_TIMESTAMP())",
+      "denied": 1142
+    },
+    {
+      "sql": "CREATE VIEW mep_src_dbc20700_test.bt_bypass AS SELECT * FROM mep_src_dbc20700_test.users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_src_dbc20700_test.bt_user_view",
+      "denied": 1142
+    },
+    {
+      "sql": "CALL mep_src_dbc20700_test.bt_user_probe()",
+      "denied": 1370
+    },
+    "provisioning refuses unreviewed writable DEFINER trigger",
+    "provisioning refuses changed DEFINER routine body"
+  ],
+  "mysql_tls": "VERIFY_IDENTITY (SAN=127.0.0.1/localhost)",
+  "desktop_only_staging": true,
+  "manifest_sha256": "bdc31d842337756f2ec69adff72540ba32f46c33589f0bd05f396eafe2a5497f",
+  "inventory": [
+    {
+      "user": "bt_dbc20700",
+      "host": "127.0.0.1",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_dbc20700`@`127.0.0.1`",
+        "GRANT `bt_role_dbc20700`@`127.0.0.1` TO `bt_dbc20700`@`127.0.0.1`"
+      ],
+      "roles": [
+        [
+          "bt_role_dbc20700",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        3963
+      ]
+    },
+    {
+      "user": "bt_dbc20700",
+      "host": "localhost",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_dbc20700`@`localhost`",
+        "GRANT `bt_role_dbc20700`@`127.0.0.1` TO `bt_dbc20700`@`localhost`"
+      ],
+      "roles": [
+        [
+          "bt_role_dbc20700",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        3963
+      ]
+    },
+    {
+      "user": "bt_dbc20700",
+      "host": "%",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_dbc20700`@`%`",
+        "GRANT `bt_role_dbc20700`@`127.0.0.1` TO `bt_dbc20700`@`%`"
+      ],
+      "roles": [
+        [
+          "bt_role_dbc20700",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        3963
+      ]
+    }
+  ],
+  "cutover_failure_rollback": {
+    "retirement": {
+      "before": [
+        {
+          "user": "bt_dbc20700",
+          "host": "127.0.0.1",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_dbc20700`@`127.0.0.1`"
+          ],
+          "roles": [],
+          "pools": []
+        },
+        {
+          "user": "bt_dbc20700",
+          "host": "localhost",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_dbc20700`@`localhost`",
+            "GRANT `bt_role_dbc20700`@`127.0.0.1` TO `bt_dbc20700`@`localhost`"
+          ],
+          "roles": [
+            [
+              "bt_role_dbc20700",
+              "127.0.0.1"
+            ]
+          ],
+          "pools": []
+        },
+        {
+          "user": "bt_dbc20700",
+          "host": "%",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_dbc20700`@`%`",
+            "GRANT `bt_role_dbc20700`@`127.0.0.1` TO `bt_dbc20700`@`%`"
+          ],
+          "roles": [
+            [
+              "bt_role_dbc20700",
+              "127.0.0.1"
+            ]
+          ],
+          "pools": []
+        }
+      ],
+      "after": [
+        {
+          "user": "bt_dbc20700",
+          "host": "127.0.0.1",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_dbc20700`@`127.0.0.1`"
+          ],
+          "roles": [],
+          "pools": []
+        },
+        {
+          "user": "bt_dbc20700",
+          "host": "localhost",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_dbc20700`@`localhost`"
+          ],
+          "roles": [],
+          "pools": []
+        },
+        {
+          "user": "bt_dbc20700",
+          "host": "%",
+          "locked": "Y",
+          "grants": [
+            "GRANT USAGE ON *.* TO `bt_dbc20700`@`%`"
+          ],
+          "roles": [],
+          "pools": []
+        }
+      ]
+    },
+    "admission": "MAINTENANCE; deploy compatible trusted build before re-forward"
+  },
+  "cutover": {
+    "before": [
+      {
+        "user": "bt_dbc20700",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_dbc20700`@`127.0.0.1`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_dbc20700",
+        "host": "localhost",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_dbc20700`@`localhost`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_dbc20700",
+        "host": "%",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_dbc20700`@`%`"
+        ],
+        "roles": [],
+        "pools": []
+      }
+    ],
+    "after": [
+      {
+        "user": "bt_dbc20700",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_dbc20700`@`127.0.0.1`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_dbc20700",
+        "host": "localhost",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_dbc20700`@`localhost`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_dbc20700",
+        "host": "%",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_dbc20700`@`%`"
+        ],
+        "roles": [],
+        "pools": []
+      }
+    ]
+  },
+  "tested_head": "ff6c19dd4c4625230a1f4fe80e04a8a7118fa6f6",
+  "tree": "542cf1c70d2402af52827f45cfb3116bcd92c1e8",
+  "dirty": false,
+  "selector": "ResidenceMySqlIT,ResidenceCompletionMySqlIT,ResidenceHeadReconciliationMySqlIT,ResidenceCandidatesMySqlIT",
+  "exit": 0,
+  "counts": {
+    "tests": 111,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "unknownPreBaselineCutoffFailsClosedAndHistoryIsAppendOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "soleHeadDepartureAndNewArrivalReestablishHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "cutoffIsBangkokMidnightAndLateEntriesNeverMutateInvoices",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "invalidTransitionsAndDatesDoNotAppend",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "transferMovesOneIdentityAndPreservesSourceHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "auditFailureRollsBackHeadStateVersionsAndHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "concurrentTerminalTransitionsHaveOneWinner",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "headLeavingRequiresReplacementAndChangesBothRelations",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "adminAccountantHistoryAndDeniedWrites",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "temporaryResidentReturnsToTemporaryAndExactCutoffUsesNewState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "validTransitionHistoryOrderAndReturnRestoresPresentState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "terminalStatesRejectTransitionsAndDepartedRequiresNewArrival",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "correctionAndNewPersonRemainExplicitlyGated",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac16MissingOrUnconfirmedHouseholdNeverCommitsPartially",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac14NewRegistrationIsEligibleWithoutFakeBaseline",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "previewIsReadOnlyAndReturnsServerComputedBeforeAfterAndEligibleCandidates",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac16ExplicitReconciliationPreservesValidHeadsAndDoesNotRestoreHistoricalHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac17CorrectionInsertFailureRollsBackEarlierHeadChangesAndAudits",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac16TwoHouseholdsNeedIndependentEligibleReplacements",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac07Us003RejectsAbsentTerminalAndUnverifiedWithoutChangingAnyRow",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac16ForeignOrAbsentReplacementAndAutomaticHistoricalRestoreAreRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac15SameDayCorrectionRetainsOriginalEventOrder",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac17StaleMemberInAnyAffectedHouseholdRollsBackEverything",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac14EligibilityAtEffectiveTimeAndFinalStateBothRequired",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "ac17FailureAfterHeadAuditRollsBackEveryHouseholdAndEvent",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "candidateValidationAndRbac",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "staleCallerVersionsRejectPersonalEditsWithoutAnyWrite",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "localizedReconciliationAndSqlErrorsKeepKeysAndRollback",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "concurrentDepartureAndAbsenceUsingSameVersionHaveExactlyOneWinner",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "candidatesAreReadOnlySortedSameHouseholdAndAllowVerifiedTemporaryRegistration",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "staleCandidateListCannotAuthorizeNowAbsentReplacement",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "candidatesExcludeAbsentAtEffectiveTimeAndTerminalAtFinalReplay",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCandidatesMySqlIT",
+      "name": "candidatesExcludeUnverifiedWithoutRepairingHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "unknownPreBaselineCutoffFailsClosedAndHistoryIsAppendOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "soleHeadDepartureAndNewArrivalReestablishHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "cutoffIsBangkokMidnightAndLateEntriesNeverMutateInvoices",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "invalidTransitionsAndDatesDoNotAppend",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "transferMovesOneIdentityAndPreservesSourceHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "auditFailureRollsBackHeadStateVersionsAndHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "concurrentTerminalTransitionsHaveOneWinner",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "headLeavingRequiresReplacementAndChangesBothRelations",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "adminAccountantHistoryAndDeniedWrites",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "temporaryResidentReturnsToTemporaryAndExactCutoffUsesNewState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "validTransitionHistoryOrderAndReturnRestoresPresentState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "terminalStatesRejectTransitionsAndDepartedRequiresNewArrival",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctionAndNewPersonRemainExplicitlyGated",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "unverifiedHistoryBlocksBillingServiceBeforeCreatingAnyInvoice",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "persistedLegacyBaselineWithoutProofIsNotPromotedToVerified",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "eligibilityUnknownAbsentAndTerminalAreBlockedAcrossBothDaos",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "missingEvidenceAndPriorStatusFailWithBaselineKey",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "originalUs002ValidationRunsWithoutModifyingItsModule",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctingInitialEventTypeReplaysLaterReturnWithoutOverwritingLaterRows",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "verificationApiSeparatesSyntheticUnverifiedAndNewRegistration",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "requestPayloadConflictAndDuplicatePersonNeverAppendAnEvent",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "baselineAuditFailureRollsBackEvidenceAndEvent",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctedCutoffNeverRewritesPublishedInvoiceAndLines",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "deniedRolesCannotUseAnyCompletionWriteApi",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctingTransferTargetReplaysHouseholdWithoutDuplicatingIdentity",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "failureOnResidenceAuditRollsBackResidentAndEarlierCreateAudit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctionAllowlistBaselineIdentityAndDatesAreEnforced",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctionConcurrentSameLeafHasOneWinner",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "evidenceWriteFailureRollsBackBaselineAndAlreadyWrittenAudit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctionAuditFailureRollsBackEventAndResidentVersion",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "repeatedCorrectionRequiresCurrentLeaf",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "newResidentAndInitialEventAuditCommitTogetherAndReplayIsIdempotent",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctionReplayOfReturnRestoresTemporaryStatusAndLatestRecordUsesProjection",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "correctionPreservesOriginalAndShowsLinkedBeforeAfter",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "terminalAndUnknownHeadCandidatesAreIneligibleUnderAc14",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "concurrentRegistrationSameKeyHasOneIdentityAndEvent",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "replayRejectsCorrectionThatBreaksLaterTransitionAndRollsBack",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "realAndSyntheticClaimsRequireDistinctTrustedVerifierMode",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "eventWriteFailureNeverLeavesOrphanResidentOrCreateAudit",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceCompletionMySqlIT",
+      "name": "verifiedTemporaryAbsenceBaselineRequiresExactTrustedEvidenceAndRestoresPrior",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "unknownPreBaselineCutoffFailsClosedAndHistoryIsAppendOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "soleHeadDepartureAndNewArrivalReestablishHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "cutoffIsBangkokMidnightAndLateEntriesNeverMutateInvoices",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "invalidTransitionsAndDatesDoNotAppend",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "transferMovesOneIdentityAndPreservesSourceHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "auditFailureRollsBackHeadStateVersionsAndHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "concurrentTerminalTransitionsHaveOneWinner",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "headLeavingRequiresReplacementAndChangesBothRelations",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "adminAccountantHistoryAndDeniedWrites",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "temporaryResidentReturnsToTemporaryAndExactCutoffUsesNewState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "validTransitionHistoryOrderAndReturnRestoresPresentState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "terminalStatesRejectTransitionsAndDepartedRequiresNewArrival",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "correctionAndNewPersonRemainExplicitlyGated",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac16MissingOrUnconfirmedHouseholdNeverCommitsPartially",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac14NewRegistrationIsEligibleWithoutFakeBaseline",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "previewIsReadOnlyAndReturnsServerComputedBeforeAfterAndEligibleCandidates",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac16ExplicitReconciliationPreservesValidHeadsAndDoesNotRestoreHistoricalHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac17CorrectionInsertFailureRollsBackEarlierHeadChangesAndAudits",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac16TwoHouseholdsNeedIndependentEligibleReplacements",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac07Us003RejectsAbsentTerminalAndUnverifiedWithoutChangingAnyRow",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac16ForeignOrAbsentReplacementAndAutomaticHistoricalRestoreAreRejected",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac15SameDayCorrectionRetainsOriginalEventOrder",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac17StaleMemberInAnyAffectedHouseholdRollsBackEverything",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac14EligibilityAtEffectiveTimeAndFinalStateBothRequired",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceHeadReconciliationMySqlIT",
+      "name": "ac17FailureAfterHeadAuditRollsBackEveryHouseholdAndEvent",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "unknownPreBaselineCutoffFailsClosedAndHistoryIsAppendOnly",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "soleHeadDepartureAndNewArrivalReestablishHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "cutoffIsBangkokMidnightAndLateEntriesNeverMutateInvoices",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "invalidTransitionsAndDatesDoNotAppend",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "transferMovesOneIdentityAndPreservesSourceHead",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "auditFailureRollsBackHeadStateVersionsAndHistory",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "concurrentTerminalTransitionsHaveOneWinner",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "headLeavingRequiresReplacementAndChangesBothRelations",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "adminAccountantHistoryAndDeniedWrites",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "temporaryResidentReturnsToTemporaryAndExactCutoffUsesNewState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "validTransitionHistoryOrderAndReturnRestoresPresentState",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "terminalStatesRejectTransitionsAndDepartedRequiresNewArrival",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.services.ResidenceMySqlIT",
+      "name": "correctionAndNewPersonRemainExplicitlyGated",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 124.72
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "selector": "*Test",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 928,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "pass": 927
+    },
+    "seconds": 57.482
+  },
+  {
+    "selector": "FeeTypeMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 6
+    },
+    "seconds": 7.918
+  },
+  {
+    "selector": "FeeRateMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 6
+    },
+    "seconds": 5.876
+  },
+  {
+    "selector": "FeeRateServiceMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 4
+    },
+    "seconds": 4.648
+  },
+  {
+    "selector": "FeeCategoryCompletionUiMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 5
+    },
+    "seconds": 8.58
+  },
+  {
+    "selector": "InitialFeeRateUiMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 1
+    },
+    "seconds": 6.226
+  },
+  {
+    "selector": "AuthMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 6
+    },
+    "seconds": 6.061
+  },
+  {
+    "selector": "AuditLogMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 9
+    },
+    "seconds": 6.594
+  },
+  {
+    "selector": "AuditLogUiMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 2
+    },
+    "seconds": 7.014
+  },
+  {
+    "selector": "ProductionNavigationMySqlIT",
+    "mysql": "8.0.46",
+    "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+    "exit": 0,
+    "counts": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pass": 5
+    },
+    "seconds": 11.994
+  }
+]

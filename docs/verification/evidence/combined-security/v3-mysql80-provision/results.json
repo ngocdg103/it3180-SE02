@@ -1,0 +1,14 @@
+{
+  "label": "v3-mysql80-provision",
+  "tested_head": "50977a58ec758d4f623f66c0f5bebf1bc4cd3a4a",
+  "tree": "d0a3ce73e68e0f7879e3cf36653871d2cd20f583",
+  "mysql": "8.0.46",
+  "exit": 0,
+  "counts": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Real MySQL operator provisioning + PyMySQL 1.2+ ssl_disabled=True non-TLS probe checks; Python unittest, separate from JUnit"
+}

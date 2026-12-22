@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ResidenceChangeUiTest" time="9.029" tests="28" errors="0" skipped="1" failures="0">
+  <testcase name="previewRefusalIsShownOnTheFormAndOpensNothing" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.742" />
+  <testcase name="recordWithoutEligibleCandidateSaysSoAndOffersNobody" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.241" />
+  <testcase name="verificationBannerNeverCallsSyntheticDataABqtVerification" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.242" />
+  <testcase name="newPersonIsRegisteredInOneCallWithAStableRequestIdAndSelectedAfterwards" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.424" />
+  <testcase name="selectingAResidentShowsTheirHistoryNewestFirstAndCurrentStatus" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.219" />
+  <testcase name="doubleSubmitWhileSavingRecordsOnce" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.263" />
+  <testcase name="ac16TwoAffectedHouseholdsEachNeedTheirOwnChoiceAndConfirmation" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.358" />
+  <testcase name="ac14HouseholdWithoutAnEligibleCandidateBlocksTheWholeCorrection" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.29" />
+  <testcase name="eligibilityAndOtherUnplacedServiceErrorsAreShownInTheMessage" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.995" />
+  <testcase name="screenshot" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.0">
+    <skipped message="System property [bluemoon.evidence] does not exist" />
+  </testcase>
+  <testcase name="cancellingTheConfirmationSendsNothing" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.166" />
+  <testcase name="ac17StaleVersionAsksForAFreshPreviewAndNeverResendsTheOldConfirmation" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.377" />
+  <testcase name="replacementIsOnlyOfferedWhenTheHeadLeaves" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.15" />
+  <testcase name="recordOffersOnlyServiceCandidatesAndReloadsThemWhenInputsChange" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.168" />
+  <testcase name="candidateLookupErrorsAreShownInVietnamese" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.163" />
+  <testcase name="correctionSendsOnlyTheAllowlistThroughCorrectPrefilledFromTheOriginal" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.287" />
+  <testcase name="accountantCanReadHistoryButCannotRecord" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.234" />
+  <testcase name="datesAfterTodayOrBeforeTheLatestEventAreRejectedBeforeSending" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.481" />
+  <testcase name="residentWithoutBaselineIsShownAsUnverifiedAndCannotBeRecorded" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.166" />
+  <testcase name="serviceValidationIsShownUnderTheFieldAndInputIsKept" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.249" />
+  <testcase name="ac17SystemErrorSaysNothingWasWrittenAndLocksTheDialog" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.277" />
+  <testcase name="eventChoicesFollowTheApprovedTransitionTable" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.222" />
+  <testcase name="headTransferSendsTargetAndReplacementThenReloadsWithoutTheMovedResident" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.356" />
+  <testcase name="otherHistoryValidationErrorsAreNotShownAsUnverified" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.33" />
+  <testcase name="loadErrorShowsRetryWhichReloadsTheHistory" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.22" />
+  <testcase name="callerWithoutViewPermissionGetsTheServiceRefusalWithoutRetry" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.226" />
+  <testcase name="correctionRowShowsBeforeAndAfterAndTheOriginalStaysMarked" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.297" />
+  <testcase name="staleVersionOnRecordKeepsInputAndReloadsCandidates" classname="com.bluemoon.controllers.ResidenceChangeUiTest" time="0.654" />
+</testsuite>

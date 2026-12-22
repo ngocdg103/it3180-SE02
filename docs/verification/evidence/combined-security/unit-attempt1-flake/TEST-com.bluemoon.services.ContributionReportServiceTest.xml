@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ContributionReportServiceTest" time="0.049" tests="10" errors="0" skipped="0" failures="0">
+  <testcase name="verifiedEmptyIsSuccessButMissingReconciliationIsIncompleteEvenWithUnmatchedHousehold" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.023" />
+  <testcase name="dateAndHouseholdArePassedUnchangedAndInclusive" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.005" />
+  <testcase name="typedFailuresAndSqlAreRedacted" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.007" />
+  <testcase name="changedRoleOrLogoutDuringReadIsDenied" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.001" />
+  <testcase name="logoutReloginSameAccountDuringReadDiscardsOldSuccessAndFailure" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.003" />
+  <testcase name="oneSnapshotProducesExactTotalsGroupsAndImmutableDetails" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.002" />
+  <testcase name="mismatchedOrDuplicatedSnapshotCannotPublishSuccess" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.001" />
+  <testcase name="invalidFiltersNeverReachDao" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.001" />
+  <testcase name="aggregateIsNotLimitedToRowPrecision" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.002" />
+  <testcase name="rolesAndNoSessionAreCheckedBeforeRepository" classname="com.bluemoon.services.ContributionReportServiceTest" time="0.0" />
+</testsuite>

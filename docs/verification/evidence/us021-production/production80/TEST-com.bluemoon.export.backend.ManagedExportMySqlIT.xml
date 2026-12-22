@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.export.backend.ManagedExportMySqlIT" time="101.693" tests="19" errors="1" skipped="0" failures="0">
+  <testcase name="me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.926">
+    <error message="Check constraint 'ck_fee_name' is violated." type="java.sql.SQLException">java.sql.SQLException: Check constraint 'ck_fee_name' is violated.
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:938)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.execute(ClientPreparedStatement.java:359)
+	at com.bluemoon.export.backend.ManagedExportMySqlIT.sql(ManagedExportMySqlIT.java:38)
+	at com.bluemoon.export.backend.ManagedExportMySqlIT.me17_accountantOwnSessionExportAndRawSnapshotCollisionIsStale(ManagedExportMySqlIT.java:222)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</error>
+  </testcase>
+  <testcase name="me10_ownerDeleteForeignDenyAdminMetadataRevokeAtomicAudit" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.885" />
+  <testcase name="me01b_realJavaFxViewUsesHttpsOffFxCreatesDownloadsDeletesAndCloses" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="6.607">
+    <system-err>Dec 16, 2026 3:24:18 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+</system-err>
+  </testcase>
+  <testcase name="me07_exactByteRowUserGlobalLimitsAndPlusOne" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="64.296" />
+  <testcase name="me16_completionAuditFailureAndPreFirstChunkRevocationFailClosed" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="2.664" />
+  <testcase name="me14_sameUuidConcurrentCallerAndResolveFenceCannotPublishTwice" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.753" />
+  <testcase name="me03b_actualHttpsResponseLostAfterCommitResolvesWithoutSecondSuccess" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="2.629" />
+  <testcase name="me02_oldFourNegativeRequirementsReplacedByProductionRollbackGuards" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.828" />
+  <testcase name="me13_stalePreviewMissingSelectionAndSourceBusinessUnchanged" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.755" />
+  <testcase name="me04_realChildCrashesAtFiveTransactionBoundariesAndRestartResolve" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="9.299" />
+  <testcase name="me01_realSeparateHttpsBackendClientCreatesDownloadsAndRestartDeniesOldSession" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="3.183" />
+  <testcase name="me08_atomicSameActorAndGlobalRacesAndEightReal4MiBCommits" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.636">
+    <system-out>EIGHT_CREATE_HEAP_USED_BYTES=30115328
+</system-out>
+  </testcase>
+  <testcase name="me05_noSessionResidentForeignOwnerAndForgedClaimsDeniedBeforeSource" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.64" />
+  <testcase name="me11_downloadStartAuditFailureAndDisconnectDoNotProduceDeliverySuccess" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.623" />
+  <testcase name="me09_expiryIndependentOfCleanupRetryAuditAndLedgerRetained" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.367" />
+  <testcase name="me15_exactRemainingQuotaFitsAndConcurrentReservationsDoNotOversubscribe" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="1.132" />
+  <testcase name="me12_scopedDesktopAllDmlAndAuditMutationDeniedDigestTamperFailsClosed" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.498" />
+  <testcase name="me03_lostCommitReplyRetrySameUuidAndDifferentFingerprint" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.254" />
+  <testcase name="me06_revokeBeforeAndBetweenChunksAndLogoutRelogin" classname="com.bluemoon.export.backend.ManagedExportMySqlIT" time="0.701" />
+</testsuite>

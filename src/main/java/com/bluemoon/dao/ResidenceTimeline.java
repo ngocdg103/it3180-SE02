@@ -31,7 +31,8 @@ final class ResidenceTimeline {
         if(verification(c,id).status()==ResidenceVerificationStatus.UNVERIFIED){
             try(var s=c.prepareStatement("SELECT 1 FROM residence_changes WHERE ma_nhan_khau=? LIMIT 1")){s.setLong(1,id);try(var r=s.executeQuery()){if(r.next())throw new BaselineUnavailableException();}}
         }
-        try(var s=c.prepareStatement("SELECT * FROM residence_changes WHERE ma_nhan_khau=? ORDER BY id"+(lock?" FOR UPDATE":""))){
+        // History is immutable. Household/resident locks serialize writers; no UPDATE grant on history.
+        try(var s=c.prepareStatement("SELECT * FROM residence_changes WHERE ma_nhan_khau=? ORDER BY id"+(lock?" FOR SHARE":""))){
             s.setLong(1,id);try(var r=s.executeQuery()){
                 var rows=new ArrayList<Row>();while(r.next()){
                     var event=ResidenceDAO.map(r);var prior=r.getString("previous_present_status")==null?null:ResidenceStatus.valueOf(r.getString("previous_present_status"));

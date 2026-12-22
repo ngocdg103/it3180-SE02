@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.AuthServiceTest" time="1.264" tests="12" errors="0" skipped="0" failures="0">
+  <testcase name="databaseFailureClearsEarlierSessionAndDoesNotExposeSqlOrSecrets" classname="com.bluemoon.services.AuthServiceTest" time="0.014" />
+  <testcase name="missingAndMalformedInputsNeverQueryDatabase" classname="com.bluemoon.services.AuthServiceTest" time="0.001" />
+  <testcase name="everyDefinedRoleCanAuthenticateWithoutChangingRole" classname="com.bluemoon.services.AuthServiceTest" time="0.009" />
+  <testcase name="srsLocksOnSixthConsecutiveFailureAndExpiresAtExactlyFiveMinutes" classname="com.bluemoon.services.AuthServiceTest" time="0.017" />
+  <testcase name="commitFailureDoesNotPublishAnAuthenticatedSession" classname="com.bluemoon.services.AuthServiceTest" time="0.039" />
+  <testcase name="invalidStoredHashIsSystemErrorAndCredentialToStringIsRedacted" classname="com.bluemoon.services.AuthServiceTest" time="0.001" />
+  <testcase name="administrativeLockWithoutDeadlineDoesNotAutoUnlock" classname="com.bluemoon.services.AuthServiceTest" time="0.001" />
+  <testcase name="wrongPasswordAfterLockExpiresStartsNewStreak" classname="com.bluemoon.services.AuthServiceTest" time="0.003" />
+  <testcase name="wrongPasswordAndUnknownAccountHaveSameErrorAndNoIdentity" classname="com.bluemoon.services.AuthServiceTest" time="0.533" />
+  <testcase name="passwordIsNotTrimmed" classname="com.bluemoon.services.AuthServiceTest" time="0.003" />
+  <testcase name="successfulLoginBreaksConsecutiveFailureStreak" classname="com.bluemoon.services.AuthServiceTest" time="0.008" />
+  <testcase name="validLoginPublishesSafeGlobalSessionAndLogoutClearsIt" classname="com.bluemoon.services.AuthServiceTest" time="0.002" />
+</testsuite>

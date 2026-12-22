@@ -1,0 +1,81 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\us013-trusted-auth\src\test\resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.config.DatabaseTlsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.bluemoon.config.DatabaseTlsTest
+[INFO] Running com.bluemoon.controllers.ProductionNavigationMySqlIT
+Dec 16, 2026 9:35:33 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 30.32 s <<< FAILURE! -- in com.bluemoon.controllers.ProductionNavigationMySqlIT
+[ERROR] com.bluemoon.controllers.ProductionNavigationMySqlIT.actualApplicationLogsInThroughMySqlVisitsAllModulesAndLogsOut -- Time elapsed: 20.69 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Actual BlueMoonApplication did not complete navigation
+	at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at com.bluemoon.controllers.ProductionNavigationMySqlIT.await(ProductionNavigationMySqlIT.java:114)
+	at com.bluemoon.controllers.ProductionNavigationMySqlIT.actualApplicationLogsInThroughMySqlVisitsAllModulesAndLogsOut(ProductionNavigationMySqlIT.java:81)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO] Running com.bluemoon.services.AuditLogMySqlIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.328 s -- in com.bluemoon.services.AuditLogMySqlIT
+[INFO] Running com.bluemoon.services.AuthMySqlIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.461 s -- in com.bluemoon.services.AuthMySqlIT
+[INFO] Running com.bluemoon.services.Dev2TrustedAuthMySqlIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 86.84 s -- in com.bluemoon.services.Dev2TrustedAuthMySqlIT
+[INFO] Running com.bluemoon.services.PersonalAccountMySqlIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.876 s -- in com.bluemoon.services.PersonalAccountMySqlIT
+[INFO] Running com.bluemoon.services.PersonalAccountServiceMySqlIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.367 s -- in com.bluemoon.services.PersonalAccountServiceMySqlIT
+[INFO] Running com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.936 s -- in com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   ProductionNavigationMySqlIT.actualApplicationLogsInThroughMySqlVisitsAllModulesAndLogsOut:81->await:114 Actual BlueMoonApplication did not complete navigation
+[INFO]
+[ERROR] Tests run: 51, Failures: 1, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:36 min
+[INFO] Finished at: 2026-12-16T21:38:05+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project bluemoon: There are test failures.
+[ERROR]
+[ERROR] See V:\it3180-SE02\.tools\us013-trusted-auth\auth84-final\junit for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

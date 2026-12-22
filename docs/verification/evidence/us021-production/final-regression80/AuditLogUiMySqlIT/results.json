@@ -1,0 +1,26 @@
+{
+  "selector": "AuditLogUiMySqlIT",
+  "mysql": "8.0.46",
+  "tested_head": "9b166c3fdd4c710c7ace8578393e0dae68249a75",
+  "exit": 0,
+  "counts": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 2
+  },
+  "cases": [
+    {
+      "suite": "com.bluemoon.controllers.AuditLogUiMySqlIT",
+      "name": "realBackendPagesNewestFirstAndDisplaysOnlyRedactedPayload",
+      "status": "PASS"
+    },
+    {
+      "suite": "com.bluemoon.controllers.AuditLogUiMySqlIT",
+      "name": "roleChangeClearsAlreadyVisibleRowsAndBackendRefusesDirectRead",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 7.014
+}

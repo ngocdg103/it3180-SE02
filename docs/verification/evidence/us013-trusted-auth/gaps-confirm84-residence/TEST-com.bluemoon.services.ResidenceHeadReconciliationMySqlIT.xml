@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="36.794" tests="25" errors="0" skipped="0" failures="0">
+  <testcase name="unknownPreBaselineCutoffFailsClosedAndHistoryIsAppendOnly" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="2.115" />
+  <testcase name="soleHeadDepartureAndNewArrivalReestablishHead" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.11" />
+  <testcase name="cutoffIsBangkokMidnightAndLateEntriesNeverMutateInvoices" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.248" />
+  <testcase name="invalidTransitionsAndDatesDoNotAppend" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.153" />
+  <testcase name="transferMovesOneIdentityAndPreservesSourceHead" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.497" />
+  <testcase name="auditFailureRollsBackHeadStateVersionsAndHistory" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.509" />
+  <testcase name="concurrentTerminalTransitionsHaveOneWinner" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.489" />
+  <testcase name="headLeavingRequiresReplacementAndChangesBothRelations" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.506" />
+  <testcase name="adminAccountantHistoryAndDeniedWrites" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="2.582" />
+  <testcase name="temporaryResidentReturnsToTemporaryAndExactCutoffUsesNewState" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.002" />
+  <testcase name="validTransitionHistoryOrderAndReturnRestoresPresentState" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="0.95" />
+  <testcase name="terminalStatesRejectTransitionsAndDepartedRequiresNewArrival" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.45" />
+  <testcase name="correctionAndNewPersonRemainExplicitlyGated" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.21" />
+  <testcase name="ac16MissingOrUnconfirmedHouseholdNeverCommitsPartially" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.94" />
+  <testcase name="ac14NewRegistrationIsEligibleWithoutFakeBaseline" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.47" />
+  <testcase name="previewIsReadOnlyAndReturnsServerComputedBeforeAfterAndEligibleCandidates" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.496" />
+  <testcase name="ac16ExplicitReconciliationPreservesValidHeadsAndDoesNotRestoreHistoricalHead" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.665" />
+  <testcase name="ac17CorrectionInsertFailureRollsBackEarlierHeadChangesAndAudits" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.706" />
+  <testcase name="ac16TwoHouseholdsNeedIndependentEligibleReplacements" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="2.113" />
+  <testcase name="ac07Us003RejectsAbsentTerminalAndUnverifiedWithoutChangingAnyRow" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.621" />
+  <testcase name="ac16ForeignOrAbsentReplacementAndAutomaticHistoricalRestoreAreRejected" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.096" />
+  <testcase name="ac15SameDayCorrectionRetainsOriginalEventOrder" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="0.809" />
+  <testcase name="ac17StaleMemberInAnyAffectedHouseholdRollsBackEverything" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.26" />
+  <testcase name="ac14EligibilityAtEffectiveTimeAndFinalStateBothRequired" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="0.94" />
+  <testcase name="ac17FailureAfterHeadAuditRollsBackEveryHouseholdAndEvent" classname="com.bluemoon.services.ResidenceHeadReconciliationMySqlIT" time="1.558" />
+</testsuite>

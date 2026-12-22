@@ -46,7 +46,7 @@ class BackupRestoreMySqlIT {
             "database/migrations/us001_household_apartment.sql", "database/migrations/us002_residents.sql",
             "database/migrations/us005_fee_types.sql", "database/migrations/us006_fee_rates.sql",
             "database/migrations/us007_billing.sql", "database/migrations/us008_receipts.sql",
-            "database/migrations/us003_resident_version.sql", "database/migrations/us019_audit_log.sql");
+            "database/migrations/us003_resident_version.sql", "database/migrations/us019_audit_log.sql", "database/migrations/us019_desktop_audit.sql");
     private static DatabaseConfig config;
     private static OwnedTestDatabaseHarness harness;
     private static DatabaseConnection admin, adminTarget;   // root on harness-owned DBs only

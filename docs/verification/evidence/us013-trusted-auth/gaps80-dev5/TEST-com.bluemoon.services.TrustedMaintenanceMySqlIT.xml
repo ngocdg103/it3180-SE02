@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="3.065" tests="5" errors="1" skipped="0" failures="2">
+  <testcase name="auditFailureRollsBackResidenceAndOperatorRoleRechecks" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.395">
+    <failure message="SYSTEM_ERROR Lỗi hệ thống, vui lòng thử lại sau. {quan_he_chu_ho=Lỗi hệ thống, vui lòng thử lại sau.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: SYSTEM_ERROR Lỗi hệ thống, vui lòng thử lại sau. {quan_he_chu_ho=Lỗi hệ thống, vui lòng thử lại sau.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.require(TrustedMaintenanceMySqlIT.java:57)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.auditFailureRollsBackResidenceAndOperatorRoleRechecks(TrustedMaintenanceMySqlIT.java:118)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="approvedBackupRestoreAuditsAndDirectDesktopPrivilegeDenials(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="1.173" />
+  <testcase name="nonAdminRevokedAndForgedDesktopCacheCannotAuthorizeOperator(Path)" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.244" />
+  <testcase name="concurrentNewResidentReplayWithOperatorCredentials" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.194">
+    <error message="org.opentest4j.AssertionFailedError: SYSTEM_ERROR Lỗi hệ thống, vui lòng thử lại sau. {quan_he_chu_ho=Lỗi hệ thống, vui lòng thử lại sau.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="java.util.concurrent.ExecutionException">java.util.concurrent.ExecutionException: org.opentest4j.AssertionFailedError: SYSTEM_ERROR Lỗi hệ thống, vui lòng thử lại sau. {quan_he_chu_ho=Lỗi hệ thống, vui lòng thử lại sau.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at java.base/java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.concurrentNewResidentReplayWithOperatorCredentials(TrustedMaintenanceMySqlIT.java:134)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: org.opentest4j.AssertionFailedError: SYSTEM_ERROR Lỗi hệ thống, vui lòng thử lại sau. {quan_he_chu_ho=Lỗi hệ thống, vui lòng thử lại sau.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.require(TrustedMaintenanceMySqlIT.java:57)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.lambda$concurrentNewResidentReplayWithOperatorCredentials$10(TrustedMaintenanceMySqlIT.java:131)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</error>
+  </testcase>
+  <testcase name="newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt" classname="com.bluemoon.services.TrustedMaintenanceMySqlIT" time="0.187">
+    <failure message="SYSTEM_ERROR Lỗi hệ thống, vui lòng thử lại sau. {quan_he_chu_ho=Lỗi hệ thống, vui lòng thử lại sau.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: SYSTEM_ERROR Lỗi hệ thống, vui lòng thử lại sau. {quan_he_chu_ho=Lỗi hệ thống, vui lòng thử lại sau.} ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.require(TrustedMaintenanceMySqlIT.java:57)
+	at com.bluemoon.services.TrustedMaintenanceMySqlIT.newResidentReadWriteCorrectionIdempotencyAndNoInventedBqt(TrustedMaintenanceMySqlIT.java:98)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+</testsuite>

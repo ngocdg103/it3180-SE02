@@ -1,0 +1,75 @@
+{
+  "tested_head": "6cc286095ea8eb4969100facd265218aa4e44a86",
+  "integration_tree": "c5cb176cdd4bfd2671eee9ba0158f5a543b27322",
+  "source_dirty": false,
+  "mysql": "8.0.46",
+  "selector": "ManagedExportMySqlIT,ExportCodecTest",
+  "source": "mep_src_db45010c_test",
+  "managed": "mep_store_db45010c_test",
+  "exit": 1,
+  "counts": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass": 3
+  },
+  "cases": [
+    {
+      "name": "strictWireRejectsMalformedCountsTrailingAndOversizeBeforeAllocation",
+      "status": "PASS"
+    },
+    {
+      "name": "csvIsUtf8NoBomCrlfNineColumnsAndProtectsFormula",
+      "status": "PASS"
+    },
+    {
+      "name": "fingerprintCanonicalAndMetadataValidation",
+      "status": "PASS"
+    }
+  ],
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_db45010c_test`.`audit_logs` TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_db45010c_test`.`backend_epoch` TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_db45010c_test`.`capacity` TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_db45010c_test`.`chunks` TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_db45010c_test`.`download_leases` TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_db45010c_test`.`previews` TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_db45010c_test`.`requests` TO `mpdb45010c_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_db45010c_test`.`sessions` TO `mpdb45010c_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_db45010c_test`.`audit_logs` TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_db45010c_test`.`backend_epoch` TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_db45010c_test`.`capacity` TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_db45010c_test`.`chunks` TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_db45010c_test`.`download_leases` TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_db45010c_test`.`previews` TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_db45010c_test`.`requests` TO `mpdb45010c_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_db45010c_test`.`sessions` TO `mpdb45010c_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mpdb45010c_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_db45010c_test`.`backend_epoch` TO `mpdb45010c_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_db45010c_test`.`sessions` TO `mpdb45010c_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mpdb45010c_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_db45010c_test`.`users` TO `mpdb45010c_accounts`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mpdb45010c_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_db45010c_test`.`fee_rates` TO `mpdb45010c_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_db45010c_test`.`fee_types` TO `mpdb45010c_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mpdb45010c_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_db45010c_test`.`fee_rates` TO `mpdb45010c_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_db45010c_test`.`fee_types` TO `mpdb45010c_desktop`@`127.0.0.1`"
+    ]
+  },
+  "seconds": 146.583
+}

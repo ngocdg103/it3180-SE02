@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ResidentEditUiTest" time="1.522" tests="10" errors="0" skipped="0" failures="0">
+  <testcase name="missingProfileShowsFailureAndCanBeRetried" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.17" />
+  <testcase name="accountantCannotOpenEditorAndEmptyListHasNoSelection" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.063" />
+  <testcase name="eligibilityRefusalDisplaysServerErrorAndRetainsDraft" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.15" />
+  <testcase name="exceptionRetainsDraftAndRetryWorks" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.147" />
+  <testcase name="readsDetailAndSavesAllowlistedFields" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.132" />
+  <testcase name="validationAndStaleDoNotEraseInputOrAdvanceVersion" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.119" />
+  <testcase name="replacementRequiresFreshReadAndExplicitConfirmation" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.136" />
+  <testcase name="loadingDisablesSubmissionAndCloseIgnoresLateResult" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.119" />
+  <testcase name="screenshotOfEditorForReview" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.209" />
+  <testcase name="emptyListAndRevokedPermissionCannotSave" classname="com.bluemoon.controllers.ResidentEditUiTest" time="0.268" />
+</testsuite>

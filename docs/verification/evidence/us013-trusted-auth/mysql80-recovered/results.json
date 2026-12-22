@@ -1,0 +1,303 @@
+{
+  "mysql": "8.0.46",
+  "grants": {
+    "runtime": [
+      "GRANT USAGE ON *.* TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_bb5cef58_test`.`audit_logs` TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_bb5cef58_test`.`backend_epoch` TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_bb5cef58_test`.`capacity` TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_bb5cef58_test`.`chunks` TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_bb5cef58_test`.`download_leases` TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE, DELETE ON `mep_store_bb5cef58_test`.`previews` TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_bb5cef58_test`.`requests` TO `mpbb5cef58_runtime`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_bb5cef58_test`.`sessions` TO `mpbb5cef58_runtime`@`127.0.0.1`"
+    ],
+    "worker": [
+      "GRANT USAGE ON *.* TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT, INSERT ON `mep_store_bb5cef58_test`.`audit_logs` TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_bb5cef58_test`.`backend_epoch` TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_bb5cef58_test`.`capacity` TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_bb5cef58_test`.`chunks` TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_bb5cef58_test`.`download_leases` TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT, DELETE ON `mep_store_bb5cef58_test`.`previews` TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE ON `mep_store_bb5cef58_test`.`requests` TO `mpbb5cef58_worker`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_bb5cef58_test`.`sessions` TO `mpbb5cef58_worker`@`127.0.0.1`"
+    ],
+    "auth_store": [
+      "GRANT USAGE ON *.* TO `mpbb5cef58_auth_store`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_store_bb5cef58_test`.`backend_epoch` TO `mpbb5cef58_auth_store`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `mep_store_bb5cef58_test`.`sessions` TO `mpbb5cef58_auth_store`@`127.0.0.1`"
+    ],
+    "accounts": [
+      "GRANT USAGE ON *.* TO `mpbb5cef58_accounts`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`), UPDATE (`locked_until`, `so_lan_sai`, `trang_thai`) ON `mep_src_bb5cef58_test`.`users` TO `mpbb5cef58_accounts`@`127.0.0.1`"
+    ],
+    "core": [
+      "GRANT USAGE ON *.* TO `mpbb5cef58_core`@`127.0.0.1`",
+      "GRANT INSERT ON `mep_src_bb5cef58_test`.`audit_logs` TO `mpbb5cef58_core`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE (`active`) ON `mep_src_bb5cef58_test`.`core_sessions` TO `mpbb5cef58_core`@`127.0.0.1`",
+      "GRANT SELECT (`ho_ten`, `id`, `locked_until`, `password_hash`, `role`, `so_lan_sai`, `trang_thai`, `username`, `version`), UPDATE (`ho_ten`, `locked_until`, `password_hash`, `so_lan_sai`, `trang_thai`) ON `mep_src_bb5cef58_test`.`users` TO `mpbb5cef58_core`@`127.0.0.1`"
+    ],
+    "source": [
+      "GRANT USAGE ON *.* TO `mpbb5cef58_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_bb5cef58_test`.`fee_rates` TO `mpbb5cef58_source`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_bb5cef58_test`.`fee_types` TO `mpbb5cef58_source`@`127.0.0.1`"
+    ],
+    "desktop": [
+      "GRANT USAGE ON *.* TO `mpbb5cef58_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_bb5cef58_test`.`fee_rates` TO `mpbb5cef58_desktop`@`127.0.0.1`",
+      "GRANT SELECT ON `mep_src_bb5cef58_test`.`fee_types` TO `mpbb5cef58_desktop`@`127.0.0.1`"
+    ]
+  },
+  "probes": [
+    "omitted legacy host variant refused before DCL",
+    "established legacy pool terminated",
+    "cutover: legacy fresh login denied",
+    "rollback: legacy fresh login denied",
+    "re-forward: legacy fresh login denied",
+    "rollback/re-forward preserves hash/version/audit; core fence remains revoked",
+    "desktop non-TLS login denied",
+    {
+      "sql": "SELECT * FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT ho_ten FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT password_hash FROM users",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET role='ADMIN'",
+      "denied": 1142
+    },
+    {
+      "sql": "UPDATE users SET password_hash='FORGED'",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM core_sessions",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO core_sessions VALUES('fake','fake',1,'fake','ADMIN','fake',1)",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM audit_logs",
+      "denied": 1142
+    },
+    {
+      "sql": "SET GLOBAL general_log=1",
+      "denied": 1227
+    },
+    {
+      "sql": "CREATE USER 'bt_forged'@'127.0.0.1' IDENTIFIED BY 'test1234'",
+      "denied": 1227
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`audit_logs`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`backend_epoch`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`capacity`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`chunks`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`download_leases`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`previews`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`requests`",
+      "denied": 1142
+    },
+    {
+      "sql": "SELECT * FROM mep_store_bb5cef58_test.`sessions`",
+      "denied": 1142
+    },
+    {
+      "sql": "INSERT INTO mep_store_bb5cef58_test.sessions(token_hash,login_id,actor,role,credential_stamp,epoch,active,expires) VALUES(REPEAT('0',64),UUID(),1,'ADMIN',REPEAT('0',64),UUID(),1,UTC_TIMESTAMP())",
+      "denied": 1142
+    },
+    {
+      "sql": "CREATE VIEW mep_src_bb5cef58_test.bt_bypass AS SELECT * FROM mep_src_bb5cef58_test.users",
+      "denied": 1142
+    },
+    {
+      "sql": "CALL mep_src_bb5cef58_test.bt_bypass()",
+      "denied": 1370
+    }
+  ],
+  "inventory": [
+    {
+      "user": "bt_bb5cef58",
+      "host": "127.0.0.1",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_bb5cef58`@`127.0.0.1`",
+        "GRANT `bt_role_bb5cef58`@`127.0.0.1` TO `bt_bb5cef58`@`127.0.0.1`"
+      ],
+      "roles": [
+        [
+          "bt_role_bb5cef58",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        9
+      ]
+    },
+    {
+      "user": "bt_bb5cef58",
+      "host": "localhost",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_bb5cef58`@`localhost`",
+        "GRANT `bt_role_bb5cef58`@`127.0.0.1` TO `bt_bb5cef58`@`localhost`"
+      ],
+      "roles": [
+        [
+          "bt_role_bb5cef58",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        9
+      ]
+    },
+    {
+      "user": "bt_bb5cef58",
+      "host": "%",
+      "locked": "N",
+      "grants": [
+        "GRANT USAGE ON *.* TO `bt_bb5cef58`@`%`",
+        "GRANT `bt_role_bb5cef58`@`127.0.0.1` TO `bt_bb5cef58`@`%`"
+      ],
+      "roles": [
+        [
+          "bt_role_bb5cef58",
+          "127.0.0.1"
+        ]
+      ],
+      "pools": [
+        9
+      ]
+    }
+  ],
+  "cutover": {
+    "before": [
+      {
+        "user": "bt_bb5cef58",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_bb5cef58`@`127.0.0.1`",
+          "GRANT `bt_role_bb5cef58`@`127.0.0.1` TO `bt_bb5cef58`@`127.0.0.1`"
+        ],
+        "roles": [
+          [
+            "bt_role_bb5cef58",
+            "127.0.0.1"
+          ]
+        ],
+        "pools": [
+          9
+        ]
+      },
+      {
+        "user": "bt_bb5cef58",
+        "host": "localhost",
+        "locked": "N",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_bb5cef58`@`localhost`",
+          "GRANT `bt_role_bb5cef58`@`127.0.0.1` TO `bt_bb5cef58`@`localhost`"
+        ],
+        "roles": [
+          [
+            "bt_role_bb5cef58",
+            "127.0.0.1"
+          ]
+        ],
+        "pools": [
+          9
+        ]
+      },
+      {
+        "user": "bt_bb5cef58",
+        "host": "%",
+        "locked": "N",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_bb5cef58`@`%`",
+          "GRANT `bt_role_bb5cef58`@`127.0.0.1` TO `bt_bb5cef58`@`%`"
+        ],
+        "roles": [
+          [
+            "bt_role_bb5cef58",
+            "127.0.0.1"
+          ]
+        ],
+        "pools": [
+          9
+        ]
+      }
+    ],
+    "after": [
+      {
+        "user": "bt_bb5cef58",
+        "host": "127.0.0.1",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_bb5cef58`@`127.0.0.1`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_bb5cef58",
+        "host": "localhost",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_bb5cef58`@`localhost`"
+        ],
+        "roles": [],
+        "pools": []
+      },
+      {
+        "user": "bt_bb5cef58",
+        "host": "%",
+        "locked": "Y",
+        "grants": [
+          "GRANT USAGE ON *.* TO `bt_bb5cef58`@`%`"
+        ],
+        "roles": [],
+        "pools": []
+      }
+    ]
+  },
+  "tested_head": "46d2ff7cc55946670fdcf80cfcd6fd56f2f3065b",
+  "tree": "de805d8e4e777f057622fc8b0abc3b7b4b88ea88",
+  "dirty": false,
+  "selector": "Dev2TrustedAuthMySqlIT,TrustedAuthBackendAndRemoteTest,DatabaseTlsTest,AuthMySqlIT,PersonalAccountMySqlIT,PersonalAccountServiceMySqlIT,AuditLogMySqlIT,ProductionNavigationMySqlIT",
+  "exit": 0,
+  "counts": {
+    "tests": 51,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "seconds": 87.39
+}

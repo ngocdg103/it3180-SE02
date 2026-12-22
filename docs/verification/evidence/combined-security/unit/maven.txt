@@ -1,0 +1,188 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory V:\it3180-SE02\.worktrees\us013-us021-combined\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.config.BackupPolicyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.189 s -- in com.bluemoon.config.BackupPolicyTest
+[INFO] Running com.bluemoon.config.DatabaseConfigTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.bluemoon.config.DatabaseConfigTest
+[INFO] Running com.bluemoon.config.DatabaseTlsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.bluemoon.config.DatabaseTlsTest
+[INFO] Running com.bluemoon.config.FeeCategoryWiringTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in com.bluemoon.config.FeeCategoryWiringTest
+[INFO] Running com.bluemoon.config.FeeRateWiringTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.396 s -- in com.bluemoon.config.FeeRateWiringTest
+[INFO] Running com.bluemoon.controllers.ApartmentHistoryPanelTest
+Dec 18, 2026 12:23:43 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @44a3ec6b'
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.534 s -- in com.bluemoon.controllers.ApartmentHistoryPanelTest
+[INFO] Running com.bluemoon.controllers.AppShellTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.638 s -- in com.bluemoon.controllers.AppShellTest
+[INFO] Running com.bluemoon.controllers.AuditLogControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.093 s -- in com.bluemoon.controllers.AuditLogControllerTest
+[INFO] Running com.bluemoon.controllers.BillingControllerTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.876 s -- in com.bluemoon.controllers.BillingControllerTest
+[INFO] Running com.bluemoon.controllers.ContributionReportUiTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.683 s -- in com.bluemoon.controllers.ContributionReportUiTest
+[INFO] Running com.bluemoon.controllers.DebtControllerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.372 s -- in com.bluemoon.controllers.DebtControllerTest
+[INFO] Running com.bluemoon.controllers.FeeCategoryCompletionUiTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.224 s -- in com.bluemoon.controllers.FeeCategoryCompletionUiTest
+[INFO] Running com.bluemoon.controllers.FeeCategoryControllerTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.930 s -- in com.bluemoon.controllers.FeeCategoryControllerTest
+[INFO] Running com.bluemoon.controllers.FeeCategoryModuleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.106 s -- in com.bluemoon.controllers.FeeCategoryModuleTest
+[INFO] Running com.bluemoon.controllers.FeeRateControllerTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.769 s -- in com.bluemoon.controllers.FeeRateControllerTest
+[INFO] Running com.bluemoon.controllers.HouseholdUiTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.269 s -- in com.bluemoon.controllers.HouseholdUiTest
+[INFO] Running com.bluemoon.controllers.LoginUiTest
+Issue5 maximized: stage=1936x1056 scene=1920x1017
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.124 s -- in com.bluemoon.controllers.LoginUiTest
+[INFO] Running com.bluemoon.controllers.MemoryBillingHistoryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.bluemoon.controllers.MemoryBillingHistoryTest
+[INFO] Running com.bluemoon.controllers.NoticeControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.294 s -- in com.bluemoon.controllers.NoticeControllerTest
+[INFO] Running com.bluemoon.controllers.PaginationScreenTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.445 s -- in com.bluemoon.controllers.PaginationScreenTest
+[INFO] Running com.bluemoon.controllers.ProductionNavigationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.549 s -- in com.bluemoon.controllers.ProductionNavigationTest
+[INFO] Running com.bluemoon.controllers.ReceiptControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.733 s -- in com.bluemoon.controllers.ReceiptControllerTest
+[INFO] Running com.bluemoon.controllers.ResidenceChangeUiTest
+[WARNING] Tests run: 28, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 4.504 s -- in com.bluemoon.controllers.ResidenceChangeUiTest
+[INFO] Running com.bluemoon.controllers.ResidentEditUiTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.522 s -- in com.bluemoon.controllers.ResidentEditUiTest
+[INFO] Running com.bluemoon.controllers.ResidentPanelUiTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.484 s -- in com.bluemoon.controllers.ResidentPanelUiTest
+[INFO] Running com.bluemoon.controllers.ResidentSearchUiTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.294 s -- in com.bluemoon.controllers.ResidentSearchUiTest
+[INFO] Running com.bluemoon.controllers.ResidentStatisticsModuleTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.117 s -- in com.bluemoon.controllers.ResidentStatisticsModuleTest
+[INFO] Running com.bluemoon.controllers.ResidentStatisticsUiTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.320 s -- in com.bluemoon.controllers.ResidentStatisticsUiTest
+[INFO] Running com.bluemoon.controllers.ResidentUpdateWiringTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.bluemoon.controllers.ResidentUpdateWiringTest
+[INFO] Running com.bluemoon.controllers.TablePagerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.bluemoon.controllers.TablePagerTest
+[INFO] Running com.bluemoon.dao.ContributionDAOTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.bluemoon.dao.ContributionDAOTest
+[INFO] Running com.bluemoon.dao.ContributionReportDAOTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.bluemoon.dao.ContributionReportDAOTest
+[INFO] Running com.bluemoon.dao.FeeRateDAOTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.bluemoon.dao.FeeRateDAOTest
+[INFO] Running com.bluemoon.dao.FeeTypeDAOTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.bluemoon.dao.FeeTypeDAOTest
+[INFO] Running com.bluemoon.dao.HouseholdQ17DAOTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.bluemoon.dao.HouseholdQ17DAOTest
+[INFO] Running com.bluemoon.dao.ResidenceSyntheticBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.bluemoon.dao.ResidenceSyntheticBoundaryTest
+[INFO] Running com.bluemoon.dao.ResidentStatisticsDAOTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in com.bluemoon.dao.ResidentStatisticsDAOTest
+[INFO] Running com.bluemoon.export.backend.ExportCodecTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.270 s -- in com.bluemoon.export.backend.ExportCodecTest
+[INFO] Running com.bluemoon.integration.AuthenticationContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.bluemoon.integration.AuthenticationContractTest
+[INFO] Running com.bluemoon.models.BillingModelsTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in com.bluemoon.models.BillingModelsTest
+[INFO] Running com.bluemoon.models.FeeRateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.bluemoon.models.FeeRateTest
+[INFO] Running com.bluemoon.services.ApprovedDatasetRegistryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.093 s -- in com.bluemoon.services.ApprovedDatasetRegistryTest
+[INFO] Running com.bluemoon.services.AuditServiceImplTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.bluemoon.services.AuditServiceImplTest
+[INFO] Running com.bluemoon.services.AuthServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.640 s -- in com.bluemoon.services.AuthServiceTest
+[INFO] Running com.bluemoon.services.BillingCalculatorTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.bluemoon.services.BillingCalculatorTest
+[INFO] Running com.bluemoon.services.BillingResultTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.bluemoon.services.BillingResultTest
+[INFO] Running com.bluemoon.services.BillingServiceTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.bluemoon.services.BillingServiceTest
+[INFO] Running com.bluemoon.services.ContributionReportServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in com.bluemoon.services.ContributionReportServiceTest
+[INFO] Running com.bluemoon.services.ContributionServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s -- in com.bluemoon.services.ContributionServiceTest
+[INFO] Running com.bluemoon.services.ContributionUiTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.967 s -- in com.bluemoon.services.ContributionUiTest
+[INFO] Running com.bluemoon.services.CoreExportAuthBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.820 s -- in com.bluemoon.services.CoreExportAuthBindingTest
+[INFO] Running com.bluemoon.services.DebtServiceTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.bluemoon.services.DebtServiceTest
+[INFO] Running com.bluemoon.services.FeeRateServiceTest
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.bluemoon.services.FeeRateServiceTest
+[INFO] Running com.bluemoon.services.FeeTypeServiceTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.bluemoon.services.FeeTypeServiceTest
+[INFO] Running com.bluemoon.services.HouseholdAuthorizationIntegrationTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in com.bluemoon.services.HouseholdAuthorizationIntegrationTest
+[INFO] Running com.bluemoon.services.HouseholdQ17ServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.bluemoon.services.HouseholdQ17ServiceTest
+[INFO] Running com.bluemoon.services.HouseholdServiceTest
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in com.bluemoon.services.HouseholdServiceTest
+[INFO] Running com.bluemoon.services.NoticeExportServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in com.bluemoon.services.NoticeExportServiceTest
+[INFO] Running com.bluemoon.services.NoticeFormatterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.bluemoon.services.NoticeFormatterTest
+[INFO] Running com.bluemoon.services.NoticeServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in com.bluemoon.services.NoticeServiceTest
+[INFO] Running com.bluemoon.services.OwnedTestDatabaseHarnessTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in com.bluemoon.services.OwnedTestDatabaseHarnessTest
+[INFO] Running com.bluemoon.services.PersonalAccountDashboardIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.294 s -- in com.bluemoon.services.PersonalAccountDashboardIntegrationTest
+[INFO] Running com.bluemoon.services.PersonalAccountServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.604 s -- in com.bluemoon.services.PersonalAccountServiceTest
+[INFO] Running com.bluemoon.services.PersonalAccountUiTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.376 s -- in com.bluemoon.services.PersonalAccountUiTest
+[INFO] Running com.bluemoon.services.ReceiptServiceTest
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.bluemoon.services.ReceiptServiceTest
+[INFO] Running com.bluemoon.services.ResidentSearchServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.bluemoon.services.ResidentSearchServiceTest
+[INFO] Running com.bluemoon.services.ResidentServiceTest
+[INFO] Tests run: 57, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in com.bluemoon.services.ResidentServiceTest
+[INFO] Running com.bluemoon.services.ResidentStatisticsServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.bluemoon.services.ResidentStatisticsServiceTest
+[INFO] Running com.bluemoon.services.ResidentUpdateServiceTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.bluemoon.services.ResidentUpdateServiceTest
+[INFO] Running com.bluemoon.services.RoleBasedAuthorizationServiceTest
+[INFO] Tests run: 121, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.bluemoon.services.RoleBasedAuthorizationServiceTest
+[INFO] Running com.bluemoon.services.SessionAuditTrailTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.bluemoon.services.SessionAuditTrailTest
+[INFO] Running com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.758 s -- in com.bluemoon.services.TrustedAuthBackendAndRemoteTest
+[INFO] Running com.bluemoon.views.TableFillTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.bluemoon.views.TableFillTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 964, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:03 min
+[INFO] Finished at: 2026-12-18T00:24:42+07:00
+[INFO] ------------------------------------------------------------------------

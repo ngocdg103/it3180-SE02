@@ -1,0 +1,7 @@
+{
+  "tested_head": "6d8688988b6b32cfc89b56112b35f4da39fb8325",
+  "mysql": "8.4.0",
+  "exit": 0,
+  "log": "python.txt",
+  "note": "Real TLS MySQL, fresh isolated TEST schemas; not JUnit totals"
+}
