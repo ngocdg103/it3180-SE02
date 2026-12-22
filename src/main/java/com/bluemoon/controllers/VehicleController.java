@@ -601,23 +601,39 @@ public final class VehicleController implements AutoCloseable {
         startWorker(task, "us022-ui-mutate");
     }
 
+    /**
+     * Explicit reconciliation decision policy (PR #119 review 6464495086).
+     *
+     * <p>When a fresh mutation returns {@code UNKNOWN} (or {@code null} / non-auth exception), its
+     * outcome is ambiguous and {@code PendingMutation} is entered. While reconciliation is pending,
+     * only {@link Status#SUCCESS} authoritatively proves the original request's outcome via its
+     * immutable ledger replay; non-success responses (including {@code SYSTEM_ERROR},
+     * {@code CONFLICT/IDEMPOTENCY_PAYLOAD_MISMATCH}, {@code CONFLICT/MUTATION_CAPABILITY_DISABLED},
+     * and any pre-claim or non-ledger failure) do not establish that the original request rolled
+     * back, so {@code PendingMutation} is retained until {@code SUCCESS} or session/close cleanup.
+     */
+    static boolean shouldRetainPending(boolean wasPending, VehicleResult<VehicleViewRow> result) {
+        if (result == null || result.status() == Status.UNKNOWN) {
+            return true;
+        }
+        return wasPending && result.status() != Status.SUCCESS;
+    }
+
     private void handleMutationResult(String actionName, Object request,
             Function<VehicleService, VehicleResult<VehicleViewRow>> executor,
             VehicleResult<VehicleViewRow> result) {
         boolean wasPending = pendingMutation != null;
-        if (result == null) {
+        if (shouldRetainPending(wasPending, result)) {
             pendingMutation = new PendingMutation(actionName, request, executor);
-            messageLabel.setText(formatFailure(Status.UNKNOWN, ConflictReason.NONE, VehicleField.REQUEST_ID));
-            updateActionStates();
-            return;
-        }
-        if (result.status() == Status.UNKNOWN
-                || (wasPending && result.status() == Status.SYSTEM_ERROR)) {
-            pendingMutation = new PendingMutation(actionName, request, executor);
-            highlightField(result.field());
-            messageLabel.setText(formatFailure(result.status(), result.conflictReason(), result.field())
-                    + (result.status() == Status.SYSTEM_ERROR
-                    ? " Kết quả yêu cầu cũ chưa xác định; vui lòng thử lại cùng mã yêu cầu." : ""));
+            if (result == null) {
+                messageLabel.setText(formatFailure(Status.UNKNOWN, ConflictReason.NONE, VehicleField.REQUEST_ID));
+            } else {
+                highlightField(result.field());
+                messageLabel.setText(formatFailure(result.status(), result.conflictReason(), result.field())
+                        + (result.status() == Status.UNKNOWN
+                        ? ""
+                        : " Yêu cầu gốc chưa được đối soát dứt điểm; vui lòng giữ nguyên và thử lại cùng mã yêu cầu."));
+            }
             updateActionStates();
             return;
         }
