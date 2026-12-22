@@ -11,7 +11,7 @@ Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội
 | US-010 | DONE theo AC | create/record/list, không sửa/hủy, không tạo nợ; retry chỉ cùng tiến trình |
 | US-013 | DONE theo AC | own-account, local-process logout; không cam kết session revocation liên máy |
 | US-004 | PARTIAL — AC12 BLOCKED | thiếu bằng chứng BQT thật; không dùng synthetic để đóng AC12 |
-| US-015 | IN PROGRESS | baseline current snapshot, không age/as-of/export; #69 DAO đang mở, không tuyên bố DONE |
+| US-015 | FUNCTIONAL ACCEPT / final closure BLOCKED | #69/#74/#76 đã merge; PO #77 AC01–04 PASS, exact tree verified; còn đối chiếu QA/final review DEC-12/13, không age/as-of/export |
 | US-021 | READY nghiệp vụ, BLOCKED implementation chờ Lead review/merge + contract ACK | 4 AC CONFIRMED PO D-NEXT-021; không khai thuế/tự gửi |
 | US-016 | PENDING Lead mapping + quyết định công thức | chưa giải quyết US-016 báo cáo WBS vs phương tiện README; không mở code |
 | US-017 | BLOCKED dữ liệu chia sẻ/Lead review | chưa có receiver/mandate/PII allowlist có căn cứ; không export cư dân |
