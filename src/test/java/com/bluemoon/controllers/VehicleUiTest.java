@@ -172,7 +172,10 @@ class VehicleUiTest {
         VehicleService svc = new StubVehicleService() {
             @Override
             public VehicleResult<List<VehicleViewRow>> listByHousehold(String maHo) {
-                return VehicleResult.success(List.of(current.get()));
+                VehicleViewRow row = current.get();
+                return maHo.equals(row.membershipRevision().maHo())
+                        ? VehicleResult.success(List.of(row))
+                        : VehicleResult.success(List.of());
             }
 
             @Override
@@ -235,6 +238,11 @@ class VehicleUiTest {
         assertEquals(2002L, capturedTransfer.get().expectedMembershipRevisionId());
         assertEquals(2L, capturedTransfer.get().expectedVersion());
         assertEquals("HO-SYN-02", capturedTransfer.get().targetMaHo());
+        fx(() -> {
+            assertTrue(table(ui.view(), "#vehicleTable").getItems().isEmpty(),
+                    "Post-transfer refresh must remove obsolete source-household revision");
+            assertNull(table(ui.view(), "#vehicleTable").getSelectionModel().getSelectedItem());
+        });
     }
 
     // UI-V03: versioned correct with closed VehicleCorrectionReason enum & all 3 expected revision IDs
@@ -407,8 +415,15 @@ class VehicleUiTest {
         runAndAwaitIdle(() -> button(ui.view(), "#vehicleRegisterButton").fire());
         fx(() -> {
             assertTrue(label(ui.view(), "#vehicleMessage").getText().contains("UNKNOWN"));
+            assertNull(ui.view().lookup("#vehicleDiscardPendingButton"),
+                    "Must not expose discard button for unresolved UNKNOWN mutation");
             assertTrue(button(ui.view(), "#vehicleRetryPendingButton").isVisible());
             assertTrue(button(ui.view(), "#vehicleRegisterButton").isDisabled());
+            assertTrue(button(ui.view(), "#vehicleEndButton").isDisabled());
+            assertTrue(button(ui.view(), "#vehicleTransferButton").isDisabled());
+            assertTrue(button(ui.view(), "#vehicleCorrectButton").isDisabled());
+            assertTrue(textField(ui.view(), "#vehicleHouseholdInput").isDisabled());
+            assertTrue(button(ui.view(), "#vehicleLoadButton").isDisabled());
         });
 
         runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
