@@ -1,0 +1,139 @@
+{
+  "dependency": "a982cc8b5dd64ff0a15543d97736680f8e42097d",
+  "mysql": "8.4.0",
+  "credential_scope": "operator synthetic fixture, NOT desktop acceptance",
+  "counts": {
+    "tests": "25",
+    "failures": "1",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "test_source_sha256": "bb895fae12b5d5a5ef02c503fb9b282d7d90549e4acd7772b019f6b777e74147",
+  "cases": [
+    {
+      "name": "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "retirementCannotAlsoChangeImmutableHouseholdCase",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "retirementCannotAlsoChangeImmutableRawPlateCase",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "deniedAdmissionAndAuditFailureRollbackAllWrites",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+      "status": "FAIL",
+      "message": "expected: <SUCCESS> but was: <UNKNOWN>"
+    },
+    {
+      "name": "completedReceiptReplaysExactOriginalAfterDisplayCorrection",
+      "status": "PASS",
+      "message": null
+    }
+  ]
+}

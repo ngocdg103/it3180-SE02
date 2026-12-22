@@ -1,0 +1,5 @@
+Dependency: a982cc8b5dd64ff0a15543d97736680f8e42097d
+Real MySQL 8.0.46; operator fixture credentials only
+Tests25 / PASS24 / FAIL1 / ERROR0 / SKIP0
+FAIL v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay: expected SUCCESS, actual UNKNOWN
+Historical15PASS/2FAIL evidence retained in original mysql*.json/txt.
