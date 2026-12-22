@@ -1,0 +1,197 @@
+{
+  "tested_code_commit": "bb78185e89997baac65453c410dbbbf4bbae1ba6",
+  "tested_code_tree": "4f0a14c6adb4805246f3682d83f7ddcb2b4027fc",
+  "base_commit": "98452834931c4502008f94850404e89878db6196",
+  "finished_at": "2026-12-21T19:00:49+07:00",
+  "result": "BUILD SUCCESS",
+  "tests": 30,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.bluemoon.dao.AgencyReportDAOTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.345",
+      "cases": [
+        {
+          "name": "scratchExactBoundaryAcceptedAndPlusOneRefusedBeforeGrowth",
+          "seconds": "0.174"
+        },
+        {
+          "name": "cancelledOrExpiredWorkNeverAcquiresConnection",
+          "seconds": "0.033"
+        },
+        {
+          "name": "manifestRequiresPinnedFixtureAndExplicitIsolation",
+          "seconds": "0.012"
+        },
+        {
+          "name": "wrappedSocketAcquisitionTimeoutHasSafeTimeoutOutcome",
+          "seconds": "0.021"
+        },
+        {
+          "name": "nullInputFailsWithoutIo",
+          "seconds": "0.017"
+        },
+        {
+          "name": "wrongCatalogClosesWithoutResidentIo",
+          "seconds": "0.024"
+        },
+        {
+          "name": "sqlErrorsDoNotExposeDriverPayload",
+          "seconds": "0.011"
+        }
+      ]
+    },
+    {
+      "name": "com.bluemoon.dao.AgencyReportMySqlIT",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "117.063",
+      "cases": [
+        {
+          "name": "fingerprintStableExceptRelevantSourceAndEvidenceChanges",
+          "seconds": "3.159"
+        },
+        {
+          "name": "exactProjectionOrderingAndSourceUnchanged",
+          "seconds": "1.024"
+        },
+        {
+          "name": "nonTransactionalSourceCannotClaimConsistentSnapshot",
+          "seconds": "1.002"
+        },
+        {
+          "name": "allFiveStatusesReuseReplayAndCorrections",
+          "seconds": "1.432"
+        },
+        {
+          "name": "unverifiedSourceFailsBeforeStatusFilterOrEmpty",
+          "seconds": "1.155"
+        },
+        {
+          "name": "thousandRowsAcceptedPlusOneRejectedAndLateCorruptionNotHidden",
+          "seconds": "18.187"
+        },
+        {
+          "name": "freshReadOnlySnapshotAndTimeoutCleanup",
+          "seconds": "1.095"
+        },
+        {
+          "name": "cancellationAbortsInFlightJdbcAndClosesOwnedConnection",
+          "seconds": "1.107"
+        },
+        {
+          "name": "manifestRejectsUndeclaredIdentityAndMissingHistory",
+          "seconds": "31.429"
+        },
+        {
+          "name": "explicitFiltersEmptyUnknownAndNoGuessedStatus",
+          "seconds": "1.336"
+        },
+        {
+          "name": "oversizedHistoryRefusedBeforeUnboundedReplay",
+          "seconds": "52.917"
+        },
+        {
+          "name": "schemaDriftRejectedBeforeOversizedTextRetrieval",
+          "seconds": "1.247"
+        },
+        {
+          "name": "concurrentMutationCannotMixSnapshotAndFreshCallDetectsIt",
+          "seconds": "1.209"
+        }
+      ]
+    },
+    {
+      "name": "com.bluemoon.services.AgencyReportContractTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.199",
+      "cases": [
+        {
+          "name": "rowCountOrderingIdentityAndSourceIntegrity",
+          "seconds": "0.034"
+        },
+        {
+          "name": "requiredRequestRejectsEmptyDuplicateInvalidAndMissingIdentity",
+          "seconds": "0.033"
+        },
+        {
+          "name": "exactRowLimitAndOverflowNoTruncation",
+          "seconds": "0.031"
+        },
+        {
+          "name": "explicitFiltersRejectMissingMalformedAndDuplicates",
+          "seconds": "0.003"
+        },
+        {
+          "name": "errorsHaveNullOutputFixedKeysAndClosedVocabulary",
+          "seconds": "0.011"
+        },
+        {
+          "name": "daoServiceAndUiMockCompileAgainstSingleContract",
+          "seconds": "0.037"
+        },
+        {
+          "name": "approvedTechnicalEnvelopeAndMonotonicDeadline",
+          "seconds": "0.004"
+        },
+        {
+          "name": "fixedSimulatedMandateCannotBeOverriddenByRequest",
+          "seconds": "0.003"
+        },
+        {
+          "name": "collectionsAreDefensiveAndDiagnosticsContainNoPayload",
+          "seconds": "0.006"
+        },
+        {
+          "name": "exactOrderedAllowlistAndTypes",
+          "seconds": "0.007"
+        }
+      ]
+    }
+  ],
+  "log_sha256": "d27bcba71d8af5285003ed9225b47cb1f963ae21fe085e962e61e45e214a060d",
+  "environment": {
+    "jdk": "17.0.17",
+    "maven": "3.9.9 offline",
+    "connector_j": "8.4.0",
+    "mysql": "8.4.0 existing TEST instance",
+    "schema": "bluemoon_us017_dao_20261221_test"
+  },
+  "command": "mvn -o test -Dtest=AgencyReportContractTest,AgencyReportDAOTest,AgencyReportMySqlIT -Dsurefire.useManifestOnlyJar=false",
+  "history": [
+    {
+      "attempt": "initial",
+      "unit_pass": 6,
+      "integration_setup_errors": 9,
+      "reason": "Fixture trigger setup privilege; retained as historical error, not PASS."
+    },
+    {
+      "attempt": "before InnoDB guard",
+      "passed": 18,
+      "finished_at": "2026-12-21T18:55:14+07:00"
+    },
+    {
+      "attempt": "InnoDB guard, before final timeout cleanup",
+      "passed": 19,
+      "finished_at": "2026-12-21T18:58:08+07:00"
+    }
+  ],
+  "limitations": [
+    "Developer DAO and unchanged contract evidence only; no independent QA/PO or full AC acceptance.",
+    "Recovered existing final run; no rerun or full regression.",
+    "Compilation inferred from final Maven compile/testCompile success; earlier standalone compile log is empty and is not standalone evidence.",
+    "No shared API, service, UI, migration or navigation changes.",
+    "PR98 evidence and PR108 REQUEST CHANGES gates remain unchanged."
+  ]
+}
