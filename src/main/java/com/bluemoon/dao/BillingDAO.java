@@ -228,6 +228,43 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
         Tx(Connection c, AuditTrail audit) { this.c = c; this.audit = audit; }
 
         @Override
+        public void acquireFence() throws SQLException {
+            try (var s = c.prepareStatement("SELECT id FROM billing_vehicle_fence WHERE id = 1 FOR UPDATE")) {
+                s.setQueryTimeout(5);
+                try (var rows = s.executeQuery()) {
+                    if (!rows.next()) {
+                        throw new SQLException("US022_FENCE_ROW_MISSING");
+                    }
+                }
+            }
+        }
+
+        @Override
+        public Optional<VehicleBillingConfig> loadVehicleBillingConfig() throws SQLException {
+            try (var s = c.prepareStatement("SELECT activation_period, feature_enabled, config_version, "
+                    + "moto_fee_code, car_fee_code, legacy_replacement_codes FROM vehicle_billing_config WHERE id = 1")) {
+                s.setQueryTimeout(5);
+                try (var rows = s.executeQuery()) {
+                    if (!rows.next()) {
+                        return Optional.empty();
+                    }
+                    String rawLegacy = rows.getString("legacy_replacement_codes");
+                    List<String> legacy = rawLegacy == null || rawLegacy.isBlank()
+                            ? List.of()
+                            : java.util.Arrays.stream(rawLegacy.split(",")).map(String::trim)
+                                    .filter(v -> !v.isEmpty()).toList();
+                    return Optional.of(new VehicleBillingConfig(
+                            YearMonth.parse(rows.getString("activation_period")),
+                            rows.getInt("feature_enabled") == 1,
+                            rows.getString("config_version"),
+                            Map.of(com.bluemoon.models.VehicleType.MOTO, rows.getString("moto_fee_code"),
+                                    com.bluemoon.models.VehicleType.CAR, rows.getString("car_fee_code")),
+                            legacy));
+                }
+            }
+        }
+
+        @Override
         public void insertPeriod(BillingPeriod period, long createdBy) throws SQLException, BillingPeriodExistsException {
             try (var s = c.prepareStatement("INSERT INTO billing_periods "
                     + "(ky_thu, han_nop, so_hoa_don, so_ho_bo_qua, tong_tien, created_by, created_at) "
