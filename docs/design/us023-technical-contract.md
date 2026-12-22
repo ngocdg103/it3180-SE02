@@ -1,22 +1,19 @@
-# US-023 Technical Contract & Implementation Baseline (Design-Only — Rev 3)
+# US-023 Technical Contract & Implementation Baseline (Design-Only — Rev 4, Final D1/D2/B23-02 Correction)
 
 - **Base `main` SHA**: `d59d353`
-- **Referenced Proposal**: [PR #115](https://github.com/ngocdg103/it3180-SE02/pull/115) (`02accaed59338f7d9123f3af47b7255b8984caf3` / tree `e5169c13722398cad3331486ced84466ef721d97`, `docs/design/us023-api-contract-proposal.md`)
+- **Referenced UI Proposal**: [PR #115](https://github.com/ngocdg103/it3180-SE02/pull/115) (`5fadcab8222e7706b503dfbb2adf8249c3228f39` / tree `ded06004136cb837bf34d8f21d170577070ca3a2`)
 - **Approved Business Baseline**: `docs/design/us023-requirements-draft.md` (merged PR #111)
-- **Status**: **DESIGN-ONLY TECHNICAL CONTRACT (REV 3)** — preserves design-level CLOSED F2 & F3 (`c490653`) and resolves remaining F1/replay/reconciliation/confirmation/pagination/cross-story items; no production code, no executable production migration, no navigation activation, no unauthorized merge, no `DONE` claim.
+- **Status**: **DESIGN-ONLY TECHNICAL CONTRACT (REV 4)** — preserves design-level CLOSED A1, A3, pagination, A6, F2, F3 and resolves Dev-3 review `6465204404` (**D1, D2, B23-02**); no production code, no executable migration, no navigation activation, no unauthorized merge, no `DONE` claim.
 
-## 0. Rev-3 Finding-to-Resolution Matrix
+## 0. Rev-4 Resolution Matrix (`6465204404` — D1, D2, B23-02)
 
-*(F2 invoice length/collation and F3 composite FK/state invariants are design-level CLOSED and preserved verbatim.)*
+*(A1, A3, pagination, A6, F2, and F3 remain design-level CLOSED and preserved verbatim.)*
 
 | Item | Summary | Updated Sections | Concrete Resolution |
 |---|---|---|---|
-| **1 (F1 completion)** | `REPEATABLE READ` consistent read after `1062` cannot see newly committed winner | §4 | Explicitly requires current locking read `SELECT ... FROM utility_obligations WHERE provider_code = ? AND external_invoice_key = ? FOR UPDATE` after `1062` to retrieve the committed winner; added deterministic two-tx oracle (`NOT RUN`). |
-| **2 (Immutable replay)** | UUID A replay after UUID B confirms full payment must return original `UNPAID` while new UUID C returns current `PAID` | §2, §3, §4 | Added `result_status` (`UNPAID`/`PAID`) and `result_version` (`0`/`1`) to `utility_mutation_requests` + `UtilityMutationReceipt` + `UtilityTxWork<T>`. Because `utility_obligations` entry fields are immutable, UUID A reconstructs its original `UNPAID/v0` result while UUID C returns current `PAID/v1` (minimal design, no event sourcing). |
-| **3 (Pending reconciliation)** | Outcome table did not distinguish first-attempt rejection from pending-retry reconciliation | §4 | Separated first-attempt vs `pendingMutation != null` handling (aligned with US-022 PR #119 review `6464795836`): `UNKNOWN`, `SYSTEM_ERROR`, `AUDIT_ERROR`, `IDEMPOTENCY_PAYLOAD_MISMATCH` retain exact `(requestId, DTO)` with no Discard/new-mutation/household-change bypass. |
-| **4 (Confirmation integrity)** | Cross-table `confirmed_amount == obligation.amount` and `PAID <=> 1 confirmation` under MySQL immediate constraints | §3, §4 | Enforced across DDL (`UNIQUE(obligation_id)`), triggers (`trg_ufc_match_obligation` on `BEFORE INSERT` + `EXISTS` check in `trg_uo_immutable_entry`), exact tx order (`lock obligation -> INSERT confirmation -> UPDATE PAID -> completeRequest -> audit -> admitCommit`), and fail-closed `INCOMPLETE_DATA` reads. |
-| **5 (Pagination & Audit)** | Out-of-range empty page `totalCount` and exact audit metadata value types | §1, §5 | Single `REPEATABLE READ` snapshot returns actual `totalCount` on out-of-range empty pages (`totalCount > 0`, `items = []`, `hasNext = false`), distinct from verified empty (`totalCount = 0`) and `INCOMPLETE_DATA`. Enumerated exact 7 audit metadata keys & value types. |
-| **6 (Cross-story)** | Household movement concurrency, US-015 PR #122 (`7c02f3f`), US-022 F1 (`045d1d3`) | §5 | Locks `households(ma_ho) FOR UPDATE` for immutable `entry_apartment_code` snapshot; preserves O(1) `SessionContext.admitCommit` + `lifecycleEpoch` (US-022 F1 Lead CLOSED) and US-015 PR #122 compatibility (engineering APPROVE + QA 22/22 PASS; PO acceptance pending). |
+| **D1** | `ck_umr_state_invariants` rejected `RECORD_OBLIGATION` storing `PAID/v1 + confirmation_id` for UUID C reconciling an existing paid obligation | §3, §5 | Refined `ck_umr_state_invariants` to allow `RECORD_OBLIGATION` with `(UNPAID, v0, confirmation_id IS NULL)` OR `(PAID, v>=1, confirmation_id IS NOT NULL)` while keeping `CONFIRM_FULL` restricted to `(PAID, v>=1, confirmation_id IS NOT NULL)` and `PENDING` all-NULL; composite FK `fk_umr_conf_obl` enforces same-obligation confirmation. Added allowed/rejected state matrix (`NOT RUN`). |
+| **D2** | `utility_mutation_requests` `UPDATE` grant omitted `result_status`/`result_version`; trigger inventory said 3 instead of 4 | §3 | Updated restricted `UPDATE` grant to `UPDATE(state, obligation_id, confirmation_id, result_status, result_version, completed_at)`. Reconciled exact **4-trigger** inventory (`trg_ufc_match_obligation`, `trg_uo_immutable_entry`, `trg_ufc_immutable_update`, `trg_umr_immutable_completed`) for `provision.py`. |
+| **B23-02** | `provider_code`, `period`, `amount_scale2` audit metadata keys are unauthorized expansions of C07 allowlist | §1, §5 | Removed `provider_code`, `period`, and `amount_scale2` from the active contract. Preserved existing C07 allowlist without expansion (`request_id`, `object_id = obligation_id`, `actor_user_id`, `occurred_at`, `action`, `outcome`; zero raw invoice text, PII, or free text). |
 
 ---
 
@@ -29,7 +26,7 @@
 | **U-Q3** (`UtilityResult`) | **ACCEPT WITH CHANGES** | Accept `Status`, `ConflictReason`, `UtilityField`, and definitive vs ambiguous classification. Explicitly preserve that `SYSTEM_ERROR` while `pendingMutation != null` is **ambiguous** (never proof of rollback) and keep `PAYLOAD_MISMATCH` (same business key, different payload) distinct from `IDEMPOTENCY_PAYLOAD_MISMATCH` (same `requestId`, different payload). |
 | **U-Q4** (Immutable DTOs) | **ACCEPT** | Accept `UtilityObligationView`, `UtilityFullConfirmation`, `UtilityRecordRequest`, `UtilityConfirmFullRequest`. `externalInvoiceNumber` trims surrounding Unicode whitespace only, validates **1–50 Unicode code points** (`codePointCount`, distinct from UTF-16 `length()`), preserves case/internal spaces/leading zeros (`utf8mb4_0900_bin` `NO PAD`); `amount` is positive whole-VND `DECIMAL(19,2)`; `entryApartmentCode` is an immutable entry-time snapshot. |
 | **U-Q5** (Filter/Order/Page) | **ACCEPT** | Accept `UtilityFilter` (`page >= 0`, `pageSize 1..100`, default `50`) and `UtilityPage<T>`. Deterministic ordering: `period DESC, provider_code ASC, external_invoice_key ASC, obligation_id ASC`. Verified empty returns `SUCCESS` with `totalCount = 0`; missing schema/source returns `INCOMPLETE_DATA`. |
-| **U-Q6** (RBAC/Audit/Session) | **ACCEPT WITH CHANGES** | Accept `Permission.UTILITY_VIEW` (`ACCOUNTANT`/`ADMIN`), `UTILITY_OBLIGATION_CREATE` & `UTILITY_FULL_CONFIRM` (`ACCOUNTANT` only), `AuditAction.UTILITY_{OBLIGATION_CREATE,FULL_CONFIRM}`, and 7 safe metadata keys (`request_id`, `obligation_id`, `confirmation_id`, `provider_code`, `period`, `amount_scale2`, `actor_user_id`). Add mandatory `append_desktop_audit` upgrade (`DROP PROCEDURE IF EXISTS`), `SessionAuditTrail.PLAIN` allowlist sync, and O(1) `SessionContext.admitCommit(sessionId, actor, Role.ACCOUNTANT)`. Do **not** treat the US-015 corrective candidate as independently approved until Lead publishes its disposition. |
+| **U-Q6** (RBAC/Audit/Session) | **ACCEPT WITH CHANGES** | Accept `Permission.UTILITY_VIEW` (`ACCOUNTANT`/`ADMIN`), `UTILITY_OBLIGATION_CREATE` & `UTILITY_FULL_CONFIRM` (`ACCOUNTANT` only), `AuditAction.UTILITY_{OBLIGATION_CREATE,FULL_CONFIRM}`. Preserve existing C07 audit allowlist **without expansion** (`request_id` in metadata; `object_id = obligation_id`, `actor_user_id`, `occurred_at`, `action`, `outcome` in standard columns; `provider_code`/`period`/`amount_scale2` removed per B23-02). Add `append_desktop_audit` upgrade (`DROP PROCEDURE IF EXISTS`) and O(1) `SessionContext.admitCommit(sessionId, actor, Role.ACCOUNTANT)`. |
 
 ---
 
@@ -138,9 +135,11 @@ CREATE TABLE IF NOT EXISTS utility_mutation_requests (
     completed_at         DATETIME(6) NULL,
     CONSTRAINT ck_umr_state_invariants CHECK (
         (state = 'PENDING' AND obligation_id IS NULL AND confirmation_id IS NULL AND result_status IS NULL AND result_version IS NULL AND completed_at IS NULL)
-        OR (state = 'COMPLETED' AND completed_at IS NOT NULL AND obligation_id IS NOT NULL AND result_status IS NOT NULL AND result_version IS NOT NULL
-            AND ((action_kind = 'RECORD_OBLIGATION' AND confirmation_id IS NULL AND result_status = 'UNPAID' AND result_version = 0)
-                 OR (action_kind = 'CONFIRM_FULL' AND confirmation_id IS NOT NULL AND result_status = 'PAID' AND result_version >= 1)))
+        OR (state = 'COMPLETED' AND completed_at IS NOT NULL AND obligation_id IS NOT NULL
+            AND (
+                (action_kind = 'RECORD_OBLIGATION' AND result_status = 'UNPAID' AND result_version = 0 AND confirmation_id IS NULL)
+                OR (action_kind IN ('RECORD_OBLIGATION', 'CONFIRM_FULL') AND result_status = 'PAID' AND result_version >= 1 AND confirmation_id IS NOT NULL)
+            ))
     ),
     CONSTRAINT fk_umr_obligation FOREIGN KEY (obligation_id)
         REFERENCES utility_obligations (obligation_id) ON UPDATE RESTRICT ON DELETE RESTRICT,
@@ -156,7 +155,7 @@ CREATE TABLE IF NOT EXISTS utility_mutation_requests (
     - `trg_ufc_immutable_update`: forbids ALL `UPDATE` on `utility_full_confirmations`.
     - `trg_umr_immutable_completed`: forbids mutating `action_kind`, `actor_user_id`, `payload_version`, `payload_sha256`, or any `COMPLETED` row.
   - **Transaction order for `confirmFullReceipt`**: lock `utility_obligations FOR UPDATE` -> `INSERT utility_full_confirmations` -> `UPDATE utility_obligations SET status='PAID', version=version+1` -> `completeRequest` -> `AuditLogDAO.insert` -> `admitCommit` -> `commit()`. Any read observing `PAID` without confirmation or `UNPAID` with confirmation fails closed with `INCOMPLETE_DATA`.
-  - **Restricted Desktop Grants (`desktop-grants.json` & `provision.py`)**: Column-scoped `SELECT`/`INSERT` + minimal `UPDATE(status, version)` on `utility_obligations` and `UPDATE(state, obligation_id, confirmation_id, completed_at)` on `utility_mutation_requests`; zero `DELETE`; `append_desktop_audit` upgraded via `DROP PROCEDURE IF EXISTS` to allow `UTILITY_OBLIGATION_CREATE` & `UTILITY_FULL_CONFIRM`; all 3 triggers added to `provision.py` mandatory trigger inventory (preserving PR #98 invariants).
+  - **Restricted Desktop Grants (`desktop-grants.json` & `provision.py`)**: Column-scoped `SELECT`/`INSERT` + minimal `UPDATE(status, version)` on `utility_obligations` and `UPDATE(state, obligation_id, confirmation_id, result_status, result_version, completed_at)` on `utility_mutation_requests`; zero `DELETE`; `append_desktop_audit` upgraded via `DROP PROCEDURE IF EXISTS` to allow `UTILITY_OBLIGATION_CREATE` & `UTILITY_FULL_CONFIRM`; all **4** triggers (`trg_ufc_match_obligation`, `trg_uo_immutable_entry`, `trg_ufc_immutable_update`, `trg_umr_immutable_completed`) added to `provision.py` mandatory trigger inventory (preserving PR #98 invariants).
 
 ---
 
@@ -185,7 +184,8 @@ CREATE TABLE IF NOT EXISTS utility_mutation_requests (
 
 - **Pagination & Audit Contract**:
   - Single `REPEATABLE READ` snapshot returns `totalCount` + page slice: verified empty (`totalCount == 0`, `items = []`), out-of-range empty (`totalCount > 0`, `items = []`, `hasNext = false`, preserving actual `totalCount`), and `INCOMPLETE_DATA` (missing schema/provider or inconsistent `PAID`/confirmation row).
-  - Exact 7 permitted audit metadata keys & value types: `request_id` (UUID string), `obligation_id` (long), `confirmation_id` (long, nullable on create), `provider_code` (enum string), `period` (`YYYY-MM` string), `amount_scale2` (string `DECIMAL(19,2)`), `actor_user_id` (long). Any allowlist expansion requires explicit review/authorization; zero raw external invoice identifiers, PII, or free text.
+  - **Audit Policy (B23-02 — Existing C07 Allowlist Preserved)**: No allowlist expansion. Uses standard `audit_logs` columns (`occurred_at`, `actor_user_id`, `actor_username`, `actor_role`, `action`, `object_type = 'UTILITY_OBLIGATION'`, `object_id = String.valueOf(obligationId)`, `outcome`) plus existing allowlisted `request_id` (UUID string) in `after_data`. Unauthorized extra keys (`provider_code`, `period`, `amount_scale2`), raw external invoice identifiers, PII, and free text are excluded.
+  - **D1 Ledger State Matrix (`NOT RUN`)**: Allowed: `PENDING` (all result fields NULL); `COMPLETED` + `RECORD_OBLIGATION` + `(UNPAID, v0, confirmation_id NULL)` (UUID A); `COMPLETED` + `RECORD_OBLIGATION` + `(PAID, v>=1, confirmation_id NOT NULL)` (UUID C reconciling paid obligation); `COMPLETED` + `CONFIRM_FULL` + `(PAID, v>=1, confirmation_id NOT NULL)` (UUID B). Rejected: `CONFIRM_FULL` with `UNPAID` or NULL `confirmation_id`; `RECORD_OBLIGATION` with `UNPAID` + non-null `confirmation_id` or `v>0`; `PAID` with NULL `confirmation_id` or `v=0`; any cross-obligation `(confirmation_id_B, obligation_id_A)`.
 - **Session, Authorization & Cross-Story Compatibility**:
   - `ACCOUNTANT` read/write; `ADMIN` read-only; `RESIDENT`/unauthenticated denied before DB/audit I/O.
   - Household movement vs `recordObligation`: locks `households(ma_ho) FOR UPDATE` to capture immutable `entry_apartment_code` snapshot; later moves never mutate `entry_apartment_code`.
