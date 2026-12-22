@@ -109,4 +109,49 @@ class SessionCommitAdmissionTest {
             pool.shutdownNow();
         }
     }
+
+    @Test
+    void inFlightLoginCannotResurrectSessionAfterConcurrentLogout() throws Exception {
+        var loginEntered = new CountDownLatch(1);
+        var releaseLogin = new CountDownLatch(1);
+        String hash = org.mindrot.jbcrypt.BCrypt.hashpw("secret123", org.mindrot.jbcrypt.BCrypt.gensalt(4));
+        var stored = new com.bluemoon.dao.AccountRepository.StoredAccount(
+                ADMIN, hash, com.bluemoon.dao.AccountRepository.State.ACTIVE, 0, null);
+        var repo = new com.bluemoon.dao.AccountRepository() {
+            @Override
+            public <T> T inTransaction(String u, Work<T> w) throws java.sql.SQLException {
+                loginEntered.countDown();
+                try { releaseLogin.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                return w.apply(java.util.Optional.of(stored), (id, st, f, l) -> { });
+            }
+        };
+        var auth = new AuthService(repo);
+        var pool = Executors.newSingleThreadExecutor();
+        try {
+            var loginFuture = pool.submit(() -> auth.login("admin", "secret123"));
+            assertTrue(loginEntered.await(2, TimeUnit.SECONDS));
+
+            // Concurrent logout while login is in flight
+            auth.logout();
+            assertTrue(SessionContext.getCurrentUser().isEmpty());
+
+            // Let in-flight login finish: it MUST NOT resurrect the session!
+            releaseLogin.countDown();
+            var res = loginFuture.get(2, TimeUnit.SECONDS);
+            assertFalse(res.isSuccess());
+            assertTrue(SessionContext.getCurrentUser().isEmpty());
+
+            // Legitimate login initiated AFTER logout succeeds normally
+            var quickAuth = new AuthService(new com.bluemoon.dao.AccountRepository() {
+                @Override
+                public <T> T inTransaction(String u, Work<T> w) throws java.sql.SQLException {
+                    return w.apply(java.util.Optional.of(stored), (id, st, f, l) -> { });
+                }
+            });
+            assertTrue(quickAuth.login("admin", "secret123").isSuccess());
+            assertTrue(SessionContext.getCurrentUser().isPresent());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
 }
