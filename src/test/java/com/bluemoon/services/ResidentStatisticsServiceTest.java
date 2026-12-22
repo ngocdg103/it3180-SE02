@@ -21,6 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -343,6 +344,36 @@ class ResidentStatisticsServiceTest {
         Result result = service.summarize(DEFAULT);
         assertEquals(Outcome.DENIED, result.outcome());
         assertNull(result.snapshot());
+    }
+
+    @Test
+    void sameAccountReplacementBetweenInitialPrincipalCaptureAndGenerationLookupIsDenied() {
+        SessionContext.setCurrentUser(ADMIN);
+        var repoCalls = new AtomicInteger();
+        var replaced = new AtomicBoolean(false);
+        var service = new ResidentStatisticsServiceImpl(
+                filter -> {
+                    repoCalls.incrementAndGet();
+                    return new ResidentStatisticsRepository.Snapshot(List.of(
+                            new ResidentStatisticsRepository.Row(12L, "Synthetic C", Gender.NAM, "H1", "P101", 1,
+                                    ResidentStatisticsRepository.Status.THUONG_TRU)));
+                },
+                new RoleBasedAuthorizationService(null),
+                SessionContext::getCurrentUser,
+                actor -> {
+                    if (replaced.compareAndSet(false, true)) {
+                        Account distinctSameAdmin = new Account(
+                                ADMIN.userId(), ADMIN.username(), "Admin One", ADMIN.role());
+                        SessionContext.clear();
+                        SessionContext.setCurrentUser(distinctSameAdmin);
+                    }
+                    return SessionContext.sessionIdFor(actor);
+                });
+
+        Result result = service.summarize(DEFAULT);
+        assertEquals(Outcome.DENIED, result.outcome());
+        assertNull(result.snapshot());
+        assertEquals(0, repoCalls.get());
     }
 
     @Test

@@ -34,10 +34,11 @@ import java.util.function.ToLongFunction;
 public final class ResidentStatisticsServiceImpl implements ResidentStatisticsService {
     static final Permission REQUIRED_PERMISSION = Permission.RESIDENT_PROFILE_VIEW;
 
+    private record CapturedSession(Account account, long sessionId) { }
+
     private final ResidentStatisticsRepository repository;
     private final AuthorizationService authorization;
-    private final Supplier<Optional<Account>> currentUser;
-    private final ToLongFunction<Account> sessionIdLookup;
+    private final Supplier<Optional<CapturedSession>> sessionCapture;
 
     /** Production wiring backed by Dev-1's real verified residence DAO and live RBAC/session. */
     public static ResidentStatisticsServiceImpl create(DatabaseConnection connections) {
@@ -49,7 +50,9 @@ public final class ResidentStatisticsServiceImpl implements ResidentStatisticsSe
 
     public ResidentStatisticsServiceImpl(ResidentStatisticsRepository repository,
                                          AuthorizationService authorization) {
-        this(repository, authorization, SessionContext::getCurrentUser, SessionContext::sessionIdFor);
+        this.repository = Objects.requireNonNull(repository, "repository");
+        this.authorization = Objects.requireNonNull(authorization, "authorization");
+        this.sessionCapture = ResidentStatisticsServiceImpl::captureLiveSession;
     }
 
     ResidentStatisticsServiceImpl(ResidentStatisticsRepository repository,
@@ -58,8 +61,41 @@ public final class ResidentStatisticsServiceImpl implements ResidentStatisticsSe
                                   ToLongFunction<Account> sessionIdLookup) {
         this.repository = Objects.requireNonNull(repository, "repository");
         this.authorization = Objects.requireNonNull(authorization, "authorization");
-        this.currentUser = Objects.requireNonNull(currentUser, "currentUser");
-        this.sessionIdLookup = Objects.requireNonNull(sessionIdLookup, "sessionIdLookup");
+        Objects.requireNonNull(currentUser, "currentUser");
+        Objects.requireNonNull(sessionIdLookup, "sessionIdLookup");
+        this.sessionCapture = () -> captureFromSeam(currentUser, sessionIdLookup);
+    }
+
+    private static Optional<CapturedSession> captureLiveSession() {
+        // Hold SessionContext's monitor only across two O(1) in-memory reads; never across JDBC/I/O.
+        synchronized (SessionContext.class) {
+            Account account = SessionContext.getCurrentUser().orElse(null);
+            if (account == null) {
+                return Optional.empty();
+            }
+            long sessionId = SessionContext.sessionIdFor(account);
+            return sessionId <= 0L ? Optional.empty() : Optional.of(new CapturedSession(account, sessionId));
+        }
+    }
+
+    private static Optional<CapturedSession> captureFromSeam(
+            Supplier<Optional<Account>> currentUser,
+            ToLongFunction<Account> sessionIdLookup) {
+        synchronized (SessionContext.class) {
+            Account liveBefore = SessionContext.getCurrentUser().orElse(null);
+            long liveIdBefore = liveBefore == null ? -1L : SessionContext.sessionIdFor(liveBefore);
+            Account actor = currentUser.get().orElse(null);
+            if (actor == null) {
+                return Optional.empty();
+            }
+            long sessionId = sessionIdLookup.applyAsLong(actor);
+            Account liveAfter = SessionContext.getCurrentUser().orElse(null);
+            long liveIdAfter = liveAfter == null ? -1L : SessionContext.sessionIdFor(liveAfter);
+            if (liveIdBefore != liveIdAfter) {
+                return Optional.empty();
+            }
+            return sessionId <= 0L ? Optional.empty() : Optional.of(new CapturedSession(actor, sessionId));
+        }
     }
 
     @Override
@@ -67,12 +103,8 @@ public final class ResidentStatisticsServiceImpl implements ResidentStatisticsSe
         if (!isAuthorized()) {
             return new Result(Outcome.DENIED, null);
         }
-        Account actorBefore = currentUser.get().orElse(null);
-        if (actorBefore == null || !isStaffRole(actorBefore.role())) {
-            return new Result(Outcome.DENIED, null);
-        }
-        long sessionIdBefore = sessionIdLookup.applyAsLong(actorBefore);
-        if (sessionIdBefore <= 0L) {
+        CapturedSession before = sessionCapture.get().orElse(null);
+        if (before == null || before.sessionId() <= 0L || !isStaffRole(before.account().role())) {
             return new Result(Outcome.DENIED, null);
         }
 
@@ -100,7 +132,7 @@ public final class ResidentStatisticsServiceImpl implements ResidentStatisticsSe
             return new Result(Outcome.SYSTEM_ERROR, null);
         }
 
-        if (!isSessionStillAuthorized(actorBefore, sessionIdBefore)) {
+        if (!isSessionStillAuthorized(before)) {
             return new Result(Outcome.DENIED, null);
         }
 
@@ -120,20 +152,18 @@ public final class ResidentStatisticsServiceImpl implements ResidentStatisticsSe
         }
     }
 
-    private boolean isSessionStillAuthorized(Account actorBefore, long sessionIdBefore) {
-        if (!isAuthorized() || actorBefore == null || sessionIdBefore <= 0L) {
+    private boolean isSessionStillAuthorized(CapturedSession before) {
+        if (!isAuthorized() || before == null || before.sessionId() <= 0L) {
             return false;
         }
-        Account actorAfter = currentUser.get().orElse(null);
-        if (actorAfter == null || !isStaffRole(actorAfter.role())) {
+        CapturedSession after = sessionCapture.get().orElse(null);
+        if (after == null || after.sessionId() <= 0L || !isStaffRole(after.account().role())) {
             return false;
         }
-        long sessionIdAfter = sessionIdLookup.applyAsLong(actorAfter);
-        return sessionIdAfter > 0L
-                && sessionIdBefore == sessionIdAfter
-                && actorBefore.userId() == actorAfter.userId()
-                && actorBefore.username().equals(actorAfter.username())
-                && actorBefore.role() == actorAfter.role();
+        return before.sessionId() == after.sessionId()
+                && before.account().userId() == after.account().userId()
+                && before.account().username().equals(after.account().username())
+                && before.account().role() == after.account().role();
     }
 
     private static boolean isStaffRole(Role role) {
