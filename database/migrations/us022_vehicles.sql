@@ -48,7 +48,6 @@ CREATE TABLE IF NOT EXISTS vehicle_identity_revisions (
     CONSTRAINT uq_vir_veh_ver UNIQUE (vehicle_id, vehicle_version),
     CONSTRAINT uq_vir_id_veh UNIQUE (identity_revision_id, vehicle_id),
     CONSTRAINT uq_vir_supersedes UNIQUE (supersedes_revision_id),
-    CONSTRAINT ck_vir_no_self CHECK (supersedes_revision_id IS NULL OR supersedes_revision_id <> identity_revision_id),
     CONSTRAINT fk_vir_vehicle FOREIGN KEY (vehicle_id)
         REFERENCES vehicles (vehicle_id) ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_vir_supersedes FOREIGN KEY (supersedes_revision_id, vehicle_id)
@@ -67,7 +66,6 @@ CREATE TABLE IF NOT EXISTS vehicle_type_revisions (
     created_at             DATETIME(6) NOT NULL,
     CONSTRAINT uq_vtr_id_veh UNIQUE (type_revision_id, vehicle_id),
     CONSTRAINT uq_vtr_supersedes UNIQUE (supersedes_revision_id),
-    CONSTRAINT ck_vtr_no_self CHECK (supersedes_revision_id IS NULL OR supersedes_revision_id <> type_revision_id),
     CONSTRAINT ck_vtr_interval CHECK (valid_to IS NULL OR valid_from < valid_to),
     CONSTRAINT fk_vtr_vehicle FOREIGN KEY (vehicle_id)
         REFERENCES vehicles (vehicle_id) ON UPDATE RESTRICT ON DELETE RESTRICT,
@@ -88,7 +86,6 @@ CREATE TABLE IF NOT EXISTS vehicle_membership_revisions (
     created_at             DATETIME(6) NOT NULL,
     CONSTRAINT uq_vmr_id_veh UNIQUE (membership_revision_id, vehicle_id),
     CONSTRAINT uq_vmr_supersedes UNIQUE (supersedes_revision_id),
-    CONSTRAINT ck_vmr_no_self CHECK (supersedes_revision_id IS NULL OR supersedes_revision_id <> membership_revision_id),
     CONSTRAINT ck_vmr_interval CHECK (valid_to IS NULL OR valid_from < valid_to),
     CONSTRAINT fk_vmr_vehicle FOREIGN KEY (vehicle_id)
         REFERENCES vehicles (vehicle_id) ON UPDATE RESTRICT ON DELETE RESTRICT,
@@ -169,3 +166,105 @@ ALTER TABLE invoice_lines
     MODIFY COLUMN phuong_thuc_tinh ENUM(
         'THEO_DIEN_TICH', 'THEO_NHAN_KHAU', 'THEO_CAN_HO', 'THEO_XE_MAY', 'THEO_O_TO'
     ) NOT NULL;
+
+-- QA-CFG-01: Transaction-consistent vehicle billing configuration table (read after fence)
+CREATE TABLE IF NOT EXISTS vehicle_billing_config (
+    id                       TINYINT NOT NULL PRIMARY KEY,
+    activation_period        CHAR(7) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    feature_enabled          TINYINT(1) NOT NULL DEFAULT 0,
+    config_version           VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    moto_fee_code            VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    car_fee_code             VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    legacy_replacement_codes VARCHAR(200) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    updated_at               DATETIME(6) NOT NULL,
+    CONSTRAINT ck_vbc_singleton CHECK (id = 1),
+    CONSTRAINT ck_vbc_flag CHECK (feature_enabled IN (0, 1)),
+    CONSTRAINT ck_vbc_period CHECK (REGEXP_LIKE(activation_period, '^[0-9]{4}-(0[1-9]|1[0-2])$', 'c')),
+    CONSTRAINT ck_vbc_distinct_codes CHECK (moto_fee_code <> car_fee_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- QA-DDL-01: MySQL-compatible revision immutability, retirement-only & no-self-cycle triggers
+DELIMITER $$
+
+DROP TRIGGER IF EXISTS trg_vir_no_self_insert$$
+CREATE TRIGGER trg_vir_no_self_insert AFTER INSERT ON vehicle_identity_revisions
+FOR EACH ROW
+BEGIN
+    IF NEW.supersedes_revision_id IS NOT NULL AND NEW.supersedes_revision_id = NEW.identity_revision_id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_SELF_SUPERSEDE_FORBIDDEN';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_vir_immutable_update$$
+CREATE TRIGGER trg_vir_immutable_update BEFORE UPDATE ON vehicle_identity_revisions
+FOR EACH ROW
+BEGIN
+    IF NEW.identity_revision_id <> OLD.identity_revision_id
+        OR NEW.vehicle_id <> OLD.vehicle_id
+        OR NEW.canonical_plate <> OLD.canonical_plate
+        OR NEW.raw_plate <> OLD.raw_plate
+        OR NEW.vehicle_version <> OLD.vehicle_version
+        OR NOT (NEW.supersedes_revision_id <=> OLD.supersedes_revision_id)
+        OR NOT (NEW.reason_code <=> OLD.reason_code)
+        OR NEW.created_at <> OLD.created_at
+        OR OLD.superseded_at IS NOT NULL
+        OR NEW.superseded_at IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_REVISION_IMMUTABLE';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_vtr_no_self_insert$$
+CREATE TRIGGER trg_vtr_no_self_insert AFTER INSERT ON vehicle_type_revisions
+FOR EACH ROW
+BEGIN
+    IF NEW.supersedes_revision_id IS NOT NULL AND NEW.supersedes_revision_id = NEW.type_revision_id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_SELF_SUPERSEDE_FORBIDDEN';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_vtr_immutable_update$$
+CREATE TRIGGER trg_vtr_immutable_update BEFORE UPDATE ON vehicle_type_revisions
+FOR EACH ROW
+BEGIN
+    IF NEW.type_revision_id <> OLD.type_revision_id
+        OR NEW.vehicle_id <> OLD.vehicle_id
+        OR NEW.vehicle_type <> OLD.vehicle_type
+        OR NEW.valid_from <> OLD.valid_from
+        OR NOT (NEW.valid_to <=> OLD.valid_to)
+        OR NOT (NEW.supersedes_revision_id <=> OLD.supersedes_revision_id)
+        OR NOT (NEW.reason_code <=> OLD.reason_code)
+        OR NEW.created_at <> OLD.created_at
+        OR OLD.superseded_at IS NOT NULL
+        OR NEW.superseded_at IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_REVISION_IMMUTABLE';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_vmr_no_self_insert$$
+CREATE TRIGGER trg_vmr_no_self_insert AFTER INSERT ON vehicle_membership_revisions
+FOR EACH ROW
+BEGIN
+    IF NEW.supersedes_revision_id IS NOT NULL AND NEW.supersedes_revision_id = NEW.membership_revision_id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_SELF_SUPERSEDE_FORBIDDEN';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_vmr_immutable_update$$
+CREATE TRIGGER trg_vmr_immutable_update BEFORE UPDATE ON vehicle_membership_revisions
+FOR EACH ROW
+BEGIN
+    IF NEW.membership_revision_id <> OLD.membership_revision_id
+        OR NEW.vehicle_id <> OLD.vehicle_id
+        OR NEW.ma_ho <> OLD.ma_ho
+        OR NEW.valid_from <> OLD.valid_from
+        OR NOT (NEW.valid_to <=> OLD.valid_to)
+        OR NOT (NEW.supersedes_revision_id <=> OLD.supersedes_revision_id)
+        OR NOT (NEW.reason_code <=> OLD.reason_code)
+        OR NEW.created_at <> OLD.created_at
+        OR OLD.superseded_at IS NOT NULL
+        OR NEW.superseded_at IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_REVISION_IMMUTABLE';
+    END IF;
+END$$
+
+DELIMITER ;

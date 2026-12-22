@@ -99,6 +99,12 @@ public final class RoleBasedAuthorizationService implements AuthorizationService
         matrix.put(CONTRIBUTION_VIEW, staff);
         matrix.put(CONTRIBUTION_CAMPAIGN_CREATE, Set.of(ACCOUNTANT));
         matrix.put(CONTRIBUTION_RECORD, Set.of(ACCOUNTANT));
+        // US-022: ADMIN mutations, ADMIN/ACCOUNTANT read.
+        matrix.put(VEHICLE_VIEW, staff);
+        matrix.put(VEHICLE_REGISTER, admin);
+        matrix.put(VEHICLE_END, admin);
+        matrix.put(VEHICLE_TRANSFER, admin);
+        matrix.put(VEHICLE_CORRECT, admin);
         // OWN is deliberately absent: it can never pass a role-only check.
         return Map.copyOf(matrix);
     }
