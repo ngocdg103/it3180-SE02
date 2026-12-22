@@ -1,5 +1,7 @@
 # US-015 — confirmed Service session race; closure BLOCKED
 
+**Latest progress supersedes the corrective-to-do/Owner-policy-pending aspects of earlier snapshots below:** [readiness record](closure-readiness.md): current corrective122 HEAD7c02/tree120471a8 engineering APPROVED, full Owner-forwarded QA22/22 narrative received; raw publication review, authorized integration/final identity and renewed PO still pending. Owner explicitly approved D-US015-DEC12-13-REMEDIATION as recorded122/7960685210; policy decision is no longer unanswered, but operational conditions remain. Original main defect/history and prior failures are preserved, not a claim that an unmerged corrective candidate is still unfixed or already DONE.
+
 **Current story verdict: BLOCKED by a confirmed Service session race.** Historical QA/PO acceptance remains valid evidence of its tested scenarios, not current readiness or a waiver of this newly demonstrated defect. The earlier missing-reference-only assessment is superseded by [formal REQUEST CHANGES6462986158](https://github.com/ngocdg103/it3180-SE02/pull/76#pullrequestreview-6462986158) and [PO status correction7957375752](https://github.com/ngocdg103/it3180-SE02/pull/76#issuecomment-7957375752). No new PO test execution is claimed.
 
 ## Current review dispositions and actionable closure gates

@@ -7,10 +7,10 @@ Source snapshot main940e3584c42376c788a2de9a9a92d211ace8efa8/treee2379d9b35406a5
 |Committed US|Current dashboard status|Scope / remaining item|
 |---|---|---|
 |003|DONE|Existing confirmed update/eligibility acceptance; no new BQT evidence|
-|004|PARTIAL, academic AC12-R1 gates PENDING|Owner-authorized revision; Lead baseline/QA/PO/DoD pending. Original AC12 authentic-data BLOCKED retained for production; no DONE credit|
+|004|PARTIAL, academic final evidence/integration/PO gates PENDING|Lead baseline approved; Owner-forwarded QA18/18/R1matrix13/13 PASS; raw artifacts/observation reconciliation and authorized123 integration/final PO pending. Original authentic AC12 NOT PASSED|
 |010|DONE|Existing approved contribution scope|
 |013|DONE|Merged trusted account Sprint scope, separate final PO verdict|
-|015|BLOCKED — confirmed Service session race|#76 REQUEST CHANGES6462986158; corrective Service, targeted QA, final engineering approval, DEC-12/13 remediation and updated PO acceptance; historical QA/PO retained|
+|015|BLOCKED final closure — corrective candidate available|122/7c02 engineering APPROVED; Owner-forwarded corrective QA22/22 PASS; one-time DEC12/13 policy Owner-approved. Raw evidence review, authorized121/122 integration/final identity and renewed PO pending; historical QA/PO retained|
 |016|DONE|Prior final105 PO acceptance; no reopening|
 |017|DONE|Merged synthetic-only report final PO acceptance|
 |019|DONE|Existing TEST audit/backup scope, no arbitrary retention/purge|
@@ -23,14 +23,16 @@ Eight DONE values derive from existing accepted sources plus current three verdi
 
 ## Acceptance/WBS completion ledger
 
+Latest [Owner remediation and full-QA narrative readiness record](final-sprint-acceptance/closure-readiness.md) supersedes earlier source-access/readiness assessments only: full report text now received, raw artifacts not yet inspected, no final ACCEPT/DONE. OBS-HARNESS-US004-01 retained as LOW test-only follow-up; academic business requirement nonblocking on correctly provisioned TEST, with source/raw provisioning proof and15-vs12 MySQL count clarification pending. Owner approval closes the US015 policy question, not all operational DoD gates. Preserve exact approved123 HEADa44360f9; this follow-up does not modify that approved branch.
+
 |WBS task|Owner|Current gate|Evidence|
 |---|---|---|---|
 |2.4.3.4.1 US017|PO Đỗ Gia Ngọc|COMPLETE / ACCEPT|[formal report](final-sprint-acceptance/us017-final.md), QA243PASS, original10POmethods reused+11targeted gaps PASS|
 |2.3.1.4.1 US013|PO Đỗ Gia Ngọc|COMPLETE / ACCEPT|[formal report](final-sprint-acceptance/us013-final.md), QA/EV01+3new merged POmethods PASS|
 |2.4.5.4.1 US021|PO Đỗ Gia Ngọc|COMPLETE / ACCEPT|[formal report](final-sprint-acceptance/us021-final.md), ME01–13TEST mappings/manual+2new POmethods PASS|
-|2.1.2.4.1 US004|PO Đỗ Gia Ngọc|IN PROGRESS / AC12-R1 academic Lead/QA/PO gates PENDING|[revised matrix/fixture/handoff](final-sprint-acceptance/us004-ac12-r1-academic.md); original authentic AC12 BLOCKED remains production obligation; other accepted ACs retained|
-|2.4.1.3.1 US015|QA Phạm Gia Kiên|IN PROGRESS / targeted independent verification required|Confirmed Service race requires exact-fix retest; historical QA ACCEPT retained, no blanket rerun|
-|2.4.1.4.1 US015|PO Đỗ Gia Ngọc|IN PROGRESS / updated acceptance BLOCKED|[current five gates and historical evidence](final-sprint-acceptance/us015-closure-reconciliation.md); corrective Service/QA/engineering/DEC-12/13 remediation before renewed PO verdict|
+|2.1.2.4.1 US004|PO Đỗ Gia Ngọc|IN PROGRESS / final evidence+integration+PO pending|[latest readiness](final-sprint-acceptance/closure-readiness.md); approved baseline/QA narrative received; raw evidence/observation reconciliation outstanding; authentic AC12 NOT PASSED|
+|2.4.1.3.1 US015|QA Phạm Gia Kiên|Reported22/22 ACCEPT / publication verification pending|Exact7c02 corrective QA narrative received; raw probes/logs/checksums/pinned publication still to inspect; no automatic rerun|
+|2.4.1.4.1 US015|PO Đỗ Gia Ngọc|IN PROGRESS / updated acceptance pending|Owner remediation policy approved; final evidence/authorized integration/source identity and renewed PO still required; historical QA/PO retained|
 
 Closure reconciliation updates workbook Q92:Q96/Q98 and Q136:Q140/Q142: eight requirements/merged implementation task statuses Done; four QA/PO closure statuses In Progress (includes pending external evidence or missing evidence reconciliation, not a claim of newly executed QA). The earlier snapshot left fix tasks Q97/Q141 unchanged. The newly confirmed US015 Service defect now requires corrective work and targeted QA under the current handoff; workbook is not edited in this documentation correction, and an initial merged-task Done cell does not approve the defective Service. Story formulas M8/M19 remain In Progress. These are scoped task updates, not US004/015 DONE. Owner, effort, cost, dates, dependencies and formulas unchanged; spreadsheet presentation normalization may affect all five sheets. US022/023 statuses/ownership and rolling implementation governance unchanged.
 
