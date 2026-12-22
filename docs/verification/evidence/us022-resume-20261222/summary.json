@@ -1,0 +1,314 @@
+[
+  {
+    "run": "dao84",
+    "name": "com.bluemoon.dao.VehicleMySqlIT",
+    "tests": "28",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "cases": [
+      {
+        "name": "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+        "outcome": "PASS"
+      },
+      {
+        "name": "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+        "outcome": "PASS"
+      },
+      {
+        "name": "retirementCannotAlsoChangeImmutableHouseholdCase",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+        "outcome": "PASS"
+      },
+      {
+        "name": "retirementCannotAlsoChangeImmutableRawPlateCase",
+        "outcome": "PASS"
+      },
+      {
+        "name": "actualRestrictedBillingTransactionMustWaitForPublicationFence",
+        "outcome": "PASS"
+      },
+      {
+        "name": "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+        "outcome": "PASS"
+      },
+      {
+        "name": "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+        "outcome": "PASS"
+      },
+      {
+        "name": "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+        "outcome": "PASS"
+      },
+      {
+        "name": "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+        "outcome": "PASS"
+      },
+      {
+        "name": "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+        "outcome": "PASS"
+      },
+      {
+        "name": "deniedAdmissionAndAuditFailureRollbackAllWrites",
+        "outcome": "PASS"
+      },
+      {
+        "name": "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+        "outcome": "PASS"
+      },
+      {
+        "name": "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+        "outcome": "PASS"
+      },
+      {
+        "name": "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+        "outcome": "PASS"
+      },
+      {
+        "name": "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+        "outcome": "PASS"
+      },
+      {
+        "name": "publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback",
+        "outcome": "PASS"
+      },
+      {
+        "name": "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+        "outcome": "PASS"
+      },
+      {
+        "name": "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+        "outcome": "PASS"
+      },
+      {
+        "name": "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+        "outcome": "PASS"
+      },
+      {
+        "name": "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+        "outcome": "PASS"
+      },
+      {
+        "name": "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+        "outcome": "PASS"
+      },
+      {
+        "name": "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+        "outcome": "PASS"
+      },
+      {
+        "name": "restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections",
+        "outcome": "PASS"
+      },
+      {
+        "name": "completedReceiptReplaysExactOriginalAfterDisplayCorrection",
+        "outcome": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "dao80",
+    "name": "com.bluemoon.dao.VehicleMySqlIT",
+    "tests": "28",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "cases": [
+      {
+        "name": "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+        "outcome": "PASS"
+      },
+      {
+        "name": "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+        "outcome": "PASS"
+      },
+      {
+        "name": "retirementCannotAlsoChangeImmutableHouseholdCase",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+        "outcome": "PASS"
+      },
+      {
+        "name": "retirementCannotAlsoChangeImmutableRawPlateCase",
+        "outcome": "PASS"
+      },
+      {
+        "name": "actualRestrictedBillingTransactionMustWaitForPublicationFence",
+        "outcome": "PASS"
+      },
+      {
+        "name": "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+        "outcome": "PASS"
+      },
+      {
+        "name": "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+        "outcome": "PASS"
+      },
+      {
+        "name": "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+        "outcome": "PASS"
+      },
+      {
+        "name": "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+        "outcome": "PASS"
+      },
+      {
+        "name": "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+        "outcome": "PASS"
+      },
+      {
+        "name": "deniedAdmissionAndAuditFailureRollbackAllWrites",
+        "outcome": "PASS"
+      },
+      {
+        "name": "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+        "outcome": "PASS"
+      },
+      {
+        "name": "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+        "outcome": "PASS"
+      },
+      {
+        "name": "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+        "outcome": "PASS"
+      },
+      {
+        "name": "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+        "outcome": "PASS"
+      },
+      {
+        "name": "publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback",
+        "outcome": "PASS"
+      },
+      {
+        "name": "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+        "outcome": "PASS"
+      },
+      {
+        "name": "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+        "outcome": "PASS"
+      },
+      {
+        "name": "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+        "outcome": "PASS"
+      },
+      {
+        "name": "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+        "outcome": "PASS"
+      },
+      {
+        "name": "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+        "outcome": "PASS"
+      },
+      {
+        "name": "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+        "outcome": "PASS"
+      },
+      {
+        "name": "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+        "outcome": "PASS"
+      },
+      {
+        "name": "restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections",
+        "outcome": "PASS"
+      },
+      {
+        "name": "completedReceiptReplaysExactOriginalAfterDisplayCorrection",
+        "outcome": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "final-wiring84",
+    "name": "com.bluemoon.dao.LeadBillingWiringMySqlIT",
+    "tests": "6",
+    "failures": "5",
+    "errors": "0",
+    "skipped": "0",
+    "cases": [
+      {
+        "name": "activeBillingMustLoadVerifiedVehicleSources",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "activeGeneratePeriodMustPersistVehicleSourcesAndReplaceLegacy",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "missingConfigurationMustNotSilentlyLoadInactiveSources",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "preactivationMustKeepLegacyAndAvoidVehicleFees",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "disabledConfigurationMustKeepLegacyBilling",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "reuseClosesTypeAndMembershipAtExactBoundary",
+        "outcome": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "final-wiring80",
+    "name": "com.bluemoon.dao.LeadBillingWiringMySqlIT",
+    "tests": "6",
+    "failures": "5",
+    "errors": "0",
+    "skipped": "0",
+    "cases": [
+      {
+        "name": "activeBillingMustLoadVerifiedVehicleSources",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "activeGeneratePeriodMustPersistVehicleSourcesAndReplaceLegacy",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "missingConfigurationMustNotSilentlyLoadInactiveSources",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "preactivationMustKeepLegacyAndAvoidVehicleFees",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "disabledConfigurationMustKeepLegacyBilling",
+        "outcome": "FAIL"
+      },
+      {
+        "name": "reuseClosesTypeAndMembershipAtExactBoundary",
+        "outcome": "PASS"
+      }
+    ]
+  }
+]
