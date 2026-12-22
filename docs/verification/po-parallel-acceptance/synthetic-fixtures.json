@@ -1,0 +1,81 @@
+{
+  "status": "PREPARED_NOT_RUN",
+  "source_main": "977dac188b5daac0011fff4a91ec26fdc8f64dbe",
+  "classification": "SYNTHETIC_TEST_DEMO_ONLY_NOT_BQT",
+  "binding": "Conceptual IDs must be bound to reviewed repository schema/API; not executable SQL or a certified dataset",
+  "apartments": ["P0001", "P0002"],
+  "us017": {
+    "request_ref": "BM-US017-DEMO-001",
+    "receiver": "SIMULATED local ward police authority",
+    "requesting_unit": "SIMULATED residence management department",
+    "purpose": "residence information verification and reporting — synthetic academic demo",
+    "residents": [
+      {"resident_label":"R101","name":"Nguyễn Demo Một","household":"H-DEMO-1","apartment":"P0001","status":"THUONG_TRU"},
+      {"resident_label":"R102","name":"Trần Demo Hai","household":"H-DEMO-1","apartment":"P0001","status":"TAM_VANG"},
+      {"resident_label":"R103","name":"Lê Demo Ba","household":"H-DEMO-2","apartment":"P0002","status":"TAM_TRU"}
+    ],
+    "filter":{"households":["H-DEMO-1"],"statuses":["THUONG_TRU"]},
+    "expected_selected":["R101"],
+    "expected_count":1,
+    "fields":["residentCode","fullName","householdCode","apartmentCode","residenceStatus"]
+  },
+  "us022": {
+    "approved_contract": "ff474514df29130b74a1b3193d97ce3c2d3abb87",
+      "revision_binding": "Map vehicle labels to immutable identity/type/membership revision IDs; source refs and replay result preserve all three, never current vehicle row",
+      "replay_case": {
+        "later_correction": {
+          "canonical": "AB1234",
+          "identity": "I1",
+          "raw": "AB12.34",
+          "version": 1
+        },
+        "expected_original_replay": "I0/T0/M0, AB-12.34/version0; not current I1",
+        "original": {
+          "identity": "I0",
+          "canonical": "AB1234",
+          "type": "T0",
+          "membership": "M0",
+          "version": 0,
+          "raw": "AB-12.34"
+        }
+      },
+      "session_admission_cases": {
+        "before": "DENIED + rollback",
+        "after": "admitted transaction may commit; immediate UI revoke/no stale callbacks",
+        "unknown": "same UUID/DTO; fresh authorized session+connection; never assume rollback"
+      },
+    "zone":"Asia/Bangkok",
+    "cutoff":"2027-01-01T00:00:00+07:00",
+    "activation_period":"2027-01",
+    "rate_effective_date":"2027-01-01",
+    "rates_vnd":{"GUI_XE_MOTO":"100000.00","GUI_XE_CAR":"1000000.00"},
+    "mapping":{"MOTO":"GUI_XE_MOTO","CAR":"GUI_XE_CAR"},
+    "legacy_replace":["PHI_GUI_XE"],
+    "memberships":[
+      {"label":"M1","household":"H-DEMO-1","type":"MOTO","rawPlate":"AB-12.34","canonicalPlate":"AB1234","start":"2026-12-01T00:00:00+07:00","end":null,"revision":1},
+      {"label":"M2","household":"H-DEMO-1","type":"MOTO","rawPlate":"BC2345","canonicalPlate":"BC2345","start":"2026-12-01T00:00:00+07:00","end":null,"revision":1},
+      {"label":"C1","household":"H-DEMO-1","type":"CAR","rawPlate":"CD3456","canonicalPlate":"CD3456","start":"2026-12-01T00:00:00+07:00","end":null,"revision":1}
+    ],
+    "expected_parking_subtotal_vnd":"1200000.00",
+    "rate_change_parameter":"R_new is a declared future TEST config mutation, not another approved operational tariff",
+    "legacy_expected":"For 2026-12 compare unchanged pre-extension billing control; do not invent a legacy price"
+  },
+  "us023": {
+    "providers":["PWR_DEMO","WATER_DEMO","NET_DEMO"],
+    "household":"H-DEMO-1",
+    "entry_apartment":"P0001",
+    "after_relocation_apartment":"P0002",
+    "invoice_input":" 000Ab-01 ",
+    "invoice_key":"000Ab-01",
+    "case_distinct_invoice":"000ab-01",
+    "period":"2027-01",
+    "amount_vnd":"250000.00",
+    "initial_state":"UNPAID",
+    "expected_full_confirmation_vnd":"250000.00",
+    "confirmed_state":"PAID",
+    "max_vnd":"99999999999999999.00",
+    "invalid_amounts":["0","-1","0.01","100000000000000000"],
+    "invalid_partial_vnd":"200000.00",
+    "invalid_excess_vnd":"300000.00"
+  }
+}

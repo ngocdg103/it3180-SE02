@@ -1,0 +1,39 @@
+[
+  {
+    "suite": "com.bluemoon.controllers.AgencyReportUiTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "ac03RbacDenialSessionInvalidationAndStaleResultRejection",
+      "ac01HappyPathExplicitSelectionAndInternalHtmlViewer"
+    ]
+  },
+  {
+    "suite": "com.bluemoon.dao.AgencyReportMySqlIT",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "exactProjectionOrderingAndSourceUnchanged",
+      "explicitFiltersEmptyUnknownAndNoGuessedStatus"
+    ]
+  },
+  {
+    "suite": "com.bluemoon.services.AgencyReportFoundationTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "verifiedEmptyAndUnavailableSourceRemainDistinct",
+      "stagingEscapesAllTextAndHasOnlyFiveCellsNoActiveContent",
+      "successfulGenerationHasIntentThenTerminalAuditBeforeVisibilityAndRevokes",
+      "sourceChangeRequiresNewPreviewAndCannotGenerateOrAudit",
+      "forgedSelectionRejectedAndScopeProjectionViolationIsIncomplete",
+      "auditMetadataHasOnlyApprovedKeysAndTrustedOriginalActor"
+    ]
+  }
+]
