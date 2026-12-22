@@ -12,6 +12,7 @@ public final class SessionContext {
     private static Account currentUser;
     private static long currentSessionId;
     private static long nextSessionId;
+    private static long lifecycleEpoch;
     private static final CopyOnWriteArrayList<Consumer<Optional<Account>>> listeners = new CopyOnWriteArrayList<>();
 
     private SessionContext() { }
@@ -72,9 +73,40 @@ public final class SessionContext {
         synchronized (SessionContext.class) {
             currentUser = account;
             currentSessionId = account == null ? 0L : ++nextSessionId;
+            lifecycleEpoch++;
             snapshot = Optional.ofNullable(currentUser);
         }
         notifyListeners(snapshot);
+    }
+
+    /** US-022 F1: clears session and returns the monotonic lifecycle epoch outside listener dispatch. */
+    static long clearAndGetEpoch() {
+        long epoch;
+        synchronized (SessionContext.class) {
+            currentUser = null;
+            currentSessionId = 0L;
+            epoch = ++lifecycleEpoch;
+        }
+        notifyListeners(Optional.empty());
+        return epoch;
+    }
+
+    /**
+     * US-022 F1: publishes login ONLY if no concurrent logout/login advanced {@code lifecycleEpoch}.
+     * Listener dispatch runs outside {@code SessionContext.class} and {@code AuthService.AUTH_LOCK}.
+     */
+    static boolean publishLoginIfUnchanged(long expectedEpoch, Account account) {
+        if (account == null) { return false; }
+        synchronized (SessionContext.class) {
+            if (lifecycleEpoch != expectedEpoch) {
+                return false;
+            }
+            currentUser = account;
+            currentSessionId = ++nextSessionId;
+            lifecycleEpoch++;
+        }
+        notifyListeners(Optional.of(account));
+        return true;
     }
 
     /**
@@ -103,6 +135,7 @@ public final class SessionContext {
         synchronized (SessionContext.class) {
             currentUser = null;
             currentSessionId = 0L;
+            lifecycleEpoch++;
         }
         notifyListeners(Optional.empty());
     }

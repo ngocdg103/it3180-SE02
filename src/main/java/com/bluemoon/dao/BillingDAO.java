@@ -224,6 +224,7 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
         private final Connection c;
         private final AuditTrail audit;
         private boolean rollbackOnly;
+        private Map<String, VehicleBillingSource> lastLoadedSources = Map.of();
 
         Tx(Connection c, AuditTrail audit) { this.c = c; this.audit = audit; }
 
@@ -311,6 +312,40 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
             try (var tables = c.getMetaData().getTables(c.getCatalog(), null, "residence_changes", new String[]{"TABLE"})) {
                 if (tables.next()) residenceCounts = ResidenceDAO.countsAt(c, period);
             }
+            // US-022 F2: transaction-consistent vehicle billing config & verified source loading on same connection.
+            boolean hasVehicleConfigTable = false;
+            try (var tables = c.getMetaData().getTables(c.getCatalog(), null, "vehicle_billing_config", new String[]{"TABLE"})) {
+                hasVehicleConfigTable = tables.next();
+            }
+            Map<String, VehicleBillingSource> vehicleSources = new java.util.HashMap<>();
+            VehicleBillingSource defaultSource = new VehicleBillingSource.Inactive();
+            if (hasVehicleConfigTable) {
+                Optional<VehicleBillingConfig> cfgOpt = loadVehicleBillingConfig();
+                if (cfgOpt.isEmpty()) {
+                    boolean hasVehicleFee = fees.stream().anyMatch(f -> f.hinhThuc() == ChargeMethod.THEO_XE_MAY
+                            || f.hinhThuc() == ChargeMethod.THEO_O_TO);
+                    if (hasVehicleFee) {
+                        defaultSource = new VehicleBillingSource.IncompleteData();
+                    }
+                } else {
+                    VehicleBillingConfig cfg = cfgOpt.get();
+                    if (cfg.isActiveFor(period)) {
+                        if (!cfg.isCompleteForActivePeriod()) {
+                            defaultSource = new VehicleBillingSource.IncompleteData();
+                        } else {
+                            fees.removeIf(f -> cfg.legacyReplacementCodes().contains(f.maKhoanThu()));
+                            Instant cutoffUtc = period.atDay(1)
+                                    .atStartOfDay(com.bluemoon.services.VehicleServiceImpl.BUSINESS_ZONE).toInstant();
+                            vehicleSources = loadVerifiedVehicleSourcesAt(cutoffUtc, cfg.configVersion());
+                            defaultSource = new VehicleBillingSource.Verified(List.of(), List.of(), cutoffUtc, cfg.configVersion());
+                        }
+                    } else {
+                        fees.removeIf(f -> f.hinhThuc() == ChargeMethod.THEO_XE_MAY
+                                || f.hinhThuc() == ChargeMethod.THEO_O_TO);
+                    }
+                }
+            }
+            this.lastLoadedSources = new java.util.HashMap<>();
             try (var s = c.prepareStatement("SELECT h.ma_ho, h.so_can_ho, a.dien_tich, a.trang_thai, "
                     + "(SELECT COUNT(*) FROM residents r WHERE r.ma_ho = h.ma_ho AND r.ngay_chuyen_den <= ?) AS so_nhan_khau "
                     + "FROM households h JOIN apartments a ON a.so_can_ho = h.so_can_ho "
@@ -319,14 +354,61 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
                 s.setObject(2, period.atEndOfMonth());
                 try (var rows = s.executeQuery()) {
                     while (rows.next()) {
-                        households.add(new BillingInputs.HouseholdInput(rows.getString("ma_ho"),
+                        String maHo = rows.getString("ma_ho");
+                        VehicleBillingSource src = vehicleSources.getOrDefault(maHo, defaultSource);
+                        this.lastLoadedSources.put(maHo, src);
+                        households.add(new BillingInputs.HouseholdInput(maHo,
                                 rows.getString("so_can_ho"), rows.getBigDecimal("dien_tich"),
                                 ApartmentStatus.valueOf(rows.getString("trang_thai")), residenceCounts == null
-                                    ? rows.getInt("so_nhan_khau") : residenceCounts.getOrDefault(rows.getString("ma_ho"), 0)));
+                                    ? rows.getInt("so_nhan_khau") : residenceCounts.getOrDefault(maHo, 0),
+                                src));
                     }
                 }
             }
             return new BillingInputs(fees, households);
+        }
+
+        private Map<String, VehicleBillingSource> loadVerifiedVehicleSourcesAt(Instant cutoffUtc, String configVersion)
+                throws SQLException {
+            var motosByHo = new java.util.HashMap<String, List<VehicleSourceRef>>();
+            var carsByHo = new java.util.HashMap<String, List<VehicleSourceRef>>();
+            var allHos = new java.util.HashSet<String>();
+            try (var s = c.prepareStatement(
+                    "SELECT m.ma_ho, m.vehicle_id, i.identity_revision_id, t.type_revision_id, "
+                    + "m.membership_revision_id, t.vehicle_type "
+                    + "FROM vehicle_membership_revisions m "
+                    + "JOIN vehicle_type_revisions t ON t.vehicle_id = m.vehicle_id "
+                    + "  AND t.superseded_at IS NULL AND t.valid_from <= ? AND (t.valid_to IS NULL OR ? < t.valid_to) "
+                    + "JOIN vehicle_identity_revisions i ON i.vehicle_id = m.vehicle_id AND i.superseded_at IS NULL "
+                    + "WHERE m.superseded_at IS NULL AND m.valid_from <= ? AND (m.valid_to IS NULL OR ? < m.valid_to) "
+                    + "ORDER BY m.ma_ho, m.vehicle_id")) {
+                LocalDateTime cut = utc(cutoffUtc);
+                s.setObject(1, cut);
+                s.setObject(2, cut);
+                s.setObject(3, cut);
+                s.setObject(4, cut);
+                try (var rows = s.executeQuery()) {
+                    while (rows.next()) {
+                        String maHo = rows.getString("ma_ho");
+                        allHos.add(maHo);
+                        var ref = new VehicleSourceRef(rows.getLong("vehicle_id"), rows.getLong("identity_revision_id"),
+                                rows.getLong("type_revision_id"), rows.getLong("membership_revision_id"));
+                        if ("MOTO".equals(rows.getString("vehicle_type"))) {
+                            motosByHo.computeIfAbsent(maHo, k -> new ArrayList<>()).add(ref);
+                        } else {
+                            carsByHo.computeIfAbsent(maHo, k -> new ArrayList<>()).add(ref);
+                        }
+                    }
+                }
+            }
+            var result = new java.util.HashMap<String, VehicleBillingSource>();
+            for (String maHo : allHos) {
+                result.put(maHo, new VehicleBillingSource.Verified(
+                        motosByHo.getOrDefault(maHo, List.of()),
+                        carsByHo.getOrDefault(maHo, List.of()),
+                        cutoffUtc, configVersion));
+            }
+            return result;
         }
 
         @Override
@@ -367,6 +449,47 @@ public final class BillingDAO implements BillingRepository, ApartmentChargeLooku
                     }
                 }
                 line.executeBatch();
+            }
+            // US-022 F2: persist immutable vehicle invoice-line snapshots & source references in the same tx.
+            try (var snap = c.prepareStatement("INSERT INTO invoice_vehicle_line_snapshots "
+                    + "(ma_hoa_don, ma_loai_thu, vehicle_type, cutoff_utc, config_version, vehicle_count) "
+                    + "VALUES (?, ?, ?, ?, ?, ?)");
+                 var srcStmt = c.prepareStatement("INSERT INTO invoice_vehicle_line_sources "
+                         + "(ma_hoa_don, ma_loai_thu, vehicle_id, identity_revision_id, type_revision_id, membership_revision_id) "
+                         + "VALUES (?, ?, ?, ?, ?, ?)")) {
+                boolean hasSnap = false;
+                boolean hasSrc = false;
+                for (var charge : charges) {
+                    var src = lastLoadedSources.get(charge.maHo());
+                    if (!(src instanceof VehicleBillingSource.Verified v)) { continue; }
+                    for (var l : charge.lines()) {
+                        if (l.hinhThuc() != ChargeMethod.THEO_XE_MAY && l.hinhThuc() != ChargeMethod.THEO_O_TO) {
+                            continue;
+                        }
+                        boolean isMoto = l.hinhThuc() == ChargeMethod.THEO_XE_MAY;
+                        List<VehicleSourceRef> refs = isMoto ? v.motoRefs() : v.carRefs();
+                        snap.setString(1, charge.maHoaDon());
+                        snap.setString(2, l.maKhoanThu());
+                        snap.setString(3, isMoto ? "MOTO" : "CAR");
+                        snap.setObject(4, utc(v.cutoffUtc()));
+                        snap.setString(5, v.configVersion());
+                        snap.setInt(6, refs.size());
+                        snap.addBatch();
+                        hasSnap = true;
+                        for (var ref : refs) {
+                            srcStmt.setString(1, charge.maHoaDon());
+                            srcStmt.setString(2, l.maKhoanThu());
+                            srcStmt.setLong(3, ref.vehicleId());
+                            srcStmt.setLong(4, ref.identityRevisionId());
+                            srcStmt.setLong(5, ref.typeRevisionId());
+                            srcStmt.setLong(6, ref.membershipRevisionId());
+                            srcStmt.addBatch();
+                            hasSrc = true;
+                        }
+                    }
+                }
+                if (hasSnap) { snap.executeBatch(); }
+                if (hasSrc) { srcStmt.executeBatch(); }
             }
         }
 
