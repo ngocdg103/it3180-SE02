@@ -69,16 +69,20 @@ public record UtilityResult<T>(
 
 - Invariant: `SUCCESS` iff `payload != null && conflictReason == NONE && field == NONE`; all failures have `payload == null`.
 
-### Outcome Classification for UI `PendingUtilityMutation` (US-022 PR #119 Lesson)
+### Outcome Classification for UI `PendingUtilityMutation` (PO `B23-01` & US-022 PR #119 Lesson)
 
-| Outcome | Class | UI Reconciliation Action |
+The UI **must** distinguish an ordinary first-attempt rejection from a retry following an unresolved ambiguous outcome:
+
+| Outcome | First Attempt (`pendingMutation == null`) | Retry While `pendingMutation != null` |
 |---|---|---|
-| `SUCCESS` | **Definitive** | Clear `PendingUtilityMutation`, clear selection, **always** refresh active list |
-| `VALIDATION_ERROR`, `NOT_FOUND`, `INCOMPLETE_DATA`, `AUDIT_ERROR` | **Definitive** | Clear `PendingUtilityMutation`, display safe error + `UtilityField` highlight |
-| `CONFLICT` (`PAYLOAD_MISMATCH`, `ALREADY_CONFIRMED`, `STALE_VERSION`, `IDEMPOTENCY_PAYLOAD_MISMATCH`) | **Definitive** | Clear `PendingUtilityMutation`; clear selection on `ALREADY_CONFIRMED`/`STALE_VERSION`; display safe message |
-| `UNKNOWN`, `null`, unexpected exception (excl. `AccessDeniedException`) | **Ambiguous** | **Retain** exact `(UUID requestId, immutable DTO)`; lock all filters/mutations; **no Discard button** |
-| `SYSTEM_ERROR` while `pendingMutation != null` | **Ambiguous / Retryable** | **Retain** exact `(UUID requestId, immutable DTO)`; `SYSTEM_ERROR` is NOT proof of rollback; require retry of the exact original request |
-| `AccessDeniedException` / session invalidation / `close()` | **Session / Lifecycle** | Immediately revoke UI access, clear `PendingUtilityMutation`/table/form, suppress late callbacks |
+| Authoritative, well-formed `SUCCESS` (matches pending target/key) | Refresh active list; clear selection | **Clears** `PendingUtilityMutation`, clears selection, **always** refreshes active list |
+| Malformed or unrelated `SUCCESS` (`payload == null`, bad `conflictReason`/`field`, mismatched `obligationId` or key) | Fail closed with safe error; do not display unverified row | **Retain** exact `(UUID, DTO)`; lock filters, household selection, and new mutations; surface safe warning |
+| `VALIDATION_ERROR`, `NOT_FOUND`, `INCOMPLETE_DATA` | **Definitive**: keep pending empty; display safe error + `UtilityField` | **Non-authoritative for ambiguous commit**: **retain** exact `(UUID, DTO)` until authoritative reconciliation or session invalidation/`close()` |
+| `CONFLICT` (`PAYLOAD_MISMATCH`, `ALREADY_CONFIRMED`, `STALE_VERSION`) | **Definitive**: keep pending empty; clear selection on `ALREADY_CONFIRMED`/`STALE_VERSION` | **Non-authoritative** unless explicitly tied to the original request by approved contract: **retain** exact `(UUID, DTO)` |
+| `CONFLICT` (`IDEMPOTENCY_PAYLOAD_MISMATCH`) | Keep pending empty; display safe error | **Retain** exact `(UUID, DTO)`; must NOT unlock new writes or clear unresolved pending state |
+| `AUDIT_ERROR`, `SYSTEM_ERROR` | **Definitive** first-attempt failure; display safe error | **Ambiguous / Retryable**: **retain** exact `(UUID, DTO)`; NOT proof of rollback |
+| `UNKNOWN`, `null`, unexpected exception (excl. `AccessDeniedException`) | Enter `UNKNOWN_PENDING`; retain exact `(UUID, DTO)`; lock UI; **no Discard button** | **Retain** exact `(UUID, DTO)`; lock filters, household selection, and new mutations; **no Discard button** |
+| `AccessDeniedException` / session invalidation / `close()` | Immediately revoke UI access, clear state, suppress late callbacks | Immediately revoke UI access, clear local `PendingUtilityMutation`/table/form, suppress late callbacks |
 
 ---
 
@@ -125,7 +129,7 @@ public record UtilityObligationView(
 ```
 
 - **Normalization rules**: `externalInvoiceNumber` removes surrounding Unicode whitespace/space separators (`Character.isWhitespace` / `Character.isSpaceChar`) only; preserves case, internal whitespace, and leading zeros; binary comparison. `amount` rejects `double`/scientific notation, `<= 0`, nonzero fractional VND, and `> 99999999999999999` (`DECIMAL(19,2)`).
-- **Idempotency**: Server hashes `(payload_version = 1, action_kind, actor_user_id, canonical fields)`. Replay checks `request_id` **before** stale-version checks; `UNKNOWN` reconciliation submits the exact original `(UUID requestId, DTO)` with no client hashing.
+- **Idempotency & immutable versioned receipts (PR #124 Rev 3 alignment)**: Server hashes `(payload_version = 1, action_kind, actor_user_id, canonical fields)`. Replay checks `request_id` **before** stale-version checks; `UNKNOWN` reconciliation submits the exact original `(UUID requestId, DTO)` with no client hashing. If `UUID A` creates `UNPAID/v0` and `UUID B` confirms `PAID/v1`, replaying `UUID A` returns the exact original `UNPAID/v0` receipt (`resultStatus`/`resultVersion`), whereas a new `UUID C` with identical business key and canonical payload returns the current `PAID/v1` obligation (backend dependency: PR #124 `D1` `ck_umr_state_invariants` fix).
 
 ---
 
@@ -150,7 +154,7 @@ public record UtilityPage<T>(
 
 - Deterministic ordering: `period DESC, provider_code ASC, external_invoice_binary_key ASC, obligation_id ASC`.
 - All four filters may be `null` for `ACCOUNTANT`/`ADMIN` browsing within bounded `pageSize <= 100`.
-- Verified empty query returns `SUCCESS(UtilityPage(List.of(), page, pageSize, 0, false))`; missing provider/schema/source returns `INCOMPLETE_DATA` (never `0` rows).
+- Verified empty query returns `SUCCESS(UtilityPage(List.of(), page, pageSize, 0, false))`; out-of-range empty page returns `items = []` with the **actual** matching `totalCount` from a single consistent snapshot; missing provider/schema/source returns `INCOMPLETE_DATA` (never `0` rows).
 
 ---
 
@@ -165,7 +169,9 @@ public record UtilityPage<T>(
 - `AuditAction`:
   - `UTILITY_OBLIGATION_CREATE`, `UTILITY_FULL_CONFIRM`
   - Same JDBC transaction connection; audit failure rolls back obligation/confirmation/ledger atomically.
-  - Safe metadata allowlist: `request_id`, `obligation_id`, `confirmation_id`, `provider_code`, `period`, `amount_scale2`, `actor_user_id`. **Excluded**: external invoice text, resident/household/apartment values, bank/account data, PII, free text.
+  - **Approved C07 baseline allowlist**: `actor_user_id`, `action`, `outcome`, internal references (`request_id`, `obligation_id`, `confirmation_id`), and `count`.
+  - **Proposed expansion (`B23-02` — PENDING explicit PO/Lead policy decision; NOT yet authorized)**: `provider_code`, `period`, `amount_scale2`.
+  - **Excluded**: external invoice text, resident/household/apartment values, bank/account data, PII, free text.
 
 ### 6.2 Coherent Session Capture (US-015 PR #122 Lessons)
 - Service captures a single coherent `CapturedSession(Account account, long sessionId)` inside `synchronized (SessionContext.class)` (O(1) in-memory only; zero JDBC/network/listener I/O under lock; no null-principal bypass; rejects `sessionId <= 0L`).
@@ -180,7 +186,7 @@ public record UtilityPage<T>(
 | `recordObligation`, `UtilityProvider`, `externalInvoiceNumber`, `entryApartmentCode` | `UI-U01`, `UI-U04`, `UI-U10` | `U01`, `U05`, `U13`, `U14`, `U15`, `U19` |
 | `confirmFullReceipt`, `UtilityFullConfirmation`, read-only `fullAmount` | `UI-U02`, `UI-U05` | `U02`, `U06`, `U12`, `U16` |
 | `CONFLICT` (`PAYLOAD_MISMATCH`, `ALREADY_CONFIRMED`, `STALE_VERSION`) | `UI-U03`, `UI-U06` | `U03`, `U04`, `U07`, `U10`, `U18` |
-| `UNKNOWN` + `SYSTEM_ERROR` while pending (`PendingUtilityMutation`, no Discard) | `UI-U07` | `U08`, `U17`, `U18` |
+| `UNKNOWN` / `SYSTEM_ERROR` / `AUDIT_ERROR` / `IDEMPOTENCY_PAYLOAD_MISMATCH` / malformed `SUCCESS` while pending (`PendingUtilityMutation`, no Discard) | `UI-U07` | `U08`, `U17`, `U18` |
 | `Permission.UTILITY_*` + coherent `CapturedSession` + stale callback suppression | `UI-U08`, `UI-U09` | `U09` |
 | `listByProviderPeriodHousehold`, `UtilityFilter`/`UtilityPage`, empty vs `INCOMPLETE_DATA`, `close()` | `UI-U11`, `UI-U12` | `U11`, `U12` |
 | DB isolation / upgrade / rollback (backend IT + QA) | *(non-UI)* | `U12`, `U20` |
@@ -190,6 +196,6 @@ public record UtilityPage<T>(
 ## 8. Decisions Requiring Shared Implementation Owner Approval
 
 1. **Lead (`@NHGVinh`)**: Approve `UtilityService` signatures, definitive/ambiguous outcome classification, lock ordering (`requestUUID → provider/bill → household link`), and commit-admission seam.
-2. **Dev-1 (`@nqminhh-1711`, DAO / Shared Enums / DDL)**: Confirm `Permission` & `AuditAction` enum additions, `utility_*` additive DDL (`BINARY` invoice key, `DECIMAL(19,2)` CHECKs, `UNIQUE` constraints), and safe audit metadata keys.
+2. **Dev-1 (`@nqminhh-1711`, Technical Contract PR #124 Rev 3 — review `#6465204404`)**: Resolve **`D1`** (`ck_umr_state_invariants` for `RECORD_OBLIGATION` returning `PAID/v>=1` with `confirmation_id`), **`D2`** (restricted desktop grant `UPDATE(..., result_status, result_version)` and trigger count `3` → `4`), and align **`B23-02`** audit metadata with the policy decision below.
 3. **Dev-2 (`@NHGVinh`, Service owner)**: Confirm `UtilityServiceImpl` method contracts, `payload_version = 1` canonical digest, and coherent `CapturedSession` reuse.
-4. **PO / QA (`@ngocdg103` / `@kitnee`)**: Confirm `UtilityFilter` default/max `pageSize` (`50`/`100`) and synthetic fixtures (`PWR_DEMO`/`WATER_DEMO`/`NET_DEMO`, `H-DEMO`, `A-DEMO-01`/`A-DEMO-02`, `000Ab-01`, `250000.00`).
+4. **PO / QA (`@ngocdg103` / `@kitnee`)**: `UtilityFilter` `pageSize` (`50`/`100`) and synthetic fixtures (`PWR_DEMO`/`WATER_DEMO`/`NET_DEMO`, `H-DEMO`, `A-DEMO-01`/`A-DEMO-02`, `000Ab-01`, `250000.00`) are **already ACKed** in [PR #115 review `#6464867901`](https://github.com/ngocdg103/it3180-SE02/pull/115#pullrequestreview-6464867901). Remaining PO decision: **`B23-02`** — approve or reject the 3 proposed audit metadata keys (`provider_code`, `period`, `amount_scale2`) beyond the C07 allowlist.
