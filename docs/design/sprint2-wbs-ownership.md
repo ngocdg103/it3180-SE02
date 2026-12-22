@@ -1,5 +1,9 @@
 # Sprint 2 — WBS Ownership & Dependencies
 
+## Current US004 academic acceptance gate amendment
+
+[D-US004-AC12-R1-ACADEMIC](../verification/final-sprint-acceptance/us004-ac12-r1-academic.md), explicit Owner policy recorded116/7956936783: WBS2.1.2.3.1 QA Phạm Gia Kiên maps #48/#49 synthetic evidence and runs only missing R1 cases;2.1.2.4.1 PO Đỗ Gia Ngọc remains In Progress until Lead-reviewed baseline/QA/PO/DoD. Dev-2 DAO/Service, Dev-3 UI, Dev-1 existing fix ownership unchanged; no new product defect assigned merely from revision. Original authentic AC12 remains production BLOCKED, not PASS; all other accepted ACs retained. Workbook/status formulas/owner/effort/dependencies unchanged in this revision; no story DONE credit or new estimate. This supersedes the academic real-source dependency in earlier closure narrative only. RG01–RG06 remain OPEN, production navigation DISABLED; US015 closure independent.
+
 Nguồn duy nhất: `SE_02_Implementation_WBS.xlsx`, sheet `01 TASK THUC THI`. Giữ nguyên WBS ID, task, owner và dependency; AC là mapping đề xuất tới SRS mới, không khẳng định WBS có nguyên văn AC.
 
 PO – Đỗ Gia Ngọc; Dev-1 – Nguyễn Quang Minh; Dev-2 – Nguyễn Hữu Gia Vinh; Dev-3 – Bùi Bằng Nam; QA – Phạm Gia Kiên.

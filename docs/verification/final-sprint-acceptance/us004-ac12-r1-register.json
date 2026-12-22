@@ -1,0 +1,24 @@
+{
+  "fixture_id": "SYNTHETIC_TEST_ONLY/US004-AC12-R1/register-v1",
+  "purpose": "Academic isolated TEST baseline migration verification; no real BQT authority",
+  "evidence_kind": "SYNTHETIC_TEST_ONLY",
+  "verified_by": "SYNTHETIC_TEST_ONLY",
+  "migration_instant": "2026-11-15T00:00:00Z",
+  "timezone": "Asia/Bangkok",
+  "residents": [
+    {
+      "fixture_key": "R1-PRESENT",
+      "household_fixture_key": "R1-HOUSEHOLD",
+      "display_name": "Cu dan gia lap R1 PRESENT",
+      "confirmed_status": "THUONG_TRU",
+      "prior_present_status": "THUONG_TRU"
+    },
+    {
+      "fixture_key": "R1-ABSENT",
+      "household_fixture_key": "R1-HOUSEHOLD",
+      "display_name": "Cu dan gia lap R1 ABSENT",
+      "confirmed_status": "TAM_VANG",
+      "prior_present_status": "TAM_TRU"
+    }
+  ]
+}
