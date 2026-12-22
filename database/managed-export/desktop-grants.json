@@ -178,6 +178,54 @@
     },
     "residence_baseline_evidence": {
       "SELECT": true
+    },
+    "utility_obligations": {
+      "SELECT": true,
+      "INSERT": [
+        "provider_code",
+        "external_invoice_key",
+        "ma_ho",
+        "entry_apartment_code",
+        "period",
+        "amount",
+        "status",
+        "version",
+        "created_by",
+        "created_at"
+      ],
+      "UPDATE": [
+        "status",
+        "version"
+      ]
+    },
+    "utility_full_confirmations": {
+      "SELECT": true,
+      "INSERT": [
+        "obligation_id",
+        "confirmed_amount",
+        "confirmed_by",
+        "confirmed_at"
+      ]
+    },
+    "utility_mutation_requests": {
+      "SELECT": true,
+      "INSERT": [
+        "request_id",
+        "action_kind",
+        "actor_user_id",
+        "payload_version",
+        "payload_sha256",
+        "state",
+        "created_at"
+      ],
+      "UPDATE": [
+        "state",
+        "obligation_id",
+        "confirmation_id",
+        "result_status",
+        "result_version",
+        "completed_at"
+      ]
     }
   },
   "users": [],
