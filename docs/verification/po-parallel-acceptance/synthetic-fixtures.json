@@ -20,6 +20,30 @@
     "fields":["residentCode","fullName","householdCode","apartmentCode","residenceStatus"]
   },
   "us022": {
+    "approved_contract": "ff474514df29130b74a1b3193d97ce3c2d3abb87",
+      "revision_binding": "Map vehicle labels to immutable identity/type/membership revision IDs; source refs and replay result preserve all three, never current vehicle row",
+      "replay_case": {
+        "later_correction": {
+          "canonical": "AB1234",
+          "identity": "I1",
+          "raw": "AB12.34",
+          "version": 1
+        },
+        "expected_original_replay": "I0/T0/M0, AB-12.34/version0; not current I1",
+        "original": {
+          "identity": "I0",
+          "canonical": "AB1234",
+          "type": "T0",
+          "membership": "M0",
+          "version": 0,
+          "raw": "AB-12.34"
+        }
+      },
+      "session_admission_cases": {
+        "before": "DENIED + rollback",
+        "after": "admitted transaction may commit; immediate UI revoke/no stale callbacks",
+        "unknown": "same UUID/DTO; fresh authorized session+connection; never assume rollback"
+      },
     "zone":"Asia/Bangkok",
     "cutoff":"2027-01-01T00:00:00+07:00",
     "activation_period":"2027-01",

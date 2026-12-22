@@ -91,3 +91,8 @@ Only issue final PO sign-off after required QA, exact merged-tree and acceptance
 ## Current handoff / actual evidence (separate from prepared matrix)
 
 [US017 preliminary executions:8selected Service/UI+2MySQL methods](us017-preliminary.md) — actual10PASS/0FAIL/ERROR/SKIP at exact87818d4/tree6098166, not formal acceptance or complete T01–12. [US022 business fixture ACK and US013/021 readiness checklist](fixture-ack-and-release-readiness.md) — contract F1/F2/F4/F5 and EV01 remain explicit gates; no final contract ACK, test-history rewrite or evidence-transfer duplication.
+
+
+## Final US022 contract-dependent fixture delta ACK
+
+[Exact approved ff474514 contract binding](us022-final-fixture-delta-ack.md): immutable identity/type/membership and original response replay; before-vs-after atomic commit admission/logout outcomes; immediate UI revoke/stale suppression and authorized fresh-connection UNKNOWN recovery. F1–F5 CLOSED at design level per Lead review; supersedes prior provisional fixture binding, not implementation evidence. V01–V20 and Eng-S1–S6 NOT RUN; no coding/scope/merge/nav/DONE. US017 preliminary and formal US013/021 acceptance remain independent priorities.

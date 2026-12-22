@@ -1,3 +1,5 @@
+**CURRENT US022 delta:** [Final fixture ACK against formally approved ff474514](us022-final-fixture-delta-ack.md) supersedes the historical F1/F2/F4/F5 OPEN/provisional-binding passages below. Findings CLOSED at design level per Lead6460278119; no runtime/coding/merge authorization. US013/021 readiness below is historical evidence context, not re-reviewed by this US022-only delta.
+
 # Fixture ACK and acceptance readiness — no new approval/implementation
 
 ## US022 PO business-fixture ACK
