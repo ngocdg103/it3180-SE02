@@ -95,8 +95,23 @@ public final class VehicleServiceImpl implements VehicleService {
                         }
                     }
                     Instant now = clock.instant();
-                    var ident = tx.appendIdentityRevision(
-                            new VehicleIdentityRevision(0, 0, canonical, request.rawPlate().trim(), 0, null, null, now), null);
+                    VehicleIdentityRevision ident;
+                    if (existingMemberships.isEmpty()) {
+                        ident = tx.appendIdentityRevision(
+                                new VehicleIdentityRevision(0, 0, canonical, request.rawPlate().trim(), 0, null, null, now), null);
+                    } else {
+                        long existingVehicleId = existingMemberships.get(0).vehicleId();
+                        var currentOpt = tx.findCurrentIdentityForUpdate(existingVehicleId);
+                        if (currentOpt.isEmpty()) {
+                            tx.rollbackOnly();
+                            return VehicleResult.failure(VehicleResult.Status.INCOMPLETE_DATA, VehicleField.REVISION);
+                        }
+                        var current = currentOpt.get();
+                        ident = tx.appendIdentityRevision(
+                                new VehicleIdentityRevision(0, existingVehicleId, canonical, request.rawPlate().trim(),
+                                        current.vehicleVersion() + 1, current.identityRevisionId(), null, now),
+                                current.identityRevisionId());
+                    }
                     var typeRev = tx.appendTypeRevision(
                             new VehicleTypeRevision(0, ident.vehicleId(), request.type(), request.validFrom(), request.validTo(), null, null, now), null);
                     var memRev = tx.appendMembershipRevision(
@@ -209,8 +224,7 @@ public final class VehicleServiceImpl implements VehicleService {
                         tx.rollbackOnly();
                         return VehicleResult.conflict(VehicleResult.ConflictReason.FROZEN_ISSUED_CUTOFF, VehicleField.PERIOD);
                     }
-                    List<String> hh = new ArrayList<>(Set.of(source.maHo(), request.targetMaHo().trim()));
-                    Collections.sort(hh);
+                    List<String> hh = new ArrayList<>(new TreeSet<>(List.of(source.maHo(), request.targetMaHo().trim())));
                     tx.lockHouseholdsOrdered(hh);
                     var types = tx.findActiveTypeRevisionsForUpdate(request.vehicleId());
                     if (types.isEmpty()) {
@@ -266,8 +280,7 @@ public final class VehicleServiceImpl implements VehicleService {
                         tx.rollbackOnly();
                         return VehicleResult.conflict(VehicleResult.ConflictReason.STALE_REVISION, VehicleField.REVISION);
                     }
-                    List<String> keys = new ArrayList<>(Set.of(current.canonicalPlate(), newCanonical));
-                    Collections.sort(keys);
+                    List<String> keys = new ArrayList<>(new TreeSet<>(List.of(current.canonicalPlate(), newCanonical)));
                     tx.lockPlateKeysOrdered(keys);
                     tx.lockHouseholdsOrdered(List.of(request.maHo().trim()));
                     if (affectsAnyIssuedCutoff(issued, request.validFrom(), request.validTo())) {
