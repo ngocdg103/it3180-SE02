@@ -17,7 +17,9 @@ public enum AuditAction {
     NOTICE_EXPORT("NOTICE"),
     /** US-017 metadata only; STARTED then terminal audit before internal visibility. */
     AGENCY_REPORT_GENERATE("AGENCY_REPORT"),
-    ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT");
+    ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT"),
+    /** US-023 synthetic utility obligation & full receipt confirmation (C07 allowlist preserved). */
+    UTILITY_OBLIGATION_CREATE("UTILITY_OBLIGATION"), UTILITY_FULL_CONFIRM("UTILITY_OBLIGATION");
 
     private final String objectType;
 
