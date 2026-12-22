@@ -1,0 +1,94 @@
+[
+  {
+    "mysql": "8.4.0",
+    "trigger_body_mismatches": [
+      {
+        "trigger": "trg_vir_no_self_insert",
+        "parsed_length": 186,
+        "actual_length": 199
+      },
+      {
+        "trigger": "trg_vir_immutable_update",
+        "parsed_length": 508,
+        "actual_length": 521
+      },
+      {
+        "trigger": "trg_vtr_no_self_insert",
+        "parsed_length": 182,
+        "actual_length": 195
+      },
+      {
+        "trigger": "trg_vtr_immutable_update",
+        "parsed_length": 489,
+        "actual_length": 502
+      },
+      {
+        "trigger": "trg_vmr_no_self_insert",
+        "parsed_length": 188,
+        "actual_length": 201
+      },
+      {
+        "trigger": "trg_vmr_immutable_update",
+        "parsed_length": 487,
+        "actual_length": 500
+      }
+    ],
+    "restricted_probes": {
+      "select_only_fence": {
+        "code": 1142,
+        "message": "SELECT with locking clause command denied to user 'us022_scoped_review'@'localhost' for table 'billing_vehicle_fence'"
+      },
+      "dao_upsert": {
+        "code": 1142,
+        "message": "UPDATE command denied to user 'us022_scoped_review'@'localhost' for table 'vehicle_plate_keys'"
+      },
+      "plain_insert": "PASS"
+    }
+  },
+  {
+    "mysql": "8.0.46",
+    "trigger_body_mismatches": [
+      {
+        "trigger": "trg_vir_no_self_insert",
+        "parsed_length": 186,
+        "actual_length": 199
+      },
+      {
+        "trigger": "trg_vir_immutable_update",
+        "parsed_length": 508,
+        "actual_length": 521
+      },
+      {
+        "trigger": "trg_vtr_no_self_insert",
+        "parsed_length": 182,
+        "actual_length": 195
+      },
+      {
+        "trigger": "trg_vtr_immutable_update",
+        "parsed_length": 489,
+        "actual_length": 502
+      },
+      {
+        "trigger": "trg_vmr_no_self_insert",
+        "parsed_length": 188,
+        "actual_length": 201
+      },
+      {
+        "trigger": "trg_vmr_immutable_update",
+        "parsed_length": 487,
+        "actual_length": 500
+      }
+    ],
+    "restricted_probes": {
+      "select_only_fence": {
+        "code": 1142,
+        "message": "SELECT with locking clause command denied to user 'us022_scoped_review'@'localhost' for table 'billing_vehicle_fence'"
+      },
+      "dao_upsert": {
+        "code": 1142,
+        "message": "UPDATE command denied to user 'us022_scoped_review'@'localhost' for table 'vehicle_plate_keys'"
+      },
+      "plain_insert": "PASS"
+    }
+  }
+]
