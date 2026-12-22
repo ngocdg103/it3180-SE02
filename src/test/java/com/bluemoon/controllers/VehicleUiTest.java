@@ -374,7 +374,8 @@ class VehicleUiTest {
         });
     }
 
-    // UI-V06: UNKNOWN -> SYSTEM_ERROR -> UNKNOWN -> exact retry -> SUCCESS, plus definitive terminal mismatch
+    // UI-V06: UNKNOWN retains exact immutable DTO + UUID across SYSTEM_ERROR, IDEMPOTENCY_PAYLOAD_MISMATCH,
+    // MUTATION_CAPABILITY_DISABLED, and other non-SUCCESS retry responses until authoritative SUCCESS.
     @Test
     void uiV06UnknownRetainsExactImmutableDtoAndUuidForRetryAndHandlesMismatch() throws Exception {
         FeeCategorySessionFixture.use(Role.ADMIN);
@@ -397,7 +398,11 @@ class VehicleUiTest {
                     case 4 -> VehicleResult.success(sampleRow(105L, 505L, 1005L, 2005L, 0L,
                             request.rawPlate(), request.type(), request.maHo(), request.validFrom(), request.validTo()));
                     case 5 -> VehicleResult.failure(Status.UNKNOWN, VehicleField.REQUEST_ID);
-                    default -> VehicleResult.conflict(ConflictReason.IDEMPOTENCY_PAYLOAD_MISMATCH, VehicleField.REQUEST_ID);
+                    case 6 -> VehicleResult.conflict(ConflictReason.IDEMPOTENCY_PAYLOAD_MISMATCH, VehicleField.REQUEST_ID);
+                    case 7 -> VehicleResult.conflict(ConflictReason.MUTATION_CAPABILITY_DISABLED, VehicleField.FENCE);
+                    case 8 -> VehicleResult.failure(Status.AUDIT_ERROR, VehicleField.AUDIT);
+                    default -> VehicleResult.success(sampleRow(106L, 506L, 1006L, 2006L, 0L,
+                            request.rawPlate(), request.type(), request.maHo(), request.validFrom(), request.validTo()));
                 };
             }
         };
@@ -447,14 +452,29 @@ class VehicleUiTest {
             assertFalse(button(ui.view(), "#vehicleRegisterButton").isDisabled());
         });
 
-        // Second cycle: UNKNOWN -> definitive CONFLICT/IDEMPOTENCY_PAYLOAD_MISMATCH clears pendingMutation
+        // Second cycle: UNKNOWN -> IDEMPOTENCY_PAYLOAD_MISMATCH -> MUTATION_CAPABILITY_DISABLED -> AUDIT_ERROR -> SUCCESS
         UUID secondId = UUID.randomUUID();
-        nextReq.set(new VehicleRegisterRequest(secondId, "29E-666.66", VehicleType.MOTO, "HO-SYN-01", T_CUTOFF, null));
+        var secondReq = new VehicleRegisterRequest(secondId, "29E-666.66", VehicleType.MOTO, "HO-SYN-01", T_CUTOFF, null);
+        nextReq.set(secondReq);
         runAndAwaitIdle(() -> button(ui.view(), "#vehicleRegisterButton").fire());
         assertPendingLocked("UNKNOWN");
+
         runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        assertPendingLocked("IDEMPOTENCY_PAYLOAD_MISMATCH");
+
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        assertPendingLocked("MUTATION_CAPABILITY_DISABLED");
+
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        assertPendingLocked("AUDIT_ERROR");
+
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        assertEquals(9, sentRequests.size());
+        for (int i = 4; i < 9; i++) {
+            assertSame(secondReq, sentRequests.get(i));
+            assertEquals(secondId, sentRequests.get(i).requestId());
+        }
         fx(() -> {
-            assertTrue(label(ui.view(), "#vehicleMessage").getText().contains("IDEMPOTENCY_PAYLOAD_MISMATCH"));
             assertFalse(button(ui.view(), "#vehicleRetryPendingButton").isVisible());
             assertFalse(button(ui.view(), "#vehicleRegisterButton").isDisabled());
         });
