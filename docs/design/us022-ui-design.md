@@ -3,20 +3,20 @@
 - **Status**: **DESIGN-ONLY ALIGNMENT** — no production controllers, no FXML, no `ProductionModules` edits, no self-merge, no `DONE` claim.
 - **Base `main` SHA**: `977dac188b5daac0011fff4a91ec26fdc8f64dbe`
 - **Requirements Authority**: Merged [PR #108](https://github.com/ngocdg103/it3180-SE02/pull/108) (`docs/design/us022-review-resolution.md`, BR22-01..08, C22-01..07, M22-01..06, AC01..04, V01..V20).
-- **Referenced Contract**: [PR #112](https://github.com/ngocdg103/it3180-SE02/pull/112) (`docs/design/us022-api-ddl-contract.md`) at exact HEAD `43a8fdc747a125f14cf93024133c2a59c664af27` (tree `8de0153061f6e6da9c61902b314bb6452029dff4`), aligned with Dev-1 Q1–Q6 response ([PR #113 comment](https://github.com/ngocdg103/it3180-SE02/pull/113#issuecomment-7947416509)). PR #112 remains under targeted correction for **F1, F2, F4, and F5**.
+- **Referenced Contract (APPROVED)**: [PR #112](https://github.com/ngocdg103/it3180-SE02/pull/112) (`docs/design/us022-api-ddl-contract.md`) at exact approved HEAD `ff474514df29130b74a1b3193d97ce3c2d3abb87` (tree `c8c4688b04ed7ef41002abf469954e7114ecb330`, formal Lead APPROVE [#6460278119](https://github.com/ngocdg103/it3180-SE02/pull/112#pullrequestreview-6460278119)). All F1–F5 findings are CLOSED at design level.
 - **Governance**: Preserves PR #98, US-017, and US-023 boundaries. Available for concrete US-017 QA fixes.
 
 ---
 
-## 1. Q1–Q6 Alignment Matrix (vs Contract HEAD `43a8fdc`)
+## 1. Q1–Q6 Alignment Matrix (vs Approved Contract HEAD `ff47451`)
 
-| Question | Dev-1 Resolution (`43a8fdc`) | UI Design Alignment |
+| Question | Approved Contract (`ff47451`) | UI Design Alignment |
 |---|---|---|
 | **Q1** List/Search Scope | `listByHousehold(String maHo)` only (`maHo` required, non-blank). No `listAll()` or unapproved search API. | Require non-blank `maHo` via household selector/input before loading; filter returned `List<VehicleViewRow>` client-side by plate, `VehicleType`, and interval status. |
-| **Q2** Revision Targeting | `VehicleViewRow(vehicle, typeRevision, membershipRevision)`. `End`/`Transfer` take `expectedMembershipRevisionId`; `Correct` takes both `expectedTypeRevisionId` and `expectedMembershipRevisionId`. | Bind `TableView` directly to `VehicleViewRow`, display revision IDs in row/confirmation dialog, and pass exact `expectedVersion` + revision IDs verbatim. |
+| **Q2** Revision Targeting | `VehicleViewRow(VehicleIdentityRevision identity, VehicleTypeRevision typeRevision, VehicleMembershipRevision membershipRevision)` — 100% immutable revisions. `End`/`Transfer` take `(vehicleId, expectedVersion, expectedIdentityRevisionId, expectedMembershipRevisionId)`; `Correct` also takes `expectedTypeRevisionId`. | Bind `TableView` directly to `VehicleViewRow`, display revision IDs in row/confirmation dialog, and pass exact `expectedVersion` + `expectedIdentityRevisionId` + `expectedMembershipRevisionId` (plus `expectedTypeRevisionId` for `Correct`) verbatim. |
 | **Q3** Correction Reason | Closed enum `VehicleCorrectionReason { PLATE_TYPO, TYPE_MISCLASSIFIED, HOUSEHOLD_CORRECTION, INTERVAL_CORRECTION }`. | Render non-editable `ComboBox<VehicleCorrectionReason>` with localized labels; require non-null selection; zero free-text reason input. |
 | **Q4** Typed Field & Gate Visibility | Closed enum `VehicleField { NONE, REQUEST_ID, PLATE, TYPE, HOUSEHOLD, INTERVAL, VERSION, REVISION, PERIOD, FENCE, AUDIT, SESSION }`. No public `isMutationEnabled()` API; disabled gate returns `CONFLICT / MUTATION_CAPABILITY_DISABLED` (`field = FENCE`). | Map `VehicleField` deterministically to inline field highlights; surface disabled-capability banner reactively on `MUTATION_CAPABILITY_DISABLED` without adding a capability API. |
-| **Q5** `UNKNOWN` Recovery | Client never computes SHA-256; UI retains and resubmits exact original `(UUID requestId, immutable request DTO)`. | Store exact pending DTO + `requestId` in `PendingMutation` on `UNKNOWN`; lock payload/UUID during retry; clear on terminal outcome or session invalidation. *(Backend immutable result reconstruction pending F4.)* |
+| **Q5** `UNKNOWN` Recovery | Client never computes SHA-256; server `payload_version=1` hashes `rawPlate` + expected versions/revisions; `vehicle_mutation_requests` stores `(result_identity_revision_id, result_type_revision_id, result_membership_revision_id)` so replay reconstructs exact original `VehicleViewRow` even after later edits. | Store exact pending DTO + `requestId` in `PendingMutation` on `UNKNOWN`; lock payload/UUID during retry on fresh service call; clear on terminal outcome or session invalidation. |
 | **Q6** Temporal Conversion | All DTO timestamps are UTC `Instant`; business timezone `Asia/Bangkok`; half-open `[validFrom, validTo)`, `validFrom < validTo`, adjacent `end == start` allowed. | Convert `LocalDate` (default `00:00:00`) or `LocalDateTime` (`HH:mm:ss` for `±1s` V03 cutoff precision) in `ZoneId.of("Asia/Bangkok")` to UTC `Instant`; format display in `Asia/Bangkok`. |
 
 ---
@@ -44,25 +44,25 @@
   - `typeFilterBox`: `Tất cả`, `MOTO`, `CAR`.
   - `statusFilterBox`: `Tất cả`, `Đang hiệu lực` (`validFrom <= now && (validTo == null || now < validTo)`), `Đã kết thúc` (`validTo != null && !now.isBefore(validTo)`), `Chưa hiệu lực` (`now.isBefore(validFrom)`).
 - **TableView (`TableView<VehicleRowItem>`) Columns**:
-  - `Mã xe` (`vehicle.vehicleId()`), `Biển số` (`vehicle.rawPlate()`), `Biển chuẩn` (`vehicle.canonicalPlate()`), `Loại xe` (`typeRevision.type()`), `Mã hộ` (`membershipRevision.maHo()`), `Hiệu lực từ` (`membershipRevision.validFrom()` in `Asia/Bangkok`), `Hiệu lực đến` (`membershipRevision.validTo()` or `"Không giới hạn"`), `Phiên bản` (`vehicle.version()` + tooltip with `typeRevisionId` / `membershipRevisionId`).
+  - `Mã xe` (`identity.vehicleId()`), `Biển số` (`identity.rawPlate()`), `Biển chuẩn` (`identity.canonicalPlate()`), `Loại xe` (`typeRevision.type()`), `Mã hộ` (`membershipRevision.maHo()`), `Hiệu lực từ` (`membershipRevision.validFrom()` in `Asia/Bangkok`), `Hiệu lực đến` (`membershipRevision.validTo()` or `"Không giới hạn"`), `Phiên bản` (`identity.vehicleVersion()` + tooltip with `identityRevisionId` / `typeRevisionId` / `membershipRevisionId`).
 
 ---
 
 ## 4. Revision Targeting & Mutation Workflows
 
 ### 4.1 Historical & Multi-Interval Revision Targeting
-- Each row in `TableView` holds an immutable `VehicleViewRow(VehicleRecord vehicle, VehicleTypeRevision typeRevision, VehicleMembershipRevision membershipRevision)`.
-- Selecting a row binds the exact `vehicleId`, `vehicle.version()`, `typeRevision.typeRevisionId()`, and `membershipRevision.membershipRevisionId()` into the action context.
-- Confirmation dialogs for `End`, `Transfer`, and `Correct` **explicitly display** the target `vehicleId`, `rawPlate`, `maHo`, interval `[validFrom, validTo)`, `version`, and `membershipRevisionId` (plus `typeRevisionId` for `Correct`) so an admin cannot accidentally target the wrong historical/future interval.
+- Each row in `TableView` holds an immutable `VehicleViewRow(VehicleIdentityRevision identity, VehicleTypeRevision typeRevision, VehicleMembershipRevision membershipRevision)`.
+- Selecting a row binds the exact `identity.vehicleId()`, `identity.vehicleVersion()`, `identity.identityRevisionId()`, `typeRevision.typeRevisionId()`, and `membershipRevision.membershipRevisionId()` into the action context.
+- Confirmation dialogs for `End`, `Transfer`, and `Correct` **explicitly display** the target `vehicleId`, `rawPlate`, `maHo`, interval `[validFrom, validTo)`, `vehicleVersion`, `identityRevisionId`, and `membershipRevisionId` (plus `typeRevisionId` for `Correct`) so an admin cannot accidentally target the wrong historical/future interval.
 - On `CONFLICT / STALE_VERSION` or `CONFLICT / STALE_REVISION`, clear the stale row selection, keep the error banner visible, and require a fresh `listByHousehold(maHo)` reload before retrying.
 
 ### 4.2 Workflows
 | Workflow | Immutable Request DTO | Key Validations & Behavior |
 |---|---|---|
 | **Register** | `VehicleRegisterRequest(requestId, rawPlate, type, maHo, validFrom, validTo)` | `rawPlate` nonblank `<= 20`, canonical `^[A-Z0-9]{2,20}$`; `type != null`; `maHo` nonblank; `validFrom < validTo` (if `validTo != null`). |
-| **End** | `VehicleEndRequest(requestId, vehicleId, expectedVersion, expectedMembershipRevisionId, endAt)` | Row selected; `endAt != null` and `endAt.isAfter(membershipRevision.validFrom())`. |
-| **Transfer** | `VehicleTransferRequest(requestId, vehicleId, expectedVersion, expectedMembershipRevisionId, targetMaHo, effectiveAt)` | Row selected; `targetMaHo` nonblank and `!targetMaHo.equals(membershipRevision.maHo())`; `effectiveAt != null`. |
-| **Correct** | `VehicleCorrectRequest(requestId, vehicleId, expectedVersion, expectedTypeRevisionId, expectedMembershipRevisionId, rawPlate, type, maHo, validFrom, validTo, reason)` | Row selected; plate/interval checks + non-null `VehicleCorrectionReason` from non-editable `ComboBox`. |
+| **End** | `VehicleEndRequest(requestId, vehicleId, expectedVersion, expectedIdentityRevisionId, expectedMembershipRevisionId, endAt)` | Row selected; `endAt != null` and `endAt.isAfter(membershipRevision.validFrom())`. |
+| **Transfer** | `VehicleTransferRequest(requestId, vehicleId, expectedVersion, expectedIdentityRevisionId, expectedMembershipRevisionId, targetMaHo, effectiveAt)` | Row selected; `targetMaHo` nonblank and `!targetMaHo.equals(membershipRevision.maHo())`; `effectiveAt != null`. |
+| **Correct** | `VehicleCorrectRequest(requestId, vehicleId, expectedVersion, expectedIdentityRevisionId, expectedTypeRevisionId, expectedMembershipRevisionId, rawPlate, type, maHo, validFrom, validTo, reason)` | Row selected; plate/interval checks + non-null `VehicleCorrectionReason` from non-editable `ComboBox`. |
 
 ---
 
@@ -82,8 +82,10 @@
 - On `Status.UNKNOWN`, store the **exact immutable request DTO** (which already holds the original `UUID requestId`) in `PendingMutation`.
 - UI locks payload editing and UUID regeneration for that pending operation, exposing **"Thử lại / Đối soát cùng mã yêu cầu"** which resubmits the identical DTO instance.
 - Only a terminal outcome (`SUCCESS` or non-`UNKNOWN` failure) or explicit user cancel-of-retry clears `PendingMutation`.
-- On `SessionContext` invalidation (logout, role change, same-user relogin) or `close()`: set `closed = true`, increment `viewGeneration`, clear `PendingMutation` and table/form data, disable controls, and discard any late callback without touching other sessions.
-- *Note*: Backend immutable result reconstruction on `UNKNOWN` replay (for same-canonical display edits) remains pending PR #112 **F4** correction.
+- On `SessionContext` invalidation (logout, role change, same-user relogin) or `close()`:
+  - **Before commit admission**: backend `SessionContext.admitCommit` returns `false`, rolls back all writes, and throws `AccessDeniedException`; UI revokes access immediately and suppresses late callbacks.
+  - **After commit admission**: an already-admitted transaction may finish committing outside `SessionContext.class`, while UI still **immediately** revokes access (`closed = true`, `viewGeneration++`, clears `PendingMutation`/table/form, disables all controls) and **suppresses** any stale post-invalidation callback on the FX thread (`closed || capturedGen != viewGeneration || !isLiveAuthorizedSession()`), never publishing into the old or replacement session.
+  - **Nonblocking FX**: `SessionContext.admitCommit` is O(1) in-memory and releases the session monitor before JDBC commit/rollback, so FX invalidation and getters never block on a vehicle DB commit.
 
 ---
 
@@ -110,18 +112,18 @@
 - Households: `HO-SYN-01` (`P0001`), `HO-SYN-02` (`P0002`).
 - Cutoff reference: `2027-01-01T00:00:00+07:00` (`2026-12-31T17:00:00Z`).
 - Rows for `HO-SYN-01`:
-  - `v1`: `VehicleRecord(101, "29A12345", "29A-123.45", 1, ...)`, `VehicleTypeRevision(1001, 101, MOTO, 2026-12-01+07:00, null, null, null, ...)`, `VehicleMembershipRevision(2001, 101, "HO-SYN-01", 2026-12-01+07:00, null, null, null, ...)`
-  - `v2`: `VehicleRecord(102, "29B67890", "29B 67890", 0, ...)`, `VehicleTypeRevision(1002, 102, MOTO, ...)`, `VehicleMembershipRevision(2002, 102, "HO-SYN-01", 2026-12-15+07:00, null, null, null, ...)`
+  - `v1`: `VehicleIdentityRevision(501, 101, "29A12345", "29A-123.45", 1, null, null, ...)`, `VehicleTypeRevision(1001, 101, MOTO, 2026-12-01+07:00, null, null, null, ...)`, `VehicleMembershipRevision(2001, 101, "HO-SYN-01", 2026-12-01+07:00, null, null, null, ...)`
+  - `v2`: `VehicleIdentityRevision(502, 102, "29B67890", "29B 67890", 0, null, null, ...)`, `VehicleTypeRevision(1002, 102, MOTO, ...)`, `VehicleMembershipRevision(2002, 102, "HO-SYN-01", 2026-12-15+07:00, null, null, null, ...)`
 - Rows for `HO-SYN-02`:
-  - `v3`: `VehicleRecord(103, "30C99999", "30C-999.99", 0, ...)`, `VehicleTypeRevision(1003, 103, CAR, ...)`, `VehicleMembershipRevision(2003, 103, "HO-SYN-02", 2027-01-01+07:00, null, null, null, ...)`
-  - `v4` (ended): `VehicleRecord(104, "29D11111", "29D-111.11", 1, ...)`, `VehicleTypeRevision(1004, 104, MOTO, ...)`, `VehicleMembershipRevision(2004, 104, "HO-SYN-02", 2026-01-01+07:00, 2026-11-01+07:00, null, null, ...)`
+  - `v3`: `VehicleIdentityRevision(503, 103, "30C99999", "30C-999.99", 0, null, null, ...)`, `VehicleTypeRevision(1003, 103, CAR, ...)`, `VehicleMembershipRevision(2003, 103, "HO-SYN-02", 2027-01-01+07:00, null, null, null, ...)`
+  - `v4` (ended): `VehicleIdentityRevision(504, 104, "29D11111", "29D-111.11", 1, null, null, ...)`, `VehicleTypeRevision(1004, 104, MOTO, ...)`, `VehicleMembershipRevision(2004, 104, "HO-SYN-02", 2026-01-01+07:00, 2026-11-01+07:00, null, null, ...)`
 
 ### 8.2 `UI-V01..UI-V12` Expected Results
 | ID | Scenario & Expected Result | AC / V-Case |
 |---|---|---|
 | `UI-V01` | Blank `maHo` blocked client-side (0 calls); `ADMIN` loads `HO-SYN-01` via `listByHousehold("HO-SYN-01")`, filters client-side, registers vehicle off-FX with `Asia/Bangkok` `Instant` | AC01, V01/V05 |
-| `UI-V02` | `ADMIN` selects `v1` (`membershipRevisionId=2001`), ends or transfers with exact `±1s` `LocalDateTime` `Asia/Bangkok` precision; passes `(vehicleId, version, expectedMembershipRevisionId)` | AC01, V03/V04 |
-| `UI-V03` | `ADMIN` runs `Correct` with `VehicleCorrectionReason` enum (`PLATE_TYPO`, etc.) passing `(expectedTypeRevisionId, expectedMembershipRevisionId)` | AC01/AC02, V13/V14 |
+| `UI-V02` | `ADMIN` selects `v1` (`identityRevisionId=501`, `membershipRevisionId=2001`), ends or transfers with exact `±1s` `LocalDateTime` `Asia/Bangkok` precision; passes `(vehicleId, version, expectedIdentityRevisionId, expectedMembershipRevisionId)` | AC01, V03/V04 |
+| `UI-V03` | `ADMIN` runs `Correct` with `VehicleCorrectionReason` enum (`PLATE_TYPO`, etc.) passing `(expectedIdentityRevisionId, expectedTypeRevisionId, expectedMembershipRevisionId)` | AC01/AC02, V13/V14 |
 | `UI-V04` | Client validation rejects invalid/non-ASCII plate, `raw > 20`, `validTo <= validFrom`, missing `VehicleCorrectionReason` with 0 service calls | AC02, V05/V06 |
 | `UI-V05` | Typed `VehicleField` + `ConflictReason` (`OVERLAPPING_INTERVAL`, `STALE_VERSION`, `STALE_REVISION`, `FROZEN_ISSUED_CUTOFF`, `MUTATION_CAPABILITY_DISABLED`) & `INCOMPLETE_DATA` / `AUDIT_ERROR` map deterministically; `MUTATION_CAPABILITY_DISABLED` shows banner without new capability API | AC02, V07/V08/V09 |
 | `UI-V06` | `UNKNOWN` retains exact immutable DTO + `UUID requestId`; retry resubmits identical DTO; `IDEMPOTENCY_PAYLOAD_MISMATCH` clears pending retry safely | AC02/AC03, V15 |
@@ -134,22 +136,22 @@
 
 ---
 
-## 9. Provisional UI Port ACK, F1/F2/F4/F5 Dependencies & Final Delta Checklist
+## 9. Formal Final UI Port ACK & Remaining Implementation Dependencies
 
-### 9.1 Provisional UI Port ACK
-- **Provisional ACK** of the UI-facing `VehicleService` / `Vehicle*` DTO surface in PR #112 at HEAD `43a8fdc747a125f14cf93024133c2a59c664af27` (`listByHousehold`, `register`, `endMembership`, `transfer`, `correct`, `VehicleViewRow`, `VehicleRecord`, `VehicleTypeRevision`, `VehicleMembershipRevision`, `VehicleCorrectionReason`, `VehicleField`, `VehicleResult`, `VehicleType`, `VehiclePlate`).
-- **Not final**: Final UI port ACK will be issued only after PR #112's remaining **F1, F2, F4, F5** findings are corrected and approved by Lead, referencing the exact approved contract HEAD.
+### 9.1 Formal Final UI Port ACK
+- **FINAL UI PORT ACK (Dev-3)** of the UI-facing `VehicleService` / `Vehicle*` DTO surface in approved PR #112 at exact HEAD `ff474514df29130b74a1b3193d97ce3c2d3abb87` (tree `c8c4688b04ed7ef41002abf469954e7114ecb330`):
+  - `VehicleService` (`listByHousehold`, `register`, `endMembership`, `transfer`, `correct`)
+  - `VehicleViewRow(VehicleIdentityRevision, VehicleTypeRevision, VehicleMembershipRevision)`
+  - `VehicleIdentityRevision`, `VehicleTypeRevision`, `VehicleMembershipRevision`
+  - `VehicleRegisterRequest`, `VehicleEndRequest`, `VehicleTransferRequest`, `VehicleCorrectRequest` (with `expectedIdentityRevisionId` / `expectedTypeRevisionId` / `expectedMembershipRevisionId`)
+  - `VehicleCorrectionReason`, `VehicleField`, `VehicleResult<T>`, `VehicleType`, `VehiclePlate`
+  - F2 nonblocking commit-admission & post-invalidation callback-suppression semantics (`§5.2`).
 
-### 9.2 Explicit Dependencies on Remaining PR #112 Corrections (F1, F2, F4, F5)
-- **F1 (Retained canonical history & revision/source invariants)**: UI relies on `VehicleViewRow` returning consistent `(vehicle, typeRevision, membershipRevision)` after historical/canonical corrections without stale or cross-vehicle revision references.
-- **F2 (Commit-time session/principal/generation check)**: UI session-invalidation fencing assumes backend refuses/rolls back commits if `SessionContext` is invalidated right before commit.
-- **F4 (Immutable original result reconstruction & `PENDING`/`COMPLETED` lifecycle)**: UI `UNKNOWN` recovery (`PendingMutation` resubmitting exact `(requestId, DTO)`) relies on F4 storing/reconstructing an immutable original result (or ACKed immutable receipt DTO) even if a later same-canonical `rawPlate` correction occurs.
-- **F5 (Schema CHECK & reader compatibility)**: No direct `VehicleService` UI signature change expected, but required before integrated billing+vehicle E2E.
-
-### 9.3 Minimal Delta Checklist for Final ACK (Post-PR #112 Approval)
-1. Verify `VehicleService` / `VehicleViewRow` / `VehicleResult` signatures in approved contract HEAD (especially any F4 immutable receipt DTO adjustment if `VehicleViewRow` changes).
-2. Confirm `VehicleCorrectionReason` and `VehicleField` enum constants match `us022-ui-design.md` §1.
-3. Issue final Dev-3 UI port ACK referencing the approved PR #112 contract HEAD.
+### 9.2 Remaining Implementation Dependencies (Before UI Coding Starts)
+1. **PR #112 merge & coding authorization**: Lead merges approved PR #112 and issues explicit coding authorization + capacity confirmation.
+2. **Dev-1 shared API/SessionContext/Auth coordination**: Dev-1 lands shared `com.bluemoon.{models,services}.Vehicle*` types and `SessionContext.admitCommit` / `AuthService` lock-ordering adaptation before integrated compilation (Dev-3 can develop against agreed mock `VehicleService` once authorized).
+3. **PO fixture delta ACK**: PO confirms final revision/replay/session fixture delta (`Eng-S1..S6` / matrix rows 1–3).
+4. **US-023**: Remains uncommitted and `BLOCKED FOR CODING`.
 
 ---
 
