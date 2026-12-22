@@ -267,4 +267,20 @@ BEGIN
     END IF;
 END$$
 
+DROP TRIGGER IF EXISTS trg_bvf_no_id_change$$
+CREATE TRIGGER trg_bvf_no_id_change BEFORE UPDATE ON billing_vehicle_fence
+FOR EACH ROW
+BEGIN
+    IF NEW.id <> OLD.id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_FENCE_ID_IMMUTABLE';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_vpk_immutable_update$$
+CREATE TRIGGER trg_vpk_immutable_update BEFORE UPDATE ON vehicle_plate_keys
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_PLATE_KEY_IMMUTABLE';
+END$$
+
 DELIMITER ;
