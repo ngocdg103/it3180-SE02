@@ -48,7 +48,7 @@ Fixture keys resolve to freshly inserted runtime IDs in the isolated schema, not
 
 - **QA Phạm Gia Kiên:** reconcile named existing cases/results with this matrix and publish actual reuse/NOT RUN/gap verdict per row; independently run only uncovered R1 paths on isolated MySQL8 TEST. Use no production connection, no constraint removal, no default verifier bypass. Record exact SHA/tree/commands/schema/version, manifest digest, pre/post assertions and FAIL/ERROR/SKIP as well as PASS.
 - **Lead/Dev-2 (existing US004 DAO/Service):** review compatibility and baseline, confirm safe composition and reused #48/#49 identities; if a concrete defect appears, triage by existing WBS (fix Dev-1, UI Dev-3), without overlapping assignments. Do not infer production verification or implement a production adapter to close an academic fixture task.
-- **PO:** after Lead-reviewed baseline, QA evidence/DoD and any necessary independent PO gaps are satisfied, publish separate academic ACCEPT/DONE, update denominator numerator then. Until then8/10=80%, US004 PARTIAL/R1 pending. US015 remains independently pending QA/final review references. US022 active rolling work/US023 exclusion unchanged.
+- **PO:** after Lead-reviewed baseline, QA evidence/DoD and any necessary independent PO gaps are satisfied, publish separate academic ACCEPT/DONE, update denominator numerator then. Until then8/10=80%, US004 PARTIAL/R1 pending. US015 remains independently BLOCKED by Service session race76/6462986158; corrective Service, targeted QA, final engineering approval, DEC-12/13 remediation and updated PO acceptance are required; historical QA/PO results retained. US022 active rolling work/US023 exclusion unchanged.
 
 ## Mandatory defense disclosure — Vietnamese
 
