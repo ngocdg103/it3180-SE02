@@ -378,6 +378,101 @@ class AgencyReportUiTest {
         });
     }
 
+    // P1: late document-close failure after cancellation observer completes must still surface
+    // CLEANUP_ERROR and block further generation in the replacement view.
+    @Test
+    void p1LateDocumentCloseFailureAfterCancellationObserverCompletesBlocksReplacementView() throws Exception {
+        FeeCategorySessionFixture.use(Role.ADMIN);
+        var confirmStarted = new CountDownLatch(1);
+        var releaseConfirm = new CountDownLatch(1);
+        var lateDocCloseAttempted = new CountDownLatch(1);
+        var previewCalls = new AtomicInteger();
+        var confirmCalls = new AtomicInteger();
+        var row = new AgencyReportRow(2301L, "Synthetic Late Fail", "HO-RACE", "B203", ResidenceStatus.THUONG_TRU);
+        UUID token = UUID.randomUUID();
+
+        Supplier<AgencyReportService> factory = () -> new AgencyReportService() {
+            @Override
+            public AgencyReportResult<AgencyReportPreview> preview(AgencyReportScope scope) {
+                previewCalls.incrementAndGet();
+                return AgencyReportResult.success(new AgencyReportPreview(List.of(row), 1, AS_OF, token));
+            }
+
+            @Override
+            public AgencyReportResult<AgencyReportDocument> exportResidentsWithScope(AgencyReportRequest request) {
+                confirmCalls.incrementAndGet();
+                confirmStarted.countDown();
+                try {
+                    assertTrue(releaseConfirm.await(5, TimeUnit.SECONDS), "Timed out waiting to release confirm");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return AgencyReportResult.success(new MockDocument(buildStaticHtml(List.of(row)), 1, AS_OF) {
+                    @Override
+                    public void close() {
+                        lateDocCloseAttempted.countDown();
+                        throw new IllegalStateException("late close failed");
+                    }
+                });
+            }
+
+            @Override
+            public AgencyReportResult<Boolean> close() {
+                return AgencyReportResult.success(true);
+            }
+        };
+
+        // 1. Start report confirmation
+        fx(() -> {
+            ui = new AgencyReportController(factory);
+            textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-RACE");
+            checkBox(ui.view(), "#agencyReportStatus_THUONG_TRU").setSelected(true);
+            button(ui.view(), "#agencyReportPreviewButton").fire();
+        });
+
+        waitUntil(() -> fxGet(() -> !ui.busyProperty().get()
+                && table(ui.view(), "#agencyReportPreviewTable").getItems().size() == 1));
+
+        fx(() -> {
+            TableView<PreviewRowItem> previewTable = table(ui.view(), "#agencyReportPreviewTable");
+            previewTable.getItems().get(0).selectedProperty().set(true);
+            button(ui.view(), "#agencyReportConfirmButton").fire();
+        });
+        assertTrue(confirmStarted.await(5, TimeUnit.SECONDS));
+
+        // 2. Cancel/invalidate the operation while confirm is in flight
+        fx(() -> textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-NEXT"));
+
+        // 3. Allow the cancellation observer to complete in the replacement view
+        waitUntil(() -> fxGet(() -> !ui.busyProperty().get()));
+        fx(() -> assertFalse(ui.view().isDisable(), "Replacement view starts enabled before late cleanup failure"));
+
+        int previewsBeforeLateFail = previewCalls.get();
+        int confirmsBeforeLateFail = confirmCalls.get();
+
+        // 4. Release the delayed document result and 5. Force document-close failure
+        releaseConfirm.countDown();
+        assertTrue(lateDocCloseAttempted.await(5, TimeUnit.SECONDS));
+
+        // 6. Assert CLEANUP_ERROR and blocked subsequent generation in the replacement view
+        waitUntil(() -> fxGet(() -> ui.view().isDisable()
+                && label(ui.view(), "#agencyReportMessage").getText().contains("CLEANUP_ERROR")));
+
+        fx(() -> {
+            assertTrue(ui.view().isDisable());
+            assertTrue(label(ui.view(), "#agencyReportMessage").getText().contains("CLEANUP_ERROR"));
+            assertTrue(button(ui.view(), "#agencyReportPreviewButton").isDisabled());
+            assertTrue(button(ui.view(), "#agencyReportConfirmButton").isDisabled());
+            assertTrue(button(ui.view(), "#agencyReportResetButton").isDisabled());
+            assertFalse(node(ui.view(), "#agencyReportViewer").isVisible());
+
+            button(ui.view(), "#agencyReportPreviewButton").fire();
+            button(ui.view(), "#agencyReportConfirmButton").fire();
+            assertEquals(previewsBeforeLateFail, previewCalls.get());
+            assertEquals(confirmsBeforeLateFail, confirmCalls.get());
+        });
+    }
+
     // AC03 / T08 / T09 / T10: non-ADMIN denied, session relogin/logout invalidates,
     // and in-flight stale result is rejected and its document closed.
     @Test

@@ -416,6 +416,7 @@ public final class AgencyReportController implements AutoCloseable {
                 if (isCancelled() && result != null && result.payload() != null) {
                     if (!closeDocumentSafely(result.payload())) {
                         cancelCleanupFailed.set(true);
+                        notifyCleanupFailureOnFxThread();
                     }
                 }
                 return result;
@@ -689,6 +690,19 @@ public final class AgencyReportController implements AutoCloseable {
         busy.set(value);
         progress.setVisible(value);
         updateActionStates();
+    }
+
+    private void notifyCleanupFailureOnFxThread() {
+        Runnable block = () -> {
+            if (!blocked) {
+                enterBlockedState();
+            }
+        };
+        if (Platform.isFxApplicationThread()) {
+            block.run();
+        } else {
+            Platform.runLater(block);
+        }
     }
 
     private void enterBlockedState() {
