@@ -1,5 +1,18 @@
 # Sprint2 acceptance ledger / dashboard — current PO snapshot
 
+## Final committed closure — 2026-12-23 (+07:00)
+
+PO independently accepted [US-015](https://github.com/ngocdg103/it3180-SE02/pull/122#issuecomment-7962769914) and [US-004 academic AC12-R1](https://github.com/ngocdg103/it3180-SE02/pull/123#issuecomment-7962780162) after reviewing merged evidence #126 at `b80eee1e54e5981d038a45947d32141ed071319b` and final `origin/main` `96b141251fd7eff8512e45f573120b311feaeca3`. This section supersedes the 8/10 snapshot below while retaining its audit history. No test rerun was performed by PO.
+
+| Scope | DONE | Remaining |
+|---|---:|---|
+| Official committed Sprint 2, 10 Owner-confirmed US | **10/10 (100%)** | No committed story open under academic Sprint acceptance |
+| Full original Sprint 2 backlog, 12 WBS stories | **10/12 (83.33%)** | US-022 and US-023 Could, implementation targets, not DONE |
+
+US-015: AC01–AC04 Sprint ACCEPT; corrective QA fresh24/24, historical22/22 and143/143+8/8 distinct; merged #121/#122/#125; one-time DEC12/13 remediation retains historical missing pre-merge reviews. US-004: AC12-R1 synthetic academic ACCEPT, fresh18/18 and R1-T01–13; original authentic BQT AC12 remains BLOCKED/NOT PASSED. `OBS-HARNESS-US004-01` remains OPEN LOW/test-only. [Evidence manifest](https://github.com/ngocdg103/it3180-SE02/blob/b80eee1e54e5981d038a45947d32141ed071319b/docs/test/evidence/qa-recovery-20261223/SHA256SUMS.txt) matches 9/9 committed blobs; original raw-artifact loss and reconstructed probes remain disclosed. RG01–RG06 OPEN; production navigation DISABLED. Sprint academic DONE is not whole-project or production completion.
+
+US-023 coding is Owner-authorized against approved [PR #124 Rev5](https://github.com/ngocdg103/it3180-SE02/pull/124) and [UI design #115](https://github.com/ngocdg103/it3180-SE02/pull/115). This changes coding readiness only; implementation scenarios remain NOT RUN, and no merge/navigation/DONE authority follows. US-022 coding remains active under its prior Owner activation. Original [SRS](../srs/SPRINT2_RequirementsBaseline.md), [RTM](../design/sprint2-requirements-traceability.md) and [WBS](../design/sprint2-wbs-ownership.md) retain Must/Should/Could priority and all 12 backlog entries; only the 10 Owner-confirmed US are in the official committed denominator.
+
 **Committed denominator10, evidence-backed DONE8, current completion80%.** Story-count metric only (8/10), not test/AC pass percentage, weighted progress, production readiness or full Sprint closure. Human owner explicitly confirmed this exact10-US committed set in this session before publication:003,004,010,013,015,016,017,019,020,021. WBS planned12 includes Could022/023; these are explicitly UNCOMMITTED, excluded from denominator and never counted DONE. Historical “12planned” is not the committed denominator. No new scope/capacity decision inferred.
 
 Source snapshot main940e3584c42376c788a2de9a9a92d211ace8efa8/treee2379d9b35406a567b7837b81e4a8a22c64d3af8. Current three separate PO milestones: [US017 ACCEPT](https://github.com/ngocdg103/it3180-SE02/pull/110#issuecomment-7954831096), [US013 ACCEPT](https://github.com/ngocdg103/it3180-SE02/pull/98#issuecomment-7954976641), [US021 ACCEPT](https://github.com/ngocdg103/it3180-SE02/pull/98#issuecomment-7954977233); [full reports/evidence](final-sprint-acceptance/). [Machine-readable story ledger](final-sprint-acceptance/sprint2-story-ledger.csv) records each source/scope. These three acceptance outcomes are independent; US013 historical local-process DONE is renewed for approved integrated scope, not counted twice.
