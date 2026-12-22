@@ -18,6 +18,7 @@ import com.bluemoon.services.FeeCategorySessionFixture;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -29,6 +30,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -385,7 +388,10 @@ class AgencyReportUiTest {
         FeeCategorySessionFixture.use(Role.ADMIN);
         var confirmStarted = new CountDownLatch(1);
         var releaseConfirm = new CountDownLatch(1);
+        var observerCompleted = new CountDownLatch(1);
         var lateDocCloseAttempted = new CountDownLatch(1);
+        var cleanupErrorObserved = new CountDownLatch(1);
+        var events = Collections.synchronizedList(new ArrayList<String>());
         var previewCalls = new AtomicInteger();
         var confirmCalls = new AtomicInteger();
         var row = new AgencyReportRow(2301L, "Synthetic Late Fail", "HO-RACE", "B203", ResidenceStatus.THUONG_TRU);
@@ -401,15 +407,36 @@ class AgencyReportUiTest {
             @Override
             public AgencyReportResult<AgencyReportDocument> exportResidentsWithScope(AgencyReportRequest request) {
                 confirmCalls.incrementAndGet();
+                events.add("confirm-started");
                 confirmStarted.countDown();
+                // Cancellation calls task.cancel(true) and interrupts this worker; do not release
+                // the delayed document until the test explicitly releases it after observer completion.
+                long deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                boolean interrupted = false;
                 try {
-                    assertTrue(releaseConfirm.await(5, TimeUnit.SECONDS), "Timed out waiting to release confirm");
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
+                    while (releaseConfirm.getCount() > 0) {
+                        long remainingNanos = deadlineNanos - System.nanoTime();
+                        if (remainingNanos <= 0L) {
+                            fail("Timed out waiting to release delayed document");
+                        }
+                        try {
+                            if (releaseConfirm.await(remainingNanos, TimeUnit.NANOSECONDS)) {
+                                break;
+                            }
+                        } catch (InterruptedException e) {
+                            interrupted = true;
+                        }
+                    }
+                } finally {
+                    if (interrupted) {
+                        Thread.currentThread().interrupt();
+                    }
                 }
+                events.add("doc-returned");
                 return AgencyReportResult.success(new MockDocument(buildStaticHtml(List.of(row)), 1, AS_OF) {
                     @Override
                     public void close() {
+                        events.add("doc-close-failed");
                         lateDocCloseAttempted.countDown();
                         throw new IllegalStateException("late close failed");
                     }
@@ -422,55 +449,94 @@ class AgencyReportUiTest {
             }
         };
 
-        // 1. Start report confirmation
-        fx(() -> {
-            ui = new AgencyReportController(factory);
-            textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-RACE");
-            checkBox(ui.view(), "#agencyReportStatus_THUONG_TRU").setSelected(true);
-            button(ui.view(), "#agencyReportPreviewButton").fire();
-        });
+        try {
+            // 1. Start report confirmation
+            fx(() -> {
+                ui = new AgencyReportController(factory);
+                textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-RACE");
+                checkBox(ui.view(), "#agencyReportStatus_THUONG_TRU").setSelected(true);
+                button(ui.view(), "#agencyReportPreviewButton").fire();
+            });
 
-        waitUntil(() -> fxGet(() -> !ui.busyProperty().get()
-                && table(ui.view(), "#agencyReportPreviewTable").getItems().size() == 1));
+            waitUntil(() -> fxGet(() -> !ui.busyProperty().get()
+                    && table(ui.view(), "#agencyReportPreviewTable").getItems().size() == 1));
 
-        fx(() -> {
-            TableView<PreviewRowItem> previewTable = table(ui.view(), "#agencyReportPreviewTable");
-            previewTable.getItems().get(0).selectedProperty().set(true);
-            button(ui.view(), "#agencyReportConfirmButton").fire();
-        });
-        assertTrue(confirmStarted.await(5, TimeUnit.SECONDS));
+            fx(() -> {
+                TableView<PreviewRowItem> previewTable = table(ui.view(), "#agencyReportPreviewTable");
+                previewTable.getItems().get(0).selectedProperty().set(true);
+                button(ui.view(), "#agencyReportConfirmButton").fire();
+            });
+            assertTrue(confirmStarted.await(5, TimeUnit.SECONDS), "Confirm task did not start");
 
-        // 2. Cancel/invalidate the operation while confirm is in flight
-        fx(() -> textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-NEXT"));
+            // 2. Cancel/invalidate the operation while confirm is in flight and listen for observer + cleanup error
+            fx(() -> {
+                ui.busyProperty().addListener(new ChangeListener<>() {
+                    @Override
+                    public void changed(ObservableValue<? extends Boolean> obs, Boolean wasBusy, Boolean isBusy) {
+                        if (Boolean.FALSE.equals(isBusy)) {
+                            ui.busyProperty().removeListener(this);
+                            events.add("observer-completed");
+                            observerCompleted.countDown();
+                        }
+                    }
+                });
+                Label message = label(ui.view(), "#agencyReportMessage");
+                message.textProperty().addListener(new ChangeListener<>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> obs, String oldText, String newText) {
+                        if (newText != null && newText.contains("CLEANUP_ERROR")) {
+                            message.textProperty().removeListener(this);
+                            cleanupErrorObserved.countDown();
+                        }
+                    }
+                });
+                events.add("invalidate-issued");
+                textField(ui.view(), "#agencyReportHouseholdInput").setText("HO-NEXT");
+            });
 
-        // 3. Allow the cancellation observer to complete in the replacement view
-        waitUntil(() -> fxGet(() -> !ui.busyProperty().get()));
-        fx(() -> assertFalse(ui.view().isDisable(), "Replacement view starts enabled before late cleanup failure"));
+            // 3. Synchronize cancellation observer completion in the replacement view
+            assertTrue(observerCompleted.await(5, TimeUnit.SECONDS), "Cancellation observer did not complete");
+            fx(() -> {
+                assertFalse(ui.busyProperty().get());
+                assertFalse(ui.view().isDisable(), "Replacement view starts enabled before late cleanup failure");
+            });
 
-        int previewsBeforeLateFail = previewCalls.get();
-        int confirmsBeforeLateFail = confirmCalls.get();
+            int previewsBeforeLateFail = previewCalls.get();
+            int confirmsBeforeLateFail = confirmCalls.get();
 
-        // 4. Release the delayed document result and 5. Force document-close failure
-        releaseConfirm.countDown();
-        assertTrue(lateDocCloseAttempted.await(5, TimeUnit.SECONDS));
+            // 4. Release the delayed document result only after observer completion and 5. Force document-close failure
+            releaseConfirm.countDown();
+            assertTrue(lateDocCloseAttempted.await(5, TimeUnit.SECONDS), "Delayed document close was not attempted");
 
-        // 6. Assert CLEANUP_ERROR and blocked subsequent generation in the replacement view
-        waitUntil(() -> fxGet(() -> ui.view().isDisable()
-                && label(ui.view(), "#agencyReportMessage").getText().contains("CLEANUP_ERROR")));
+            // 6. Assert CLEANUP_ERROR, ordering, and blocked subsequent generation in the replacement view
+            assertTrue(cleanupErrorObserved.await(5, TimeUnit.SECONDS), "Late CLEANUP_ERROR was not surfaced");
+            fx(() -> {
+                assertTrue(ui.view().isDisable());
+                assertTrue(label(ui.view(), "#agencyReportMessage").getText().contains("CLEANUP_ERROR"));
+                assertTrue(button(ui.view(), "#agencyReportPreviewButton").isDisabled());
+                assertTrue(button(ui.view(), "#agencyReportConfirmButton").isDisabled());
+                assertTrue(button(ui.view(), "#agencyReportResetButton").isDisabled());
+                assertFalse(node(ui.view(), "#agencyReportViewer").isVisible());
 
-        fx(() -> {
-            assertTrue(ui.view().isDisable());
-            assertTrue(label(ui.view(), "#agencyReportMessage").getText().contains("CLEANUP_ERROR"));
-            assertTrue(button(ui.view(), "#agencyReportPreviewButton").isDisabled());
-            assertTrue(button(ui.view(), "#agencyReportConfirmButton").isDisabled());
-            assertTrue(button(ui.view(), "#agencyReportResetButton").isDisabled());
-            assertFalse(node(ui.view(), "#agencyReportViewer").isVisible());
+                button(ui.view(), "#agencyReportPreviewButton").fire();
+                button(ui.view(), "#agencyReportConfirmButton").fire();
+                assertEquals(previewsBeforeLateFail, previewCalls.get());
+                assertEquals(confirmsBeforeLateFail, confirmCalls.get());
+                events.add("cleanup-error-observed");
+            });
 
-            button(ui.view(), "#agencyReportPreviewButton").fire();
-            button(ui.view(), "#agencyReportConfirmButton").fire();
-            assertEquals(previewsBeforeLateFail, previewCalls.get());
-            assertEquals(confirmsBeforeLateFail, confirmCalls.get());
-        });
+            assertEquals(
+                    List.of(
+                            "confirm-started",
+                            "invalidate-issued",
+                            "observer-completed",
+                            "doc-returned",
+                            "doc-close-failed",
+                            "cleanup-error-observed"),
+                    events);
+        } finally {
+            releaseConfirm.countDown();
+        }
     }
 
     // AC03 / T08 / T09 / T10: non-ADMIN denied, session relogin/logout invalidates,
