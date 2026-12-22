@@ -68,10 +68,13 @@ public final class ResidentStatisticsServiceImpl implements ResidentStatisticsSe
             return new Result(Outcome.DENIED, null);
         }
         Account actorBefore = currentUser.get().orElse(null);
-        if (actorBefore != null && !isStaffRole(actorBefore.role())) {
+        if (actorBefore == null || !isStaffRole(actorBefore.role())) {
             return new Result(Outcome.DENIED, null);
         }
-        long sessionIdBefore = actorBefore == null ? -1L : sessionIdLookup.applyAsLong(actorBefore);
+        long sessionIdBefore = sessionIdLookup.applyAsLong(actorBefore);
+        if (sessionIdBefore <= 0L) {
+            return new Result(Outcome.DENIED, null);
+        }
 
         if (filter == null) {
             return new Result(Outcome.VALIDATION_ERROR, null);
@@ -118,18 +121,16 @@ public final class ResidentStatisticsServiceImpl implements ResidentStatisticsSe
     }
 
     private boolean isSessionStillAuthorized(Account actorBefore, long sessionIdBefore) {
-        if (!isAuthorized()) {
+        if (!isAuthorized() || actorBefore == null || sessionIdBefore <= 0L) {
             return false;
-        }
-        if (actorBefore == null) {
-            return true;
         }
         Account actorAfter = currentUser.get().orElse(null);
         if (actorAfter == null || !isStaffRole(actorAfter.role())) {
             return false;
         }
         long sessionIdAfter = sessionIdLookup.applyAsLong(actorAfter);
-        return sessionIdBefore == sessionIdAfter
+        return sessionIdAfter > 0L
+                && sessionIdBefore == sessionIdAfter
                 && actorBefore.userId() == actorAfter.userId()
                 && actorBefore.username().equals(actorAfter.username())
                 && actorBefore.role() == actorAfter.role();
