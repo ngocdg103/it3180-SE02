@@ -1,6 +1,10 @@
 # Sprint 2 — Requirements Traceability Matrix
 
-## Trạng thái Sprint 2 — 14/12/2026 (hiện hành)
+## Current final PO acceptance snapshot — supersedes historical status below
+
+Owner confirms committed Sprint2 set003/004/010/013/015/016/017/019/020/021 (10US). [Current acceptance ledger/dashboard](../verification/sprint2-acceptance-ledger.md):8/10 evidence-backed DONE =80% story completion;004AC12 remains BLOCKED and015 finalDONE is not reconciled by this task. Could022/023 uncommitted, excluded and notDONE. US017AC01–04/T01–12, US013AC01–04 and US021AC01/02/AC03-R1/04+ME01–13 accepted in approved synthetic TEST Sprint scope on merged940e3584/treee2379d9b. Production RG01–06 remain OPEN and navigation disabled. Historical READY/BLOCKED/NotStarted rows below do not override this dated/source-linked snapshot; requirements themselves unchanged.
+
+## Trạng thái Sprint 2 — 14/12/2026 (lịch sử)
 
 Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội thoại ngày 14/12/2026; đây là cập nhật trạng thái theo Lead, không phải PO tự tạo QA evidence. Baseline đọc main `1016442c5f04fa01bac8baa03c04a29fb9fcedb2`. Các section cũ có ngày là lịch sử, không mở lại AC đã chốt.
 
