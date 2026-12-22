@@ -1,9 +1,9 @@
-# US-023 Technical Contract & Implementation Baseline (Design-Only — Rev 4, Final D1/D2/B23-02 Correction)
+# US-023 Technical Contract & Implementation Baseline (Design-Only — Rev 5, Final Outcome Contract Delta)
 
 - **Base `main` SHA**: `d59d353`
-- **Referenced UI Proposal**: [PR #115](https://github.com/ngocdg103/it3180-SE02/pull/115) (`5fadcab8222e7706b503dfbb2adf8249c3228f39` / tree `ded06004136cb837bf34d8f21d170577070ca3a2`)
+- **Aligned UI Proposal**: [PR #115](https://github.com/ngocdg103/it3180-SE02/pull/115) (`51545d9000a788b1bfcbd0f42f2dbbee6f69359d` / tree `d09da932d0b4e040f8576c7c4bc5773563032e05`)
 - **Approved Business Baseline**: `docs/design/us023-requirements-draft.md` (merged PR #111)
-- **Status**: **DESIGN-ONLY TECHNICAL CONTRACT (REV 4)** — preserves design-level CLOSED A1, A3, pagination, A6, F2, F3 and resolves Dev-3 review `6465204404` (**D1, D2, B23-02**); no production code, no executable migration, no navigation activation, no unauthorized merge, no `DONE` claim.
+- **Status**: **DESIGN-ONLY TECHNICAL CONTRACT (REV 5)** — preserves all closed Rev 4 findings & C07 allowlist, and resolves Lead review `6465478882` (Row 7 vs Row 8 outcome-table contradiction); no production code, no executable migration, no navigation activation, no unauthorized merge, no `DONE` claim.
 
 ## 0. Rev-4 Resolution Matrix (`6465204404` — D1, D2, B23-02)
 
@@ -175,8 +175,16 @@ CREATE TABLE IF NOT EXISTS utility_mutation_requests (
 | 4 | Same business key + different canonical payload (`amount`, `maHo`, `period`) | **Definitive** | `CONFLICT / PAYLOAD_MISMATCH` (`rollbackOnly`). |
 | 5 | Concurrent `recordObligation` on same business key (`1062` under `REPEATABLE READ`) | **Definitive** | First commits `SUCCESS` (writes obligation + audit); second hits `uq_uo_provider_invoice` (`1062`) and **MUST execute current locking read `SELECT ... FOR UPDATE`** (never an ordinary consistent read) to retrieve the committed winner: returns **`SUCCESS`** if canonical payload matches (zero duplicate obligation/audit) or **`CONFLICT / PAYLOAD_MISMATCH`** if payload differs. |
 | 6 | Concurrent `confirmFullReceipt` on same obligation | **Definitive** | First commits `SUCCESS` (`UNPAID -> PAID` + `uq_ufc_obligation`); second sees `PAID` / `STALE_VERSION` -> `CONFLICT / ALREADY_CONFIRMED` (zero duplicate confirmations possible). |
-| 7 | Commit `UNKNOWN` (timeout/dropped reply) or `SYSTEM_ERROR` / `AUDIT_ERROR` while `pendingMutation != null` | **Ambiguous** | **Retain** exact `(UUID requestId, immutable DTO)`; lock filters/mutations/household-change; no Discard button. Reconcile on fresh connection (if original tx rolled back, retry executes and commits once). |
-| 8 | Audit insertion failure (`SQLException`) on first attempt | **Definitive** *(first)* | `AUDIT_ERROR` + `rollbackOnly()` — obligation, confirmation, and idempotency ledger roll back atomically. |
+| 7 | Ambiguous outcome (rollback failure, connection loss, uncertain JDBC commit/admission) -> `UNKNOWN` | **Ambiguous** | Returns `UNKNOWN`; retains exact `(UUID requestId, immutable DTO)` as an **unresolved ambiguous request** carried over from a previous invocation. Lock filters/mutations/household-change; no Discard button. **Only authoritative matching `SUCCESS`** reconciles and clears an unresolved original request (no additional DTO field required). |
+| 8 | Guaranteed non-commit `AUDIT_ERROR` or `SYSTEM_ERROR` (rollback successfully completed where tx began) | **Definitive** *(first invocation)* / **Retain unresolved** *(on retry of prior `UNKNOWN`)* | On **first invocation** (request ID allocated before first call): clears pending state, 0 rows committed. On **retry of a previously unresolved ambiguous request**: a later definitive retry rejection does **NOT** infer or resolve the earlier transaction's outcome and MUST **retain** the unresolved `(UUID requestId, immutable DTO)` until authoritative matching `SUCCESS`. |
+
+- **Deterministic Outcome & Replay Oracles (`NOT RUN`)**:
+  - *Audit failure + successful rollback*: first invocation -> `AUDIT_ERROR` (0 rows committed, pending cleared).
+  - *Rollback failure*: returns `UNKNOWN` (retains exact `(requestId, DTO)`).
+  - *Ambiguous commit completion* (timeout/connection drop during commit): returns `UNKNOWN` (retains exact `(requestId, DTO)`).
+  - *Admission rejection before commit* (`admitCommit == false`): `rollback()` + `AccessDeniedException` (0 rows committed; if rollback fails -> `UNKNOWN`).
+  - *Durable `SUCCESS` replay after UI/session loss*: authorized same-actor session submitting known `(requestId, original DTO)` recovers exact immutable `UtilityObligationView`; a different or unauthorized session/actor is rejected (`AccessDeniedException` / `IDEMPOTENCY_PAYLOAD_MISMATCH` — zero automatic disclosure).
+  - *Retry rejection while original mutation remains unresolved*: retains unresolved `(requestId, DTO)` until authoritative matching `SUCCESS`.
 
 ---
 
