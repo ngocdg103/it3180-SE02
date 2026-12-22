@@ -24,9 +24,9 @@ def desktop_manifest(q,source,repo):
     if not routine or routine[1:]!=('DEFINER','MODIFIES SQL DATA') or normalize(routine[0])!=normalize(expected):
         raise ValueError('Missing or unreviewed desktop audit capability; no EXECUTE grant issued')
     expected_triggers={}
-    for filename in ['us003_resident_version.sql','us019_audit_log.sql']:
+    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us022_vehicles.sql']:
         script=(repo/'database/migrations'/filename).read_text(encoding='utf-8')
-        for name,body in re.findall(r'CREATE TRIGGER (\w+).*?FOR EACH ROW\s+(.*?);',script,re.S):
+        for name,body in re.findall(r'CREATE TRIGGER (\w+).*?FOR EACH ROW\s+(.*?)(?:\$\$|;)',script,re.S):
             expected_triggers[name]=normalize(body)
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
     q.execute('SELECT TRIGGER_NAME,EVENT_OBJECT_TABLE,ACTION_STATEMENT FROM information_schema.triggers WHERE trigger_schema=%s',(source,))
