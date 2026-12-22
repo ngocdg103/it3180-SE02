@@ -1,0 +1,270 @@
+[
+  {
+    "mysql": "8.4.0",
+    "dependency": "8b44ff7ee23e5f24316ec8ae75b706a15be77331",
+    "migration": "PASS",
+    "credential_scope": "manual TEST issuance of exact official manifest; official issuance separately FAILED",
+    "matched_trigger_bodies": [
+      "trg_audit_logs_no_delete",
+      "trg_audit_logs_no_update",
+      "trg_bvf_no_id_change",
+      "trg_residents_version",
+      "trg_vir_immutable_update",
+      "trg_vir_no_self_insert",
+      "trg_vmr_immutable_update",
+      "trg_vmr_no_self_insert",
+      "trg_vpk_immutable_update",
+      "trg_vtr_immutable_update",
+      "trg_vtr_no_self_insert"
+    ],
+    "desktop_manifest_exact_schema": "PASS",
+    "official_provision": {
+      "status": "FAIL",
+      "error": "Explicit safe columns required"
+    },
+    "failed_issuance_locked": true,
+    "effective_direct_grants": [
+      "GRANT USAGE ON *.* TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`so_can_ho`, `so_du`), UPDATE (`so_du`) ON `us022_dev2_84_test`.`apartment_credit` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`dien_tich`, `so_can_ho`, `tang`, `trang_thai`), UPDATE (`dien_tich`, `tang`, `trang_thai`) ON `us022_dev2_84_test`.`apartments` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_84_test`.`audit_logs` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `created_by`, `han_nop`, `ky_thu`, `so_ho_bo_qua`, `so_hoa_don`, `tong_tien`), UPDATE (`so_ho_bo_qua`, `so_hoa_don`, `tong_tien`) ON `us022_dev2_84_test`.`billing_periods` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE (`id`) ON `us022_dev2_84_test`.`billing_vehicle_fence` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`code`, `ends_on`, `name`, `starts_on`) ON `us022_dev2_84_test`.`contribution_campaigns` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`amount`, `campaign_code`, `ma_ho`, `note`, `paid_on`, `payer`, `request_id`) ON `us022_dev2_84_test`.`contributions` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`don_gia`, `ghi_chu`, `ma_loai_thu`, `ngay_ap_dung`) ON `us022_dev2_84_test`.`fee_rates` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`loai_thu`, `ma_loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`), UPDATE (`loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`) ON `us022_dev2_84_test`.`fee_types` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`ma_ho`, `ngay_nhan_nha`, `so_can_ho`), UPDATE (`ngay_nhan_nha`) ON `us022_dev2_84_test`.`households` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`don_gia`, `ma_hoa_don`, `ma_loai_thu`, `ngay_ap_dung_gia`, `phuong_thuc_tinh`, `so_luong`, `ten_loai_thu`, `thanh_tien`) ON `us022_dev2_84_test`.`invoice_lines` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`config_version`, `cutoff_utc`, `ma_hoa_don`, `ma_loai_thu`, `vehicle_count`, `vehicle_type`) ON `us022_dev2_84_test`.`invoice_vehicle_line_snapshots` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`identity_revision_id`, `ma_hoa_don`, `ma_loai_thu`, `membership_revision_id`, `type_revision_id`, `vehicle_id`) ON `us022_dev2_84_test`.`invoice_vehicle_line_sources` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `da_thanh_toan`, `dien_tich`, `han_nop`, `ky_thu`, `ma_ho`, `ma_hoa_don`, `so_can_ho`, `so_nhan_khau`, `tong_tien`, `trang_thai`), UPDATE (`da_thanh_toan`, `trang_thai`) ON `us022_dev2_84_test`.`invoices` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `created_by`, `ghi_chu`, `hinh_thuc`, `ma_hoa_don`, `ma_phieu_thu`, `ngay_nop`, `nguoi_nop`, `request_id`, `so_tien_nop`) ON `us022_dev2_84_test`.`phieu_thu` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_84_test`.`residence_baseline_evidence` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_84_test`.`residence_changes` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_chuyen_den`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`), UPDATE (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`) ON `us022_dev2_84_test`.`residents` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_84_test`.`vehicle_billing_config` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`canonical_plate`, `created_at`, `raw_plate`, `reason_code`, `supersedes_revision_id`, `vehicle_id`, `vehicle_version`), UPDATE (`superseded_at`) ON `us022_dev2_84_test`.`vehicle_identity_revisions` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `ma_ho`, `reason_code`, `supersedes_revision_id`, `valid_from`, `valid_to`, `vehicle_id`), UPDATE (`superseded_at`) ON `us022_dev2_84_test`.`vehicle_membership_revisions` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`action_kind`, `actor_user_id`, `created_at`, `payload_sha256`, `payload_version`, `request_id`, `state`, `vehicle_id`), UPDATE (`completed_at`, `result_identity_revision_id`, `result_membership_revision_id`, `result_type_revision_id`, `state`, `vehicle_id`) ON `us022_dev2_84_test`.`vehicle_mutation_requests` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`canonical_plate`), UPDATE (`canonical_plate`) ON `us022_dev2_84_test`.`vehicle_plate_keys` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `reason_code`, `supersedes_revision_id`, `valid_from`, `valid_to`, `vehicle_id`, `vehicle_type`), UPDATE (`superseded_at`) ON `us022_dev2_84_test`.`vehicle_type_revisions` TO `u22manual84`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`canonical_plate`, `created_at`, `updated_at`, `version`), UPDATE (`canonical_plate`, `updated_at`, `version`) ON `us022_dev2_84_test`.`vehicles` TO `u22manual84`@`127.0.0.1`",
+      "GRANT EXECUTE ON PROCEDURE `us022_dev2_84_test`.`append_desktop_audit` TO `u22manual84`@`127.0.0.1`"
+    ],
+    "mandatory_roles": "",
+    "inherited_role_edges": 0,
+    "default_roles": 0,
+    "proxy_grants": 0,
+    "schema_wide_grants": 0,
+    "active_roles": "NONE",
+    "verified_tls": "PASS (CA + hostname)",
+    "positive": {
+      "fence_lock": "PASS",
+      "plate_insert": "PASS",
+      "plate_lock": "PASS"
+    },
+    "negative": {
+      "fence_id": {
+        "code": 1644,
+        "message": "US022_FENCE_ID_IMMUTABLE"
+      },
+      "fence_capability": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual84'@'localhost' for column 'mutations_enabled' in table 'billing_vehicle_fence'"
+      },
+      "fence_timestamp": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual84'@'localhost' for column 'updated_at' in table 'billing_vehicle_fence'"
+      },
+      "plate_change": {
+        "code": 1644,
+        "message": "US022_PLATE_KEY_IMMUTABLE"
+      },
+      "plate_noop": {
+        "code": 1644,
+        "message": "US022_PLATE_KEY_IMMUTABLE"
+      },
+      "delete_plate": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual84'@'localhost' for table 'vehicle_plate_keys'"
+      },
+      "delete_fence": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual84'@'localhost' for table 'billing_vehicle_fence'"
+      },
+      "delete_vehicle": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual84'@'localhost' for table 'vehicles'"
+      },
+      "delete_ledger": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual84'@'localhost' for table 'vehicle_mutation_requests'"
+      },
+      "direct_audit_insert": {
+        "code": 1142,
+        "message": "INSERT command denied to user 'u22manual84'@'localhost' for table 'audit_logs'"
+      },
+      "users_read": {
+        "code": 1142,
+        "message": "SELECT command denied to user 'u22manual84'@'localhost' for table 'users'"
+      },
+      "core_session_read": {
+        "code": 1142,
+        "message": "SELECT command denied to user 'u22manual84'@'localhost' for table 'core_sessions'"
+      },
+      "config_update": {
+        "code": 1142,
+        "message": "UPDATE command denied to user 'u22manual84'@'localhost' for table 'vehicle_billing_config'"
+      },
+      "revision_payload_update": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual84'@'localhost' for column 'raw_plate' in table 'vehicle_identity_revisions'"
+      },
+      "ledger_payload_update": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual84'@'localhost' for column 'payload_sha256' in table 'vehicle_mutation_requests'"
+      },
+      "invoice_source_update": {
+        "code": 1142,
+        "message": "UPDATE command denied to user 'u22manual84'@'localhost' for table 'invoice_vehicle_line_sources'"
+      }
+    },
+    "missing_protective_trigger_admission": "UNEXPECTED_ACCEPT",
+    "unexpected_trigger_admission": "REJECT: Unreviewed writable DEFINER trigger; no desktop grant issued: us022_review_unexpected"
+  },
+  {
+    "mysql": "8.0.46",
+    "dependency": "8b44ff7ee23e5f24316ec8ae75b706a15be77331",
+    "migration": "PASS",
+    "credential_scope": "manual TEST issuance of exact official manifest; official issuance separately FAILED",
+    "matched_trigger_bodies": [
+      "trg_audit_logs_no_delete",
+      "trg_audit_logs_no_update",
+      "trg_bvf_no_id_change",
+      "trg_residents_version",
+      "trg_vir_immutable_update",
+      "trg_vir_no_self_insert",
+      "trg_vmr_immutable_update",
+      "trg_vmr_no_self_insert",
+      "trg_vpk_immutable_update",
+      "trg_vtr_immutable_update",
+      "trg_vtr_no_self_insert"
+    ],
+    "desktop_manifest_exact_schema": "PASS",
+    "official_provision": {
+      "status": "FAIL",
+      "error": "Explicit safe columns required"
+    },
+    "failed_issuance_locked": true,
+    "effective_direct_grants": [
+      "GRANT USAGE ON *.* TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`so_can_ho`, `so_du`), UPDATE (`so_du`) ON `us022_dev2_80_test`.`apartment_credit` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`dien_tich`, `so_can_ho`, `tang`, `trang_thai`), UPDATE (`dien_tich`, `tang`, `trang_thai`) ON `us022_dev2_80_test`.`apartments` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_80_test`.`audit_logs` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `created_by`, `han_nop`, `ky_thu`, `so_ho_bo_qua`, `so_hoa_don`, `tong_tien`), UPDATE (`so_ho_bo_qua`, `so_hoa_don`, `tong_tien`) ON `us022_dev2_80_test`.`billing_periods` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, UPDATE (`id`) ON `us022_dev2_80_test`.`billing_vehicle_fence` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`code`, `ends_on`, `name`, `starts_on`) ON `us022_dev2_80_test`.`contribution_campaigns` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`amount`, `campaign_code`, `ma_ho`, `note`, `paid_on`, `payer`, `request_id`) ON `us022_dev2_80_test`.`contributions` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`don_gia`, `ghi_chu`, `ma_loai_thu`, `ngay_ap_dung`) ON `us022_dev2_80_test`.`fee_rates` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`loai_thu`, `ma_loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`), UPDATE (`loai_thu`, `phuong_thuc_tinh`, `so_tien_mac_dinh`, `ten_loai_thu`, `trang_thai`) ON `us022_dev2_80_test`.`fee_types` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`ma_ho`, `ngay_nhan_nha`, `so_can_ho`), UPDATE (`ngay_nhan_nha`) ON `us022_dev2_80_test`.`households` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`don_gia`, `ma_hoa_don`, `ma_loai_thu`, `ngay_ap_dung_gia`, `phuong_thuc_tinh`, `so_luong`, `ten_loai_thu`, `thanh_tien`) ON `us022_dev2_80_test`.`invoice_lines` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`config_version`, `cutoff_utc`, `ma_hoa_don`, `ma_loai_thu`, `vehicle_count`, `vehicle_type`) ON `us022_dev2_80_test`.`invoice_vehicle_line_snapshots` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`identity_revision_id`, `ma_hoa_don`, `ma_loai_thu`, `membership_revision_id`, `type_revision_id`, `vehicle_id`) ON `us022_dev2_80_test`.`invoice_vehicle_line_sources` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `da_thanh_toan`, `dien_tich`, `han_nop`, `ky_thu`, `ma_ho`, `ma_hoa_don`, `so_can_ho`, `so_nhan_khau`, `tong_tien`, `trang_thai`), UPDATE (`da_thanh_toan`, `trang_thai`) ON `us022_dev2_80_test`.`invoices` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `created_by`, `ghi_chu`, `hinh_thuc`, `ma_hoa_don`, `ma_phieu_thu`, `ngay_nop`, `nguoi_nop`, `request_id`, `so_tien_nop`) ON `us022_dev2_80_test`.`phieu_thu` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_80_test`.`residence_baseline_evidence` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_80_test`.`residence_changes` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_chuyen_den`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`), UPDATE (`gioi_tinh`, `ho_ten`, `ma_ho`, `ngay_sinh`, `quan_he_chu_ho`, `so_cccd`) ON `us022_dev2_80_test`.`residents` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT ON `us022_dev2_80_test`.`vehicle_billing_config` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`canonical_plate`, `created_at`, `raw_plate`, `reason_code`, `supersedes_revision_id`, `vehicle_id`, `vehicle_version`), UPDATE (`superseded_at`) ON `us022_dev2_80_test`.`vehicle_identity_revisions` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `ma_ho`, `reason_code`, `supersedes_revision_id`, `valid_from`, `valid_to`, `vehicle_id`), UPDATE (`superseded_at`) ON `us022_dev2_80_test`.`vehicle_membership_revisions` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`action_kind`, `actor_user_id`, `created_at`, `payload_sha256`, `payload_version`, `request_id`, `state`, `vehicle_id`), UPDATE (`completed_at`, `result_identity_revision_id`, `result_membership_revision_id`, `result_type_revision_id`, `state`, `vehicle_id`) ON `us022_dev2_80_test`.`vehicle_mutation_requests` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`canonical_plate`), UPDATE (`canonical_plate`) ON `us022_dev2_80_test`.`vehicle_plate_keys` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`created_at`, `reason_code`, `supersedes_revision_id`, `valid_from`, `valid_to`, `vehicle_id`, `vehicle_type`), UPDATE (`superseded_at`) ON `us022_dev2_80_test`.`vehicle_type_revisions` TO `u22manual80`@`127.0.0.1`",
+      "GRANT SELECT, INSERT (`canonical_plate`, `created_at`, `updated_at`, `version`), UPDATE (`canonical_plate`, `updated_at`, `version`) ON `us022_dev2_80_test`.`vehicles` TO `u22manual80`@`127.0.0.1`",
+      "GRANT EXECUTE ON PROCEDURE `us022_dev2_80_test`.`append_desktop_audit` TO `u22manual80`@`127.0.0.1`"
+    ],
+    "mandatory_roles": "",
+    "inherited_role_edges": 0,
+    "default_roles": 0,
+    "proxy_grants": 0,
+    "schema_wide_grants": 0,
+    "active_roles": "NONE",
+    "verified_tls": "PASS (CA + hostname)",
+    "positive": {
+      "fence_lock": "PASS",
+      "plate_insert": "PASS",
+      "plate_lock": "PASS"
+    },
+    "negative": {
+      "fence_id": {
+        "code": 1644,
+        "message": "US022_FENCE_ID_IMMUTABLE"
+      },
+      "fence_capability": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual80'@'localhost' for column 'mutations_enabled' in table 'billing_vehicle_fence'"
+      },
+      "fence_timestamp": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual80'@'localhost' for column 'updated_at' in table 'billing_vehicle_fence'"
+      },
+      "plate_change": {
+        "code": 1644,
+        "message": "US022_PLATE_KEY_IMMUTABLE"
+      },
+      "plate_noop": {
+        "code": 1644,
+        "message": "US022_PLATE_KEY_IMMUTABLE"
+      },
+      "delete_plate": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual80'@'localhost' for table 'vehicle_plate_keys'"
+      },
+      "delete_fence": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual80'@'localhost' for table 'billing_vehicle_fence'"
+      },
+      "delete_vehicle": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual80'@'localhost' for table 'vehicles'"
+      },
+      "delete_ledger": {
+        "code": 1142,
+        "message": "DELETE command denied to user 'u22manual80'@'localhost' for table 'vehicle_mutation_requests'"
+      },
+      "direct_audit_insert": {
+        "code": 1142,
+        "message": "INSERT command denied to user 'u22manual80'@'localhost' for table 'audit_logs'"
+      },
+      "users_read": {
+        "code": 1142,
+        "message": "SELECT command denied to user 'u22manual80'@'localhost' for table 'users'"
+      },
+      "core_session_read": {
+        "code": 1142,
+        "message": "SELECT command denied to user 'u22manual80'@'localhost' for table 'core_sessions'"
+      },
+      "config_update": {
+        "code": 1142,
+        "message": "UPDATE command denied to user 'u22manual80'@'localhost' for table 'vehicle_billing_config'"
+      },
+      "revision_payload_update": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual80'@'localhost' for column 'raw_plate' in table 'vehicle_identity_revisions'"
+      },
+      "ledger_payload_update": {
+        "code": 1143,
+        "message": "UPDATE command denied to user 'u22manual80'@'localhost' for column 'payload_sha256' in table 'vehicle_mutation_requests'"
+      },
+      "invoice_source_update": {
+        "code": 1142,
+        "message": "UPDATE command denied to user 'u22manual80'@'localhost' for table 'invoice_vehicle_line_sources'"
+      }
+    },
+    "missing_protective_trigger_admission": "UNEXPECTED_ACCEPT",
+    "unexpected_trigger_admission": "REJECT: Unreviewed writable DEFINER trigger; no desktop grant issued: us022_review_unexpected"
+  }
+]

@@ -34,7 +34,14 @@ class VehicleMySqlIT {
         try(Connection c=open()) {
             assertTrue(c.getCatalog().matches("us022_dev2_[a-zA-Z0-9_]+_test"));
             assertEquals(System.getProperty("us022.mysql.version"),c.getMetaData().getDatabaseProductVersion());
-            assertEquals(6,number(c,"SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema=DATABASE() AND trigger_name LIKE 'trg_v%'") );
+            Set<String> expected=Set.of("trg_vir_no_self_insert","trg_vir_immutable_update","trg_vtr_no_self_insert",
+                    "trg_vtr_immutable_update","trg_vmr_no_self_insert","trg_vmr_immutable_update",
+                    "trg_bvf_no_id_change","trg_vpk_immutable_update");
+            Set<String> actual=new HashSet<>();
+            try(Statement s=c.createStatement();ResultSet r=s.executeQuery("SELECT TRIGGER_NAME FROM information_schema.triggers WHERE trigger_schema=DATABASE()")) {
+                while(r.next()) { if(expected.contains(r.getString(1)))actual.add(r.getString(1)); }
+            }
+            assertEquals(expected,actual,"Official US022 revision and privilege-protection inventory required");
         }
     }
     @BeforeEach void reset() throws Exception {
@@ -247,6 +254,19 @@ class VehicleMySqlIT {
         }
         sql("INSERT INTO invoice_vehicle_line_sources VALUES('I1','MOTO',"+a.identity().vehicleId()+","+good[0]+","+good[1]+","+good[2]+")");
         assertEquals(1,count("invoice_vehicle_line_sources"));
+        // Persistence isolation only: retained invoice references must never resolve through current rows.
+        // This does not authorize a Service correction affecting an issued cutoff.
+        dao.inTransaction(tx->{tx.acquirePublicationFence();var old=a.identity();
+            tx.appendIdentityRevision(new VehicleIdentityRevision(0,old.vehicleId(),old.canonicalPlate(),"AB-12",1,
+                    old.identityRevisionId(),VehicleCorrectionReason.PLATE_TYPO,AT.plusSeconds(1)),old.identityRevisionId());return null;},()->true);
+        try(Connection c=open();Statement s=c.createStatement();ResultSet r=s.executeQuery("SELECT i.raw_plate,i.vehicle_version,t.vehicle_type,m.ma_ho,v.vehicle_count "
+                +"FROM invoice_vehicle_line_sources x JOIN vehicle_identity_revisions i ON i.identity_revision_id=x.identity_revision_id AND i.vehicle_id=x.vehicle_id "
+                +"JOIN vehicle_type_revisions t ON t.type_revision_id=x.type_revision_id AND t.vehicle_id=x.vehicle_id "
+                +"JOIN vehicle_membership_revisions m ON m.membership_revision_id=x.membership_revision_id AND m.vehicle_id=x.vehicle_id "
+                +"JOIN invoice_vehicle_line_snapshots v ON v.ma_hoa_don=x.ma_hoa_don AND v.ma_loai_thu=x.ma_loai_thu WHERE x.ma_hoa_don='I1'")) {
+            assertTrue(r.next());assertEquals("AB12",r.getString(1));assertEquals(0,r.getLong(2));
+            assertEquals("MOTO",r.getString(3));assertEquals("H1",r.getString(4));assertEquals(1,r.getInt(5));assertFalse(r.next());
+        }
     }
     // Real Service -> DAO -> official audit procedure. Operator fixture credentials only.
     private static final Instant SERVICE_FROM=Instant.parse("2030-01-01T00:00:00Z");
@@ -340,6 +360,69 @@ class VehicleMySqlIT {
         assertEquals(VehicleResult.Status.UNKNOWN,svc.register(request).status());assertEquals(1,auditCount(request.requestId()));
         var result=successful(svc.register(request));assertEquals(result,successful(svc.register(request)));
         assertEquals(1,auditCount(request.requestId()));assertEquals(1,count("vehicles"));assertEquals(1,count("vehicle_mutation_requests"));
+    }
+    private static Connection openRestricted() throws Exception {
+        Properties properties=new Properties();
+        try(var reader=java.nio.file.Files.newBufferedReader(java.nio.file.Path.of(System.getProperty("us022.scoped.properties")))) {properties.load(reader);}
+        assertEquals("VERIFY_IDENTITY",properties.getProperty("sslMode"));
+        return DriverManager.getConnection(url,properties);
+    }
+    private static Connection restrictedConnection() throws SQLException {
+        try{return openRestricted();}catch(SQLException e){throw e;}catch(Exception e){throw new SQLException("Scoped fixture unavailable",e);}
+    }
+    @Test void publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback() throws Exception {
+        var restricted=new VehicleDAO(VehicleMySqlIT::restrictedConnection,VehicleTxHooks.NOOP);var svc=service(restricted);
+        var original=new VehicleRegisterRequest(UUID.randomUUID(),"SCOPE-11",VehicleType.MOTO,"H1",SERVICE_FROM,null);
+        var first=successful(svc.register(original));
+        var correction=new VehicleCorrectRequest(UUID.randomUUID(),first.identity().vehicleId(),first.identity().vehicleVersion(),
+                first.identity().identityRevisionId(),first.typeRevision().typeRevisionId(),first.membershipRevision().membershipRevisionId(),
+                "SCOPE11",VehicleType.MOTO,"H1",SERVICE_FROM,null,VehicleCorrectionReason.PLATE_TYPO);
+        var corrected=successful(svc.correct(correction));assertEquals(first,successful(svc.register(original)));
+        try(Connection c=openRestricted();PreparedStatement q=c.prepareStatement("SELECT JSON_LENGTH(after_data) FROM audit_logs WHERE JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.request_id'))=?")) {
+            q.setString(1,correction.requestId().toString());try(ResultSet r=q.executeQuery()){assertTrue(r.next());assertEquals(7,r.getInt(1));}
+        }
+        UUID failed=UUID.randomUUID();var failing=new VehicleServiceImpl(restricted,new RoleBasedAuthorizationService(null),Clock.systemUTC(),VehicleTxHooks.NOOP,(tx,e)->{
+            AuditLogDAO.insert(tx.connection(),e);throw new SQLException("AFTER_REAL_SCOPED_AUDIT");
+        });
+        assertEquals(VehicleResult.Status.AUDIT_ERROR,failing.register(new VehicleRegisterRequest(failed,"FAILSCOPE",VehicleType.MOTO,"H2",SERVICE_FROM,null)).status());
+        assertEquals(0,auditCount(failed));assertEquals(1,count("vehicles"));assertEquals(2,count("vehicle_mutation_requests"));
+        assertEquals(corrected,successful(svc.correct(correction)));
+    }
+    @Test void restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections() throws Exception {
+        var restricted=new VehicleDAO(VehicleMySqlIT::restrictedConnection,VehicleTxHooks.NOOP);
+        CountDownLatch claimed=new CountDownLatch(1),release=new CountDownLatch(1);UUID id=UUID.randomUUID();ExecutorService pool=Executors.newFixedThreadPool(2);
+        var held=new VehicleDAO(VehicleMySqlIT::restrictedConnection,new VehicleTxHooks(){public void afterPendingClaim(){claimed.countDown();await(release);}});
+        try {
+            Future<VehicleViewRow> first=pool.submit(()->held.inTransaction(tx->create(tx,id,"SCOPED12"),()->true));assertTrue(claimed.await(5,TimeUnit.SECONDS));
+            Future<VehicleViewRow> second=pool.submit(()->replay(restricted,id));awaitFenceWait();release.countDown();assertEquals(first.get(10,TimeUnit.SECONDS),second.get(10,TimeUnit.SECONDS));
+        } finally {release.countDown();pool.shutdownNow();assertTrue(pool.awaitTermination(10,TimeUnit.SECONDS));}
+        AtomicBoolean lose=new AtomicBoolean(true);AtomicInteger opens=new AtomicInteger();
+        var lost=new VehicleDAO(()->{Connection real=restrictedConnection();opens.incrementAndGet();return (Connection)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->{
+            try{Object result=m.invoke(real,a);if(m.getName().equals("commit")&&lose.getAndSet(false))throw new SQLException("SCOPED_LOST_REPLY","08007");return result;}
+            catch(InvocationTargetException e){throw e.getCause();}
+        });},VehicleTxHooks.NOOP);
+        var svc=service(lost);var request=new VehicleRegisterRequest(UUID.randomUUID(),"SCOPED13",VehicleType.MOTO,"H2",SERVICE_FROM,null);
+        assertEquals(VehicleResult.Status.UNKNOWN,svc.register(request).status());assertEquals(1,auditCount(request.requestId()));
+        var result=successful(svc.register(request));assertEquals(result,successful(svc.register(request)));assertEquals(3,opens.get());
+        assertEquals(1,auditCount(request.requestId()));assertEquals(2,count("vehicles"));
+    }
+    @Test void actualRestrictedBillingTransactionMustWaitForPublicationFence() throws Exception {
+        ExecutorService pool=Executors.newSingleThreadExecutor();
+        try(Connection holder=openRestricted()) {
+            holder.setAutoCommit(false);try(Statement s=holder.createStatement();ResultSet r=s.executeQuery("SELECT id FROM billing_vehicle_fence WHERE id=1 FOR UPDATE")){assertTrue(r.next());}
+            try {
+                var billing=new BillingDAO(VehicleMySqlIT::restrictedConnection,new com.bluemoon.services.SessionAuditTrail());
+                Future<?> publication=pool.submit(()->billing.inTransaction(tx->{tx.acquireFence();tx.rollbackOnly();return null;}));
+                long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(4);boolean waiting=false;
+                try(Connection observer=open()) {
+                    while(System.nanoTime()<deadline) {
+                        if(publication.isDone()){publication.get();fail("Actual BillingDAO returned from acquireFence while restricted holder still owns fence");}
+                        if(number(observer,"SELECT COUNT(*) FROM performance_schema.data_lock_waits w JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID WHERE l.OBJECT_SCHEMA=DATABASE() AND l.OBJECT_NAME='billing_vehicle_fence'")>0){waiting=true;break;}
+                    }
+                }
+                assertTrue(waiting,"Actual billing publication must participate in fence");holder.rollback();publication.get(10,TimeUnit.SECONDS);
+            }finally{holder.rollback();pool.shutdownNow();assertTrue(pool.awaitTermination(10,TimeUnit.SECONDS));}
+        }
     }
     private static void await(CountDownLatch latch) {
         try{if(!latch.await(10,TimeUnit.SECONDS))throw new AssertionError("barrier timeout");}

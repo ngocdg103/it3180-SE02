@@ -180,7 +180,10 @@
       "SELECT": true
     },
     "billing_vehicle_fence": {
-      "SELECT": true
+      "SELECT": true,
+      "UPDATE": [
+        "id"
+      ]
     },
     "vehicle_billing_config": {
       "SELECT": true
@@ -188,6 +191,9 @@
     "vehicle_plate_keys": {
       "SELECT": true,
       "INSERT": [
+        "canonical_plate"
+      ],
+      "UPDATE": [
         "canonical_plate"
       ]
     },

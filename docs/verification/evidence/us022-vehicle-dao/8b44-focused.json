@@ -1,0 +1,30 @@
+{
+  "dependency": "8b44ff7ee23e5f24316ec8ae75b706a15be77331",
+  "parser_unit": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0
+  },
+  "dao_and_audit_unit": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "overlaps_prior_evidence": true
+  },
+  "invoice_reference_extension": {
+    "8.4.0": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    "8.0.46": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    "scope": "persistence isolation; does not authorize issued-cutoff Service correction",
+    "overlaps_existing_method": true
+  },
+  "full_jdbc_cases": "8b44-mysql80.json and8b44-mysql84.json",
+  "no_unique_aggregate_claim": true
+}
