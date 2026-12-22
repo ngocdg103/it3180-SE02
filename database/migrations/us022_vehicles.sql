@@ -201,11 +201,11 @@ FOR EACH ROW
 BEGIN
     IF NEW.identity_revision_id <> OLD.identity_revision_id
         OR NEW.vehicle_id <> OLD.vehicle_id
-        OR NEW.canonical_plate <> OLD.canonical_plate
-        OR NEW.raw_plate <> OLD.raw_plate
+        OR NOT (CAST(NEW.canonical_plate AS BINARY) <=> CAST(OLD.canonical_plate AS BINARY))
+        OR NOT (CAST(NEW.raw_plate AS BINARY) <=> CAST(OLD.raw_plate AS BINARY))
         OR NEW.vehicle_version <> OLD.vehicle_version
         OR NOT (NEW.supersedes_revision_id <=> OLD.supersedes_revision_id)
-        OR NOT (NEW.reason_code <=> OLD.reason_code)
+        OR NOT (CAST(NEW.reason_code AS BINARY) <=> CAST(OLD.reason_code AS BINARY))
         OR NEW.created_at <> OLD.created_at
         OR OLD.superseded_at IS NOT NULL
         OR NEW.superseded_at IS NULL THEN
@@ -228,11 +228,11 @@ FOR EACH ROW
 BEGIN
     IF NEW.type_revision_id <> OLD.type_revision_id
         OR NEW.vehicle_id <> OLD.vehicle_id
-        OR NEW.vehicle_type <> OLD.vehicle_type
+        OR NOT (CAST(NEW.vehicle_type AS BINARY) <=> CAST(OLD.vehicle_type AS BINARY))
         OR NEW.valid_from <> OLD.valid_from
         OR NOT (NEW.valid_to <=> OLD.valid_to)
         OR NOT (NEW.supersedes_revision_id <=> OLD.supersedes_revision_id)
-        OR NOT (NEW.reason_code <=> OLD.reason_code)
+        OR NOT (CAST(NEW.reason_code AS BINARY) <=> CAST(OLD.reason_code AS BINARY))
         OR NEW.created_at <> OLD.created_at
         OR OLD.superseded_at IS NOT NULL
         OR NEW.superseded_at IS NULL THEN
@@ -255,16 +255,32 @@ FOR EACH ROW
 BEGIN
     IF NEW.membership_revision_id <> OLD.membership_revision_id
         OR NEW.vehicle_id <> OLD.vehicle_id
-        OR NEW.ma_ho <> OLD.ma_ho
+        OR NOT (CAST(NEW.ma_ho AS BINARY) <=> CAST(OLD.ma_ho AS BINARY))
         OR NEW.valid_from <> OLD.valid_from
         OR NOT (NEW.valid_to <=> OLD.valid_to)
         OR NOT (NEW.supersedes_revision_id <=> OLD.supersedes_revision_id)
-        OR NOT (NEW.reason_code <=> OLD.reason_code)
+        OR NOT (CAST(NEW.reason_code AS BINARY) <=> CAST(OLD.reason_code AS BINARY))
         OR NEW.created_at <> OLD.created_at
         OR OLD.superseded_at IS NOT NULL
         OR NEW.superseded_at IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_REVISION_IMMUTABLE';
     END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_bvf_no_id_change$$
+CREATE TRIGGER trg_bvf_no_id_change BEFORE UPDATE ON billing_vehicle_fence
+FOR EACH ROW
+BEGIN
+    IF NEW.id <> OLD.id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_FENCE_ID_IMMUTABLE';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_vpk_immutable_update$$
+CREATE TRIGGER trg_vpk_immutable_update BEFORE UPDATE ON vehicle_plate_keys
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'US022_PLATE_KEY_IMMUTABLE';
 END$$
 
 DELIMITER ;

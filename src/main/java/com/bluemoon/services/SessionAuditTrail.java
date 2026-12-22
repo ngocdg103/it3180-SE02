@@ -33,7 +33,10 @@ public final class SessionAuditTrail implements AuditTrail {
             "ky_thu", "han_nop", "so_hoa_don", "so_ho_bo_qua", "tong_tien",
             "ma_phieu_thu", "ma_hoa_don", "so_tien_nop", "ngay_nop", "hinh_thuc", "request_id",
             "backup_id", "co_so_du_lieu", "so_bang", "so_dong", "checksum", "loi",
-            "pham_vi", "so_thong_bao", "ma_thong_bao");
+            "pham_vi", "so_thong_bao", "ma_thong_bao",
+            // US-022 QA-AUD-01: safe ID/enum keys only (no plates, PII, or free text).
+            "action_kind", "vehicle_id", "identity_revision_id", "type_revision_id",
+            "membership_revision_id", "reason_code");
 
     private final Supplier<Optional<Account>> session;
     private final Clock clock;
