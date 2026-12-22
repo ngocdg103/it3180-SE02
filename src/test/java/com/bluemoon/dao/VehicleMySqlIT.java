@@ -2,6 +2,9 @@ package com.bluemoon.dao;
 
 import com.bluemoon.models.*;
 import com.bluemoon.services.AccessDeniedException;
+import com.bluemoon.services.FeeCategorySessionFixture;
+import com.bluemoon.services.RoleBasedAuthorizationService;
+import com.bluemoon.services.VehicleServiceImpl;
 import java.lang.reflect.*;
 import java.sql.*;
 import java.time.*;
@@ -244,6 +247,99 @@ class VehicleMySqlIT {
         }
         sql("INSERT INTO invoice_vehicle_line_sources VALUES('I1','MOTO',"+a.identity().vehicleId()+","+good[0]+","+good[1]+","+good[2]+")");
         assertEquals(1,count("invoice_vehicle_line_sources"));
+    }
+    // Real Service -> DAO -> official audit procedure. Operator fixture credentials only.
+    private static final Instant SERVICE_FROM=Instant.parse("2030-01-01T00:00:00Z");
+    private static final Instant SERVICE_END=Instant.parse("2030-02-01T00:00:00Z");
+    @AfterEach void clearServiceSession() { FeeCategorySessionFixture.use(null); }
+    private VehicleServiceImpl service(VehicleDAO repository) {
+        FeeCategorySessionFixture.use(Role.ADMIN);
+        return new VehicleServiceImpl(repository,new RoleBasedAuthorizationService(null),
+                Clock.fixed(Instant.parse("2029-01-01T00:00:00Z"),ZoneOffset.UTC));
+    }
+    private static VehicleViewRow successful(VehicleResult<VehicleViewRow> result) {
+        assertEquals(VehicleResult.Status.SUCCESS,result.status());return result.payload();
+    }
+    private static long auditCount(UUID id) throws SQLException {
+        try(Connection c=open();PreparedStatement s=c.prepareStatement("SELECT COUNT(*) FROM audit_logs WHERE JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.request_id'))=?")) {
+            s.setString(1,id.toString());try(ResultSet r=s.executeQuery()){r.next();return r.getLong(1);}
+        }
+    }
+    @Test void sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses() throws Exception {
+        var svc=service(dao);var original=new VehicleRegisterRequest(UUID.randomUUID(),"REAL-11",VehicleType.MOTO,"H1",SERVICE_FROM,null);
+        var first=successful(svc.register(original));
+        var correction=new VehicleCorrectRequest(UUID.randomUUID(),first.identity().vehicleId(),first.identity().vehicleVersion(),
+                first.identity().identityRevisionId(),first.typeRevision().typeRevisionId(),first.membershipRevision().membershipRevisionId(),
+                "REAL11",VehicleType.MOTO,"H1",SERVICE_FROM,null,VehicleCorrectionReason.PLATE_TYPO);
+        var corrected=successful(svc.correct(correction));assertEquals(first.identity().vehicleId(),corrected.identity().vehicleId());
+        assertEquals("REAL-11",successful(svc.register(original)).identity().rawPlate());
+        assertEquals(first,successful(svc.register(original)));assertEquals(corrected,successful(svc.correct(correction)));
+        assertEquals(1,auditCount(original.requestId()));assertEquals(1,auditCount(correction.requestId()));
+        try(Connection c=open();PreparedStatement q=c.prepareStatement("SELECT actor_user_id,action,JSON_LENGTH(after_data),"
+                +"JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.action_kind')),JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.vehicle_id')),"
+                +"JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.identity_revision_id')),JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.type_revision_id')),"
+                +"JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.membership_revision_id')),JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.reason_code')),after_data "
+                +"FROM audit_logs WHERE JSON_UNQUOTE(JSON_EXTRACT(after_data,'$.request_id'))=?")) {
+            q.setString(1,correction.requestId().toString());try(ResultSet r=q.executeQuery()) {
+                assertTrue(r.next());assertEquals(71,r.getLong(1));assertEquals("VEHICLE_CORRECT",r.getString(2));assertEquals(7,r.getInt(3));
+                assertEquals("CORRECT",r.getString(4));assertEquals(corrected.identity().vehicleId(),Long.parseLong(r.getString(5)));
+                assertEquals(corrected.identity().identityRevisionId(),Long.parseLong(r.getString(6)));
+                assertEquals(corrected.typeRevision().typeRevisionId(),Long.parseLong(r.getString(7)));
+                assertEquals(corrected.membershipRevision().membershipRevisionId(),Long.parseLong(r.getString(8)));
+                assertEquals("PLATE_TYPO",r.getString(9));assertFalse(r.getString(10).contains("REAL"));assertFalse(r.next());
+            }
+        }
+    }
+    @Test void realAuditInsertThenFailureRollsBackDomainLedgerAndAudit() throws Exception {
+        FeeCategorySessionFixture.use(Role.ADMIN);UUID id=UUID.randomUUID();AtomicBoolean wrote=new AtomicBoolean();
+        var svc=new VehicleServiceImpl(dao,new RoleBasedAuthorizationService(null),Clock.systemUTC(),VehicleTxHooks.NOOP,(tx,entry)->{
+            AuditLogDAO.insert(tx.connection(),entry);wrote.set(true);assertEquals(0,auditCount(id),"fresh reader cannot see uncommitted audit");
+            throw new SQLException("DETERMINISTIC_AFTER_AUDIT_FAILURE");
+        });
+        assertEquals(VehicleResult.Status.AUDIT_ERROR,svc.register(new VehicleRegisterRequest(id,"FAIL11",VehicleType.MOTO,"H1",SERVICE_FROM,null)).status());
+        assertTrue(wrote.get());assertEquals(0,auditCount(id));assertEquals(0,count("vehicles"));assertEquals(0,count("vehicle_mutation_requests"));
+    }
+    @Test void deniedAdmissionAfterRealAuditRollsBackAllEffects() throws Exception {
+        FeeCategorySessionFixture.use(Role.ADMIN);UUID id=UUID.randomUUID();
+        var svc=new VehicleServiceImpl(dao,new RoleBasedAuthorizationService(null),Clock.systemUTC(),
+                new VehicleTxHooks(){public void beforeAdmitCommit(){FeeCategorySessionFixture.use(null);}},
+                (tx,entry)->AuditLogDAO.insert(tx.connection(),entry));
+        assertThrows(AccessDeniedException.class,()->svc.register(new VehicleRegisterRequest(id,"DENY11",VehicleType.MOTO,"H1",SERVICE_FROM,null)));
+        assertEquals(0,auditCount(id));assertEquals(0,count("vehicles"));assertEquals(0,count("vehicle_mutation_requests"));
+    }
+    @Test void sameHouseholdTransferHasAdjacentMembershipsAndExactReplay() throws Exception {
+        var svc=service(dao);var request=new VehicleRegisterRequest(UUID.randomUUID(),"SAME11",VehicleType.MOTO,"H1",SERVICE_FROM,null);
+        var first=successful(svc.register(request));var move=new VehicleTransferRequest(UUID.randomUUID(),first.identity().vehicleId(),
+                first.identity().vehicleVersion(),first.identity().identityRevisionId(),first.membershipRevision().membershipRevisionId(),"H1",SERVICE_END);
+        var result=successful(svc.transfer(move));assertEquals("H1",result.membershipRevision().maHo());assertEquals(SERVICE_END,result.membershipRevision().validFrom());
+        assertEquals(result,successful(svc.transfer(move)));assertEquals(first,successful(svc.register(request)));
+        assertEquals(1,auditCount(move.requestId()));assertEquals(3,count("vehicle_membership_revisions"));
+    }
+    @Test void v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay() throws Exception { verifyReuse(SERVICE_END,false); }
+    @Test void v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay() throws Exception { verifyReuse(null,true); }
+    private void verifyReuse(Instant originalTo,boolean explicitlyEnd) throws Exception {
+        var svc=service(dao);var original=new VehicleRegisterRequest(UUID.randomUUID(),"REUSE-11",VehicleType.MOTO,"H1",SERVICE_FROM,originalTo);
+        var first=successful(svc.register(original));VehicleViewRow ended=first;
+        if(explicitlyEnd)ended=successful(svc.endMembership(new VehicleEndRequest(UUID.randomUUID(),first.identity().vehicleId(),
+                first.identity().vehicleVersion(),first.identity().identityRevisionId(),first.membershipRevision().membershipRevisionId(),SERVICE_END)));
+        var reuse=new VehicleRegisterRequest(UUID.randomUUID(),"REUSE11",VehicleType.CAR,"H2",SERVICE_END,null);
+        var result=svc.register(reuse);assertEquals(first,successful(svc.register(original)),"original response survives later revisions");
+        var reused=successful(result);assertEquals(first.identity().vehicleId(),reused.identity().vehicleId());
+        assertEquals(ended.identity().vehicleVersion()+1,reused.identity().vehicleVersion());assertEquals(1,count("vehicles"));
+        assertEquals(reused,successful(svc.register(reuse)));assertEquals(1,auditCount(reuse.requestId()));
+        assertEquals(first.typeRevision().type(),VehicleType.MOTO);assertEquals(VehicleType.CAR,reused.typeRevision().type());
+    }
+    @Test void serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain() throws Exception {
+        FeeCategorySessionFixture.use(Role.ADMIN);AtomicBoolean lose=new AtomicBoolean(true);
+        var lost=new VehicleDAO(()->{Connection real=open();return (Connection)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->{
+            try{Object result=m.invoke(real,a);if(m.getName().equals("commit")&&lose.getAndSet(false))throw new SQLException("LOST_COMMIT_REPLY","08007");return result;}
+            catch(InvocationTargetException e){throw e.getCause();}
+        });},VehicleTxHooks.NOOP);
+        var svc=new VehicleServiceImpl(lost,new RoleBasedAuthorizationService(null),Clock.systemUTC());
+        var request=new VehicleRegisterRequest(UUID.randomUUID(),"LOST11",VehicleType.MOTO,"H1",SERVICE_FROM,null);
+        assertEquals(VehicleResult.Status.UNKNOWN,svc.register(request).status());assertEquals(1,auditCount(request.requestId()));
+        var result=successful(svc.register(request));assertEquals(result,successful(svc.register(request)));
+        assertEquals(1,auditCount(request.requestId()));assertEquals(1,count("vehicles"));assertEquals(1,count("vehicle_mutation_requests"));
     }
     private static void await(CountDownLatch latch) {
         try{if(!latch.await(10,TimeUnit.SECONDS))throw new AssertionError("barrier timeout");}

@@ -1,0 +1,19 @@
+{
+  "dependency": "a982cc8b5dd64ff0a15543d97736680f8e42097d",
+  "sha256": {
+    "database/migrations/us022_vehicles.sql": "6ed9b7945920e8952168e96bb07b41469dd9a977dd8191cc28e7f3eaa0b704cd",
+    "database/migrations/us019_desktop_audit.sql": "6d09b07964feb1339eefd4b557f9f041e5d8d6dd46a0ba990e0f134ed9595b11",
+    "src/main/java/com/bluemoon/services/VehicleServiceImpl.java": "c487478d5b0a69092e2a0c5180773a292303a6312148229896255a8969a30294",
+    "src/main/java/com/bluemoon/services/SessionAuditTrail.java": "212049f74798c77968bc4b2cd92486731f130d1e42fcac0eb655d6d8bc4672ff",
+    "src/main/java/com/bluemoon/dao/VehicleDAO.java": "02fbc52cf77b52c429853867d826fc8be05ecd90ca68a0beef51060d1ed6f6d0",
+    "src/test/java/com/bluemoon/dao/VehicleMySqlIT.java": "bb895fae12b5d5a5ef02c503fb9b282d7d90549e4acd7772b019f6b777e74147"
+  },
+  "historical_artifacts": "original mysql80/mysql84/migration-inputs unchanged",
+  "new_unit_result": {
+    "VehicleDAOTest": 6,
+    "SessionAuditTrailTest": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
