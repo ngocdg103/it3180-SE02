@@ -1,0 +1,25 @@
+[
+  {
+    "suite": "com.bluemoon.export.backend.ExportCodecTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "strictWireRejectsMalformedCountsTrailingAndOversizeBeforeAllocation",
+      "csvIsUtf8NoBomCrlfNineColumnsAndProtectsFormula"
+    ]
+  },
+  {
+    "suite": "com.bluemoon.services.TrustedAuthBackendAndRemoteTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "us013ThreeRoleProfileAndPasswordWithPerProcessSignOutAndExportStampSeparation",
+      "staleUpdateNameCallbackIsFencedAndLostResponsePasswordClearsLocalAuthorityWithoutRetry",
+      "backendRestartEpochInvalidatesOldTokensAndAuditFailureRollsBackAtomically"
+    ]
+  }
+]
