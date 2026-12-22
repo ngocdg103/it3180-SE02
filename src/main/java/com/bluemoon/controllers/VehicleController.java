@@ -604,16 +604,20 @@ public final class VehicleController implements AutoCloseable {
     private void handleMutationResult(String actionName, Object request,
             Function<VehicleService, VehicleResult<VehicleViewRow>> executor,
             VehicleResult<VehicleViewRow> result) {
+        boolean wasPending = pendingMutation != null;
         if (result == null) {
             pendingMutation = new PendingMutation(actionName, request, executor);
             messageLabel.setText(formatFailure(Status.UNKNOWN, ConflictReason.NONE, VehicleField.REQUEST_ID));
             updateActionStates();
             return;
         }
-        if (result.status() == Status.UNKNOWN) {
+        if (result.status() == Status.UNKNOWN
+                || (wasPending && result.status() == Status.SYSTEM_ERROR)) {
             pendingMutation = new PendingMutation(actionName, request, executor);
             highlightField(result.field());
-            messageLabel.setText(formatFailure(Status.UNKNOWN, result.conflictReason(), result.field()));
+            messageLabel.setText(formatFailure(result.status(), result.conflictReason(), result.field())
+                    + (result.status() == Status.SYSTEM_ERROR
+                    ? " Kết quả yêu cầu cũ chưa xác định; vui lòng thử lại cùng mã yêu cầu." : ""));
             updateActionStates();
             return;
         }

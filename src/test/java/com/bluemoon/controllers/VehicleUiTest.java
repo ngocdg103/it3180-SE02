@@ -374,7 +374,7 @@ class VehicleUiTest {
         });
     }
 
-    // UI-V06: UNKNOWN retains exact immutable DTO + UUID for retry; handles IDEMPOTENCY_PAYLOAD_MISMATCH
+    // UI-V06: UNKNOWN -> SYSTEM_ERROR -> UNKNOWN -> exact retry -> SUCCESS, plus definitive terminal mismatch
     @Test
     void uiV06UnknownRetainsExactImmutableDtoAndUuidForRetryAndHandlesMismatch() throws Exception {
         FeeCategorySessionFixture.use(Role.ADMIN);
@@ -390,20 +390,25 @@ class VehicleUiTest {
             @Override
             public VehicleResult<VehicleViewRow> register(VehicleRegisterRequest request) {
                 sentRequests.add(request);
-                if (callCount.incrementAndGet() == 1) {
-                    return VehicleResult.failure(Status.UNKNOWN, VehicleField.REQUEST_ID);
-                }
-                return VehicleResult.success(sampleRow(105L, 505L, 1005L, 2005L, 0L,
-                        request.rawPlate(), request.type(), request.maHo(), request.validFrom(), request.validTo()));
+                return switch (callCount.incrementAndGet()) {
+                    case 1 -> VehicleResult.failure(Status.UNKNOWN, VehicleField.REQUEST_ID);
+                    case 2 -> VehicleResult.failure(Status.SYSTEM_ERROR, VehicleField.NONE);
+                    case 3 -> VehicleResult.failure(Status.UNKNOWN, VehicleField.REQUEST_ID);
+                    case 4 -> VehicleResult.success(sampleRow(105L, 505L, 1005L, 2005L, 0L,
+                            request.rawPlate(), request.type(), request.maHo(), request.validFrom(), request.validTo()));
+                    case 5 -> VehicleResult.failure(Status.UNKNOWN, VehicleField.REQUEST_ID);
+                    default -> VehicleResult.conflict(ConflictReason.IDEMPOTENCY_PAYLOAD_MISMATCH, VehicleField.REQUEST_ID);
+                };
             }
         };
 
         UUID fixedId = UUID.randomUUID();
         var originalReq = new VehicleRegisterRequest(fixedId, "29E-555.55", VehicleType.CAR, "HO-SYN-01", T_CUTOFF, null);
+        var nextReq = new AtomicReference<>(originalReq);
         DialogPrompter prompter = new StubPrompter() {
             @Override
             public Optional<VehicleRegisterRequest> promptRegister(String defaultMaHo) {
-                return Optional.of(originalReq);
+                return Optional.of(nextReq.get());
             }
         };
 
@@ -413,8 +418,51 @@ class VehicleUiTest {
         });
 
         runAndAwaitIdle(() -> button(ui.view(), "#vehicleRegisterButton").fire());
+        assertPendingLocked("UNKNOWN");
+
+        // Retry gets SYSTEM_ERROR -> must NOT clear pendingMutation or enable new writes
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        assertPendingLocked("SYSTEM_ERROR");
+
+        // Repeated UNKNOWN keeps pendingMutation locked; firing new mutation buttons does not dispatch
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        assertPendingLocked("UNKNOWN");
         fx(() -> {
-            assertTrue(label(ui.view(), "#vehicleMessage").getText().contains("UNKNOWN"));
+            button(ui.view(), "#vehicleRegisterButton").fire();
+            button(ui.view(), "#vehicleEndButton").fire();
+            button(ui.view(), "#vehicleTransferButton").fire();
+            button(ui.view(), "#vehicleCorrectButton").fire();
+        });
+        assertEquals(3, sentRequests.size());
+
+        // Exact retry succeeds -> clears pendingMutation and re-enables UI
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        assertEquals(4, sentRequests.size());
+        for (int i = 0; i < 4; i++) {
+            assertSame(originalReq, sentRequests.get(i));
+            assertEquals(fixedId, sentRequests.get(i).requestId());
+        }
+        fx(() -> {
+            assertFalse(button(ui.view(), "#vehicleRetryPendingButton").isVisible());
+            assertFalse(button(ui.view(), "#vehicleRegisterButton").isDisabled());
+        });
+
+        // Second cycle: UNKNOWN -> definitive CONFLICT/IDEMPOTENCY_PAYLOAD_MISMATCH clears pendingMutation
+        UUID secondId = UUID.randomUUID();
+        nextReq.set(new VehicleRegisterRequest(secondId, "29E-666.66", VehicleType.MOTO, "HO-SYN-01", T_CUTOFF, null));
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRegisterButton").fire());
+        assertPendingLocked("UNKNOWN");
+        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
+        fx(() -> {
+            assertTrue(label(ui.view(), "#vehicleMessage").getText().contains("IDEMPOTENCY_PAYLOAD_MISMATCH"));
+            assertFalse(button(ui.view(), "#vehicleRetryPendingButton").isVisible());
+            assertFalse(button(ui.view(), "#vehicleRegisterButton").isDisabled());
+        });
+    }
+
+    private void assertPendingLocked(String expectedToken) throws Exception {
+        fx(() -> {
+            assertTrue(label(ui.view(), "#vehicleMessage").getText().contains(expectedToken));
             assertNull(ui.view().lookup("#vehicleDiscardPendingButton"),
                     "Must not expose discard button for unresolved UNKNOWN mutation");
             assertTrue(button(ui.view(), "#vehicleRetryPendingButton").isVisible());
@@ -424,16 +472,6 @@ class VehicleUiTest {
             assertTrue(button(ui.view(), "#vehicleCorrectButton").isDisabled());
             assertTrue(textField(ui.view(), "#vehicleHouseholdInput").isDisabled());
             assertTrue(button(ui.view(), "#vehicleLoadButton").isDisabled());
-        });
-
-        runAndAwaitIdle(() -> button(ui.view(), "#vehicleRetryPendingButton").fire());
-        assertEquals(2, sentRequests.size());
-        assertSame(originalReq, sentRequests.get(0));
-        assertSame(originalReq, sentRequests.get(1));
-        assertEquals(fixedId, sentRequests.get(1).requestId());
-        fx(() -> {
-            assertFalse(button(ui.view(), "#vehicleRetryPendingButton").isVisible());
-            assertFalse(button(ui.view(), "#vehicleRegisterButton").isDisabled());
         });
     }
 
