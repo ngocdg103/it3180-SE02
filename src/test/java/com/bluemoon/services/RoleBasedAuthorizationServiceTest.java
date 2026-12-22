@@ -51,7 +51,8 @@ class RoleBasedAuthorizationServiceTest {
             // US-010-S2-AC04: ADMIN views but does not write; RESIDENT none.
             {CONTRIBUTION_VIEW, true, true, false},
             {CONTRIBUTION_CAMPAIGN_CREATE, false, true, false},
-            {CONTRIBUTION_RECORD, false, true, false}
+            {CONTRIBUTION_RECORD, false, true, false},
+            {AGENCY_REPORT_GENERATE, true, false, false}
     };
 
     @AfterEach void clearSession() { SessionContext.clear(); }
@@ -64,7 +65,7 @@ class RoleBasedAuthorizationServiceTest {
     }
 
     @Test void expectedMatrixCoversExactlyAllPermissions() {
-        assertEquals(28, Permission.values().length);
+        assertEquals(29, Permission.values().length);
         assertEquals(Permission.values().length, MATRIX.length);
         assertEquals(Permission.values().length, Arrays.stream(MATRIX).map(row -> row[0]).distinct().count());
     }
