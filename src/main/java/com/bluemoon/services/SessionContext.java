@@ -44,6 +44,22 @@ public final class SessionContext {
         return Optional.of(currentUser);
     }
 
+    /**
+     * US-022 F2: O(1) nonblocking commit-admission linearization point.
+     * Verifies original login generation, principal identity, and required role in memory ONLY,
+     * then immediately releases {@code SessionContext.class} before any JDBC commit/rollback or listener I/O.
+     */
+    public static synchronized boolean admitCommit(long expectedSessionId, Account expectedActor, Role requiredRole) {
+        if (expectedSessionId <= 0L || expectedActor == null || requiredRole == null
+                || currentUser == null || currentSessionId != expectedSessionId) {
+            return false;
+        }
+        return currentUser.userId() == expectedActor.userId()
+                && currentUser.username().equals(expectedActor.username())
+                && currentUser.role() == expectedActor.role()
+                && currentUser.role() == requiredRole;
+    }
+
     /** Subscribes to session lifecycle/profile updates. Close the returned handle to unsubscribe. */
     public static AutoCloseable addListener(Consumer<Optional<Account>> listener) {
         Objects.requireNonNull(listener);

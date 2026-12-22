@@ -1,0 +1,80 @@
+package com.bluemoon.services;
+
+import com.bluemoon.models.Account;
+import com.bluemoon.models.Role;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** US-022 F2 deterministic tests for nonblocking commit-admission protocol (Eng-S1). */
+class SessionCommitAdmissionTest {
+    private static final Account ADMIN = new Account(1L, "admin", "Admin", Role.ADMIN);
+    private static final Account ACCOUNTANT = new Account(2L, "acc", "Accountant", Role.ACCOUNTANT);
+
+    @AfterEach
+    void clear() {
+        SessionContext.clear();
+    }
+
+    @Test
+    void admitCommitSucceedsForLiveGenerationAndFailsAfterLogoutOrReloginOrRoleChange() {
+        SessionContext.setCurrentUser(ADMIN);
+        long gen1 = SessionContext.sessionIdFor(ADMIN);
+        assertTrue(gen1 > 0);
+        assertTrue(SessionContext.admitCommit(gen1, ADMIN, Role.ADMIN));
+        assertFalse(SessionContext.admitCommit(gen1, ADMIN, Role.ACCOUNTANT));
+
+        // Logout before admission -> DENIED
+        SessionContext.clear();
+        assertFalse(SessionContext.admitCommit(gen1, ADMIN, Role.ADMIN));
+
+        // Relogin same user (new generation g -> g+1) -> old generation DENIED
+        SessionContext.setCurrentUser(ADMIN);
+        long gen2 = SessionContext.sessionIdFor(ADMIN);
+        assertNotEquals(gen1, gen2);
+        assertFalse(SessionContext.admitCommit(gen1, ADMIN, Role.ADMIN));
+        assertTrue(SessionContext.admitCommit(gen2, ADMIN, Role.ADMIN));
+
+        // Role/principal change -> old generation DENIED
+        SessionContext.setCurrentUser(ACCOUNTANT);
+        assertFalse(SessionContext.admitCommit(gen2, ADMIN, Role.ADMIN));
+    }
+
+    @Test
+    void clearAndGettersRemainNonblockingWhileJdbcCommitIsDelayedOutsideSessionLock() throws Exception {
+        SessionContext.setCurrentUser(ADMIN);
+        long gen = SessionContext.sessionIdFor(ADMIN);
+        var commitEntered = new CountDownLatch(1);
+        var releaseCommit = new CountDownLatch(1);
+        var admitted = new AtomicBoolean(false);
+        var pool = Executors.newSingleThreadExecutor();
+        try {
+            var worker = pool.submit(() -> {
+                if (SessionContext.admitCommit(gen, ADMIN, Role.ADMIN)) {
+                    admitted.set(true);
+                    commitEntered.countDown();
+                    // Simulated delayed JDBC connection.commit() OUTSIDE SessionContext.class
+                    releaseCommit.await(5, TimeUnit.SECONDS);
+                }
+                return null;
+            });
+            assertTrue(commitEntered.await(2, TimeUnit.SECONDS));
+            assertTrue(admitted.get());
+
+            // Must complete immediately without waiting for releaseCommit!
+            assertTrue(SessionContext.getCurrentUser().isPresent());
+            SessionContext.clear();
+            assertTrue(SessionContext.getCurrentUser().isEmpty());
+            assertTrue(SessionContext.currentAccountForSession(gen).isEmpty());
+
+            releaseCommit.countDown();
+            worker.get(2, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}
