@@ -145,7 +145,6 @@ public final class VehicleController implements AutoCloseable {
     private final Button transferButton = new Button("Chuyển hộ");
     private final Button correctButton = new Button("Điều chỉnh thông tin");
     private final Button retryPendingButton = new Button("Thử lại cùng mã yêu cầu");
-    private final Button discardPendingButton = new Button("Hủy chờ đối soát");
     private final ProgressIndicator progress = new ProgressIndicator();
 
     private final TableView<VehicleViewRow> vehicleTable = new TableView<>();
@@ -233,7 +232,6 @@ public final class VehicleController implements AutoCloseable {
         transferButton.setId("vehicleTransferButton");
         correctButton.setId("vehicleCorrectButton");
         retryPendingButton.setId("vehicleRetryPendingButton");
-        discardPendingButton.setId("vehicleDiscardPendingButton");
         progress.setId("vehicleProgress");
         progress.setPrefSize(20, 20);
         progress.setVisible(false);
@@ -245,19 +243,16 @@ public final class VehicleController implements AutoCloseable {
         transferButton.setOnAction(e -> handleTransfer());
         correctButton.setOnAction(e -> handleCorrect());
         retryPendingButton.setOnAction(e -> retryPendingMutation());
-        discardPendingButton.setOnAction(e -> discardPendingMutation());
 
         if (!canMutate) {
             for (Button btn : List.of(registerButton, endButton, transferButton, correctButton,
-                    retryPendingButton, discardPendingButton)) {
+                    retryPendingButton)) {
                 btn.setVisible(false);
                 btn.setManaged(false);
             }
         } else {
             retryPendingButton.setVisible(false);
             retryPendingButton.setManaged(false);
-            discardPendingButton.setVisible(false);
-            discardPendingButton.setManaged(false);
         }
 
         configureTable();
@@ -268,7 +263,7 @@ public final class VehicleController implements AutoCloseable {
                 plateSearchField, typeFilterBox, statusFilterBox, clearFilterButton, progress);
         filterRow.setAlignment(Pos.CENTER_LEFT);
         HBox actionRow = new HBox(8, registerButton, endButton, transferButton, correctButton,
-                retryPendingButton, discardPendingButton);
+                retryPendingButton);
         actionRow.setAlignment(Pos.CENTER_LEFT);
 
         VBox.setVgrow(vehicleTable, Priority.ALWAYS);
@@ -552,15 +547,6 @@ public final class VehicleController implements AutoCloseable {
         executeMutation(pending.actionName(), pending.request(), pending.executor());
     }
 
-    private void discardPendingMutation() {
-        if (closed || busy.get()) {
-            return;
-        }
-        pendingMutation = null;
-        messageLabel.setText("Đã hủy thao tác chờ đối soát. Có thể thực hiện thao tác mới.");
-        updateActionStates();
-    }
-
     private void executeMutation(String actionName, Object request,
             Function<VehicleService, VehicleResult<VehicleViewRow>> executor) {
         if (closed || !canMutate || currentService == null) {
@@ -636,15 +622,14 @@ public final class VehicleController implements AutoCloseable {
         if (result.status() == Status.SUCCESS) {
             VehicleViewRow row = result.payload();
             String maHo = row.membershipRevision().maHo();
+            vehicleTable.getSelectionModel().clearSelection();
             if (householdInput.getText() == null || householdInput.getText().isBlank()) {
                 householdInput.setText(maHo);
             }
             messageLabel.setText(actionName + " thành công: " + row.identity().rawPlate()
                     + " (v" + row.identity().vehicleVersion() + ", hộ " + maHo + ").");
             updateActionStates();
-            if (maHo.equals(householdInput.getText().trim())) {
-                requestLoadHousehold();
-            }
+            requestLoadHousehold();
             return;
         }
 
@@ -738,9 +723,6 @@ public final class VehicleController implements AutoCloseable {
         retryPendingButton.setVisible(showPending);
         retryPendingButton.setManaged(showPending);
         retryPendingButton.setDisable(running);
-        discardPendingButton.setVisible(showPending);
-        discardPendingButton.setManaged(showPending);
-        discardPendingButton.setDisable(running);
     }
 
     private void setControlsDisabled(boolean disable) {
