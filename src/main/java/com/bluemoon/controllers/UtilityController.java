@@ -377,19 +377,19 @@ public final class UtilityController implements AutoCloseable {
                 row.obligationId(), row.provider().name(), row.externalInvoiceNumber(), row.maHo(),
                 row.entryApartmentCode(), row.period(),
                 row.amount().setScale(2, RoundingMode.UNNECESSARY).toPlainString(),
-                row.version(), formatBangkok(row.createdAt()), row.createdByUserId()));
-        UtilityFullConfirmation conf = row.confirmation();
-        if (conf == null || row.status() == UtilityStatus.UNPAID) {
+                row.version(), formatBangkok(row.createdAt()), row.createdBy()));
+        Optional<UtilityFullConfirmation> confOpt = row.fullConfirmation();
+        if (confOpt.isEmpty() || row.status() == UtilityStatus.UNPAID) {
             detailConfirmationLabel.setText("Chưa có xác nhận thu (nghĩa vụ chưa thu).");
         } else {
+            UtilityFullConfirmation conf = confOpt.get();
             detailConfirmationLabel.setText(String.format(
-                    "Mã XN #%d | Số tiền: %s VND | Lúc: %s (user #%d) | requestUUID: %s — "
+                    "Mã XN #%d | Số tiền: %s VND | Lúc: %s (user #%d) — "
                             + "Thời điểm xác nhận trên ứng dụng, không phải chứng từ thanh toán ngân hàng.",
                     conf.confirmationId(),
-                    conf.fullAmount().setScale(2, RoundingMode.UNNECESSARY).toPlainString(),
+                    conf.confirmedAmount().setScale(2, RoundingMode.UNNECESSARY).toPlainString(),
                     formatBangkok(conf.confirmedAt()),
-                    conf.confirmedByUserId(),
-                    conf.requestId()));
+                    conf.confirmedBy()));
         }
     }
 
@@ -715,8 +715,10 @@ public final class UtilityController implements AutoCloseable {
             return false;
         }
         boolean confConsistent = row.status() == UtilityStatus.PAID
-                ? (row.confirmation() != null && row.confirmation().obligationId() == row.obligationId())
-                : (row.confirmation() == null);
+                ? (row.fullConfirmation().isPresent()
+                        && row.fullConfirmation().get().obligationId() == row.obligationId()
+                        && row.fullConfirmation().get().confirmedAmount().compareTo(row.amount()) == 0)
+                : row.fullConfirmation().isEmpty();
         if (!confConsistent) {
             return false;
         }
@@ -730,10 +732,8 @@ public final class UtilityController implements AutoCloseable {
         if (request instanceof UtilityConfirmFullRequest conf) {
             return row.obligationId() == conf.obligationId()
                     && row.status() == UtilityStatus.PAID
-                    && row.confirmation() != null
-                    && row.confirmation().fullAmount() != null
-                    && row.confirmation().fullAmount().compareTo(conf.fullAmount()) == 0
-                    && row.confirmation().requestId() != null;
+                    && row.fullConfirmation().isPresent()
+                    && row.fullConfirmation().get().confirmedAmount().compareTo(row.amount()) == 0;
         }
         return false;
     }

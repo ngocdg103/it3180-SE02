@@ -136,8 +136,7 @@ final class UtilityDialogs {
             return new UtilityConfirmFullRequest(
                     UUID.randomUUID(),
                     row.obligationId(),
-                    row.version(),
-                    row.amount().setScale(2, RoundingMode.UNNECESSARY));
+                    row.version());
         });
         return dialog.showAndWait();
     }

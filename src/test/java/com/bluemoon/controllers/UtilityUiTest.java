@@ -91,6 +91,7 @@ class UtilityUiTest {
         var recordOnFx = new AtomicBoolean(true);
         var captured = new AtomicReference<UtilityRecordRequest>();
         var rows = new ArrayList<UtilityObligationView>();
+        var refreshed = new CountDownLatch(1);
         UUID reqId = UUID.randomUUID();
         UtilityRecordRequest request = UtilityDialogs.buildRecordRequest(
                 reqId, UtilityProvider.PWR_DEMO, " \u00A0000Ab-01 ", "H-DEMO", "2027-01", "250000");
@@ -98,7 +99,11 @@ class UtilityUiTest {
         UtilityService svc = new StubUtilityService() {
             @Override
             public UtilityResult<UtilityPage<UtilityObligationView>> listByProviderPeriodHousehold(UtilityFilter filter) {
-                return okPage(List.copyOf(rows), filter.page(), filter.pageSize(), rows.size(), false);
+                try {
+                    return okPage(List.copyOf(rows), filter.page(), filter.pageSize(), rows.size(), false);
+                } finally {
+                    refreshed.countDown();
+                }
             }
 
             @Override
@@ -114,6 +119,7 @@ class UtilityUiTest {
 
         open(() -> svc, registerPrompter(Optional.of(request)));
         fireButton("#utilityRegisterButton");
+        assertTrue(refreshed.await(5, TimeUnit.SECONDS));
         awaitIdle();
 
         assertFalse(recordOnFx.get());
@@ -131,23 +137,30 @@ class UtilityUiTest {
         FeeCategorySessionFixture.use(Role.ACCOUNTANT);
         var confirmOnFx = new AtomicBoolean(true);
         var rows = new ArrayList<UtilityObligationView>();
+        var listCalls = new AtomicInteger();
+        var refreshed = new CountDownLatch(1);
         UtilityObligationView initial = unpaidRow(10L, UtilityProvider.PWR_DEMO, "000Ab-01",
                 "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 0L);
         rows.add(initial);
         UUID confirmUuid = UUID.randomUUID();
-        UtilityConfirmFullRequest confirmReq = new UtilityConfirmFullRequest(confirmUuid, 10L, 0L, AMT_250K);
+        UtilityConfirmFullRequest confirmReq = new UtilityConfirmFullRequest(confirmUuid, 10L, 0L);
 
         UtilityService svc = new StubUtilityService() {
             @Override
             public UtilityResult<UtilityPage<UtilityObligationView>> listByProviderPeriodHousehold(UtilityFilter filter) {
-                return okPage(List.copyOf(rows), filter.page(), filter.pageSize(), rows.size(), false);
+                UtilityResult<UtilityPage<UtilityObligationView>> r =
+                        okPage(List.copyOf(rows), filter.page(), filter.pageSize(), rows.size(), false);
+                if (listCalls.incrementAndGet() >= 2) {
+                    refreshed.countDown();
+                }
+                return r;
             }
 
             @Override
             public UtilityResult<UtilityObligationView> confirmFullReceipt(UtilityConfirmFullRequest req) {
                 confirmOnFx.set(Platform.isFxApplicationThread());
                 UtilityObligationView paid = paidRow(10L, UtilityProvider.PWR_DEMO, "000Ab-01",
-                        "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 1L, 99L, req.requestId());
+                        "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 1L, 99L);
                 rows.set(0, paid);
                 return ok(paid);
             }
@@ -158,11 +171,13 @@ class UtilityUiTest {
         awaitIdle();
         fx(() -> table().getSelectionModel().select(0));
         fireButton("#utilityConfirmFullButton");
+        assertTrue(refreshed.await(5, TimeUnit.SECONDS));
         awaitIdle();
 
         assertFalse(confirmOnFx.get());
         assertEquals(UtilityStatus.PAID, table().getItems().get(0).status());
-        assertTrue(labelText("#utilityDetailConfirmation").contains(confirmUuid.toString()));
+        fx(() -> table().getSelectionModel().select(0));
+        assertTrue(labelText("#utilityDetailConfirmation").contains("#99"));
         assertTrue(labelText("#utilityDetailConfirmation").contains("không phải chứng từ thanh toán ngân hàng"));
     }
 
@@ -171,17 +186,22 @@ class UtilityUiTest {
     void uiU03DuplicateEqualPayloadReconcilesCurrentStateAndMismatchConflicts() throws Exception {
         FeeCategorySessionFixture.use(Role.ACCOUNTANT);
         UtilityObligationView paidV1 = paidRow(10L, UtilityProvider.PWR_DEMO, "000Ab-01",
-                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 1L, 50L, UUID.randomUUID());
+                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 1L, 50L);
         UtilityRecordRequest uuidC = UtilityDialogs.buildRecordRequest(
                 UUID.randomUUID(), UtilityProvider.PWR_DEMO, "000Ab-01", "H-DEMO", "2027-01", "250000");
         UtilityRecordRequest mismatch = UtilityDialogs.buildRecordRequest(
                 UUID.randomUUID(), UtilityProvider.PWR_DEMO, "000Ab-01", "H-DEMO", "2027-01", "300000");
         var nextReq = new AtomicReference<>(uuidC);
+        var refreshed = new CountDownLatch(1);
 
         UtilityService svc = new StubUtilityService() {
             @Override
             public UtilityResult<UtilityPage<UtilityObligationView>> listByProviderPeriodHousehold(UtilityFilter filter) {
-                return okPage(List.of(paidV1), 0, filter.pageSize(), 1L, false);
+                try {
+                    return okPage(List.of(paidV1), 0, filter.pageSize(), 1L, false);
+                } finally {
+                    refreshed.countDown();
+                }
             }
 
             @Override
@@ -206,8 +226,10 @@ class UtilityUiTest {
         });
 
         fireButton("#utilityRegisterButton");
+        assertTrue(refreshed.await(5, TimeUnit.SECONDS));
         awaitIdle();
-        assertTrue(labelText("#utilityMessage").contains("PAID"));
+        assertTrue(labelText("#utilityMessage").contains("1"));
+        assertEquals(UtilityStatus.PAID, table().getItems().get(0).status());
 
         nextReq.set(mismatch);
         fireButton("#utilityRegisterButton");
@@ -271,7 +293,7 @@ class UtilityUiTest {
         FeeCategorySessionFixture.use(Role.ACCOUNTANT);
         UtilityObligationView initial = unpaidRow(11L, UtilityProvider.PWR_DEMO, "000Ab-01",
                 "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 0L);
-        UtilityConfirmFullRequest req = new UtilityConfirmFullRequest(UUID.randomUUID(), 11L, 0L, AMT_250K);
+        UtilityConfirmFullRequest req = new UtilityConfirmFullRequest(UUID.randomUUID(), 11L, 0L);
 
         UtilityService svc = new StubUtilityService() {
             @Override
@@ -304,6 +326,7 @@ class UtilityUiTest {
         FeeCategorySessionFixture.use(Role.ACCOUNTANT);
         var seenReqs = new ArrayList<UtilityRecordRequest>();
         var step = new AtomicInteger();
+        var refreshed = new CountDownLatch(1);
         UtilityRecordRequest original = UtilityDialogs.buildRecordRequest(
                 UUID.randomUUID(), UtilityProvider.PWR_DEMO, "000Ab-01", "H-DEMO", "2027-01", "250000");
         UtilityObligationView matching = unpaidRow(20L, UtilityProvider.PWR_DEMO, "000Ab-01",
@@ -314,7 +337,11 @@ class UtilityUiTest {
         UtilityService svc = new StubUtilityService() {
             @Override
             public UtilityResult<UtilityPage<UtilityObligationView>> listByProviderPeriodHousehold(UtilityFilter filter) {
-                return okPage(List.of(matching), 0, filter.pageSize(), 1L, false);
+                try {
+                    return okPage(List.of(matching), 0, filter.pageSize(), 1L, false);
+                } finally {
+                    refreshed.countDown();
+                }
             }
 
             @Override
@@ -325,7 +352,7 @@ class UtilityUiTest {
                     case 1 -> fail(Status.AUDIT_ERROR, ConflictReason.NONE, UtilityField.AUDIT);
                     case 2 -> fail(Status.CONFLICT, ConflictReason.IDEMPOTENCY_PAYLOAD_MISMATCH, UtilityField.REQUEST_ID);
                     case 3 -> ok(unrelated);
-                    case 4 -> new UtilityResult<>(Status.SUCCESS, null, ConflictReason.NONE, UtilityField.NONE);
+                    case 4 -> null;
                     default -> ok(matching);
                 };
             }
@@ -361,6 +388,7 @@ class UtilityUiTest {
 
         // Retry 5: authoritative matching SUCCESS -> clears pending & refreshes
         fireButton("#utilityRetryPendingButton");
+        assertTrue(refreshed.await(5, TimeUnit.SECONDS));
         awaitIdle();
         assertFalse(button("#utilityRetryPendingButton").isVisible());
         assertFalse(button("#utilityRegisterButton").isDisable());
@@ -608,15 +636,15 @@ class UtilityUiTest {
     private static UtilityObligationView unpaidRow(long id, UtilityProvider provider, String invoice,
             String maHo, String apt, String period, BigDecimal amount, long version) {
         return new UtilityObligationView(id, provider, invoice, maHo, apt, period, amount,
-                UtilityStatus.UNPAID, version, T_CREATED, 10L, null);
+                UtilityStatus.UNPAID, version, 10L, T_CREATED, Optional.empty());
     }
 
     private static UtilityObligationView paidRow(long id, UtilityProvider provider, String invoice,
-            String maHo, String apt, String period, BigDecimal amount, long version, long confId, UUID reqId) {
+            String maHo, String apt, String period, BigDecimal amount, long version, long confId) {
         UtilityFullConfirmation conf = new UtilityFullConfirmation(
-                confId, id, amount, T_CONFIRMED, 10L, reqId);
+                confId, id, amount, 10L, T_CONFIRMED);
         return new UtilityObligationView(id, provider, invoice, maHo, apt, period, amount,
-                UtilityStatus.PAID, version, T_CREATED, 10L, conf);
+                UtilityStatus.PAID, version, 10L, T_CREATED, Optional.of(conf));
     }
 
     private static UtilityResult<UtilityObligationView> ok(UtilityObligationView row) {
