@@ -10,8 +10,8 @@ Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội
 | US-019 | DONE theo AC | TEST-only backup/restore, không production; retention cụ thể vẫn PENDING, không purge; registry gate/provenance theo entry đã duyệt, không coi synthetic là BQT |
 | US-010 | DONE theo AC | create/record/list, không sửa/hủy, không tạo nợ; retry chỉ cùng tiến trình |
 | US-013 | DONE theo AC | own-account, local-process logout; không cam kết session revocation liên máy |
-| US-004 | PARTIAL — AC12-R1 academic gates PENDING | Owner duyệt scope học thuật; chờ Lead baseline/QA/PO/DoD; AC12 gốc dữ liệu thật vẫn BLOCKED, không PASS |
-| US-015 | BLOCKED — confirmed Service session race | #76 REQUEST CHANGES6462986158: sửa Service, QA targeted, final engineering approval, DEC-12/13 remediation và PO nghiệm thu lại; #69/#74 retrospective APPROVE, QA/PO cũ giữ lịch sử |
+| US-004 | PARTIAL — academic final closure PENDING | Baseline123 approved; full Owner-forwarded QA18/18/matrix13/13 PASS; chờ raw evidence/observation reconciliation, authorized integration và PO; AC12 gốc vẫn NOT PASSED |
+| US-015 | BLOCKED final closure — corrective candidate available | 122/7c02 engineering APPROVE, Owner-forwarded QA22/22 PASS; remediation policy Owner-approved; chờ raw evidence, authorized integration/final source và PO; lịch sử giữ nguyên |
 | US-021 | READY nghiệp vụ, BLOCKED implementation chờ Lead review/merge + contract ACK | 4 AC CONFIRMED PO D-NEXT-021; không khai thuế/tự gửi |
 | US-016 | PENDING Lead mapping + quyết định công thức | chưa giải quyết US-016 báo cáo WBS vs phương tiện README; không mở code |
 | US-017 | BLOCKED dữ liệu chia sẻ/Lead review | chưa có receiver/mandate/PII allowlist có căn cứ; không export cư dân |
