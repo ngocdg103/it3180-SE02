@@ -69,6 +69,7 @@ Reconstructed suite `QaUs015SessionRaceProbeTest`: **`12/12 PASS`** (`0.615 s`).
 
 - Probe source (`.java.txt`, outside Maven discovery): `docs/test/evidence/qa-recovery-20261223/us015/QaUs015SessionRaceProbeTest.java.txt`
 - Sanitized raw log: `docs/test/evidence/qa-recovery-20261223/us015/us015_pr122_maven.log`
+- **Checksum integrity correction (`2026-12-23`, Lead blocker `7962384867`):** Commit `63c0a3e`'s `SHA256SUMS.txt` recorded the pre-publication Windows CRLF SHA-256 for `us015_pr122_maven.log` (`f5b26af9...353c`, 2,699 bytes), whereas Git normalized the committed blob to LF (`core.autocrlf=true`, `8d8c9269...ef96`, 2,653 bytes). `SHA256SUMS.txt` has been corrected to match the exact committed LF Git blob bytes, with the historical CRLF hash preserved in comments and Git history. No log or probe source bytes were modified and no tests were rerun.
 - **Limitations & open gates:**
   - Reconstructed probes are fresh artifacts, not byte-for-byte recoveries of the deleted temporary files.
   - This report covers **PR `#122` corrective service verification only**.

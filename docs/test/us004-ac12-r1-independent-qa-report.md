@@ -74,8 +74,9 @@
 
 ---
 
-## 6. Governance & Open Gates
+## 6. Checksum Integrity Correction & Governance Gates
 
+- **Checksum integrity correction (`2026-12-23`, Lead blocker `7962384867`):** Commit `63c0a3e`'s `SHA256SUMS.txt` recorded pre-publication Windows CRLF SHA-256 hashes for the 4 US-004 `.log` files (and 1 US-015 `.log` file), whereas Git normalized the committed blobs to LF (`core.autocrlf=true`, no `*.log` rule in `.gitattributes`). `SHA256SUMS.txt` has been corrected to the exact committed LF Git blob SHA-256 hashes for all 9 entries, preserving the previous CRLF hashes in labeled comments and Git history. Original `.qa-tmp/` pre-publication files are no longer on disk; no log or probe source blobs were modified and no tests were rerun.
 - **US-022 preserved:** Rolling candidate `b33d7cd` (`185/185` runtime PASS) preserved without rerun; Lead guard compatibility & `OBS-US022-F1-01`/`F2-01` remain OPEN; US-022 remains **MERGE HOLD**.
 - **Original BQT AC12:** Remains **BLOCKED / NOT PASSED**.
 - **Production gates:** `RG01–RG06` remain **OPEN**; production navigation remains **DISABLED**; no **DONE** declaration.
