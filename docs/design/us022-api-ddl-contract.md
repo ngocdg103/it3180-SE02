@@ -1,9 +1,9 @@
-# US-022 Shared API, Billing Integration & DDL Contract (Design-Only — Rev 3)
+# US-022 Shared API, Billing Integration & DDL Contract (Design-Only — Rev 4, F2-Only Correction)
 
 - **Base `main` SHA**: `d63471b33543ae4f71b3efbc0a99fbd6d081f69b` (merged PR #108)
-- **Authority**: Approved US-022 baseline ([PR #108](https://github.com/ngocdg103/it3180-SE02/pull/108)), [PO readiness package](https://github.com/ngocdg103/it3180-SE02/pull/108#issuecomment-7920043091), Lead re-review ([PR #112 review 6457954930](https://github.com/ngocdg103/it3180-SE02/pull/112#pullrequestreview-6457954930)).
-- **Status**: **DESIGN-ONLY CONTRACT CORRECTION (ROUND 2)** — no production code, no executable production migration, no navigation activation, no self-merge, no `DONE` claim.
-- **Preserved**: Approved R1/R2/R3, C22/M22, accepted **F3** admission/locking design, legacy billing arithmetic, immutable issued snapshots, synthetic tariff restrictions, V01–V20 (`NOT RUN`), and governance boundaries (Dev-2 DAO conditional/inactive; US-017, US-023, PR #98 untouched).
+- **Authority**: Approved US-022 baseline ([PR #108](https://github.com/ngocdg103/it3180-SE02/pull/108)), [PO readiness package](https://github.com/ngocdg103/it3180-SE02/pull/108#issuecomment-7920043091), Lead review ([PR #112 review 6458648622](https://github.com/ngocdg103/it3180-SE02/pull/112#pullrequestreview-6458648622)).
+- **Status**: **DESIGN-ONLY F2-ONLY CONTRACT CORRECTION** — no production code, no executable production migration, no navigation activation, no self-merge, no `DONE` claim.
+- **Preserved**: Approved R1/R2/R3, C22/M22, accepted **F1, F3, F4, F5** (CLOSED at design level per review `6458648622`), legacy billing arithmetic, immutable issued snapshots, synthetic tariff restrictions, V01–V20 (`NOT RUN`), and governance boundaries (Dev-2 DAO conditional/inactive; US-017, US-023, PR #98 untouched).
 
 ---
 
@@ -14,7 +14,7 @@
 | Finding | Severity | Exact Lead Finding | Updated Sections | Concrete Resolution & Counterexample Prevention |
 |---|---|---|---|---|
 | **F1** | **P1** | `vehicles` mutates canonical/raw plate without retained identity revision; revision supersession/retirement/acyclicity undefined; separate source FKs allow cross-vehicle revisions | §1.1, §1.3, §2.1, §4, §6 | Added immutable `vehicle_identity_revisions` (`UNIQUE (vehicle_id, vehicle_version)`). Enforced `UNIQUE (supersedes_revision_id)` + self-cycle CHECK + retirement-only `superseded_at` update across all three revision tables. Added composite `UNIQUE (<rev_id>, vehicle_id)` and composite FKs on `invoice_vehicle_line_sources` so Vehicle A can never reference Vehicle B's revisions. Historical billing reads follow retained revision IDs, never `vehicles` current row. |
-| **F2** | **P1** | Session recheck stops before `AuditLogDAO.insert`, leaving logout/relogin window before `connection.commit()` | §5 | Bound final original-generation/principal/permission recheck + `connection.commit()` inside a single session-commit linearization lock coordinated with `SessionContext` (`src/main/java/com/bluemoon/services/SessionContext.java`). Invalidation before commit rolls back cleanly and throws `AccessDeniedException`; commit I/O failure returns `UNKNOWN` for `requestId` reconciliation. Limitation: single-JVM desktop session scope only. |
+| **F2** | **P1** | Holding `SessionContext.class` across `connection.commit()` can block FX session invalidation (`AuthenticationNavigator.setOnHidden → AuthService.logout → SessionContext.clear`) and session getters | §1.3, §5, §6 | Replaced monitor-held JDBC commit with a **Nonblocking Atomic Commit-Admission Protocol**: O(1) in-memory `SessionContext.admitCommit(capturedSessionId, capturedActor)` linearizes authorization and immediately releases `SessionContext.class`; `connection.commit()`/`rollback()`/DB waits/listeners run completely outside all session locks; stale post-invalidation UI callbacks are suppressed on FX; bounded I/O + `UNKNOWN` fresh-connection UUID reconciliation preserved. |
 | **F4** | **P1** | `VehicleViewRow` cannot be reconstructed after later display/plate correction (`AB-12.34/v0` -> `AB12.34/v1`); incomplete canonical payload encoding & PENDING/COMPLETED concurrency lifecycle | §1.1–1.3, §4, §6 | Replaced mutable `VehicleRecord` in `VehicleViewRow` with immutable `VehicleIdentityRevision`. `vehicle_mutation_requests` stores `(result_identity_revision_id, result_type_revision_id, result_membership_revision_id)` with composite FKs -> replays exact original `AB-12.34/v0` even after later `v1` correction. Specified deterministic `payload_version=1` encoding of all operation fields (including `rawPlate`, expected versions/revisions). Defined single-tx atomic `PENDING`→`COMPLETED` lifecycle, concurrent PK-wait/reread, and fresh-connection `UNKNOWN` recovery. |
 | **F5** | **P2** | `ck_fee_kind` used nonexistent `loai_phi` and dropped `DONG_GOP => so_tien_mac_dinh=0`; omitted `NoticeFormatter.describe` switch & named nonexistent DAOs; reassigned V18/V19 | §3, §4, §6 | Fixed exact column `loai_thu` and preserved `(loai_thu = 'DONG_GOP' AND phuong_thuc_tinh = 'TU_NGUYEN' AND so_tien_mac_dinh = 0)` from `database/migrations/us005_fee_types.sql#L13`. Replaced placeholder DAOs with actual repo classes (`NoticeFormatter`, `DebtDAO`, `FinanceReportDAO`, `ContributionReportDAO`, `FeeTypeDAO`, `FeeTypeServiceImpl`, `FeeCategoryController`, `BillingDAO`, `BillingCalculator`, `ChargeLine`). Restored exact approved V17–V20 oracles with supplemental `Eng-S1..S6` separate. |
 
@@ -113,7 +113,12 @@ public sealed interface VehicleBillingSource {
 }
 
 public interface VehicleRepository {
-    <T> T inTransaction(TxWork<T> work, Runnable beforeCommitCheck) throws SQLException;
+    /**
+     * Executes {@code work} in a REPEATABLE_READ transaction. Immediately before {@code connection.commit()},
+     * invokes O(1) nonblocking {@code admitCommit} (no JDBC inside session lock); if false, rolls back
+     * without committing and throws AccessDeniedException. JDBC commit/rollback execute outside session locks.
+     */
+    <T> T inTransaction(TxWork<T> work, BooleanSupplier admitCommit) throws SQLException;
     List<VehicleViewRow> listByHousehold(String maHo) throws SQLException;
     Map<String, VehicleBillingSource> loadVerifiedSources(Connection c, Instant cutoffUtc, String configVersion) throws SQLException;
 }
@@ -314,17 +319,35 @@ CREATE TABLE IF NOT EXISTS invoice_vehicle_line_sources (
 ## 5. Transaction Ownership, Lock Order, Final Session/Commit Boundary & Audit (F2, F3 Preserved)
 
 - **Lock Order (F3 Preserved)**: `billing_vehicle_fence` (`id=1`) -> `vehicle_mutation_requests` (`request_id`) -> `billing_periods` (issued cutoffs) -> `vehicle_plate_keys` (ASC) -> `households` (ASC) -> `vehicles` / revision tables. No "deadlock-free" claim; deadlock (`1213`) / timeout (`1205`) rolls back cleanly; ambiguous commit returns `UNKNOWN` for `requestId` reconciliation.
-- **Final Session/Commit Linearization Boundary (F2)**:
-  - `SessionContext` (`src/main/java/com/bluemoon/services/SessionContext.java`) synchronizes `sessionIdFor`, `currentAccountForSession`, `setCurrentUser`, and `clear` on `SessionContext.class`.
-  - To eliminate the logout/relogin window between `AuditLogDAO.insert(tx.connection(), entry)` and `connection.commit()`:
-    1. Service captures `(actor, capturedSessionId)` at entry via `SessionContext.sessionIdFor(actor)` and checks `ADMIN` permission.
-    2. All domain, revision, idempotency, and `AuditLogDAO.insert(tx.connection(), entry)` writes run inside the `REPEATABLE READ` transaction using the captured `actor`.
-    3. `VehicleRepository.inTransaction(work, beforeCommitCheck)` invokes `beforeCommitCheck` + `connection.commit()` **inside a single `synchronized (SessionContext.class)` (or shared `SessionContext` commit-gate) critical section**:
-       - Re-verifies `SessionContext.currentAccountForSession(capturedSessionId)` matches `(actor.userId(), actor.username(), actor.role())` and `ADMIN` permission.
-       - If invalidated before this boundary -> `connection.rollback()` and throw `AccessDeniedException` (zero domain/revision/ledger/audit committed).
-       - If valid -> execute `connection.commit()` while holding the linearization lock; release in `finally`.
-       - If `connection.commit()` throws `SQLException` -> ambiguous commit -> return `UNKNOWN` (reconcile on fresh connection by `requestId`).
-  - **Known limitation**: Linearizes against local desktop `SessionContext` invalidation in the same JVM; not a distributed multi-JVM session lock.
+- **Nonblocking Atomic Commit-Admission Protocol (F2 — Rev 4)**:
+  - **Participants**: `SessionContext` (`clear`, `setCurrentUser`, `refreshCurrentUser`, `sessionIdFor`, `currentAccountForSession`, new O(1) `admitCommit`), `AuthService` (`AUTH_LOCK`, `login`, `logout`, password-change sign-out), `AuthenticationNavigator.setOnHidden`, `VehicleService` worker thread, `VehicleRepository.inTransaction`.
+  - **State Machine & Linearization Point**:
+    - Per login generation `g`: `ACTIVE(g)` —(`admitCommit` succeeds)—▶ `COMMIT_ADMITTED(g, opId)`; any `clear()`/`setCurrentUser()`/password-change sign-out transitions `SessionContext` to `INVALIDATED(g)` (`currentSessionId != g`).
+    - The **sole authorization linearization point** is the O(1) in-memory `SessionContext.admitCommit(capturedSessionId, capturedActor)` call inside `synchronized (SessionContext.class)`: it verifies `currentSessionId == capturedSessionId && currentUser != null && userId/username/role match capturedActor && role == ADMIN`, records admission, and **immediately releases `SessionContext.class`** before any JDBC I/O.
+  - **Lock-Order Diagram (Zero Cycle, Zero JDBC Under Session Lock)**:
+    ```text
+    FX / Auth path:   AuthService.AUTH_LOCK ──▶ SessionContext.class (O(1) state update) ──▶ release ──▶ notifyListeners()
+    Worker DB path:   DB locks (fence → req → periods → keys → households → veh/rev → AuditLogDAO.insert)
+                         ──▶ SessionContext.class (O(1) admitCommit ONLY) ──▶ release
+                         ──▶ JDBC connection.commit() / rollback() (OUTSIDE all session locks, bounded <= 5s)
+                         ──▶ FX callback check: currentAccountForSession(capturedSessionId) (suppress if stale)
+    ```
+    - **Strict invariant**: `connection.commit()`, `connection.rollback()`, DB lock waits, `Connection.abort`, and listener callbacks **never** hold `SessionContext.class` or `AuthService.AUTH_LOCK`. `SessionContext` getters and FX invalidation (`AuthenticationNavigator.setOnHidden → AuthService.logout → SessionContext.clear`) are strictly nonblocking with respect to JDBC.
+  - **Bounded I/O, Cleanup & Limitations**:
+    - Worker JDBC commit uses bounded socket timeout (`<= 5s`). On timeout or dropped reply, worker closes/aborts the connection outside session locks and returns `UNKNOWN` — never assuming `Future.cancel` or JDBC interrupt proves rollback. Caller reconciles on a fresh connection with the exact same `(UUID requestId, original DTO)`.
+    - **Explicit single-JVM scope**: Linearizes against local desktop `SessionContext` invalidation in the same JVM; not a distributed multi-JVM session lock. An in-flight JDBC commit already admitted at `admitCommit` cannot be retroactively undone by a subsequent logout, but UI access is revoked immediately and stale completion callbacks are suppressed on FX.
+  - **Deterministic Counterexample Matrix (F2)**:
+    | # | Event Sequence | Linearization Winner | Expected Outcome |
+    |---|---|---|---|
+    | 1 | Logout before `admitCommit` | Logout (`clear`) | `admitCommit` returns `false` → JDBC `rollback()` outside lock → `AccessDeniedException`; 0 domain/revision/ledger/audit rows committed. |
+    | 2 | Logout after `admitCommit`, before `connection.commit()` | Admission (`ADMITTED`) | `clear()` completes immediately (nonblocking); commit proceeds with captured original actor/audit; stale UI callback suppressed on FX. |
+    | 3 | Logout while `connection.commit()` is blocked on DB | Admission (`ADMITTED`) | `SessionContext.class` not held → `AuthenticationNavigator.setOnHidden → AuthService.logout → clear()` completes immediately; UI revoked; stale worker completion suppressed. |
+    | 4 | Relogin same user (`g → g+1`) | Before: Relogin; After: Admission | Before admission: `admitCommit(g)` returns `false` → rollback. After admission: stale UI callback (`g != g+1`) suppressed on FX. |
+    | 5 | Role or principal change | Before: Change; After: Admission | Before admission: `admitCommit` returns `false` → rollback. After admission: stale UI callback suppressed. |
+    | 6 | Commit timeout / ambiguous reply | Unknown until reconciled | Worker aborts/closes connection outside session locks, returns `UNKNOWN`; fresh-connection retry with same `requestId` + original DTO reconciles `COMPLETED` or re-executes if rolled back. |
+    | 7 | Successful commit, lost response | Commit (`COMPLETED`) | Fresh-connection retry with same `requestId` + original DTO replays exact immutable `VehicleViewRow` from `vehicle_mutation_requests`. |
+    | 8 | Concurrent same-UUID recovery | First claimant on PK lock | Second claimant waits on `request_id` PK lock (outside `SessionContext.class`), rereads committed `COMPLETED` row, replays exact immutable `VehicleViewRow`. |
+    | 9 | FX session getter & invalidation during delayed commit | Nonblocking FX | `getCurrentUser()`, `clear()`, `setCurrentUser()` never wait on JDBC; FX heartbeat stays responsive. |
 - **Audit Metadata**: Fixed safe IDs/enums only (`request_id`, `action_kind`, `vehicle_id`, `identity_revision_id`, `type_revision_id`, `membership_revision_id`, `reason_code`); no plates or free text; global `SessionAuditTrail` redaction unchanged; `AuditTrail.NONE` prohibited for writers; audit failure rolls back atomically.
 
 ---
@@ -345,7 +368,7 @@ Isolated MySQL 8 `*_test` schema only; `P0001`/`P0002`; `ZoneId.of("Asia/Bangkok
 | **V18** | AC02 | Conflicting/missing configuration -> `INCOMPLETE_DATA` whole-period rollback |
 | **V19** | AC01/04 | Additive upgrade (`loai_thu` `ck_fee_kind`, `NoticeFormatter`, `DebtDAO`, `FinanceReportDAO`) & legacy read/arithmetic compatibility |
 | **V20** | AC01/04 | Immutable invoice source snapshots & restricted M22-06 downgrade retaining compatible schema/readers/revisions/ledger/sources |
-| *Eng-S1..S6* *(supplemental)* | *Eng* | *S1: audit redaction & pre-commit session invalidation rollback; S2: immutable `VehicleViewRow` replay (`AB-12.34/v0` after `AB12.34/v1`); S3: acyclic/unbranched/same-vehicle revision chain & cross-vehicle FK rejection; S4: dual-layer DB-privilege unsafe-writer negative test; S5: concurrent same-UUID `PENDING` wait/reread & fresh-connection `UNKNOWN` recovery; S6: `NoticeFormatter.describe` exhaustive switch compatibility.* |
+| *Eng-S1..S6* *(supplemental, all `NOT RUN`)* | *Eng* | *S1: audit redaction + deterministic F2 nonblocking commit-admission suite (held/delayed commit with FX heartbeat & `clear()` responsiveness, logout before vs after `admitCommit`, same-user relogin `g→g+1`, role/principal change, rollback on `DENIED`, and ambiguous-reply `UNKNOWN` fresh-connection recovery); S2: immutable `VehicleViewRow` replay (`AB-12.34/v0` after `AB12.34/v1`); S3: acyclic/unbranched/same-vehicle revision chain & cross-vehicle FK rejection; S4: dual-layer DB-privilege unsafe-writer negative test; S5: concurrent same-UUID `PENDING` wait/reread & fresh-connection `UNKNOWN` recovery; S6: `NoticeFormatter.describe` exhaustive switch compatibility.* |
 
 ---
 
