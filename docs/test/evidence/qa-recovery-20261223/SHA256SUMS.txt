@@ -1,0 +1,14 @@
+# SHA-256 Manifest — QA Targeted Evidence Recovery (2026-12-23)
+# Historical preserved report: QA_US-004_20261223_000118.md -> 3e519f09a7bb117ed6458bb9a76ee46fae845dc469559436b466dc46ee84fbce
+# US-004 register blob (origin/main): 08b9d6495595685d3b58e8806700e31babe08a4b89cde469a2e122039342ae3f
+# US-004 manifest blob (origin/main): c3a9f7dc5b8e801e2478fd92cef2f189cd8385d37b2e40acb31af0951c6b0a5e
+
+a60e09c495da76be5653453b6a2d6bf930fff32b84bcc9e70ec84814008b2419  docs/test/us015-corrective-independent-qa-report.md
+6a654d4a9b64735e637a049ed9d5fc221677031208f2ab8f6c655237d2f6e175  docs/test/us004-ac12-r1-independent-qa-report.md
+e8d078744389c901c3ed7c10d06b9ef72d4efecc01b4e66f423c125755b24e9a  docs/test/evidence/qa-recovery-20261223/us015/QaUs015SessionRaceProbeTest.java.txt
+f5b26af98b01ceee4073a54681e145b47ffa623afb2c372c6a36fd3bbc84353c  docs/test/evidence/qa-recovery-20261223/us015/us015_pr122_maven.log
+1ba5b4d35135fca7dd072c3a891b0ff8d683fa40a9319d4cdb184da54be1c62e  docs/test/evidence/qa-recovery-20261223/us004/QaUs004Ac12R1MySqlIT.java.txt
+9163daf400fc284f9855e11bca047c8f5341959adc42fd324fa25abe497fd033  docs/test/evidence/qa-recovery-20261223/us004/us004_boundary_no_optin.log
+1e031a8b88263c91d763997224acbe0032ea94946af8d32e3b4090f52047b4dd  docs/test/evidence/qa-recovery-20261223/us004/us004_boundary_with_optin.log
+489165060706b86bc53d506c2e2f9e9fc4f6f23330895be25322e3a63e04cd03  docs/test/evidence/qa-recovery-20261223/us004/us004_obs_harness_repro.log
+8b30c0e2f8f64d4805e0be1b5875e4df8b510a6a79471f62336a0823035e8656  docs/test/evidence/qa-recovery-20261223/us004/us004_ac12_r1_mysql.log
