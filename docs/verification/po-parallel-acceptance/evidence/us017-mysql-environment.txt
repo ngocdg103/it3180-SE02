@@ -1,0 +1,11 @@
+engine
+8.4.0
+Variable_name	Value
+bind_address	127.0.0.1
+port	33416
+require_secure_transport	ON
+Variable_name	Value
+Ssl_cipher	TLS_AES_128_GCM_SHA256
+Grants for po017read@127.0.0.1
+GRANT USAGE ON *.* TO `po017read`@`127.0.0.1`
+GRANT SELECT ON `bluemoon_us017_dao_20261221_test`.* TO `po017read`@`127.0.0.1`

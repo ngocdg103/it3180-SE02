@@ -1,6 +1,6 @@
 # PO parallel acceptance and fixture package
 
-**PREPARED / NOT RUN.** No acceptance, scope commitment, coding authorization or DONE. Source main977dac188b5daac0011fff4a91ec26fdc8f64dbe; approved baseline#106/#108/#111 and their Lead approval bindings govern. No production/BQT data or legal authority. This is a reusable preparation artifact, not a new requirements baseline or SQL seed. Existing US016/#98 governance unchanged.
+**Prepared scenario matrix remains NOT RUN. Limited actual US017 preliminary executions are recorded separately below.** No acceptance, scope commitment, coding authorization or DONE. Source main977dac188b5daac0011fff4a91ec26fdc8f64dbe; approved baseline#106/#108/#111 and their Lead approval bindings govern. No production/BQT data or legal authority. This is a reusable preparation artifact, not a new requirements baseline or SQL seed. Existing US016/#98 governance unchanged.
 
 [Case matrix](acceptance-matrix.csv) contains exactly T01–T12,V01–V20,U01–U20 with expected outcomes and empty actual/evidence fields. [Fixtures](synthetic-fixtures.json) use exact decimal strings and valid P+4digit apartment codes. R101 etc are conceptual labels; implementation fixture loader maps to valid resident PKs, preserving expected rows. Owners must bind full mandatory schema fields and explicit synthetic verified residence history using approved validation, never relax schema/create fake BQT evidence. Record schema/source commit, generated dataset checksums, fixture mapping and cleanup ownership in the eventual run manifest. Separate clean `_test` namespaces per run/US; destructive/error variants isolated, no Developer/production DB reuse.
 
@@ -87,3 +87,7 @@ U05/U13/U14 supplemental parameterization: valid50Unicode codepoints vs51, well-
 - Merge/Sprint acceptance vs production/navigation authorization separately recorded:
 
 Only issue final PO sign-off after required QA, exact merged-tree and acceptance gates; candidate/premerge trials remain provisional. Do not infer DONE or navigation from this prepared template. Reuse prior unaffected evidence with exact-source attribution, not as fresh PO test execution.
+
+## Current handoff / actual evidence (separate from prepared matrix)
+
+[US017 preliminary executions:8selected Service/UI+2MySQL methods](us017-preliminary.md) — actual10PASS/0FAIL/ERROR/SKIP at exact87818d4/tree6098166, not formal acceptance or complete T01–12. [US022 business fixture ACK and US013/021 readiness checklist](fixture-ack-and-release-readiness.md) — contract F1/F2/F4/F5 and EV01 remain explicit gates; no final contract ACK, test-history rewrite or evidence-transfer duplication.
