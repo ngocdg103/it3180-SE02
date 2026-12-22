@@ -1,0 +1,31 @@
+[
+  {
+    "suite": "com.bluemoon.controllers.AgencyReportUiTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "p1LateDocumentCloseFailureAfterCancellationObserverCompletesBlocksReplacementView",
+      "ac02ValidationErrorsStalePreviewAndCleanupErrorBlocking",
+      "p1ServiceCleanupFailureDuringSessionInvalidationSurfacesCleanupError",
+      "p1DocumentCloseFailureBlocksSubsequentGeneration"
+    ]
+  },
+  {
+    "suite": "com.bluemoon.services.AgencyReportFoundationTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "ambiguousAuditCommitNeverRegeneratesSameUuidAfterFreshPreview",
+      "durableMetadataPreventsRegenerationAfterRestartOrRelogin",
+      "liveDocumentRevokedOnSameUserReloginAndFilterChange",
+      "auditIntentAndTerminalDefiniteFailuresNeverReturnDocument",
+      "completeEscapedUtf8ExactFourMiBAcceptedPlusOneRejected",
+      "logoutDuringSourceAndAfterTerminalAuditCannotPublishOrAppendFalseFailed",
+      "thousandRowsRenderWithExactlyFiveCellsEachAndNextRowRejectsWholeDocument"
+    ]
+  }
+]
