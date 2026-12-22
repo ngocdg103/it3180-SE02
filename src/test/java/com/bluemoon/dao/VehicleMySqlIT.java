@@ -72,6 +72,11 @@ class VehicleMySqlIT {
         assertEquals(first,replay(dao,id));assertEquals(1,count("vehicle_mutation_requests"));
         assertEquals("AB12.34",dao.listByHousehold("H1").get(0).identity().rawPlate());
     }
+    @Test void existingPlateKeyCanBeLockedWithoutNoopUpdate() throws Exception {
+        dao.inTransaction(tx->{tx.acquirePublicationFence();tx.lockPlateKeysOrdered(List.of("AB12"));return null;},()->true);
+        dao.inTransaction(tx->{tx.acquirePublicationFence();tx.lockPlateKeysOrdered(List.of("AB12","AB12"));return null;},()->true);
+        assertEquals(1,count("vehicle_plate_keys"));
+    }
     @Test void deniedAdmissionAndAuditFailureRollbackAllWrites() throws Exception {
         assertThrows(AccessDeniedException.class,()->dao.inTransaction(tx->create(tx,UUID.randomUUID(),"AB12"),()->false));
         assertEquals(0,count("vehicles"));assertEquals(0,count("vehicle_mutation_requests"));

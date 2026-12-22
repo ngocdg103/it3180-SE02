@@ -191,9 +191,10 @@ public final class VehicleDAO implements VehicleRepository {
         }
         @Override public void lockPlateKeysOrdered(List<String> plates) throws SQLException {
             writable();for(String plate:new TreeSet<>(plates)) {
-                try(PreparedStatement s=c.prepareStatement("INSERT INTO vehicle_plate_keys(canonical_plate) VALUES (?) ON DUPLICATE KEY UPDATE canonical_plate=canonical_plate")) {
+                // INSERT-only desktop capability: do not require UPDATE for a no-op upsert.
+                try(PreparedStatement s=c.prepareStatement("INSERT INTO vehicle_plate_keys(canonical_plate) VALUES (?)")) {
                     s.setString(1,plate);s.executeUpdate();
-                }
+                } catch(SQLException duplicate) { if(duplicate.getErrorCode()!=1062) { throw duplicate; } }
                 try(PreparedStatement s=c.prepareStatement("SELECT canonical_plate FROM vehicle_plate_keys WHERE canonical_plate=? FOR UPDATE")) {
                     s.setString(1,plate);try(ResultSet r=s.executeQuery()) { if(!r.next()) { throw invalid("US022_PLATE_KEY_MISSING"); } }
                 }
