@@ -48,7 +48,13 @@ class VehicleServiceTest {
         assertEquals(VehicleResult.Status.SUCCESS, res.status());
         assertEquals(1, captured.size());
         String json = captured.get(0).afterData();
+        assertTrue(json.contains("\"request_id\""));
         assertTrue(json.contains(reqId.toString()));
+        assertTrue(json.contains("\"action_kind\":\"REGISTER\""));
+        assertTrue(json.contains("\"vehicle_id\""));
+        assertTrue(json.contains("\"identity_revision_id\""));
+        assertTrue(json.contains("\"type_revision_id\""));
+        assertTrue(json.contains("\"membership_revision_id\""));
         assertFalse(json.contains("AB-12.34"));
         assertFalse(json.contains("AB1234"));
         assertFalse(repo.rolledBack.get());
@@ -74,14 +80,53 @@ class VehicleServiceTest {
         assertTrue(repo.rolledBack.get());
     }
 
+    @Test
+    void sameCanonicalDisplayCorrectionSucceedsAndWritesReasonCode() {
+        SessionContext.setCurrentUser(ADMIN);
+        var captured = new ArrayList<AuditEntry>();
+        var existingIdent = new VehicleIdentityRevision(10, 7, "AB1234", "AB-12.34", 0, null, null, NOW);
+        var repo = new FakeRepo(true, existingIdent, List.of());
+        var service = new VehicleServiceImpl(repo, new RoleBasedAuthorizationService(null),
+                Clock.fixed(NOW, ZoneOffset.UTC), VehicleTxHooks.NOOP, (tx, e) -> captured.add(e));
+        var res = service.correct(new VehicleCorrectRequest(
+                UUID.randomUUID(), 7, 0, 10, 20, 30,
+                "AB12.34", VehicleType.MOTO, "H01", T0, null, VehicleCorrectionReason.PLATE_TYPO));
+        assertEquals(VehicleResult.Status.SUCCESS, res.status());
+        assertEquals(1L, res.payload().identity().vehicleVersion());
+        assertTrue(captured.get(0).afterData().contains("\"reason_code\":\"PLATE_TYPO\""));
+    }
+
+    @Test
+    void nonOverlappingPlateReuseReusesExistingVehicleIdAndAdvancesVersion() {
+        SessionContext.setCurrentUser(ADMIN);
+        var existingIdent = new VehicleIdentityRevision(10, 7, "AB1234", "AB-12.34", 1, 9L, null, NOW);
+        Instant t1 = T0.plusSeconds(86400);
+        var endedMem = new VehicleMembershipRevision(30, 7, "H01", T0, t1, null, null, NOW);
+        var repo = new FakeRepo(true, existingIdent, List.of(endedMem));
+        var service = new VehicleServiceImpl(repo, new RoleBasedAuthorizationService(null),
+                Clock.fixed(NOW, ZoneOffset.UTC), VehicleTxHooks.NOOP, (tx, e) -> { });
+        var res = service.register(new VehicleRegisterRequest(
+                UUID.randomUUID(), "AB-12.34", VehicleType.MOTO, "H02", t1, null));
+        assertEquals(VehicleResult.Status.SUCCESS, res.status());
+        assertEquals(7L, res.payload().identity().vehicleId());
+        assertEquals(2L, res.payload().identity().vehicleVersion());
+    }
+
     private static final class FakeRepo implements VehicleRepository {
         final boolean enabled;
+        final VehicleIdentityRevision existingIdent;
+        final List<VehicleMembershipRevision> existingMems;
         final AtomicBoolean rolledBack = new AtomicBoolean(false);
-        FakeRepo(boolean enabled) { this.enabled = enabled; }
+        FakeRepo(boolean enabled) { this(enabled, null, List.of()); }
+        FakeRepo(boolean enabled, VehicleIdentityRevision existingIdent, List<VehicleMembershipRevision> existingMems) {
+            this.enabled = enabled;
+            this.existingIdent = existingIdent;
+            this.existingMems = existingMems;
+        }
 
         @Override
         public <T> T inTransaction(TxWork<T> work, BooleanSupplier admitCommit) throws SQLException {
-            var tx = new FakeTx(enabled, rolledBack);
+            var tx = new FakeTx(enabled, existingIdent, existingMems, rolledBack);
             T res = work.execute(tx);
             if (!rolledBack.get() && !admitCommit.getAsBoolean()) {
                 rolledBack.set(true);
@@ -96,8 +141,16 @@ class VehicleServiceTest {
 
     private static final class FakeTx implements VehicleTx {
         final boolean enabled;
+        final VehicleIdentityRevision existingIdent;
+        final List<VehicleMembershipRevision> existingMems;
         final AtomicBoolean rolledBack;
-        FakeTx(boolean enabled, AtomicBoolean rolledBack) { this.enabled = enabled; this.rolledBack = rolledBack; }
+        FakeTx(boolean enabled, VehicleIdentityRevision existingIdent, List<VehicleMembershipRevision> existingMems,
+               AtomicBoolean rolledBack) {
+            this.enabled = enabled;
+            this.existingIdent = existingIdent;
+            this.existingMems = existingMems;
+            this.rolledBack = rolledBack;
+        }
         @Override public void acquirePublicationFence() { }
         @Override public boolean isMutationCapabilityEnabled() { return enabled; }
         @Override public Optional<MutationReceipt> claimOrLoadRequest(UUID id, String a, long u, int v, String h) { return Optional.empty(); }
@@ -105,18 +158,21 @@ class VehicleServiceTest {
         @Override public List<YearMonth> listIssuedPeriodsLocking() { return List.of(); }
         @Override public void lockPlateKeysOrdered(List<String> keys) { }
         @Override public void lockHouseholdsOrdered(List<String> hh) { }
-        @Override public Optional<VehicleIdentityRevision> findCurrentIdentityForUpdate(long vId) { return Optional.empty(); }
+        @Override public Optional<VehicleIdentityRevision> findCurrentIdentityForUpdate(long vId) {
+            return Optional.ofNullable(existingIdent);
+        }
         @Override public List<VehicleTypeRevision> findActiveTypeRevisionsForUpdate(long vId) { return List.of(); }
-        @Override public List<VehicleMembershipRevision> findActiveMembershipsByPlateForUpdate(String p) { return List.of(); }
+        @Override public List<VehicleMembershipRevision> findActiveMembershipsByPlateForUpdate(String p) { return existingMems; }
         @Override public VehicleViewRow loadImmutableResult(MutationReceipt r) { return null; }
         @Override public VehicleIdentityRevision appendIdentityRevision(VehicleIdentityRevision r, Long s) {
-            return new VehicleIdentityRevision(10, 1, r.canonicalPlate(), r.rawPlate(), r.vehicleVersion(), s, r.reason(), r.createdAt());
+            long vId = r.vehicleId() == 0 ? 1L : r.vehicleId();
+            return new VehicleIdentityRevision(10, vId, r.canonicalPlate(), r.rawPlate(), r.vehicleVersion(), s, r.reason(), r.createdAt());
         }
         @Override public VehicleTypeRevision appendTypeRevision(VehicleTypeRevision r, Long s) {
-            return new VehicleTypeRevision(20, 1, r.type(), r.validFrom(), r.validTo(), s, r.reason(), r.createdAt());
+            return new VehicleTypeRevision(20, r.vehicleId(), r.type(), r.validFrom(), r.validTo(), s, r.reason(), r.createdAt());
         }
         @Override public VehicleMembershipRevision appendMembershipRevision(VehicleMembershipRevision r, Long s) {
-            return new VehicleMembershipRevision(30, 1, r.maHo(), r.validFrom(), r.validTo(), s, r.reason(), r.createdAt());
+            return new VehicleMembershipRevision(30, r.vehicleId(), r.maHo(), r.validFrom(), r.validTo(), s, r.reason(), r.createdAt());
         }
         @Override public Connection connection() { return null; }
         @Override public void rollbackOnly() { rolledBack.set(true); }
