@@ -11,6 +11,35 @@ import re
 import secrets
 import pymysql
 
+def extract_triggers(script):
+    """Delimiter-aware extraction of complete trigger bodies matching information_schema.triggers.ACTION_STATEMENT."""
+    normalize=lambda value:' '.join(value.split()).lower()
+    triggers={}
+    delim=';'
+    buf=[]
+    def flush(chunk):
+        text=chunk.strip()
+        m=re.search(r'CREATE\s+TRIGGER\s+(\w+).*?FOR\s+EACH\s+ROW\s+(.*)',text,re.I|re.S)
+        if m:
+            triggers[m.group(1)]=normalize(m.group(2))
+    for line in script.splitlines():
+        dm=re.match(r'^\s*DELIMITER\s+(\S+)\s*$',line,re.I)
+        if dm:
+            if buf:
+                flush('\n'.join(buf));buf=[]
+            delim=dm.group(1)
+            continue
+        buf.append(line)
+        joined='\n'.join(buf)
+        while delim in joined:
+            part,joined=joined.split(delim,1)
+            flush(part)
+        buf=[joined] if joined.strip() else []
+    if buf:
+        flush('\n'.join(buf))
+    return triggers
+
+
 def desktop_manifest(q,source,repo):
     manifest=json.loads((repo/'database/managed-export/desktop-grants.json').read_text())
     for table in manifest['source_tables']:
@@ -26,8 +55,7 @@ def desktop_manifest(q,source,repo):
     expected_triggers={}
     for filename in ['us003_resident_version.sql','us019_audit_log.sql','us022_vehicles.sql']:
         script=(repo/'database/migrations'/filename).read_text(encoding='utf-8')
-        for name,body in re.findall(r'CREATE TRIGGER (\w+).*?FOR EACH ROW\s+(.*?)(?:\$\$|;)',script,re.S):
-            expected_triggers[name]=normalize(body)
+        expected_triggers.update(extract_triggers(script))
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
     q.execute('SELECT TRIGGER_NAME,EVENT_OBJECT_TABLE,ACTION_STATEMENT FROM information_schema.triggers WHERE trigger_schema=%s',(source,))
     for name,table,body in q.fetchall():
