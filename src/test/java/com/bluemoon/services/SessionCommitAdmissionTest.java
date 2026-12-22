@@ -77,4 +77,36 @@ class SessionCommitAdmissionTest {
             pool.shutdownNow();
         }
     }
+
+    @Test
+    void authServiceLogoutCompletesImmediatelyWhileAuthLockIsHeld() throws Exception {
+        SessionContext.setCurrentUser(ADMIN);
+        long gen = SessionContext.sessionIdFor(ADMIN);
+        var lockHeld = new CountDownLatch(1);
+        var releaseLock = new CountDownLatch(1);
+        var pool = Executors.newSingleThreadExecutor();
+        try {
+            var holder = pool.submit(() -> {
+                synchronized (AuthService.AUTH_LOCK) {
+                    lockHeld.countDown();
+                    releaseLock.await(5, TimeUnit.SECONDS);
+                }
+                return null;
+            });
+            assertTrue(lockHeld.await(2, TimeUnit.SECONDS));
+
+            // AuthService.logout() must NOT block on AUTH_LOCK!
+            var auth = new AuthService(new com.bluemoon.dao.AccountRepository() {
+                @Override public <T> T inTransaction(String u, Work<T> w) { return null; }
+            });
+            auth.logout();
+            assertTrue(SessionContext.getCurrentUser().isEmpty());
+            assertFalse(SessionContext.admitCommit(gen, ADMIN, Role.ADMIN));
+
+            releaseLock.countDown();
+            holder.get(2, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
 }

@@ -80,9 +80,10 @@ public final class AuthService implements AuthenticationService {
         }
     }
 
+    /** US-022 F2: nonblocking immediate session invalidation without waiting on AUTH_LOCK. */
     @Override
     public void logout() {
-        synchronized (AUTH_LOCK) { SessionContext.clear(); }
+        SessionContext.clear();
     }
     @Override
     public Optional<Account> currentUser() { return SessionContext.getCurrentUser(); }
