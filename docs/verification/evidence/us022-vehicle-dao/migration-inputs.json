@@ -1,0 +1,23 @@
+{
+  "tested_code_commit": "0396b51ef82861d02ccb64172dabbccfdf412333",
+  "dependency": "23b9b2428c327536415cbc6c7b54074f7281fbdb",
+  "dependency_tree": "4aa2c197e417116ed8ca09ea89d5ad5ed8a0167f",
+  "schemas": [
+    "us022_dev2_84_test",
+    "us022_dev2_80_test"
+  ],
+  "official_migrations": {
+    "database/schema.sql": "7b06b2cc037aa619411aa5de52a99638ed0040edc682603f9ed90aeaefb6583a",
+    "database/migrations/us001_household_apartment.sql": "aa632e9ebc19e1e2de183bdd00a17f7494bc0d19f6705ff2a4fa397334093580",
+    "database/migrations/us005_fee_types.sql": "d0854cc179906c631a5e3e750d325a3ea55bed4e93004bed825e8f0cce52e8ea",
+    "database/migrations/us007_billing.sql": "220157a1aaa98ad959bcd741d084c01167264af543d101b2f9bd9e2375470ee1",
+    "database/migrations/us022_vehicles.sql": "f9a1f8f7354ca763765062a09585d52bfa36f778584b2b31d52cdba128008a7f"
+  },
+  "migration_execution": {
+    "8.4.0": "PASS",
+    "8.0.46": "PASS"
+  },
+  "guardrail_status": "FAIL: case-only immutable payload changes accepted when combined with retirement",
+  "provisioning_and_scoped_grants": "NOT RUN",
+  "qa_acceptance": "NOT RUN"
+}
