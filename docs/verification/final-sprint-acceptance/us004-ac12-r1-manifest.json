@@ -1,0 +1,20 @@
+{
+  "manifest_id": "SYNTHETIC_TEST_ONLY/US004-AC12-R1/manifest-v1",
+  "decision_id": "D-US004-AC12-R1-ACADEMIC",
+  "approval_ref": "https://github.com/ngocdg103/it3180-SE02/pull/116#issuecomment-7956936783",
+  "approval_scope": "Owner-authorized academic policy only; baseline Lead review and QA acceptance pending",
+  "fixture_path": "docs/verification/final-sprint-acceptance/us004-ac12-r1-register.json",
+  "fixture_sha256": "08b9d6495595685d3b58e8806700e31babe08a4b89cde469a2e122039342ae3f",
+  "byte_format": "UTF-8 without BOM, LF line endings, final newline; exact file bytes",
+  "source_main": "940e3584c42376c788a2de9a9a92d211ace8efa8",
+  "existing_recipe_path": "src/test/java/com/bluemoon/services/ResidenceMySqlIT.java",
+  "existing_evidence_commit": "b33920c5fe32f9671d7f1138e0a8367ddac7063a",
+  "prepared_by_role": "PO/SM",
+  "authentic_bqt_source": false,
+  "production_dataset_registry_approval": false,
+  "execution_status": "NOT RUN",
+  "fixture_keys": ["R1-PRESENT", "R1-ABSENT"],
+  "expected_migration_instant": "2026-11-15T00:00:00Z",
+  "expected_events_per_successful_resident": 1,
+  "expected_evidence_records_per_successful_resident": 1
+}

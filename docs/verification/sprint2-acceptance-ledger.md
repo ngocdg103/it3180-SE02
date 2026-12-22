@@ -7,7 +7,7 @@ Source snapshot main940e3584c42376c788a2de9a9a92d211ace8efa8/treee2379d9b35406a5
 |Committed US|Current dashboard status|Scope / remaining item|
 |---|---|---|
 |003|DONE|Existing confirmed update/eligibility acceptance; no new BQT evidence|
-|004|PARTIAL, AC12 BLOCKED|Real BQT evidence external gate retained, no fractional DONE credit|
+|004|PARTIAL, academic AC12-R1 gates PENDING|Owner-authorized revision; Lead baseline/QA/PO/DoD pending. Original AC12 authentic-data BLOCKED retained for production; no DONE credit|
 |010|DONE|Existing approved contribution scope|
 |013|DONE|Merged trusted account Sprint scope, separate final PO verdict|
 |015|FUNCTIONAL ACCEPT / final closure BLOCKED|PO4/4+integration6/6+regression142/142 PASS recovered; exact merged tree verified; QA/final cross-review evidence still to reconcile|
@@ -19,7 +19,7 @@ Source snapshot main940e3584c42376c788a2de9a9a92d211ace8efa8/treee2379d9b35406a5
 |022 (excluded)|IMPLEMENTATION AUTHORIZED / IN PROGRESS — not DONE|[Formal activation](https://github.com/ngocdg103/it3180-SE02/pull/112#issuecomment-7955244747): coding ACTIVE; Dev-2 VehicleDAO/test assignment ACTIVE; rolling implementation outside the original10-US acceptance denominator|
 |023 (excluded)|UNCOMMITTED / BLOCKED FOR CODING|Approved design only; E2E/contract/capacity gates preserved|
 
-Eight DONE values derive from existing accepted sources plus current three verdicts; no new acceptance is fabricated for003/010/016/019/020. [US004 AC12 exact handoff](final-sprint-acceptance/us004-ac12-closure.md): real BQT register/trusted verifier/targeted migration proof required, synthetic cannot substitute. [US015 closure reconciliation](final-sprint-acceptance/us015-closure-reconciliation.md): AC01–04 functional ACCEPT reused from #77, code merges #69/#74/#76 confirmed; remaining QA and cross-review references under DEC-12/13 are evidence gates, not an identified product defect or a request to repeat valid tests. Final story BLOCKED until satisfied. Remaining2/10 are not claimed completed stories. No new sprint-end date/available hours/capacity fabricated.
+Eight DONE values derive from existing accepted sources plus current three verdicts; no new acceptance is fabricated for003/010/016/019/020. [US004 AC12-R1 Owner scope revision/evidence matrix/disclosure](final-sprint-acceptance/us004-ac12-r1-academic.md) opens a bounded academic acceptance route, not automatic PASS/DONE. Original [authentic AC12 handoff](final-sprint-acceptance/us004-ac12-closure.md) stays historical/production BLOCKED; synthetic cannot satisfy authentic-data verification. R1 requires Lead-reviewed baseline, mapped independent QA evidence/targeted gaps, PO and DoD. Old64hex constant does not prove actual fixture hash; new register/manifest prepared NOT RUN. [Risk register](sprint2-risk-register.md) retains real-source, misrepresentation and evidence gaps. [US015 closure reconciliation](final-sprint-acceptance/us015-closure-reconciliation.md): AC01–04 functional ACCEPT reused from #77, code merges #69/#74/#76 confirmed; remaining QA and cross-review references under DEC-12/13 are evidence gates, not an identified product defect or a request to repeat valid tests. Final story BLOCKED until satisfied. Remaining2/10 are not claimed completed stories. No new sprint-end date/available hours/capacity fabricated.
 
 ## Acceptance/WBS completion ledger
 
@@ -28,7 +28,7 @@ Eight DONE values derive from existing accepted sources plus current three verdi
 |2.4.3.4.1 US017|PO Đỗ Gia Ngọc|COMPLETE / ACCEPT|[formal report](final-sprint-acceptance/us017-final.md), QA243PASS, original10POmethods reused+11targeted gaps PASS|
 |2.3.1.4.1 US013|PO Đỗ Gia Ngọc|COMPLETE / ACCEPT|[formal report](final-sprint-acceptance/us013-final.md), QA/EV01+3new merged POmethods PASS|
 |2.4.5.4.1 US021|PO Đỗ Gia Ngọc|COMPLETE / ACCEPT|[formal report](final-sprint-acceptance/us021-final.md), ME01–13TEST mappings/manual+2new POmethods PASS|
-|2.1.2.4.1 US004|PO Đỗ Gia Ngọc|IN PROGRESS / AC12 BLOCKED|[external source/verifier/targeted proof handoff](final-sprint-acceptance/us004-ac12-closure.md); other accepted ACs retained|
+|2.1.2.4.1 US004|PO Đỗ Gia Ngọc|IN PROGRESS / AC12-R1 academic Lead/QA/PO gates PENDING|[revised matrix/fixture/handoff](final-sprint-acceptance/us004-ac12-r1-academic.md); original authentic AC12 BLOCKED remains production obligation; other accepted ACs retained|
 |2.4.1.3.1 US015|QA Phạm Gia Kiên|IN PROGRESS / evidence reconciliation pending|Named QA verdict/results not located; provide existing evidence first, no automatic rerun|
 |2.4.1.4.1 US015|PO Đỗ Gia Ngọc|IN PROGRESS / functional ACCEPT; final BLOCKED|[exact tree and reused PO evidence](final-sprint-acceptance/us015-closure-reconciliation.md); final QA/review references pending|
 

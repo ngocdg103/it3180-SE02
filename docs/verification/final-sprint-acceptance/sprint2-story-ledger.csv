@@ -1,6 +1,6 @@
 "evidence","status","scope","us","priority","committed"
 "Existing RTM DONE under Lead14/12 instruction","DONE","Existing approved update/eligibility scope; no new BQT certificate","US-003","Must","True"
-"PO48 handoff7955760066; merged48/49 verified","PARTIAL / AC12 BLOCKED","External BQT register + trusted verifier + targeted migration evidence required; synthetic not substitute","US-004","Must","True"
+"D-US004-AC12-R1-ACADEMIC; Owner instruction recorded116/7956936783; merged48/49 evidence mapping pending QA","PARTIAL / AC12-R1 ACADEMIC GATES PENDING","Lead revised baseline + R1 QA/PO/DoD required; original authentic AC12 BLOCKED for production; no automatic DONE","US-004","Must","True"
 "Existing RTM DONE under Lead14/12 instruction","DONE","Approved contribution scope/no edit-cancel-debt","US-010","Should","True"
 "US013 formal sign-off7954976641","DONE","Approved trusted account TEST Sprint scope; release gates open","US-013","Must","True"
 "PO76 closure7955826305; PO77 functional PASS; exact merged tree verified","FUNCTIONAL ACCEPT / FINAL CLOSURE BLOCKED","QA and final cross-review evidence pending DEC-12/13 reconciliation; no identified implementation defect","US-015","Should","True"

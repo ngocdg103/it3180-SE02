@@ -1,5 +1,15 @@
 # Sprint 2 — Decision Log
 
+## D-US004-AC12-R1-ACADEMIC — Owner-authorized academic acceptance revision
+
+**CONFIRMED OWNER business policy; revised baseline pending Lead review/merge; execution and final QA/PO/DoD gates PENDING.** Authority: explicit human Owner instruction “OWNER-AUTHORIZED US-004 AC12 SCOPE REVISION”, [durably recorded by PO](https://github.com/ngocdg103/it3180-SE02/pull/116#issuecomment-7956936783). No invented Owner account/approval signature or independent QA result. The Owner reports QA found no authentic BQT register in inspected repository evidence; academic TEST/DEMO context requires transparent defense disclosure.
+
+Decision: introduce academic US-004-S2-AC12-R1 with labeled synthetic register/provenance/deterministic oracle, actual SHA-256/metadata and prior validation, isolated TEST verifier, single BASELINE+linked evidence, atomic audit/migration, invalid/mismatched/relabel rejection, no fabricated prehistory, immutable issued invoices, fail-closed unverified billing and no production bypass. [Full measurable policy, R1-T01–13 evidence dispositions/targeted gaps, fixture manifest and mandatory Vietnamese disclosure](../verification/final-sprint-acceptance/us004-ac12-r1-academic.md). Existing #48/#49 evidence reused only where assertions/results match; old64hex test constant is not fixture-byte provenance. Prepared fixture/scenarios NOT RUN; no automatic R1 PASS or story DONE.
+
+Rationale: avoid blocking bounded academic behavior evaluation on an unavailable external real register while preserving truthfulness and all safety invariants. Original AC12 wording/earlier S2-004-03 decisions remain historical and authentic-data BLOCKED/NOT PASSED. Actual authorized BQT source, trusted production verifier and real migration verification stay production release obligations, not silently waived. AC18/eligibility and other accepted ACs unchanged. No DoD/owner/effort/dependency/formula change. One revised academic slot, not an extra AC inflating counts.
+
+Lead reviews revised baseline/composition; QA Phạm Gia Kiên maps evidence and performs only missing targeted paths; PO finalizes only after applicable gates. WBS2.1.2.3.1/.4.1 remain In Progress; workbook unchanged. [Risk register](../verification/sprint2-risk-register.md) OPEN.10 committed/8DONE=80%,022/023 excluded; US022 activation preserved, US015 independent. RG01–RG06 OPEN/navigation DISABLED. Historical sections below retain original decisions as history; their authentic-source gate is no longer the only academic route, but never marked passed.
+
 Ngày lập: 08/12/2026. Người chuẩn bị theo nhiệm vụ PO: Đỗ Gia Ngọc. Không giả lập approval của PO/Lead. **PENDING PO DECISION** là blocker; phần khuyến nghị là **PROPOSED**, không phải quyết định cuối.
 
 ## Quyết định đã có căn cứ (CONFIRMED)
