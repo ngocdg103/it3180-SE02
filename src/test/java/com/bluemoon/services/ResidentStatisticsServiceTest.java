@@ -17,9 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -309,11 +311,124 @@ class ResidentStatisticsServiceTest {
                     @Override public boolean canAccessApartment(String apartmentCode, Permission permission) { return false; }
                     @Override public void requireApartmentPermission(String apartmentCode, Permission permission) { throw new AccessDeniedException("denied"); }
                 },
-                Optional::empty,
-                account -> -1L);
+                () -> Optional.of(ADMIN),
+                account -> 42L);
         Result result = service.summarize(DEFAULT);
         assertEquals(Outcome.SUCCESS, result.outcome());
         assertEquals(0, result.snapshot().count());
+    }
+
+    @Test
+    void logoutBetweenAuthorizationAndPrincipalCaptureFollowedByReplacementLoginIsDenied() {
+        SessionContext.setCurrentUser(ADMIN);
+        var captureCount = new AtomicInteger();
+        var repoCalls = new AtomicInteger();
+        var service = new ResidentStatisticsServiceImpl(
+                filter -> {
+                    repoCalls.incrementAndGet();
+                    assertTrue(SessionContext.getCurrentUser().isEmpty());
+                    SessionContext.setCurrentUser(ADMIN);
+                    return new ResidentStatisticsRepository.Snapshot(List.of(
+                            new ResidentStatisticsRepository.Row(10L, "Synthetic", Gender.NAM, "H1", "P101", 1,
+                                    ResidentStatisticsRepository.Status.THUONG_TRU)));
+                },
+                new RoleBasedAuthorizationService(null),
+                () -> {
+                    if (captureCount.incrementAndGet() == 1) {
+                        SessionContext.clear();
+                    }
+                    return SessionContext.getCurrentUser();
+                },
+                SessionContext::sessionIdFor);
+
+        Result result = service.summarize(DEFAULT);
+        assertEquals(Outcome.DENIED, result.outcome());
+        assertNull(result.snapshot());
+    }
+
+    @Test
+    void sameAccountReplacementBetweenInitialPrincipalCaptureAndGenerationLookupIsDenied() {
+        SessionContext.setCurrentUser(ADMIN);
+        var repoCalls = new AtomicInteger();
+        var replaced = new AtomicBoolean(false);
+        var service = new ResidentStatisticsServiceImpl(
+                filter -> {
+                    repoCalls.incrementAndGet();
+                    return new ResidentStatisticsRepository.Snapshot(List.of(
+                            new ResidentStatisticsRepository.Row(12L, "Synthetic C", Gender.NAM, "H1", "P101", 1,
+                                    ResidentStatisticsRepository.Status.THUONG_TRU)));
+                },
+                new RoleBasedAuthorizationService(null),
+                SessionContext::getCurrentUser,
+                actor -> {
+                    if (replaced.compareAndSet(false, true)) {
+                        Account distinctSameAdmin = new Account(
+                                ADMIN.userId(), ADMIN.username(), "Admin One", ADMIN.role());
+                        SessionContext.clear();
+                        SessionContext.setCurrentUser(distinctSameAdmin);
+                    }
+                    return SessionContext.sessionIdFor(actor);
+                });
+
+        Result result = service.summarize(DEFAULT);
+        assertEquals(Outcome.DENIED, result.outcome());
+        assertNull(result.snapshot());
+        assertEquals(0, repoCalls.get());
+    }
+
+    @Test
+    void concurrentBarrierSessionTransitionsDuringOperationEnforceGenerationBinding() throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            // 1. Original session remains valid -> SUCCESS
+            SessionContext.setCurrentUser(ADMIN);
+            assertEquals(Outcome.SUCCESS, runWithBarrier(pool, () -> { }).outcome());
+
+            // 2. Logout during operation -> DENIED
+            SessionContext.setCurrentUser(ADMIN);
+            Result logoutRes = runWithBarrier(pool, SessionContext::clear);
+            assertEquals(Outcome.DENIED, logoutRes.outcome());
+            assertNull(logoutRes.snapshot());
+
+            // 3. Logout followed by replacement login with same ADMIN account -> DENIED
+            SessionContext.setCurrentUser(ADMIN);
+            Result sameAccountRelogin = runWithBarrier(pool, () -> {
+                SessionContext.clear();
+                SessionContext.setCurrentUser(ADMIN);
+            });
+            assertEquals(Outcome.DENIED, sameAccountRelogin.outcome());
+            assertNull(sameAccountRelogin.snapshot());
+
+            // 4. Replacement login with another account/role -> DENIED
+            SessionContext.setCurrentUser(ADMIN);
+            Result otherRoleRelogin = runWithBarrier(pool, () -> SessionContext.setCurrentUser(ACCOUNTANT));
+            assertEquals(Outcome.DENIED, otherRoleRelogin.outcome());
+            assertNull(otherRoleRelogin.snapshot());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static Result runWithBarrier(ExecutorService pool, Runnable sessionTransition) throws Exception {
+        var enteredRepo = new CountDownLatch(1);
+        var releaseRepo = new CountDownLatch(1);
+        var svc = new ResidentStatisticsServiceImpl(filter -> {
+            enteredRepo.countDown();
+            try {
+                assertTrue(releaseRepo.await(5, TimeUnit.SECONDS));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return new ResidentStatisticsRepository.Snapshot(List.of(
+                    new ResidentStatisticsRepository.Row(11L, "Synthetic B", Gender.NU, "H1", "P101", 1,
+                            ResidentStatisticsRepository.Status.THUONG_TRU)));
+        }, new RoleBasedAuthorizationService(null));
+
+        Future<Result> future = pool.submit(() -> svc.summarize(DEFAULT));
+        assertTrue(enteredRepo.await(5, TimeUnit.SECONDS));
+        sessionTransition.run();
+        releaseRepo.countDown();
+        return future.get(5, TimeUnit.SECONDS);
     }
 
     private static void assertDeniedWithoutDaoCall(ResidentStatisticsServiceImpl service, Filter filter, AtomicInteger calls) {
