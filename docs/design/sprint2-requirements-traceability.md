@@ -1,6 +1,10 @@
 # Sprint 2 — Requirements Traceability Matrix
 
-## Trạng thái Sprint 2 — 14/12/2026 (hiện hành)
+## Current final PO acceptance snapshot — supersedes historical status below
+
+Owner confirms committed Sprint2 set003/004/010/013/015/016/017/019/020/021 (10US). [Current acceptance ledger/dashboard](../verification/sprint2-acceptance-ledger.md):8/10 evidence-backed DONE =80% story completion;004AC12 remains BLOCKED and015 finalDONE is not reconciled by this task. US022 rolling implementation authorized/IN PROGRESS with Dev-2 VehicleDAO/test assignment ACTIVE under [formal activation112/7955244747](https://github.com/ngocdg103/it3180-SE02/pull/112#issuecomment-7955244747), excluded from the original10-story denominator and notDONE. US023 remains uncommitted/BLOCKED, excluded and notDONE. US017AC01–04/T01–12, US013AC01–04 and US021AC01/02/AC03-R1/04+ME01–13 accepted in approved synthetic TEST Sprint scope on merged940e3584/treee2379d9b. Production RG01–06 remain OPEN and navigation disabled. Historical READY/BLOCKED/NotStarted rows below do not override this dated/source-linked snapshot; requirements themselves unchanged.
+
+## Trạng thái Sprint 2 — 14/12/2026 (lịch sử)
 
 Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội thoại ngày 14/12/2026; đây là cập nhật trạng thái theo Lead, không phải PO tự tạo QA evidence. Baseline đọc main `1016442c5f04fa01bac8baa03c04a29fb9fcedb2`. Các section cũ có ngày là lịch sử, không mở lại AC đã chốt.
 
@@ -11,7 +15,7 @@ Nguồn quyết định: Lead giao PO “UNLOCK NEXT USER STORIES” trong hội
 | US-010 | DONE theo AC | create/record/list, không sửa/hủy, không tạo nợ; retry chỉ cùng tiến trình |
 | US-013 | DONE theo AC | own-account, local-process logout; không cam kết session revocation liên máy |
 | US-004 | PARTIAL — AC12 BLOCKED | thiếu bằng chứng BQT thật; không dùng synthetic để đóng AC12 |
-| US-015 | IN PROGRESS | baseline current snapshot, không age/as-of/export; #69 DAO đang mở, không tuyên bố DONE |
+| US-015 | FUNCTIONAL ACCEPT / final closure BLOCKED | #69/#74/#76 merged; PO #77 PASS/tree-equivalent; QA/final review evidence DEC-12/13 pending reconciliation |
 | US-021 | READY nghiệp vụ, BLOCKED implementation chờ Lead review/merge + contract ACK | 4 AC CONFIRMED PO D-NEXT-021; không khai thuế/tự gửi |
 | US-016 | CONFIRMED PO18/12, READY business | report một kỳ theo WBS; Lead review/merge mapping+baseline trước code; owner handoff bên dưới |
 | US-017 | BLOCKED dữ liệu chia sẻ/Lead review | chưa có receiver/mandate/PII allowlist có căn cứ; không export cư dân |
@@ -26,7 +30,7 @@ Baseline nguồn: `86d84517da2e1aa68bce1f01e99b9b968d014981`; ngày 08/12/2026. 
 | US-004 | Must | dòng 8, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-004-S2-AC01..18 — CONFIRMED | 2.1.2.1.1, 2.1.2.2.1, 2.1.2.2.2, 2.1.2.2.3, 2.1.2.3.1, 2.1.2.3.2, 2.1.2.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | PARTIAL — AC12 BLOCKED bằng chứng BQT thật |
 | US-010 | Should | dòng 14, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-010-S2-AC01..04 — CONFIRMED PO | 2.2.1.1.1, 2.2.1.2.1, 2.2.1.2.2, 2.2.1.2.3, 2.2.1.3.1, 2.2.1.3.2, 2.2.1.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / create-record-list, same-process retry |
 | US-013 | Must | dòng 17, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-013-S2-AC01..04 — CONFIRMED PO | 2.3.1.1.1, 2.3.1.2.1, 2.3.1.2.2, 2.3.1.2.3, 2.3.1.3.1, 2.3.1.3.2, 2.3.1.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / own-account, local-process session |
-| US-015 | Should | dòng 19, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-015-S2-AC01..04 — CONFIRMED PO | 2.4.1.1.1, 2.4.1.2.1, 2.4.1.2.2, 2.4.1.2.3, 2.4.1.3.1, 2.4.1.3.2, 2.4.1.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | IN PROGRESS — #69, không age/as-of/export |
+| US-015 | Should | dòng 19, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-015-S2-AC01..04 — CONFIRMED PO | 2.4.1.1.1, 2.4.1.2.1, 2.4.1.2.2, 2.4.1.2.3, 2.4.1.3.1, 2.4.1.3.2, 2.4.1.4.1 | PO #77; merged #69/#74/#76; [reconciliation](../verification/final-sprint-acceptance/us015-closure-reconciliation.md) | AC01–04 PO PASS / functional ACCEPT; final story BLOCKED QA/final cross-review evidence DEC-12/13; no age/as-of/export |
 | US-016 | Must | dòng 20, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-016-S2-AC01..04 — CONFIRMED PO18/12 | 2.4.2.1.1, 2.4.2.2.1, 2.4.2.2.2, 2.4.2.2.3, 2.4.2.3.1, 2.4.2.3.2, 2.4.2.4.1 | D-US016-NOW | READY business; Lead review/merge baseline + ACK mapping/contract trước code |
 | US-017 | Should | dòng 21, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-017-S2-AC01..04 — PROPOSED | 2.4.3.1.1, 2.4.3.2.1, 2.4.3.2.2, 2.4.3.2.3, 2.4.3.3.1, 2.4.3.3.2, 2.4.3.4.1 | D-US-017; D-SOURCE/D-CONTRACT | BLOCKED — chờ PO/Lead duyệt + merge |
 | US-019 | Must | dòng 23, B–K | [SRS](../srs/SPRINT2_RequirementsBaseline.md) US-019-S2-AC01..11 — CONFIRMED | 2.3.2.1.1, 2.3.2.2.1, 2.3.2.2.2, 2.3.2.2.3, 2.3.2.2.4, 2.3.2.3.1, 2.3.2.3.2, 2.3.2.4.1 | D-NEXT-STATUS; chỉ đạo Lead 14/12/2026 | DONE theo AC / retention cụ thể PENDING; TEST-only restore |
