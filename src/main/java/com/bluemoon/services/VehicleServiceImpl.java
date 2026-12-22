@@ -175,11 +175,23 @@ public final class VehicleServiceImpl implements VehicleService {
                             new VehicleIdentityRevision(0, current.vehicleId(), current.canonicalPlate(),
                                     current.rawPlate(), current.vehicleVersion() + 1, current.identityRevisionId(), null, now),
                             current.identityRevisionId());
+                    // V13: immutably close the covering open/later type interval at endAt so later non-overlapping reuse has no type overlap.
+                    var activeType = types.stream()
+                            .filter(t -> t.validFrom().isBefore(request.endAt())
+                                    && (t.validTo() == null || t.validTo().isAfter(request.endAt())))
+                            .findFirst()
+                            .orElse(types.get(0));
+                    var closedType = (activeType.validTo() == null || activeType.validTo().isAfter(request.endAt()))
+                            ? tx.appendTypeRevision(
+                                    new VehicleTypeRevision(0, current.vehicleId(), activeType.type(),
+                                            activeType.validFrom(), request.endAt(), activeType.typeRevisionId(), null, now),
+                                    activeType.typeRevisionId())
+                            : activeType;
                     var nextMem = tx.appendMembershipRevision(
                             new VehicleMembershipRevision(0, current.vehicleId(), target.maHo(),
                                     target.validFrom(), request.endAt(), target.membershipRevisionId(), null, now),
                             target.membershipRevisionId());
-                    return VehicleResult.success(new VehicleViewRow(nextIdent, types.get(0), nextMem));
+                    return VehicleResult.success(new VehicleViewRow(nextIdent, closedType, nextMem));
                 });
     }
 

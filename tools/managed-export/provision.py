@@ -58,9 +58,15 @@ def desktop_manifest(q,source,repo):
         expected_triggers.update(extract_triggers(script))
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
     q.execute('SELECT TRIGGER_NAME,EVENT_OBJECT_TABLE,ACTION_STATEMENT FROM information_schema.triggers WHERE trigger_schema=%s',(source,))
+    actual_triggers={}
     for name,table,body in q.fetchall():
-        if table in writable and expected_triggers.get(name)!=normalize(body):
-            raise ValueError('Unreviewed writable DEFINER trigger; no desktop grant issued: '+name)
+        if table in writable:
+            if expected_triggers.get(name)!=normalize(body):
+                raise ValueError('Unreviewed writable DEFINER trigger; no desktop grant issued: '+name)
+            actual_triggers[name]=normalize(body)
+    for required_name in expected_triggers:
+        if required_name not in actual_triggers:
+            raise ValueError('Missing required protective trigger; no desktop grant issued: '+required_name)
     return manifest
 
 
@@ -69,7 +75,7 @@ def grant_desktop(q,source,user,manifest):
         if not re.fullmatch('[a-z_]+',table) or table in ['users','core_sessions']:raise ValueError('Protected desktop table')
         for privilege,columns in permissions.items():
             if privilege not in ['SELECT','INSERT','UPDATE'] or (table=='audit_logs' and privilege!='SELECT'):raise ValueError('Forbidden desktop privilege')
-            if columns is not True and (not isinstance(columns,list) or not columns or any(not re.fullmatch('[a-z_]+',c) for c in columns)):
+            if columns is not True and (not isinstance(columns,list) or not columns or any(not re.fullmatch('[a-z][a-z0-9_]*',c) for c in columns)):
                 raise ValueError('Explicit safe columns required')
             grant=privilege if columns is True else privilege+'('+','.join(columns)+')'
             q.execute(f"GRANT {grant} ON {source}.{table} TO %s@'127.0.0.1'",(user,))

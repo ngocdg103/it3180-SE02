@@ -60,6 +60,42 @@ DELIMITER ;
             extracted = PROVISION.extract_triggers(script)
             self.assertTrue(len(extracted) > 0, f"Expected triggers in {filename}")
 
+    def test_grant_desktop_accepts_payload_sha256_and_rejects_bad_column(self):
+        import json
+        manifest = json.loads((REPO / "database/managed-export/desktop-grants.json").read_text(encoding="utf-8"))
+        executed = []
+        class FakeCursor:
+            def execute(self, sql, params=None): executed.append((sql, params))
+        PROVISION.grant_desktop(FakeCursor(), "bluemoon_test", "u_desktop", manifest)
+        self.assertTrue(any("payload_sha256" in sql for sql, _ in executed))
+
+        bad_manifest = {"source_tables": {"vehicle_mutation_requests": {"INSERT": ["1bad_col"]}}}
+        with self.assertRaises(ValueError):
+            PROVISION.grant_desktop(FakeCursor(), "bluemoon_test", "u_desktop", bad_manifest)
+
+    def test_desktop_manifest_fails_closed_when_protective_trigger_missing(self):
+        audit_body = (REPO / "database/migrations/us019_desktop_audit.sql").read_text(encoding="utf-8").split("MODIFIES SQL DATA\n", 1)[1].strip().rstrip(";")
+        all_triggers = []
+        for fn, tbl_map in [
+            ("us003_resident_version.sql", {"residents": True}),
+            ("us019_audit_log.sql", {"audit_logs": True}),
+            ("us022_vehicles.sql", {"vehicle_identity_revisions": True}),
+        ]:
+            for name, body in PROVISION.extract_triggers((REPO / "database/migrations" / fn).read_text(encoding="utf-8")).items():
+                tbl = "audit_logs" if "audit" in name else "vehicle_identity_revisions"
+                all_triggers.append((name, tbl, body))
+        missing_vpk = [t for t in all_triggers if t[0] != "trg_vpk_immutable_update"]
+        class FakeCursor:
+            def __init__(self, triggers): self.triggers = triggers; self.last = None
+            def execute(self, sql, params=None): self.last = sql
+            def fetchone(self):
+                if "information_schema.tables" in self.last: return ("BASE TABLE",)
+                return (audit_body, "DEFINER", "MODIFIES SQL DATA")
+            def fetchall(self): return self.triggers
+        with self.assertRaises(ValueError) as ctx:
+            PROVISION.desktop_manifest(FakeCursor(missing_vpk), "bluemoon_test", REPO)
+        self.assertIn("trg_vpk_immutable_update", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
