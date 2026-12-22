@@ -178,6 +178,120 @@
     },
     "residence_baseline_evidence": {
       "SELECT": true
+    },
+    "billing_vehicle_fence": {
+      "SELECT": true
+    },
+    "vehicle_billing_config": {
+      "SELECT": true
+    },
+    "vehicle_plate_keys": {
+      "SELECT": true,
+      "INSERT": [
+        "canonical_plate"
+      ]
+    },
+    "vehicles": {
+      "SELECT": true,
+      "INSERT": [
+        "canonical_plate",
+        "version",
+        "created_at",
+        "updated_at"
+      ],
+      "UPDATE": [
+        "canonical_plate",
+        "version",
+        "updated_at"
+      ]
+    },
+    "vehicle_identity_revisions": {
+      "SELECT": true,
+      "INSERT": [
+        "vehicle_id",
+        "canonical_plate",
+        "raw_plate",
+        "vehicle_version",
+        "supersedes_revision_id",
+        "reason_code",
+        "created_at"
+      ],
+      "UPDATE": [
+        "superseded_at"
+      ]
+    },
+    "vehicle_type_revisions": {
+      "SELECT": true,
+      "INSERT": [
+        "vehicle_id",
+        "vehicle_type",
+        "valid_from",
+        "valid_to",
+        "supersedes_revision_id",
+        "reason_code",
+        "created_at"
+      ],
+      "UPDATE": [
+        "superseded_at"
+      ]
+    },
+    "vehicle_membership_revisions": {
+      "SELECT": true,
+      "INSERT": [
+        "vehicle_id",
+        "ma_ho",
+        "valid_from",
+        "valid_to",
+        "supersedes_revision_id",
+        "reason_code",
+        "created_at"
+      ],
+      "UPDATE": [
+        "superseded_at"
+      ]
+    },
+    "vehicle_mutation_requests": {
+      "SELECT": true,
+      "INSERT": [
+        "request_id",
+        "action_kind",
+        "actor_user_id",
+        "payload_version",
+        "payload_sha256",
+        "state",
+        "vehicle_id",
+        "created_at"
+      ],
+      "UPDATE": [
+        "state",
+        "vehicle_id",
+        "result_identity_revision_id",
+        "result_type_revision_id",
+        "result_membership_revision_id",
+        "completed_at"
+      ]
+    },
+    "invoice_vehicle_line_snapshots": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_hoa_don",
+        "ma_loai_thu",
+        "vehicle_type",
+        "cutoff_utc",
+        "config_version",
+        "vehicle_count"
+      ]
+    },
+    "invoice_vehicle_line_sources": {
+      "SELECT": true,
+      "INSERT": [
+        "ma_hoa_don",
+        "ma_loai_thu",
+        "vehicle_id",
+        "identity_revision_id",
+        "type_revision_id",
+        "membership_revision_id"
+      ]
     }
   },
   "users": [],
