@@ -1,5 +1,13 @@
 # Sprint 2 — WBS Ownership & Dependencies
 
+## Latest US004 / US015 closure readiness — no reassignment
+
+[Owner-approved remediation/readiness record](../verification/final-sprint-acceptance/closure-readiness.md): US004 QA18/18/R1matrix13/13 and US015 corrective22/22 are now available as full Owner-forwarded QA narrative, pending actual raw/probe/checksum publication review. US015 one-time DEC12/13 policy confirmation is COMPLETE; operational evidence/integration/final PO gates remain. US004 observation LOW/test-only follow-up OPEN; no final academic ACCEPT/DONE. QA2.1.2.3.1/2.4.1.3.1 have reported execution milestones, PO2.1.2.4.1/2.4.1.4.1 closure remains pending. Existing owners, effort, dependencies, dates and all workbook values/formulas unchanged; no unsupported Done input or invented effort/date. Retain Dev-3 Service / existing Dev-1 fix-task coordination and Dev-2 US004 DAO/Service. Lead integrates only with actual authority; PO checks final identity and closes each story independently.8/10 remains official.
+
+## Current US004 academic acceptance gate amendment
+
+[D-US004-AC12-R1-ACADEMIC](../verification/final-sprint-acceptance/us004-ac12-r1-academic.md), explicit Owner policy recorded116/7956936783: WBS2.1.2.3.1 QA Phạm Gia Kiên maps #48/#49 synthetic evidence and runs only missing R1 cases;2.1.2.4.1 PO Đỗ Gia Ngọc remains In Progress until Lead-reviewed baseline/QA/PO/DoD. Dev-2 DAO/Service, Dev-3 UI, Dev-1 existing fix ownership unchanged; no new product defect assigned merely from revision. Original authentic AC12 remains production BLOCKED, not PASS; all other accepted ACs retained. Workbook/status formulas/owner/effort/dependencies unchanged in this revision; no story DONE credit or new estimate. This supersedes the academic real-source dependency in earlier closure narrative only. RG01–RG06 remain OPEN, production navigation DISABLED; US015 closure independent.
+
 Nguồn duy nhất: `SE_02_Implementation_WBS.xlsx`, sheet `01 TASK THUC THI`. Giữ nguyên WBS ID, task, owner và dependency; AC là mapping đề xuất tới SRS mới, không khẳng định WBS có nguyên văn AC.
 
 PO – Đỗ Gia Ngọc; Dev-1 – Nguyễn Quang Minh; Dev-2 – Nguyễn Hữu Gia Vinh; Dev-3 – Bùi Bằng Nam; QA – Phạm Gia Kiên.
@@ -111,7 +119,7 @@ PO Đỗ Gia Ngọc records the human instruction FINALIZE US-017 REQUIREMENTS B
 
 No ownership/dependency/effort change. [Exact closure reports](../verification/sprint2-acceptance-ledger.md): US004 WBS2.1.2.1.1/.2.1/.2.2/.2.3 existing requirements/merged implementation Done; .3.1 QA and .4.1 PO In Progress because AC12 external BQT/trusted-verifier evidence remains blocked. This does not certify real-data deployment or mark all ACs complete. Existing fix .3.2 retained without inventing a new bug or declaring its completion.
 
-US0152.4.1.1.1/.2.1/.2.2/.2.3 Done (approved56, merged69/74/76); .3.1 QA In Progress/evidence reconciliation, .4.1 PO In Progress/functional ACCEPT but final closure BLOCKED under DEC-12/13. QA Phạm Gia Kiên provides existing exact-candidate verdict/results; Lead reconciles final cross-review/approval; PO then decides final closure. Dev1 DAO/fix, Dev2 UI, Dev3 Service unchanged. No new code task identified. Existing fix .3.2 remains unchanged pending QA disposition, not falsely completed. Workbook Q92:Q96/Q98/Q136:Q140/Q142 synchronized; twelve inputs only plus formula caches; M8/M19 stay InProgress. No whole-story DONE credit. RG01–06/nav/US022 rolling work preserved.
+US015 initial requirements/DAO/UI/Service increments were merged69/74/76; current #76 Service has confirmed session race and REQUEST CHANGES6462986158. DAO69 APPROVE6462980084 and UI74 APPROVE6462956796 are retrospective independent dispositions, not historical pre-merge approvals. Service owner Dev-3 and Lead coordinate corrective scope with existing Dev-1 fix-task2.4.1.3.2 responsibility; no owner transfer or overlapping edits inferred. QA2.4.1.3.1 Phạm Gia Kiên must independently verify exact fix; final engineering approval, DEC-12/13 governance remediation and updated PO2.4.1.4.1 acceptance remain required. Historical QA/PO evidence retained. Workbook unchanged in this status-only correction: prior initial-merge Done inputs are historical, not Service correction/acceptance gates met. Story remains BLOCKED,8/10 DONE; US004 AC12-R1 remains separate, RG01–RG06/nav/US022 governance preserved.
 
 ## Final PO acceptance US017 / US013 / US021 and committed denominator
 

@@ -1,0 +1,28 @@
+# SHA-256 Manifest — QA Targeted Evidence Recovery (2026-12-23)
+# Authoritative hashes below are computed from exact committed Git blob bytes (LF).
+# Corrected from commit 63c0a3ed0883a3314a0f810605a4d91d4bee716d per Lead review comment 7962384867.
+# Root cause: the 5 .log files were originally written on Windows with CRLF line endings;
+#   the manifest in 63c0a3e recorded their pre-publication CRLF SHA-256 hashes, while Git
+#   core.autocrlf=true (with no *.log rule in .gitattributes) normalized CRLF -> LF on commit.
+# Historical pre-publication files from .qa-tmp/ are no longer on disk; original CRLF hashes
+#   are preserved below and in Git history (commit 63c0a3e). Deterministic LF->CRLF matches 5/5.
+# Historical preserved report: QA_US-004_20261223_000118.md -> 3e519f09a7bb117ed6458bb9a76ee46fae845dc469559436b466dc46ee84fbce
+# US-004 register blob (origin/main): 08b9d6495595685d3b58e8806700e31babe08a4b89cde469a2e122039342ae3f
+# US-004 manifest blob (origin/main): c3a9f7dc5b8e801e2478fd92cef2f189cd8385d37b2e40acb31af0951c6b0a5e
+#
+# Historical pre-publication CRLF SHA-256 (superseded, recorded in commit 63c0a3e):
+#   f5b26af98b01ceee4073a54681e145b47ffa623afb2c372c6a36fd3bbc84353c  docs/test/evidence/qa-recovery-20261223/us015/us015_pr122_maven.log  (CRLF, 2699 bytes -> LF blob 2653 bytes)
+#   9163daf400fc284f9855e11bca047c8f5341959adc42fd324fa25abe497fd033  docs/test/evidence/qa-recovery-20261223/us004/us004_boundary_no_optin.log  (CRLF, 2483 bytes -> LF blob 2439 bytes)
+#   1e031a8b88263c91d763997224acbe0032ea94946af8d32e3b4090f52047b4dd  docs/test/evidence/qa-recovery-20261223/us004/us004_boundary_with_optin.log  (CRLF, 2030 bytes -> LF blob 1989 bytes)
+#   489165060706b86bc53d506c2e2f9e9fc4f6f23330895be25322e3a63e04cd03  docs/test/evidence/qa-recovery-20261223/us004/us004_obs_harness_repro.log  (CRLF, 3431 bytes -> LF blob 3369 bytes)
+#   8b30c0e2f8f64d4805e0be1b5875e4df8b510a6a79471f62336a0823035e8656  docs/test/evidence/qa-recovery-20261223/us004/us004_ac12_r1_mysql.log  (CRLF, 2676 bytes -> LF blob 2630 bytes)
+
+ec3d8745936a94857f03b4e21cd7134bf5d0eafc69a2082d2defa5e84024a634  docs/test/us015-corrective-independent-qa-report.md
+011559dfe7291b2421875ba58a23415adc208d41fbde5d24de90dc48908aedaf  docs/test/us004-ac12-r1-independent-qa-report.md
+e8d078744389c901c3ed7c10d06b9ef72d4efecc01b4e66f423c125755b24e9a  docs/test/evidence/qa-recovery-20261223/us015/QaUs015SessionRaceProbeTest.java.txt
+8d8c9269b35abcfb6b420520e9a77fe6d233a00d754d465a57cb297d0868ef96  docs/test/evidence/qa-recovery-20261223/us015/us015_pr122_maven.log
+1ba5b4d35135fca7dd072c3a891b0ff8d683fa40a9319d4cdb184da54be1c62e  docs/test/evidence/qa-recovery-20261223/us004/QaUs004Ac12R1MySqlIT.java.txt
+04d2d968aad84c54027b92a461d076d58e6e3e382e641782e95f2b08436474a0  docs/test/evidence/qa-recovery-20261223/us004/us004_boundary_no_optin.log
+b677c45877960fc8a802ceba9c051d8da0b187fef2d050ddb1c922a27a201661  docs/test/evidence/qa-recovery-20261223/us004/us004_boundary_with_optin.log
+a7f040f2946a35926b20261ab9ffed508a8b7d14cb63eb87394d48225d46bb39  docs/test/evidence/qa-recovery-20261223/us004/us004_obs_harness_repro.log
+4cfc08cf42c3ce2b1058049f175e19c6f074d838deedb4f39248cfd182c97be9  docs/test/evidence/qa-recovery-20261223/us004/us004_ac12_r1_mysql.log

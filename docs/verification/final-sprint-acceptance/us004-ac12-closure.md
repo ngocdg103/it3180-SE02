@@ -1,5 +1,7 @@
 # US-004 AC12 — exact remaining acceptance gate
 
+**Historical authentic-data handoff, retained unchanged below.** Current academic scope is governed by [D-US004-AC12-R1-ACADEMIC](us004-ac12-r1-academic.md), Owner-authorized policy awaiting Lead baseline/QA/PO gates. Original AC12 remains authentic-data BLOCKED/NOT PASSED and a production requirement. Do not use the historical real-source dependency below to erase the new bounded academic route, or claim R1 already PASS/DONE.
+
 Verdict: **PARTIAL / AC12 BLOCKED**. This is an external evidence and trusted-verification composition gap, not a newly demonstrated product regression. Other accepted ACs are not reopened. Snapshot: main `940e3584c42376c788a2de9a9a92d211ace8efa8`.
 
 Approved basis: SRS US-004-S2-AC12 and Decision S2-004-03 require actual BQT-confirmed legacy status, a BASELINE at migration time, no invented earlier history, fail-closed billing for unverified history, and unchanged issued invoices. Synthetic fixtures cannot satisfy the real BQT condition.
