@@ -52,7 +52,10 @@ class RoleBasedAuthorizationServiceTest {
             {CONTRIBUTION_VIEW, true, true, false},
             {CONTRIBUTION_CAMPAIGN_CREATE, false, true, false},
             {CONTRIBUTION_RECORD, false, true, false},
-            {AGENCY_REPORT_GENERATE, true, false, false}
+            {AGENCY_REPORT_GENERATE, true, false, false},
+            // CR-024 / US-024: building-wide fee rate announcements
+            {RATE_ANNOUNCEMENT_VIEW, true, true, true},
+            {RATE_ANNOUNCEMENT_EXPORT, true, true, false}
     };
 
     @AfterEach void clearSession() { SessionContext.clear(); }
@@ -65,7 +68,7 @@ class RoleBasedAuthorizationServiceTest {
     }
 
     @Test void expectedMatrixCoversExactlyAllPermissions() {
-        assertEquals(29, Permission.values().length);
+        assertEquals(31, Permission.values().length);
         assertEquals(Permission.values().length, MATRIX.length);
         assertEquals(Permission.values().length, Arrays.stream(MATRIX).map(row -> row[0]).distinct().count());
     }

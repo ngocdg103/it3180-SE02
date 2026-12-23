@@ -1,0 +1,138 @@
+package com.bluemoon.services;
+
+import com.bluemoon.dao.FeeRateAnnouncementRepository;
+import com.bluemoon.models.Account;
+import com.bluemoon.models.ChargeMethod;
+import com.bluemoon.models.FeeRateAnnouncementResult;
+import com.bluemoon.models.FeeRateAnnouncementView;
+import com.bluemoon.models.Permission;
+import com.bluemoon.models.Role;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class FeeRateAnnouncementServiceTest {
+
+    private static final FeeRateAnnouncementView SAMPLE_INITIAL = new FeeRateAnnouncementView(
+            1L, 10L, "PHI_DV", "Phi dich vu chung cu", ChargeMethod.THEO_DIEN_TICH,
+            null, new BigDecimal("7000.00"), LocalDate.of(2026, 1, 1),
+            "Ap dung ban dau", Instant.parse("2025-12-20T08:00:00Z")
+    );
+
+    private static final FeeRateAnnouncementView SAMPLE_UPDATE = new FeeRateAnnouncementView(
+            2L, 11L, "PHI_DV", "Phi dich vu chung cu", ChargeMethod.THEO_DIEN_TICH,
+            new BigDecimal("7000.00"), new BigDecimal("8500.00"), LocalDate.of(2026, 5, 1),
+            "Dieu chinh gia 2026", Instant.parse("2026-04-01T09:30:00Z")
+    );
+
+    @AfterEach
+    void clearSession() {
+        SessionContext.clear();
+    }
+
+    @Test
+    void residentAccountantAdminCanListAndGetAnnouncements() {
+        var repo = new StubRepo(List.of(SAMPLE_UPDATE, SAMPLE_INITIAL));
+        var auth = new RoleBasedAuthorizationService(null);
+        var service = new FeeRateAnnouncementServiceImpl(repo, auth);
+
+        for (Role role : List.of(Role.RESIDENT, Role.ACCOUNTANT, Role.ADMIN)) {
+            SessionContext.setCurrentUser(new Account(100L, role.name().toLowerCase(), "User " + role, role));
+
+            var listRes = service.listAnnouncements();
+            assertEquals(FeeRateAnnouncementResult.Status.SUCCESS, listRes.status(), "list failed for " + role);
+            assertEquals(2, listRes.payload().size());
+            assertEquals(2L, listRes.payload().get(0).announcementId());
+            assertNull(listRes.payload().get(1).oldRate());
+
+            var detailRes = service.getAnnouncement(2L);
+            assertEquals(FeeRateAnnouncementResult.Status.SUCCESS, detailRes.status(), "detail failed for " + role);
+            assertEquals(new BigDecimal("7000.00"), detailRes.payload().oldRate());
+            assertEquals(new BigDecimal("8500.00"), detailRes.payload().newRate());
+        }
+    }
+
+    @Test
+    void unauthenticatedCallerDeniedWithZeroRepositoryAccess() {
+        var repo = new StubRepo(List.of(SAMPLE_INITIAL));
+        var service = new FeeRateAnnouncementServiceImpl(repo, new RoleBasedAuthorizationService(null));
+
+        SessionContext.clear();
+        assertThrows(AccessDeniedException.class, service::listAnnouncements);
+        assertThrows(AccessDeniedException.class, () -> service.getAnnouncement(1L));
+        assertEquals(0, repo.calls.get());
+    }
+
+    @Test
+    void getAnnouncementValidatesIdAndHandlesNotFound() {
+        SessionContext.setCurrentUser(new Account(10L, "res1", "Resident", Role.RESIDENT));
+        var repo = new StubRepo(List.of(SAMPLE_INITIAL));
+        var service = new FeeRateAnnouncementServiceImpl(repo, new RoleBasedAuthorizationService(null));
+
+        assertEquals(FeeRateAnnouncementResult.Status.VALIDATION_ERROR, service.getAnnouncement(0L).status());
+        assertEquals(FeeRateAnnouncementResult.Status.VALIDATION_ERROR, service.getAnnouncement(-5L).status());
+        assertEquals(0, repo.calls.get());
+
+        assertEquals(FeeRateAnnouncementResult.Status.NOT_FOUND, service.getAnnouncement(999L).status());
+        assertEquals(1, repo.calls.get());
+    }
+
+    @Test
+    void exportPermissionRestrictedToAdminAndAccountant() {
+        var auth = new RoleBasedAuthorizationService(null);
+
+        SessionContext.setCurrentUser(new Account(1L, "res", "Res", Role.RESIDENT));
+        assertTrue(auth.canAccess(Permission.RATE_ANNOUNCEMENT_VIEW));
+        assertFalse(auth.canAccess(Permission.RATE_ANNOUNCEMENT_EXPORT));
+
+        SessionContext.setCurrentUser(new Account(2L, "acc", "Acc", Role.ACCOUNTANT));
+        assertTrue(auth.canAccess(Permission.RATE_ANNOUNCEMENT_VIEW));
+        assertTrue(auth.canAccess(Permission.RATE_ANNOUNCEMENT_EXPORT));
+
+        SessionContext.setCurrentUser(new Account(3L, "adm", "Adm", Role.ADMIN));
+        assertTrue(auth.canAccess(Permission.RATE_ANNOUNCEMENT_VIEW));
+        assertTrue(auth.canAccess(Permission.RATE_ANNOUNCEMENT_EXPORT));
+    }
+
+    @Test
+    void repositoryFailureReturnsSystemError() {
+        SessionContext.setCurrentUser(new Account(1L, "res", "Res", Role.RESIDENT));
+        FeeRateAnnouncementRepository failing = new FeeRateAnnouncementRepository() {
+            @Override public List<FeeRateAnnouncementView> listAll() { throw new IllegalStateException("db down"); }
+            @Override public Optional<FeeRateAnnouncementView> findById(long id) { throw new IllegalStateException("db down"); }
+        };
+        var service = new FeeRateAnnouncementServiceImpl(failing, new RoleBasedAuthorizationService(null));
+
+        assertEquals(FeeRateAnnouncementResult.Status.SYSTEM_ERROR, service.listAnnouncements().status());
+        assertEquals(FeeRateAnnouncementResult.Status.SYSTEM_ERROR, service.getAnnouncement(1L).status());
+    }
+
+    private static final class StubRepo implements FeeRateAnnouncementRepository {
+        private final List<FeeRateAnnouncementView> items;
+        final AtomicInteger calls = new AtomicInteger();
+
+        StubRepo(List<FeeRateAnnouncementView> items) {
+            this.items = items;
+        }
+
+        @Override
+        public List<FeeRateAnnouncementView> listAll() {
+            calls.incrementAndGet();
+            return items;
+        }
+
+        @Override
+        public Optional<FeeRateAnnouncementView> findById(long announcementId) {
+            calls.incrementAndGet();
+            return items.stream().filter(v -> v.announcementId() == announcementId).findFirst();
+        }
+    }
+}

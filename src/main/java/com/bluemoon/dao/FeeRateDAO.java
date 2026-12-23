@@ -1,8 +1,12 @@
 package com.bluemoon.dao;
 
 import com.bluemoon.config.DatabaseConnection;
+import com.bluemoon.models.Account;
 import com.bluemoon.models.FeeRate;
+import com.bluemoon.services.SessionContext;
+import java.math.BigDecimal;
 import java.sql.*;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -45,14 +49,33 @@ public final class FeeRateDAO implements FeeRateRepository {
 
     /** Uses the caller's transaction; does not open, commit or close its connection. */
     static FeeRate insert(Connection c, FeeRate rate) throws SQLException {
+        String feeTypeName;
+        String calculationMethod;
         // US-005 update/deactivate acquire this same PK row lock first.
-        try (var s = c.prepareStatement("SELECT loai_thu, trang_thai FROM fee_types WHERE ma_loai_thu = ? FOR UPDATE")) {
+        try (var s = c.prepareStatement(
+                "SELECT loai_thu, trang_thai, ten_loai_thu, phuong_thuc_tinh "
+                + "FROM fee_types WHERE ma_loai_thu = ? FOR UPDATE")) {
             s.setString(1, rate.maLoaiThu());
             try (var rows = s.executeQuery()) {
                 if (!rows.next()) { throw new SQLException("Fee type not found", "02000"); }
                 if (!"BAT_BUOC".equals(rows.getString("loai_thu"))
                         || !"DANG_AP_DUNG".equals(rows.getString("trang_thai"))) {
                     throw new SQLException("Fee type is not eligible for a unit price", "45000");
+                }
+                feeTypeName = rows.getString("ten_loai_thu");
+                calculationMethod = rows.getString("phuong_thuc_tinh");
+            }
+        }
+        // Resolve chronological predecessor rate under the same parent fee_types lock.
+        BigDecimal oldRate = null;
+        try (var s = c.prepareStatement(
+                "SELECT don_gia FROM fee_rates WHERE ma_loai_thu = ? AND ngay_ap_dung < ? "
+                + "ORDER BY ngay_ap_dung DESC LIMIT 1")) {
+            s.setString(1, rate.maLoaiThu());
+            s.setDate(2, java.sql.Date.valueOf(rate.ngayApDung()));
+            try (var rows = s.executeQuery()) {
+                if (rows.next()) {
+                    oldRate = rows.getBigDecimal("don_gia");
                 }
             }
         }
@@ -71,6 +94,21 @@ public final class FeeRateDAO implements FeeRateRepository {
                 stored = new FeeRate(id, rate.maLoaiThu(), rate.donGia(), rate.ngayApDung(), rate.ghiChu());
             }
         }
+        // CR-024 / US-024: atomically persist immutable building-wide announcement on the same connection.
+        Long createdBy = SessionContext.getCurrentUser().map(Account::userId).orElse(null);
+        FeeRateAnnouncementDAO.insertForRate(
+                c,
+                stored.id(),
+                stored.maLoaiThu(),
+                feeTypeName,
+                calculationMethod,
+                oldRate,
+                stored.donGia(),
+                stored.ngayApDung(),
+                stored.ghiChu(),
+                createdBy,
+                Instant.now()
+        );
         return stored;
     }
 
