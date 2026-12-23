@@ -1,0 +1,4 @@
+*.log -text -diff
+*.png binary
+*.java.txt -text
+SHA256SUMS.txt -text
