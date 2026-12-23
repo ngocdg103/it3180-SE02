@@ -31,7 +31,8 @@ receipt reconstruction and rejection of direct immutable-entry updates.
 
 The two live tests run against freshly provisioned official disposable schemas,
 using separate restricted runtime identities and verified TLS on MySQL 8.0.46
-and 8.4.0. Raw private provisioning material is outside Git. Local logs and JUnit
+and 8.4.0. Both completed runs passed 2/2, zero failures/errors/skips per engine.
+Raw private provisioning material is outside Git. Local logs and JUnit
 reports are under `.tools/assignment-22172/us023-live80` and `us023-live84` in the
 primary workspace. Consult their completed totals before reporting execution
 status; this document does not replace the raw logs.
