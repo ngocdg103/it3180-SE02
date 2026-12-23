@@ -17,8 +17,6 @@ public enum AuditAction {
     NOTICE_EXPORT("NOTICE"),
     /** US-017 metadata only; STARTED then terminal audit before internal visibility. */
     AGENCY_REPORT_GENERATE("AGENCY_REPORT"),
-    /** CR-024 / US-024 printable fee-rate announcement HTML export: STARTED before file, SUCCESS/FAILED after. */
-    RATE_ANNOUNCEMENT_EXPORT("RATE_ANNOUNCEMENT"),
     ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT");
 
     private final String objectType;

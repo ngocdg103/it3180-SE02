@@ -24,12 +24,12 @@
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                 </columnResizePolicy>
                 <columns>
-                    <TableColumn fx:id="feeColumn" text="Khoản thu" prefWidth="175" minWidth="130"/>
-                    <TableColumn fx:id="oldRateColumn" text="Đơn giá cũ" prefWidth="115" minWidth="95"/>
-                    <TableColumn fx:id="newRateColumn" text="Đơn giá mới" prefWidth="110" minWidth="90"/>
-                    <TableColumn fx:id="effectiveDateColumn" text="Ngày áp dụng" prefWidth="105" minWidth="90"/>
-                    <TableColumn fx:id="publishedAtColumn" text="Ngày thông báo" prefWidth="125" minWidth="105"/>
-                    <TableColumn fx:id="statusColumn" text="Trạng thái hiệu lực" prefWidth="135" minWidth="115"/>
+                    <TableColumn fx:id="feeColumn" text="Khoản thu" prefWidth="165" minWidth="125"/>
+                    <TableColumn fx:id="oldRateColumn" text="Đơn giá cũ" prefWidth="110" minWidth="90"/>
+                    <TableColumn fx:id="newRateColumn" text="Đơn giá mới" prefWidth="105" minWidth="85"/>
+                    <TableColumn fx:id="effectiveDateColumn" text="Ngày áp dụng" prefWidth="100" minWidth="85"/>
+                    <TableColumn fx:id="publishedAtColumn" text="Ngày thông báo" prefWidth="115" minWidth="100"/>
+                    <TableColumn fx:id="statusColumn" text="Trạng thái hiệu lực" prefWidth="165" minWidth="150"/>
                 </columns>
             </TableView>
         </VBox>
@@ -48,7 +48,7 @@
                             <Label fx:id="detailMethod" styleClass="detail-value" wrapText="true"/>
                         </VBox>
                         <VBox spacing="2">
-                            <Label text="Đơn giá cũ" styleClass="detail-key"/>
+                            <Label text="Đơn giá trước đó (tại thời điểm công bố)" styleClass="detail-key"/>
                             <Label fx:id="detailOldRate" styleClass="detail-value" wrapText="true"/>
                         </VBox>
                         <VBox spacing="2">
@@ -71,6 +71,8 @@
                             <Label text="Lý do / Ghi chú" styleClass="detail-key"/>
                             <Label fx:id="detailReason" styleClass="detail-value" wrapText="true"/>
                         </VBox>
+                        <Label text="Lưu ý: Đơn giá cũ là ảnh chụp tại thời điểm công bố; trạng thái chỉ phản ánh danh sách thông báo đã phát hành."
+                               styleClass="muted-label" wrapText="true"/>
                     </VBox>
                     <Label fx:id="detailEmptyLabel" text="Chọn một thông báo để xem chi tiết." styleClass="state-text" wrapText="true"/>
                     <VBox fx:id="previewSection" spacing="8" visible="false" managed="false">
@@ -78,7 +80,7 @@
                             <Label text="Xem trước bản in HTML" styleClass="section-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                             <Button fx:id="closePreviewButton" text="Đóng"/>
                         </HBox>
-                        <TextArea fx:id="htmlPreviewArea" editable="false" wrapText="true" prefRowCount="22"
+                        <TextArea fx:id="htmlPreviewArea" editable="false" wrapText="true" prefRowCount="25" minHeight="470"
                                   style="-fx-font-family: 'Consolas', 'Monospaced'; -fx-font-size: 11.5px;"/>
                     </VBox>
                 </VBox>

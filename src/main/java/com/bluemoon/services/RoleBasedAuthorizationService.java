@@ -99,7 +99,7 @@ public final class RoleBasedAuthorizationService implements AuthorizationService
         matrix.put(CONTRIBUTION_VIEW, staff);
         matrix.put(CONTRIBUTION_CAMPAIGN_CREATE, Set.of(ACCOUNTANT));
         matrix.put(CONTRIBUTION_RECORD, Set.of(ACCOUNTANT));
-        // CR-024 / US-024: building-wide fee-rate announcements (no household PII).
+        // CR-024 / US-024: building-wide fee rate announcements.
         matrix.put(RATE_ANNOUNCEMENT_VIEW, Set.of(ADMIN, ACCOUNTANT, RESIDENT));
         matrix.put(RATE_ANNOUNCEMENT_EXPORT, staff);
         // OWN is deliberately absent: it can never pass a role-only check.

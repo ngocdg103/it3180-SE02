@@ -11,7 +11,7 @@
 |---|---|---|
 | `screenshots/01-staff-announcement-view.png` | `ADMIN` (staff) | Full toolbar (`Tải lại`, `Xem trước bản in`, `Xuất bản in (HTML)`), populated 6-column table, detail pane |
 | `screenshots/02-resident-readonly-list.png` | `RESIDENT` (read-only) | Export/preview controls hidden, initial-rate row (`oldRate == null`) displayed as `Áp dụng lần đầu` / `Chưa có (áp dụng lần đầu)` without zero |
-| `screenshots/03-announcement-detail-old-new-effective.png` | `RESIDENT` (read-only) | Detail pane showing old rate (`7.000 VNĐ/m²/tháng`), new rate (`8.000 VNĐ/m²/tháng`), delta (`+1.000 VNĐ/m²/tháng (+14,29%)`), future effective date (`01/01/2027 — Sắp áp dụng`), and reason |
+| `screenshots/03-announcement-detail-old-new-effective.png` | `RESIDENT` (read-only) | Detail pane showing `Đơn giá trước đó (tại thời điểm công bố)` (`7.000 VNĐ/m²/tháng`), new rate (`8.000 VNĐ/m²/tháng`), delta (`+1.000 VNĐ/m²/tháng (+14,29%)`), future effective date (`01/01/2027 — Sắp áp dụng`), reason, and announcement-only scope disclosure |
 | `screenshots/04-staff-printable-html-preview.png` | `ADMIN` (staff) | Printable text preview headed `THÔNG BÁO THAY ĐỔI ĐƠN GIÁ` with internal-publication notice (no email/SMS/read-receipt claim) |
 
 ## Checksums

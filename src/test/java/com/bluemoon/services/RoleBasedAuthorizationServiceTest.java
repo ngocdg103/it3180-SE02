@@ -53,7 +53,7 @@ class RoleBasedAuthorizationServiceTest {
             {CONTRIBUTION_CAMPAIGN_CREATE, false, true, false},
             {CONTRIBUTION_RECORD, false, true, false},
             {AGENCY_REPORT_GENERATE, true, false, false},
-            // CR-024 / US-024: building-wide fee-rate announcements.
+            // CR-024 / US-024: building-wide fee rate announcements
             {RATE_ANNOUNCEMENT_VIEW, true, true, true},
             {RATE_ANNOUNCEMENT_EXPORT, true, true, false}
     };

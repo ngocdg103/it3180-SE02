@@ -22,11 +22,15 @@ public final class RateAnnouncementFormatter {
     public static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     public static final String HTML_HEADING = "THÔNG BÁO THAY ĐỔI ĐƠN GIÁ";
     public static final String STATUS_UPCOMING = "Sắp áp dụng";
-    public static final String STATUS_ACTIVE = "Đang hiệu lực";
+    public static final String STATUS_EFFECTIVE_REACHED = "Đã đến ngày áp dụng";
     public static final String STATUS_SUPERSEDED = "Đã thay thế";
+    public static final String PREVIOUS_RATE_LABEL = "Đơn giá trước đó (tại thời điểm công bố)";
+    public static final String SCOPE_DISCLOSURE =
+            "Đơn giá cũ là ảnh chụp tại thời điểm công bố; trạng thái chỉ phản ánh danh sách thông báo đã phát hành.";
     public static final String INITIAL_TABLE_LABEL = "Áp dụng lần đầu";
     public static final String INITIAL_DETAIL_LABEL = "Chưa có (áp dụng lần đầu)";
     public static final String INITIAL_DIFF_LABEL = "Mức giá ban đầu (chưa có giá cũ để so sánh)";
+    public static final String INVALID_OLD_RATE_DIFF_LABEL = "Chưa có giá cũ hợp lệ để tính tỷ lệ";
     public static final String NO_REASON_LABEL = "(Không có ghi chú)";
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -56,11 +60,22 @@ public final class RateAnnouncementFormatter {
     public static String formatAmount(BigDecimal value) {
         Objects.requireNonNull(value, "value");
         BigDecimal normalized = value.stripTrailingZeros();
-        boolean whole = normalized.scale() <= 0;
-        var pattern = new DecimalFormat(whole ? "#,##0" : "#,##0.00", VI_SYMBOLS);
+        int scale = Math.max(0, normalized.scale());
+        String patternText;
+        BigDecimal target;
+        if (scale == 0) {
+            patternText = "#,##0";
+            target = normalized.setScale(0, RoundingMode.UNNECESSARY);
+        } else if (scale <= 2) {
+            patternText = "#,##0.00";
+            target = normalized.setScale(2, RoundingMode.UNNECESSARY);
+        } else {
+            patternText = "#,##0." + "0".repeat(scale);
+            target = normalized.setScale(scale, RoundingMode.UNNECESSARY);
+        }
+        var pattern = new DecimalFormat(patternText, VI_SYMBOLS);
         pattern.setRoundingMode(RoundingMode.UNNECESSARY);
-        return pattern.format(whole ? normalized.setScale(0, RoundingMode.UNNECESSARY)
-                : value.setScale(2, RoundingMode.HALF_UP));
+        return pattern.format(target);
     }
 
     public static String formatRate(BigDecimal value) {
@@ -103,18 +118,27 @@ public final class RateAnnouncementFormatter {
 
     public static String differenceLabel(FeeRateAnnouncementView item) {
         Objects.requireNonNull(item, "item");
-        if (item.oldRate() == null) {
+        return formatDifference(item.oldRate(), item.newRate(), item.calculationMethod());
+    }
+
+    static String formatDifference(BigDecimal oldRate, BigDecimal newRate, ChargeMethod method) {
+        Objects.requireNonNull(newRate, "newRate");
+        Objects.requireNonNull(method, "method");
+        if (oldRate == null) {
             return INITIAL_DIFF_LABEL;
         }
-        BigDecimal delta = item.newRate().subtract(item.oldRate());
+        if (oldRate.signum() <= 0) {
+            return INVALID_OLD_RATE_DIFF_LABEL;
+        }
+        BigDecimal delta = newRate.subtract(oldRate);
         if (delta.signum() == 0) {
             return "Không thay đổi";
         }
         String sign = delta.signum() > 0 ? "+" : "-";
         BigDecimal absDelta = delta.abs();
-        BigDecimal pct = absDelta.multiply(HUNDRED).divide(item.oldRate(), 2, RoundingMode.HALF_UP);
+        BigDecimal pct = absDelta.multiply(HUNDRED).divide(oldRate, 2, RoundingMode.HALF_UP);
         var pctFormat = new DecimalFormat("0.00", VI_SYMBOLS);
-        return sign + formatRateWithUnit(absDelta, item.calculationMethod())
+        return sign + formatRateWithUnit(absDelta, method)
                 + " (" + sign + pctFormat.format(pct) + "%)";
     }
 
@@ -145,26 +169,27 @@ public final class RateAnnouncementFormatter {
                 }
             }
         }
-        return STATUS_ACTIVE;
+        return STATUS_EFFECTIVE_REACHED;
     }
 
     public static String previewText(FeeRateAnnouncementView item, LocalDate today) {
         Objects.requireNonNull(item, "item");
         Objects.requireNonNull(today, "today");
-        String status = item.effectiveDate().isAfter(today) ? STATUS_UPCOMING : STATUS_ACTIVE;
+        String status = item.effectiveDate().isAfter(today) ? STATUS_UPCOMING : STATUS_EFFECTIVE_REACHED;
         var out = new StringBuilder();
         out.append("BAN QUẢN TRỊ TÒA NHÀ CHUNG CƯ BLUEMOON\n");
         out.append(HTML_HEADING).append("\n\n");
         out.append("Mã thông báo: TB-DG-").append(item.announcementId()).append("\n");
         out.append("Khoản thu: ").append(item.feeTypeName()).append(" (").append(item.feeTypeCode()).append(")\n");
         out.append("Cách tính phí: ").append(calculationMethodLabel(item.calculationMethod())).append("\n");
-        out.append("Đơn giá cũ: ").append(oldRateDetailLabel(item)).append("\n");
+        out.append(PREVIOUS_RATE_LABEL).append(": ").append(oldRateDetailLabel(item)).append("\n");
         out.append("Đơn giá mới: ").append(formatRateWithUnit(item.newRate(), item.calculationMethod())).append("\n");
         out.append("Chênh lệch: ").append(differenceLabel(item)).append("\n");
         out.append("Ngày áp dụng: ").append(formatDate(item.effectiveDate())).append(" (").append(status).append(")\n");
         out.append("Ngày thông báo: ").append(formatPublishedAt(item.publishedAt())).append("\n");
         out.append("Lý do / Căn cứ: ").append(reasonLabel(item)).append("\n\n");
-        out.append("Lưu ý: Đây là bản thông báo nội bộ dùng để niêm yết và in ấn. ")
+        out.append("Lưu ý: ").append(SCOPE_DISCLOSURE)
+                .append(" Đây là bản thông báo nội bộ dùng để niêm yết và in ấn. ")
                 .append("Hệ thống không gửi email/SMS tự động và không xác nhận việc cư dân đã đọc.\n");
         return out.toString();
     }
@@ -172,7 +197,7 @@ public final class RateAnnouncementFormatter {
     public static String html(FeeRateAnnouncementView item, LocalDate today) {
         Objects.requireNonNull(item, "item");
         Objects.requireNonNull(today, "today");
-        String status = item.effectiveDate().isAfter(today) ? STATUS_UPCOMING : STATUS_ACTIVE;
+        String status = item.effectiveDate().isAfter(today) ? STATUS_UPCOMING : STATUS_EFFECTIVE_REACHED;
         var out = new StringBuilder();
         out.append("<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"UTF-8\">")
                 .append("<title>Thông báo thay đổi đơn giá</title>")
@@ -197,14 +222,15 @@ public final class RateAnnouncementFormatter {
                 .append("</div><table>")
                 .append(row("Khoản thu", item.feeTypeName() + " (" + item.feeTypeCode() + ")", false))
                 .append(row("Cách tính phí", calculationMethodLabel(item.calculationMethod()), false))
-                .append(row("Đơn giá cũ", oldRateDetailLabel(item), false))
+                .append(row(PREVIOUS_RATE_LABEL, oldRateDetailLabel(item), false))
                 .append(row("Đơn giá mới", formatRateWithUnit(item.newRate(), item.calculationMethod()), true))
                 .append(row("Chênh lệch", differenceLabel(item), false))
                 .append(row("Ngày áp dụng", formatDate(item.effectiveDate()) + " (" + status + ")", true))
                 .append(row("Ngày thông báo", formatPublishedAt(item.publishedAt()), false))
                 .append(row("Lý do / Căn cứ", reasonLabel(item), false))
                 .append("</table>")
-                .append("<div class=\"note\">Lưu ý: Đây là bản thông báo nội bộ phục vụ niêm yết và in ấn thủ công. ")
+                .append("<div class=\"note\">Lưu ý: ").append(escape(SCOPE_DISCLOSURE))
+                .append(" Đây là bản thông báo nội bộ phục vụ niêm yết và in ấn thủ công. ")
                 .append("Hệ thống không gửi email, SMS hay thông báo đẩy và không xác nhận việc cư dân đã nhận hoặc đã đọc.</div>")
                 .append("<div class=\"sign\"><strong>TM. BAN QUẢN TRỊ</strong><br><br><br>__________________________</div>")
                 .append("</div></body></html>");

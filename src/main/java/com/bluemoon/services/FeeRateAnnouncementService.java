@@ -4,7 +4,7 @@ import com.bluemoon.models.FeeRateAnnouncementView;
 import java.util.List;
 
 /**
- * CR-024 / US-024 shared read contract for building-wide fee-rate announcements.
+ * Canonical CR-024 / US-024 shared read contract for building-wide fee-rate announcements.
  * Production implementation and persistence are owned by Dev-1.
  */
 public interface FeeRateAnnouncementService {

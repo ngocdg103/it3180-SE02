@@ -3,7 +3,7 @@ package com.bluemoon.services;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable result wrapper for CR-024 / US-024 fee-rate announcement operations. */
+/** Canonical immutable result wrapper for CR-024 / US-024 fee-rate announcement operations. */
 public record FeeRateAnnouncementResult<T>(Status status, String message, Optional<T> data) {
     public enum Status {
         SUCCESS,

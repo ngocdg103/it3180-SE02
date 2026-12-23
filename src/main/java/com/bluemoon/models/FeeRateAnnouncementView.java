@@ -6,9 +6,12 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * CR-024 / US-024 shared read DTO for a building-wide fee-rate announcement.
- * Contains tariff metadata only (no household or resident PII).
- * {@code oldRate} is {@code null} for initial pricing and must never be presented as zero.
+ * Canonical CR-024 / US-024 immutable read DTO for a building-wide fee-rate announcement.
+ *
+ * <p>Contains tariff metadata only (no internal actor IDs, household PII, or credentials).
+ * {@code oldRate} is an immutable chronological predecessor snapshot captured at publication time
+ * ({@code null} for initial pricing; never presented as zero and never retroactively rewritten
+ * if an out-of-order rate is later inserted).
  */
 public record FeeRateAnnouncementView(
         long announcementId,

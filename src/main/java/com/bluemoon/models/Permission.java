@@ -18,6 +18,6 @@ public enum Permission {
     CONTRIBUTION_VIEW, CONTRIBUTION_CAMPAIGN_CREATE, CONTRIBUTION_RECORD,
     // US-017: isolated synthetic report only; ADMIN-only dedicated authorization.
     AGENCY_REPORT_GENERATE,
-    // CR-024 / US-024: building-wide fee-rate announcements (RESIDENT read-only; staff export).
+    // CR-024 / US-024: building-wide fee rate announcements (VIEW: all authenticated; EXPORT: staff only).
     RATE_ANNOUNCEMENT_VIEW, RATE_ANNOUNCEMENT_EXPORT
 }

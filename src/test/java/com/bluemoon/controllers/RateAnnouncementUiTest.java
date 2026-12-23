@@ -305,7 +305,8 @@ class RateAnnouncementUiTest {
             assertEquals(List.of(AuditOutcome.STARTED, AuditOutcome.SUCCESS),
                     auditRows.stream().map(AuditEntry::outcome).toList());
             for (AuditEntry row : auditRows) {
-                assertEquals(AuditAction.RATE_ANNOUNCEMENT_EXPORT, row.action());
+                assertEquals(AuditAction.NOTICE_EXPORT, row.action());
+                assertTrue(row.afterData().contains("\"pham_vi\":\"RATE_ANNOUNCEMENT\""));
                 assertFalse(row.afterData().contains("<html"));
                 assertFalse(row.afterData().contains("nghị quyết"));
             }
@@ -346,16 +347,16 @@ class RateAnnouncementUiTest {
         open(Role.RESIDENT, rows);
         waitIdle();
 
-        // Future-effective item (101) appears immediately as "Sắp áp dụng"; 103 is still active on 2026-12-23.
+        // Future-effective item (101) appears immediately as "Sắp áp dụng"; 103 is reached on 2026-12-23.
         assertEquals(RateAnnouncementFormatter.STATUS_UPCOMING,
                 RateAnnouncementFormatter.effectiveStatus(rows.get(0), rows, TODAY));
-        assertEquals(RateAnnouncementFormatter.STATUS_ACTIVE,
+        assertEquals(RateAnnouncementFormatter.STATUS_EFFECTIVE_REACHED,
                 RateAnnouncementFormatter.effectiveStatus(rows.get(1), rows, TODAY));
-        assertEquals(RateAnnouncementFormatter.STATUS_ACTIVE,
+        assertEquals(RateAnnouncementFormatter.STATUS_EFFECTIVE_REACHED,
                 RateAnnouncementFormatter.effectiveStatus(rows.get(2), rows, TODAY));
         // On 2027-01-01, 101 takes effect and supersedes 103 for PHI_QL.
         LocalDate effectiveDay = LocalDate.of(2027, 1, 1);
-        assertEquals(RateAnnouncementFormatter.STATUS_ACTIVE,
+        assertEquals(RateAnnouncementFormatter.STATUS_EFFECTIVE_REACHED,
                 RateAnnouncementFormatter.effectiveStatus(rows.get(0), rows, effectiveDay));
         assertEquals(RateAnnouncementFormatter.STATUS_SUPERSEDED,
                 RateAnnouncementFormatter.effectiveStatus(rows.get(2), rows, effectiveDay));
@@ -394,6 +395,46 @@ class RateAnnouncementUiTest {
         assertEquals("+1.000,50 VNĐ/m²/tháng (+14,29%)", RateAnnouncementFormatter.differenceLabel(sample));
         assertEquals("01/01/2027", RateAnnouncementFormatter.formatDate(sample.effectiveDate()));
         assertEquals("20/12/2026 09:30", RateAnnouncementFormatter.formatPublishedAt(sample.publishedAt()));
+        // Exact precision >2 decimals without silent rounding
+        assertEquals("7.000,125 VNĐ", RateAnnouncementFormatter.formatRate(new BigDecimal("7000.125")));
+    }
+
+    @Test
+    void statusSemanticsCoverMultipleCategoriesMultipleFutureAndOutOfOrderRetrospective() {
+        var catAFuture1 = new FeeRateAnnouncementView(
+                1L, 10L, "PHI_A", "Phí A", ChargeMethod.THEO_DIEN_TICH,
+                new BigDecimal("5000"), new BigDecimal("6000"),
+                LocalDate.of(2027, 1, 1), "Đợt tăng 1", Instant.parse("2026-12-10T00:00:00Z"));
+        var catAFuture2 = new FeeRateAnnouncementView(
+                2L, 11L, "PHI_A", "Phí A", ChargeMethod.THEO_DIEN_TICH,
+                new BigDecimal("6000"), new BigDecimal("7000"),
+                LocalDate.of(2027, 3, 1), "Đợt tăng 2", Instant.parse("2026-12-15T00:00:00Z"));
+        var catACurrent = new FeeRateAnnouncementView(
+                3L, 9L, "PHI_A", "Phí A", ChargeMethod.THEO_DIEN_TICH,
+                null, new BigDecimal("5000"),
+                LocalDate.of(2026, 6, 1), "Ban đầu", Instant.parse("2026-05-01T00:00:00Z"));
+        // Inserted later (higher feeRateId & publishedAt) with an earlier effective date
+        var catARetrospective = new FeeRateAnnouncementView(
+                4L, 99L, "PHI_A", "Phí A", ChargeMethod.THEO_DIEN_TICH,
+                null, new BigDecimal("4500"),
+                LocalDate.of(2026, 1, 1), "Bổ sung hồi tố", Instant.parse("2026-12-22T00:00:00Z"));
+        // Separate category must not supersede PHI_A
+        var catBOther = new FeeRateAnnouncementView(
+                5L, 100L, "PHI_B", "Phí B", ChargeMethod.THEO_CAN_HO,
+                null, new BigDecimal("200000"),
+                LocalDate.of(2026, 12, 1), "Khác loại phí", Instant.parse("2026-11-01T00:00:00Z"));
+        List<FeeRateAnnouncementView> all = List.of(catAFuture1, catAFuture2, catACurrent, catARetrospective, catBOther);
+
+        assertEquals(RateAnnouncementFormatter.STATUS_UPCOMING,
+                RateAnnouncementFormatter.effectiveStatus(catAFuture1, all, TODAY));
+        assertEquals(RateAnnouncementFormatter.STATUS_UPCOMING,
+                RateAnnouncementFormatter.effectiveStatus(catAFuture2, all, TODAY));
+        assertEquals(RateAnnouncementFormatter.STATUS_EFFECTIVE_REACHED,
+                RateAnnouncementFormatter.effectiveStatus(catACurrent, all, TODAY));
+        assertEquals(RateAnnouncementFormatter.STATUS_SUPERSEDED,
+                RateAnnouncementFormatter.effectiveStatus(catARetrospective, all, TODAY));
+        assertEquals(RateAnnouncementFormatter.STATUS_EFFECTIVE_REACHED,
+                RateAnnouncementFormatter.effectiveStatus(catBOther, all, TODAY));
     }
 
     @Test
