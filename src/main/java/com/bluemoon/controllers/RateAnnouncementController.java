@@ -77,6 +77,7 @@ public final class RateAnnouncementController {
     private final long boundSessionId;
     private final ReadOnlyBooleanWrapper busy = new ReadOnlyBooleanWrapper();
     private final Set<Task<?>> tasks = new HashSet<>();
+    private final Set<Task<?>> exportTasks = new HashSet<>();
     private final Label tablePlaceholder = new Label(EMPTY_STATE);
 
     private AutoCloseable sessionSubscription;
@@ -489,7 +490,7 @@ public final class RateAnnouncementController {
             }
             failed(failure);
             updateControls();
-        });
+        }, false);
     }
 
     private void updateControls() {
@@ -535,6 +536,10 @@ public final class RateAnnouncementController {
     }
 
     private <T> void run(Callable<T> call, Consumer<T> onSuccess, Consumer<Throwable> onFailure) {
+        run(call, onSuccess, onFailure, true);
+    }
+
+    private <T> void run(Callable<T> call, Consumer<T> onSuccess, Consumer<Throwable> onFailure, boolean cancellable) {
         if (disposed) {
             return;
         }
@@ -545,6 +550,9 @@ public final class RateAnnouncementController {
             }
         };
         tasks.add(task);
+        if (!cancellable) {
+            exportTasks.add(task);
+        }
         busy.set(true);
         loading(true);
         updateControls();
@@ -586,6 +594,7 @@ public final class RateAnnouncementController {
     }
 
     private void finish(Task<?> task) {
+        exportTasks.remove(task);
         if (tasks.remove(task)) {
             boolean stillBusy = !tasks.isEmpty();
             busy.set(stillBusy);
@@ -617,7 +626,9 @@ public final class RateAnnouncementController {
             sessionSubscription = null;
         }
         for (Task<?> task : List.copyOf(tasks)) {
-            task.cancel(true);
+            if (!exportTasks.contains(task)) {
+                task.cancel(true);
+            }
         }
         if (ownsExecutor && executor instanceof ExecutorService pool) {
             pool.shutdown();

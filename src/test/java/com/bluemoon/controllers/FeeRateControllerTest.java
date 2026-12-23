@@ -74,6 +74,7 @@ class FeeRateControllerTest {
             this.<TextField>node("priceField").setText(price);
             this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2027, 1, 1));
             this.<TextArea>node("noteField").setText("Quyết định mới");
+            this.<CheckBox>node("publicNoteConfirmBox").setSelected(true);
             this.<Button>node("saveButton").fire(); return null;
         });
     }
@@ -106,6 +107,7 @@ class FeeRateControllerTest {
             this.<TextField>node("priceField").setText("1.001");
             this.<DatePicker>node("effectiveDate").setValue(null);
             this.<TextArea>node("noteField").setText("😀".repeat(256));
+            this.<CheckBox>node("publicNoteConfirmBox").setSelected(true);
             this.<Button>node("saveButton").fire(); return null;
         });
         until(() -> !this.<Label>node("priceError").getText().isEmpty());
@@ -345,6 +347,77 @@ class FeeRateControllerTest {
         });
         until(() -> message().contains("Lỗi hệ thống"));
         assertFalse(fx(this::message).contains("phát hành thông báo"));
+    }
+    @Test void nonBlankNoteWithoutPublicConfirmationIsBlockedBeforeServiceCall() throws Exception {
+        open(Role.ADMIN); ready();
+        fx(() -> {
+            this.<TextField>node("priceField").setText("8000");
+            this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2027, 1, 1));
+            this.<TextArea>node("noteField").setText("Ghi chú nội bộ cần chặn");
+            assertFalse(this.<CheckBox>node("publicNoteConfirmBox").isDisabled());
+            assertFalse(this.<CheckBox>node("publicNoteConfirmBox").isSelected());
+            this.<Button>node("saveButton").fire();
+            return null;
+        });
+        assertEquals(FeeRateController.PUBLIC_NOTE_CONFIRM_REQUIRED, fx(() -> this.<Label>node("noteError").getText()));
+        assertEquals(FeeRateController.PUBLIC_NOTE_CONFIRM_REQUIRED, fx(this::message));
+        assertFalse(fx(this::message).contains("phát hành thông báo"));
+        assertEquals("Ghi chú nội bộ cần chặn", fx(() -> this.<TextArea>node("noteField").getText()));
+        assertEquals("8000", fx(() -> this.<TextField>node("priceField").getText()));
+        assertEquals(0, rates.inserts);
+    }
+    @Test void blankOrWhitespaceNoteSavesWithoutConfirmationAndCheckboxResetsAfterSaveAndFeeSwitch() throws Exception {
+        open(Role.ACCOUNTANT); ready();
+        // Whitespace-only note keeps checkbox disabled and sends null note.
+        fx(() -> {
+            this.<TextField>node("priceField").setText("8000");
+            this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2027, 1, 1));
+            this.<TextArea>node("noteField").setText("   ");
+            assertTrue(this.<CheckBox>node("publicNoteConfirmBox").isDisabled());
+            assertFalse(this.<CheckBox>node("publicNoteConfirmBox").isSelected());
+            this.<Button>node("saveButton").fire();
+            return null;
+        });
+        until(() -> message().contains("thành công") && this.<TableView<FeeRate>>node("historyTable").getItems().size() == 2);
+        assertNull(rates.rows.get(1).ghiChu());
+
+        // Confirmed non-blank note saves trimmed text and resets checkbox afterward.
+        fx(() -> {
+            this.<TextField>node("priceField").setText("8500");
+            this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2027, 2, 1));
+            this.<TextArea>node("noteField").setText("  Nghị quyết số 12/2026  ");
+            this.<CheckBox>node("publicNoteConfirmBox").setSelected(true);
+            this.<Button>node("saveButton").fire();
+            return null;
+        });
+        until(() -> this.<TableView<FeeRate>>node("historyTable").getItems().size() == 3);
+        assertEquals("Nghị quyết số 12/2026", rates.rows.get(2).ghiChu());
+        assertFalse(fx(() -> this.<CheckBox>node("publicNoteConfirmBox").isSelected()));
+        assertTrue(fx(() -> this.<CheckBox>node("publicNoteConfirmBox").isDisabled()));
+
+        // Switching fee category clears confirmation so it never carries over.
+        fx(() -> {
+            this.<TextArea>node("noteField").setText("Ghi chú tạm");
+            this.<CheckBox>node("publicNoteConfirmBox").setSelected(true);
+            this.<ComboBox<FeeType>>node("feeBox").setValue(Types.OLD);
+            return null;
+        });
+        assertFalse(fx(() -> this.<CheckBox>node("publicNoteConfirmBox").isSelected()));
+        assertTrue(fx(() -> this.<CheckBox>node("publicNoteConfirmBox").isDisabled()));
+    }
+    @Test void publicNoticeBannerExplicitlyDisclosesResidentVisibleFields() throws Exception {
+        open(Role.ADMIN); ready();
+        String banner = fx(() -> this.<Label>node("publicNoticeBanner").getText());
+        assertTrue(fx(() -> this.<Label>node("publicNoticeBanner").isVisible()));
+        assertTrue(banner.contains("toàn bộ cư dân"));
+        assertTrue(banner.contains("tên khoản thu"));
+        assertTrue(banner.contains("hình thức tính"));
+        assertTrue(banner.contains("đơn giá"));
+        assertTrue(banner.contains("ngày áp dụng"));
+        assertTrue(banner.contains("lý do"));
+        assertTrue(banner.contains("Không nhập thông tin nội bộ"));
+        assertEquals("Quyết định / Lý do công bố",
+                fx(() -> this.<TableView<FeeRate>>node("historyTable").getColumns().get(2).getText()));
     }
     private static final class Repository implements FeeRateRepository {
         final List<FeeRate> rows = new CopyOnWriteArrayList<>(List.of(new FeeRate(1L, "PHI_QL", new BigDecimal("7000.00"), LocalDate.of(2026, 1, 1), "Giá cũ")));

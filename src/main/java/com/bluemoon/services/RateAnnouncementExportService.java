@@ -22,19 +22,33 @@ import java.util.UUID;
 
 /**
  * Staff-only printable HTML exporter for CR-024 / US-024 fee-rate announcements.
- * Enforces {@link Permission#RATE_ANNOUNCEMENT_EXPORT} and active session binding at the service boundary
- * before validation, audit, file write, and final SUCCESS audit.
- * Uses {@link AuditAction#NOTICE_EXPORT} with {@code pham_vi="RATE_ANNOUNCEMENT"} so restricted desktop
+ *
+ * <p>Implements a linearized export admission boundary:
+ * <ol>
+ *   <li>Capture and authorize {@code (actor, sessionId)} inside a short O(1) {@code SessionContext.class} lock.</li>
+ *   <li>Create an actor-bound {@link SessionAuditTrail} so STARTED/FAILED/SUCCESS rows always attribute to the
+ *       original actor, never to a replacement session.</li>
+ *   <li>Stage the escaped HTML into a sibling temporary file outside any session lock.</li>
+ *   <li>Re-check {@code admitExport(actor, sessionId)} in O(1) memory immediately before atomic publication.
+ *       If invalidated before admission: no file is published, temp is deleted, FAILED is logged for the original
+ *       actor, and {@link Status#DENIED} is returned.</li>
+ *   <li>Publish via {@code ATOMIC_MOVE} outside any session lock. Once admitted, even if logout/replacement occurs
+ *       before or after the move completes, the service records SUCCESS under the original actor and reports
+ *       truthfully that the file was created.</li>
+ * </ol>
+ *
+ * <p>Uses {@link AuditAction#NOTICE_EXPORT} with {@code pham_vi="RATE_ANNOUNCEMENT"} so restricted desktop
  * credentials can log via {@code append_desktop_audit} without DDL/procedure changes.
  * Audit metadata contains codes/dates only — never HTML, free-text reasons, file paths, or PII.
  */
 public final class RateAnnouncementExportService {
     static final String AUDIT_SCOPE = "RATE_ANNOUNCEMENT";
     static final String MSG_INVALID = "Không có thông báo hoặc đường dẫn xuất hợp lệ.";
-    static final String MSG_SESSION_BEFORE_WRITE = "Phiên đăng nhập đã thay đổi hoặc hết hạn. Chưa xuất tệp.";
-    static final String MSG_SESSION_AFTER_WRITE =
-            "Tệp đã được ghi nhưng phiên đăng nhập đã thay đổi trước khi ghi nhật ký kết quả. "
-                    + "Thao tác xuất chưa được xác nhận thành công, vui lòng báo quản trị viên.";
+    static final String MSG_SESSION_BEFORE_ADMISSION =
+            "Phiên đăng nhập đã thay đổi hoặc hết hạn trước khi phát hành tệp. Chưa tạo tệp xuất.";
+    static final String MSG_ADMITTED_COMPLETED_AFTER_LOGOUT_PREFIX = "Tệp đã được xuất ra ";
+    static final String MSG_ADMITTED_COMPLETED_AFTER_LOGOUT_SUFFIX =
+            " (phiên đăng nhập đã kết thúc sau thời điểm chấp nhận xuất; nhật ký đã ghi cho người thao tác ban đầu).";
     static final String MSG_INTENT = "Không ghi được nhật ký xuất dữ liệu. Chưa xuất tệp, vui lòng thử lại sau.";
     static final String MSG_IO = "Không ghi được tệp. Vui lòng chọn vị trí khác.";
     static final String MSG_RESULT = "Tệp đã được ghi nhưng không ghi được nhật ký kết quả. "
@@ -44,35 +58,51 @@ public final class RateAnnouncementExportService {
     private final NoticeExportService.AuditLog auditLog;
     private final SessionAuditTrail trail;
     private final Clock clock;
-    private final Runnable beforeWriteHook;
-    private final Runnable afterWriteHook;
+    private final Runnable beforeStartedHook;
+    private final Runnable beforeAdmissionHook;
+    private final Runnable afterAdmissionBeforePublishHook;
+    private final Runnable afterPublishHook;
 
     public RateAnnouncementExportService(AuthorizationService authorization,
                                          NoticeExportService.AuditLog auditLog,
                                          SessionAuditTrail trail) {
-        this(authorization, auditLog, trail, Clock.systemUTC(), () -> { }, () -> { });
+        this(authorization, auditLog, trail, Clock.systemUTC(), () -> { }, () -> { }, () -> { }, () -> { });
     }
 
     public RateAnnouncementExportService(AuthorizationService authorization,
                                          NoticeExportService.AuditLog auditLog,
                                          SessionAuditTrail trail,
                                          Clock clock) {
-        this(authorization, auditLog, trail, clock, () -> { }, () -> { });
+        this(authorization, auditLog, trail, clock, () -> { }, () -> { }, () -> { }, () -> { });
     }
 
-    /** Test seam for deterministic session-invalidation simulation around disk I/O. */
+    /** Convenience test seam for before-admission and post-publish session invalidation simulation. */
     RateAnnouncementExportService(AuthorizationService authorization,
                                   NoticeExportService.AuditLog auditLog,
                                   SessionAuditTrail trail,
                                   Clock clock,
-                                  Runnable beforeWriteHook,
-                                  Runnable afterWriteHook) {
+                                  Runnable beforeAdmissionHook,
+                                  Runnable afterPublishHook) {
+        this(authorization, auditLog, trail, clock, () -> { }, beforeAdmissionHook, () -> { }, afterPublishHook);
+    }
+
+    /** Full deterministic test seam covering every boundary of the export admission protocol. */
+    RateAnnouncementExportService(AuthorizationService authorization,
+                                  NoticeExportService.AuditLog auditLog,
+                                  SessionAuditTrail trail,
+                                  Clock clock,
+                                  Runnable beforeStartedHook,
+                                  Runnable beforeAdmissionHook,
+                                  Runnable afterAdmissionBeforePublishHook,
+                                  Runnable afterPublishHook) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
         this.auditLog = Objects.requireNonNull(auditLog, "auditLog");
         this.trail = Objects.requireNonNull(trail, "trail");
         this.clock = Objects.requireNonNull(clock, "clock");
-        this.beforeWriteHook = Objects.requireNonNull(beforeWriteHook, "beforeWriteHook");
-        this.afterWriteHook = Objects.requireNonNull(afterWriteHook, "afterWriteHook");
+        this.beforeStartedHook = Objects.requireNonNull(beforeStartedHook, "beforeStartedHook");
+        this.beforeAdmissionHook = Objects.requireNonNull(beforeAdmissionHook, "beforeAdmissionHook");
+        this.afterAdmissionBeforePublishHook = Objects.requireNonNull(afterAdmissionBeforePublishHook, "afterAdmissionBeforePublishHook");
+        this.afterPublishHook = Objects.requireNonNull(afterPublishHook, "afterPublishHook");
     }
 
     public FeeRateAnnouncementResult<Path> export(FeeRateAnnouncementView announcement, Path target) {
@@ -83,7 +113,13 @@ public final class RateAnnouncementExportService {
             actor = SessionContext.getCurrentUser()
                     .orElseThrow(() -> new AccessDeniedException("Bạn không có quyền thực hiện chức năng này."));
             sessionId = SessionContext.sessionIdFor(actor);
+            if (sessionId <= 0L) {
+                throw new AccessDeniedException("Bạn không có quyền thực hiện chức năng này.");
+            }
         }
+        // Actor-bound trail guarantees every STARTED/FAILED/SUCCESS audit row attributes to the original actor.
+        SessionAuditTrail actorTrail = new SessionAuditTrail(() -> Optional.of(actor), clock);
+
         if (announcement == null || target == null) {
             return FeeRateAnnouncementResult.failure(Status.VALIDATION_ERROR, MSG_INVALID);
         }
@@ -97,69 +133,85 @@ public final class RateAnnouncementExportService {
         meta.put("ma_loai_thu", announcement.feeTypeCode());
         meta.put("ngay_ap_dung", announcement.effectiveDate().toString());
 
-        if (!append(objectId, AuditOutcome.STARTED, meta)) {
+        beforeStartedHook.run();
+        if (!admitExport(actor, sessionId)) {
+            return FeeRateAnnouncementResult.failure(Status.DENIED, MSG_SESSION_BEFORE_ADMISSION);
+        }
+        if (!append(actorTrail, objectId, AuditOutcome.STARTED, meta)) {
             return FeeRateAnnouncementResult.failure(Status.SYSTEM_ERROR, MSG_INTENT);
         }
-        beforeWriteHook.run();
-        if (!sameActiveSession(actor, sessionId)) {
-            // Do not stamp FAILED under a cleared or replacement session actor; STARTED remains the trace.
-            return FeeRateAnnouncementResult.failure(Status.DENIED, MSG_SESSION_BEFORE_WRITE);
-        }
-        try {
-            write(target, html);
-        } catch (IOException | RuntimeException failure) {
-            if (sameActiveSession(actor, sessionId)) {
-                meta.put("loi", "IO_ERROR");
-                append(objectId, AuditOutcome.FAILED, meta);
-            }
+
+        Path folder = target.toAbsolutePath().getParent();
+        if (folder == null) {
+            appendFailure(actorTrail, objectId, meta, "IO_ERROR");
             return FeeRateAnnouncementResult.failure(Status.SYSTEM_ERROR, MSG_IO);
         }
-        afterWriteHook.run();
-        if (!sameActiveSession(actor, sessionId)) {
-            return FeeRateAnnouncementResult.failure(Status.SYSTEM_ERROR, MSG_SESSION_AFTER_WRITE);
+
+        Path temp = null;
+        try {
+            temp = Files.createTempFile(folder, ".rate-notice-", ".tmp");
+            Files.writeString(temp, html, StandardCharsets.UTF_8);
+
+            beforeAdmissionHook.run();
+            // Export admission boundary: O(1) memory-only check under SessionContext.class, released before disk move.
+            if (!admitExport(actor, sessionId)) {
+                appendFailure(actorTrail, objectId, meta, "SESSION_INVALIDATED");
+                return FeeRateAnnouncementResult.failure(Status.DENIED, MSG_SESSION_BEFORE_ADMISSION);
+            }
+
+            // Admitted: atomic publication proceeds outside SessionContext.class lock.
+            afterAdmissionBeforePublishHook.run();
+            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | RuntimeException failure) {
+            appendFailure(actorTrail, objectId, meta, "IO_ERROR");
+            return FeeRateAnnouncementResult.failure(Status.SYSTEM_ERROR, MSG_IO);
+        } finally {
+            if (temp != null) {
+                try {
+                    Files.deleteIfExists(temp);
+                } catch (IOException ignored) {
+                    // Best-effort cleanup must not mask the primary export result.
+                }
+            }
         }
-        if (!append(objectId, AuditOutcome.SUCCESS, meta)) {
+
+        afterPublishHook.run();
+        if (!append(actorTrail, objectId, AuditOutcome.SUCCESS, meta)) {
             return FeeRateAnnouncementResult.failure(Status.SYSTEM_ERROR, MSG_RESULT);
         }
-        return FeeRateAnnouncementResult.success("Đã xuất bản in thông báo ra " + target, target);
+        boolean sessionStillActive = admitExport(actor, sessionId);
+        String msg = sessionStillActive
+                ? "Đã xuất bản in thông báo ra " + target
+                : MSG_ADMITTED_COMPLETED_AFTER_LOGOUT_PREFIX + target + MSG_ADMITTED_COMPLETED_AFTER_LOGOUT_SUFFIX;
+        return FeeRateAnnouncementResult.success(msg, target);
     }
 
-    private boolean sameActiveSession(Account expectedActor, long expectedSessionId) {
+    private boolean admitExport(Account expectedActor, long expectedSessionId) {
         synchronized (SessionContext.class) {
             Optional<Account> live = SessionContext.currentAccountForSession(expectedSessionId);
             if (live.isEmpty()) {
                 return false;
             }
             Account current = live.get();
-            if (current.userId() != expectedActor.userId()
-                    || !current.username().equals(expectedActor.username())
-                    || current.role() != expectedActor.role()) {
-                return false;
-            }
-            return authorization.canAccess(Permission.RATE_ANNOUNCEMENT_EXPORT);
+            return current.userId() == expectedActor.userId()
+                    && current.username().equals(expectedActor.username())
+                    && current.role() == expectedActor.role()
+                    && authorization.canAccess(Permission.RATE_ANNOUNCEMENT_EXPORT);
         }
     }
 
-    private boolean append(String objectId, AuditOutcome outcome, Map<String, ?> after) {
+    private void appendFailure(SessionAuditTrail actorTrail, String objectId, Map<String, Object> baseMeta, String errorCode) {
+        var failedMeta = new LinkedHashMap<String, Object>(baseMeta);
+        failedMeta.put("loi", errorCode);
+        append(actorTrail, objectId, AuditOutcome.FAILED, failedMeta);
+    }
+
+    private boolean append(SessionAuditTrail actorTrail, String objectId, AuditOutcome outcome, Map<String, ?> after) {
         try {
-            auditLog.append(trail.entry(AuditAction.NOTICE_EXPORT, objectId, outcome, null, after));
+            auditLog.append(actorTrail.entry(AuditAction.NOTICE_EXPORT, objectId, outcome, null, after));
             return true;
         } catch (SQLException | RuntimeException failure) {
             return false;
-        }
-    }
-
-    private static void write(Path target, String html) throws IOException {
-        Path folder = target.toAbsolutePath().getParent();
-        if (folder == null) {
-            throw new IOException("Target folder missing");
-        }
-        Path temp = Files.createTempFile(folder, ".rate-notice-", ".tmp");
-        try {
-            Files.writeString(temp, html, StandardCharsets.UTF_8);
-            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } finally {
-            Files.deleteIfExists(temp);
         }
     }
 }

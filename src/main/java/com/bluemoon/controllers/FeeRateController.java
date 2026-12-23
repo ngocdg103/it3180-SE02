@@ -28,6 +28,8 @@ public final class FeeRateController {
             "Ngày áp dụng không nằm sau ngày thông báo. Vui lòng kiểm tra việc thông tin đến cư dân.";
     static final String ANNOUNCEMENT_PUBLISHED_SUFFIX =
             " Hệ thống đã phát hành thông báo thay đổi biểu phí cho cư dân.";
+    static final String PUBLIC_NOTE_CONFIRM_REQUIRED =
+            "Nội dung lý do sẽ hiển thị công khai tới toàn bộ cư dân. Vui lòng tích xác nhận công bố hoặc để trống ô này nếu chỉ là ghi chú nội bộ.";
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final FeeRateService service;
     private final AuthorizationService authorization;
@@ -46,6 +48,8 @@ public final class FeeRateController {
     @FXML private DatePicker effectiveDate, lookupDate;
     @FXML private Button saveButton, refreshButton;
     @FXML private Label messageLabel, codeError, priceError, dateError, dateWarningLabel, noteError, effectiveLabel, statusLabel;
+    @FXML private Label publicNoticeBanner;
+    @FXML private CheckBox publicNoteConfirmBox;
     @FXML private ProgressIndicator loadingIndicator;
     private final Label tableState = new Label("Chọn khoản thu để xem lịch sử.");
 
@@ -80,9 +84,16 @@ public final class FeeRateController {
         LocalDate initialDate = today();
         effectiveDate.setValue(initialDate); lookupDate.setValue(initialDate);
         effectiveDate.valueProperty().addListener((obs, old, value) -> updateDateWarning());
+        noteField.textProperty().addListener((obs, old, value) -> {
+            if (value == null || value.isBlank()) {
+                publicNoteConfirmBox.setSelected(false);
+            }
+            updatePublicNoteConfirmState();
+        });
         feeBox.valueProperty().addListener((obs, old, value) -> {
             if (updatingChoices) { return; }
             clearErrors(); message(""); priceField.clear(); noteField.clear();
+            publicNoteConfirmBox.setSelected(false);
             updateControls(); reloadHistory();
         });
         lookupDate.valueProperty().addListener((obs, old, value) -> reloadHistory());
@@ -126,6 +137,7 @@ public final class FeeRateController {
             updatingChoices = false;
             if (selected == null || next == null || !selected.maKhoanThu().equals(next.maKhoanThu())) {
                 clearErrors(); priceField.clear(); noteField.clear();
+                publicNoteConfirmBox.setSelected(false);
             }
             if (next == null) { tableState.setText("Chưa có khoản thu bắt buộc."); }
             else { reloadHistory(); }
@@ -170,7 +182,15 @@ public final class FeeRateController {
             message("Chọn khoản thu bắt buộc đang áp dụng."); return;
         }
         clearErrors(); message("");
-        var form = new FeeRateForm(fee.maKhoanThu(), priceField.getText(), effectiveDate.getValue(), noteField.getText());
+        String rawNote = noteField.getText();
+        boolean hasNote = rawNote != null && !rawNote.isBlank();
+        if (hasNote && !publicNoteConfirmBox.isSelected()) {
+            noteError.setText(PUBLIC_NOTE_CONFIRM_REQUIRED);
+            message(PUBLIC_NOTE_CONFIRM_REQUIRED);
+            return;
+        }
+        String publicNote = hasNote ? rawNote.trim() : null;
+        var form = new FeeRateForm(fee.maKhoanThu(), priceField.getText(), effectiveDate.getValue(), publicNote);
         boolean sameDayOrPast = form.ngayApDung() != null && !form.ngayApDung().isAfter(today());
         saving = true; updateControls();
         run(() -> service.createRate(form), result -> {
@@ -192,7 +212,12 @@ public final class FeeRateController {
                 };
                 if (label != null) { label.setText(error); }
             });
-            if (result.isSuccess()) { priceField.clear(); noteField.clear(); reloadHistory(); }
+            if (result.isSuccess()) {
+                priceField.clear(); noteField.clear();
+                publicNoteConfirmBox.setSelected(false);
+                updatePublicNoteConfirmState();
+                reloadHistory();
+            }
             // A failed save retains the input, including duplicate/uncertain commit outcomes. No auto retry.
         }, failure -> { saving = false; updateControls(); failed(failure); });
     }
@@ -215,8 +240,19 @@ public final class FeeRateController {
         priceField.setDisable(saving || !editable); effectiveDate.setDisable(saving || !editable);
         noteField.setDisable(saving || !editable); saveButton.setDisable(saving || !editable);
         saveButton.setVisible(create); saveButton.setManaged(create);
+        updatePublicNoteConfirmState();
         statusLabel.setText(fee != null && fee.trangThai() == FeeStatus.NGUNG_AP_DUNG
                 ? "Khoản thu đã ngừng áp dụng. Chỉ xem lịch sử." : "Giá mới được thêm vào lịch sử; không ghi đè giá cũ.");
+    }
+    private void updatePublicNoteConfirmState() {
+        if (publicNoteConfirmBox == null) { return; }
+        boolean view = canView();
+        FeeType fee = feeBox.getValue();
+        boolean editable = view && authorization.canAccess(Permission.FEE_RATE_CREATE)
+                && fee != null && fee.trangThai() == FeeStatus.DANG_AP_DUNG;
+        boolean hasNote = noteField.getText() != null && !noteField.getText().isBlank();
+        if (!hasNote) { publicNoteConfirmBox.setSelected(false); }
+        publicNoteConfirmBox.setDisable(saving || !editable || !hasNote);
     }
     private void clearErrors() { for (var label : List.of(codeError, priceError, dateError, noteError)) { label.setText(""); } }
     private void message(String text) { messageLabel.setText(text); }

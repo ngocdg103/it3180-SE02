@@ -32,6 +32,8 @@ public final class RateAnnouncementFormatter {
     public static final String INITIAL_DIFF_LABEL = "Mức giá ban đầu (chưa có giá cũ để so sánh)";
     public static final String INVALID_OLD_RATE_DIFF_LABEL = "Chưa có giá cũ hợp lệ để tính tỷ lệ";
     public static final String NO_REASON_LABEL = "(Không có ghi chú)";
+    public static final String INITIAL_SYSTEM_REASON_MARKER = "INITIAL";
+    public static final String INITIAL_PUBLIC_REASON_LABEL = "Áp dụng đơn giá ban đầu khi tạo khoản thu";
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -144,7 +146,14 @@ public final class RateAnnouncementFormatter {
 
     public static String reasonLabel(FeeRateAnnouncementView item) {
         Objects.requireNonNull(item, "item");
-        return item.reason() == null || item.reason().isBlank() ? NO_REASON_LABEL : item.reason().trim();
+        if (item.reason() == null || item.reason().isBlank()) {
+            return NO_REASON_LABEL;
+        }
+        String trimmed = item.reason().trim();
+        if (item.oldRate() == null && INITIAL_SYSTEM_REASON_MARKER.equalsIgnoreCase(trimmed)) {
+            return INITIAL_PUBLIC_REASON_LABEL;
+        }
+        return trimmed;
     }
 
     public static String effectiveStatus(FeeRateAnnouncementView item, List<FeeRateAnnouncementView> all, LocalDate today) {

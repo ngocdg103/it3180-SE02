@@ -21,7 +21,7 @@
                 <columns>
                     <TableColumn fx:id="dateColumn" text="Ngày hiệu lực" prefWidth="140"/>
                     <TableColumn fx:id="priceColumn" text="Đơn giá (VNĐ)" prefWidth="170"/>
-                    <TableColumn fx:id="noteColumn" text="Quyết định / Ghi chú" prefWidth="260"/>
+                    <TableColumn fx:id="noteColumn" text="Quyết định / Lý do công bố" prefWidth="260"/>
                 </columns>
             </TableView>
             <HBox spacing="10" alignment="CENTER_LEFT">
@@ -36,6 +36,8 @@
             <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
             <Label text="Thêm đơn giá mới" styleClass="section-title"/>
             <Label fx:id="statusLabel" wrapText="true"/>
+            <Label fx:id="publicNoticeBanner" styleClass="warning-text" wrapText="true"
+                   text="Lưu đơn giá mới sẽ tự động công bố tới toàn bộ cư dân (tên khoản thu, hình thức tính, đơn giá cũ/mới, ngày áp dụng và lý do bên dưới). Không nhập thông tin nội bộ hoặc dữ liệu cá nhân."/>
             <Label text="Đơn giá (VNĐ)"/>
             <TextField fx:id="priceField" promptText="VD: 7000.50"/>
             <Label text="Tối đa 2 chữ số thập phân; dùng dấu chấm, không có dấu phân nhóm." wrapText="true"/>
@@ -45,7 +47,10 @@
             <Label fx:id="dateError" styleClass="error-text" wrapText="true"/>
             <Label fx:id="dateWarningLabel" styleClass="warning-text" wrapText="true" visible="false" managed="false"/>
             <Label text="Quyết định / Lý do công bố tới cư dân (không nhập thông tin nội bộ)" wrapText="true"/>
-            <TextArea fx:id="noteField" prefRowCount="3" wrapText="true"/>
+            <TextArea fx:id="noteField" prefRowCount="3" wrapText="true"
+                      promptText="VD: Nghị quyết BQT số 12/2026 (để trống nếu không công bố lý do)"/>
+            <CheckBox fx:id="publicNoteConfirmBox" wrapText="true" disable="true"
+                      text="Tôi xác nhận nội dung lý do trên là thông tin công khai tới toàn bộ cư dân (không chứa ghi chú nội bộ)"/>
             <Label fx:id="noteError" styleClass="error-text" wrapText="true"/>
             <Button fx:id="saveButton" text="Lưu đơn giá mới" styleClass="primary-button" defaultButton="true"/>
           </VBox>
