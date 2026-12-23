@@ -1,5 +1,18 @@
 # Sprint2 acceptance ledger / dashboard — current PO snapshot
 
+## Final original-scope academic closure — 2026-12-23
+
+Workbook [SE_02_Implementation_WBS.xlsx](../../SE_02_Implementation_WBS.xlsx) records only the two PO acceptance tasks as Done: `01 TASK THUC THI` Q112/R112/U112 and Q120/R120/U120. Other task rows remain at their previously recorded status until their owners provide task-level completion evidence. All workbook formulas, styles, charts, estimates, dependencies and unavailable actual effort/cost fields remain unchanged; cached formula values require a normal spreadsheet recalculation on open. Story-level 23/23 is tracked in this ledger and RTM, separate from the workbook task formula.
+
+| Population | Accepted | Remaining | Source |
+|---|---:|---|---|
+| Sprint 1 signed baseline | 11/11 | 0 | Release tag `v0.1.0-sprint1` |
+| Sprint 2 Owner-committed Must/Should | 10/10 | 0 | Prior formal PO decisions; unchanged denominator |
+| Original Sprint 2 backlog, including Could | **12/12** | 0 | [US-022](https://github.com/ngocdg103/it3180-SE02/pull/133#issuecomment-7981675558), then [US-023](https://github.com/ngocdg103/it3180-SE02/pull/134#issuecomment-7981678579) academic ACCEPT |
+| Original two-Sprint project | **23/23** | 0 | Story count, not WBS task completion or production readiness |
+
+US-022 merged as `6ab08e3f00eda0c901146a27aaa68d3d9b32d8fd`; US-023 merged after it as `5e518b674644aafb9a4066b8ab826f4a2a7fb0f6`. The [original QA report](https://github.com/ngocdg103/it3180-SE02/blob/89a57b5f43e9daf0d19c9ca9382ebef2d21b0d33/docs/test/qa-22183-us022-us023-final-report.md) and [Rev 5 addendum](https://github.com/ngocdg103/it3180-SE02/blob/cf285a730cd5b90c102abcf0cf11e6b226bfb7a9/docs/test/qa-us023-rev5-normative-matrix-addendum.md) preserve SKIP, NOT RUN, mock, restricted and root/admin boundaries. The older 10/12 and 21/23 lines below are dated snapshots, superseded for current story counts. Do not turn the WBS task formula or missing actual effort/cost into 100%. CR-024/US-024 is an approved **separate extension**, not part of these 23 stories; implementation [#135](https://github.com/ngocdg103/it3180-SE02/pull/135)/[#136](https://github.com/ngocdg103/it3180-SE02/pull/136) remains Draft/unmerged and NOT DONE. Authentic BQT AC12 BLOCKED; RG01–RG06 OPEN; production navigation DISABLED.
+
 ## Final committed closure — 2026-12-23 (+07:00)
 
 PO independently accepted [US-015](https://github.com/ngocdg103/it3180-SE02/pull/122#issuecomment-7962769914) and [US-004 academic AC12-R1](https://github.com/ngocdg103/it3180-SE02/pull/123#issuecomment-7962780162) after reviewing merged evidence #126 at `b80eee1e54e5981d038a45947d32141ed071319b` and final `origin/main` `96b141251fd7eff8512e45f573120b311feaeca3`. This section supersedes the 8/10 snapshot below while retaining its audit history. No test rerun was performed by PO.

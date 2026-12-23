@@ -1,5 +1,9 @@
 # Sprint 2 — focused acceptance / release risk register
 
+## Academic closure risk overlay — 2026-12-23
+
+Original 23/23 story acceptance does not close authentic BQT AC12, OBS-HARNESS-US004-01 (LOW/test-only), RG01–RG06, or production navigation restrictions. US-022/US-023 acceptances cover synthetic academic TEST/DEMO only. US-023 has no real provider/bank settlement; its corrected [QA matrix](https://github.com/ngocdg103/it3180-SE02/blob/cf285a730cd5b90c102abcf0cf11e6b226bfb7a9/docs/test/qa-us023-rev5-normative-matrix-addendum.md) preserves mock/root/live NOT RUN limitations. CR-024 is a separate open scope extension and not a production-release mitigation.
+
 This register records the US004 scope-revision risks only; it does not close or replace RG01–RG06 or other existing security findings. Authority: [D-US004-AC12-R1-ACADEMIC](final-sprint-acceptance/us004-ac12-r1-academic.md), explicit Owner instruction recorded by PO, not a fabricated BQT approval.
 
 |ID|Risk / actual limitation|Owner / mitigation / closure evidence|Status|

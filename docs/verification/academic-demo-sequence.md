@@ -1,5 +1,7 @@
 # BlueMoon — academic demonstration sequence
 
+Final academic update (2026-12-23): US-022 and US-023 were [accepted separately](us022-us023-final-decision-records.md) after verified merges; the prior optional/unaccepted wording below is a preparation snapshot. Show vehicle cutoff/fee results and synthetic utility obligation followed by separate full confirmation only in authorized TEST/DEMO. State **Sprint 1 11/11, committed Sprint 2 10/10, original Sprint 2 12/12, original project 23/23**; CR-024/US-024 remains a separate unaccepted extension. Keep authentic BQT AC12 BLOCKED, RG01–RG06 OPEN and production navigation DISABLED. Use the mandatory Vietnamese disclosure in the [closure report](final-project-closure-draft.md).
+
 Use an isolated synthetic TEST/DEMO database and approved fixtures. Check the exact demo build and role accounts before presenting. **No production navigation is authorized**; RG01–RG06 remain OPEN. The sequence below describes what to show in TEST, not a production rollout.
 
 | Step | Demonstration in isolated TEST | Evidence / boundary to say aloud |

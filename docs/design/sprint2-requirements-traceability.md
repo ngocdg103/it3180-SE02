@@ -1,5 +1,14 @@
 # Sprint 2 — Requirements Traceability Matrix
 
+## Final academic acceptance overlay — 2026-12-23
+
+| Story | AC and normative cases | Frozen QA evidence | Merged result / PO status |
+|---|---|---|---|
+| US-022 Could | AC01–AC04; V01–V20 | [QA 22183 original report and mapping](https://github.com/ngocdg103/it3180-SE02/blob/89a57b5f43e9daf0d19c9ca9382ebef2d21b0d33/docs/test/qa-22183-acceptance-matrices.md), candidate `7d520200762f7b10d61e6bab957203e05c2171f5`; five opt-in SKIP remain distinct | Merge `6ab08e3f00eda0c901146a27aaa68d3d9b32d8fd`; [PO academic ACCEPT/DONE](https://github.com/ngocdg103/it3180-SE02/pull/133#issuecomment-7981675558) |
+| US-023 Could | AC01–AC04; corrected Rev 5 U01–U20 | [Normative addendum](https://github.com/ngocdg103/it3180-SE02/blob/cf285a730cd5b90c102abcf0cf11e6b226bfb7a9/docs/test/qa-us023-rev5-normative-matrix-addendum.md), candidate `0a8437b780a890420890b938f79fc8772e7d8f58`; U19/U20 targeted dual-engine PASS; unit/mock, root and NOT RUN distinctions retained | Merge `5e518b674644aafb9a4066b8ab826f4a2a7fb0f6`; [PO academic ACCEPT/DONE](https://github.com/ngocdg103/it3180-SE02/pull/134#issuecomment-7981678579) |
+
+Original Sprint 2 **12/12**, committed subset **10/10**, original project **23/23** academically accepted. Earlier partial/pending entries below remain historical snapshots. CR-024/US-024 AC01–AC05 is a separate approved scope extension, NOT DONE; see [project closure report](../verification/final-project-closure-draft.md). No production release status is implied.
+
 ## Latest closure readiness — source-linked overlay, no new DONE
 
 [Owner remediation/full-QA narrative assessment](../verification/final-sprint-acceptance/closure-readiness.md) supersedes previous current-status checkpoints below: US004 baseline123 engineering APPROVED, QA narrative18/18/R1matrix13/13 PASS received; actual raw/probe publication, observation/count reconciliation and authorized integration/final PO remain pending. US015 corrective122/7c02 engineering APPROVED, QA narrative22/22 PASS received, D-US015-DEC12-13-REMEDIATION policy CONFIRMED OWNER; raw evidence review/authorized121+122 integration/final source/renewed PO remain pending. Historical143/143+8/8 and PO results retained, not corrective substitutes. No AC wording/DoD changed; original authentic AC12 NOT PASSED.10committed/8DONE,022/023 excluded, RG01–RG06 OPEN/navigation DISABLED. Prepared NOT RUN baseline labels are historical; reported new executions are separately attributed, not new PO runs or final acceptance.
