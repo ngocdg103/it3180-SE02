@@ -1,5 +1,11 @@
 # Sprint 2 — WBS Ownership & Dependencies
 
+## Final story acceptance status — 2026-12-23
+
+Workbook `01 TASK THUC THI` updates only Q112/R112/U112 and Q120/R120/U120 for the two PO acceptance tasks. `02 THEO USER STORY` M26/M27 and `00 HUONG DAN` E9/E10 formulas remain unchanged and may continue to show task-level work in progress; they are not the 23/23 story acceptance count. No other task status is inferred from PO story acceptance.
+
+PO acceptance task 2.2.2.4.1 (US-022, sheet 01 row 112) and 2.2.3.4.1 (US-023, row 120) are complete under the separate [US-022](https://github.com/ngocdg103/it3180-SE02/pull/133#issuecomment-7981675558) and [US-023](https://github.com/ngocdg103/it3180-SE02/pull/134#issuecomment-7981678579) academic decisions. Story-level original Sprint 2 is 12/12 and project baseline 23/23; this does **not** establish completion of every implementation/QA task or all 165 workbook tasks. Preserve all existing owners, planned dates, estimates, dependencies and blank/unavailable actual effort/cost. CR-024/US-024 is outside this original WBS baseline; its approved AC01–AC05 require separate scope tracking and final gates, with Draft backend #135 and UI #136 not merged or DONE. Historical pending text below reflects its original checkpoint.
+
 ## Latest US004 / US015 closure readiness — no reassignment
 
 [Owner-approved remediation/readiness record](../verification/final-sprint-acceptance/closure-readiness.md): US004 QA18/18/R1matrix13/13 and US015 corrective22/22 are now available as full Owner-forwarded QA narrative, pending actual raw/probe/checksum publication review. US015 one-time DEC12/13 policy confirmation is COMPLETE; operational evidence/integration/final PO gates remain. US004 observation LOW/test-only follow-up OPEN; no final academic ACCEPT/DONE. QA2.1.2.3.1/2.4.1.3.1 have reported execution milestones, PO2.1.2.4.1/2.4.1.4.1 closure remains pending. Existing owners, effort, dependencies, dates and all workbook values/formulas unchanged; no unsupported Done input or invented effort/date. Retain Dev-3 Service / existing Dev-1 fix-task coordination and Dev-2 US004 DAO/Service. Lead integrates only with actual authority; PO checks final identity and closes each story independently.8/10 remains official.

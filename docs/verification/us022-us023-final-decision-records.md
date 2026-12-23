@@ -1,4 +1,13 @@
-# US-022 / US-023 — final PO decision records (unissued templates)
+# US-022 / US-023 — final PO decision records
+
+## Issued academic decisions — 2026-12-23
+
+| Story | Candidate and verified merge | Formal PO verdict | Scope |
+|---|---|---|---|
+| US-022 | `7d520200762f7b10d61e6bab957203e05c2171f5` → `6ab08e3f00eda0c901146a27aaa68d3d9b32d8fd` | [ACCEPT / DONE](https://github.com/ngocdg103/it3180-SE02/pull/133#issuecomment-7981675558) | Academic TEST/DEMO; V01–V20 and AC01–AC04; 22/23 after this decision |
+| US-023 | `0a8437b780a890420890b938f79fc8772e7d8f58` → `5e518b674644aafb9a4066b8ab826f4a2a7fb0f6` | [ACCEPT / DONE](https://github.com/ngocdg103/it3180-SE02/pull/134#issuecomment-7981678579) | Synthetic utility/manual academic scope; corrected U01–U20 and AC01–AC04; 23/23 after this decision |
+
+The unissued templates below are retained as their prior preparation snapshot. They do not override these dated decisions. No WBS effort, cost or unrelated task completion is inferred.
 
 These are separate records for future formal decisions. **Neither is ACCEPT or DONE.** Full project remains **21/23 DONE**; committed Sprint 2 remains **10/10 DONE**. Fill only from reviewed evidence and actual decision time. RG01–RG06 remain OPEN and production navigation DISABLED.
 
