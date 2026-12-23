@@ -17,5 +17,7 @@ public enum Permission {
     // US-010 (Sprint 2): ACCOUNTANT writes, ADMIN/ACCOUNTANT read.
     CONTRIBUTION_VIEW, CONTRIBUTION_CAMPAIGN_CREATE, CONTRIBUTION_RECORD,
     // US-017: isolated synthetic report only; ADMIN-only dedicated authorization.
-    AGENCY_REPORT_GENERATE
+    AGENCY_REPORT_GENERATE,
+    // CR-024 / US-024: building-wide fee-rate announcements (RESIDENT read-only; staff export).
+    RATE_ANNOUNCEMENT_VIEW, RATE_ANNOUNCEMENT_EXPORT
 }

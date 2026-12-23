@@ -13,7 +13,9 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
@@ -22,8 +24,14 @@ import java.util.function.Consumer;
 public final class FeeRateController {
     static final String DENIED = "Bạn không có quyền xem đơn giá.";
     static final String SYSTEM = "Không thực hiện được. Vui lòng thử lại sau.";
+    static final String SAME_DAY_OR_PAST_WARNING =
+            "Ngày áp dụng không nằm sau ngày thông báo. Vui lòng kiểm tra việc thông tin đến cư dân.";
+    static final String ANNOUNCEMENT_PUBLISHED_SUFFIX =
+            " Hệ thống đã phát hành thông báo thay đổi biểu phí cho cư dân.";
+    private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final FeeRateService service;
     private final AuthorizationService authorization;
+    private final Clock clock;
     private final ExecutorService worker;
     // FX-thread accounting includes queued tasks and chained refreshes, not just the current spinner/write.
     private final Set<Task<?>> tasks = new HashSet<>();
@@ -37,13 +45,19 @@ public final class FeeRateController {
     @FXML private TextArea noteField;
     @FXML private DatePicker effectiveDate, lookupDate;
     @FXML private Button saveButton, refreshButton;
-    @FXML private Label messageLabel, codeError, priceError, dateError, noteError, effectiveLabel, statusLabel;
+    @FXML private Label messageLabel, codeError, priceError, dateError, dateWarningLabel, noteError, effectiveLabel, statusLabel;
     @FXML private ProgressIndicator loadingIndicator;
     private final Label tableState = new Label("Chọn khoản thu để xem lịch sử.");
 
     public FeeRateController(FeeRateService service, AuthorizationService authorization) {
+        this(service, authorization, Clock.systemUTC());
+    }
+
+    /** Test seam for deterministic business-date warnings. */
+    FeeRateController(FeeRateService service, AuthorizationService authorization, Clock clock) {
         this.service = Objects.requireNonNull(service);
         this.authorization = Objects.requireNonNull(authorization);
+        this.clock = Objects.requireNonNull(clock);
         worker = Executors.newSingleThreadExecutor(job -> {
             var thread = new Thread(job, "fee-rate-worker"); thread.setDaemon(true); return thread;
         });
@@ -63,7 +77,9 @@ public final class FeeRateController {
         feeBox.setButtonCell(feeCell());
         // Read-only editors prevent an uncommitted date string from silently retaining an older selected date.
         effectiveDate.setEditable(false); lookupDate.setEditable(false);
-        effectiveDate.setValue(LocalDate.now()); lookupDate.setValue(LocalDate.now());
+        LocalDate initialDate = today();
+        effectiveDate.setValue(initialDate); lookupDate.setValue(initialDate);
+        effectiveDate.valueProperty().addListener((obs, old, value) -> updateDateWarning());
         feeBox.valueProperty().addListener((obs, old, value) -> {
             if (updatingChoices) { return; }
             clearErrors(); message(""); priceField.clear(); noteField.clear();
@@ -72,7 +88,7 @@ public final class FeeRateController {
         lookupDate.valueProperty().addListener((obs, old, value) -> reloadHistory());
         saveButton.setOnAction(event -> save());
         refreshButton.setOnAction(event -> reloadChoices());
-        updateControls(); reloadChoices();
+        updateDateWarning(); updateControls(); reloadChoices();
     }
     private static ListCell<FeeType> feeCell() {
         return new ListCell<>() {
@@ -155,9 +171,17 @@ public final class FeeRateController {
         }
         clearErrors(); message("");
         var form = new FeeRateForm(fee.maKhoanThu(), priceField.getText(), effectiveDate.getValue(), noteField.getText());
+        boolean sameDayOrPast = form.ngayApDung() != null && !form.ngayApDung().isAfter(today());
         saving = true; updateControls();
         run(() -> service.createRate(form), result -> {
-            saving = false; updateControls(); message(result.message());
+            saving = false; updateControls();
+            if (result.isSuccess()) {
+                String feedback = result.message() + ANNOUNCEMENT_PUBLISHED_SUFFIX
+                        + (sameDayOrPast ? " " + SAME_DAY_OR_PAST_WARNING : "");
+                message(feedback);
+            } else {
+                message(result.message());
+            }
             result.fieldErrors().forEach((field, error) -> {
                 Label label = switch (field) {
                     case "ma_khoan_thu" -> codeError;
@@ -171,6 +195,15 @@ public final class FeeRateController {
             if (result.isSuccess()) { priceField.clear(); noteField.clear(); reloadHistory(); }
             // A failed save retains the input, including duplicate/uncertain commit outcomes. No auto retry.
         }, failure -> { saving = false; updateControls(); failed(failure); });
+    }
+    private LocalDate today() { return clock.instant().atZone(BUSINESS_ZONE).toLocalDate(); }
+    private void updateDateWarning() {
+        if (dateWarningLabel == null) { return; }
+        LocalDate chosen = effectiveDate.getValue();
+        boolean warn = chosen != null && !chosen.isAfter(today());
+        dateWarningLabel.setText(warn ? SAME_DAY_OR_PAST_WARNING : "");
+        dateWarningLabel.setVisible(warn);
+        dateWarningLabel.setManaged(warn);
     }
     private void updateControls() {
         boolean view = canView();

@@ -1,0 +1,4 @@
+116d2450ad8e72159a6798aab3b1f052c08d804df4e459d6661fcabe6e8bc39c  screenshots/01-staff-announcement-view.png
+8d5bacb681f7c4f6018240ff017edef46d5fc33186338ca0d153e4e4e6ee1385  screenshots/02-resident-readonly-list.png
+d8498f08f8820c6a5b1ba667f067d88aa1efb025944ecee2b49f8e38b64a005c  screenshots/03-announcement-detail-old-new-effective.png
+5a6fcbd6d2c61183f9cfbf96db10106b354ca1beec2b0341c026a38c2b0321f6  screenshots/04-staff-printable-html-preview.png

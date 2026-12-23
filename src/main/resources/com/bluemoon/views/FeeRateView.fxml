@@ -43,6 +43,7 @@
             <Label text="Ngày bắt đầu áp dụng"/>
             <DatePicker fx:id="effectiveDate" maxWidth="Infinity"/>
             <Label fx:id="dateError" styleClass="error-text" wrapText="true"/>
+            <Label fx:id="dateWarningLabel" styleClass="warning-text" wrapText="true" visible="false" managed="false"/>
             <Label text="Quyết định / Ghi chú (không bắt buộc)"/>
             <TextArea fx:id="noteField" prefRowCount="3" wrapText="true"/>
             <Label fx:id="noteError" styleClass="error-text" wrapText="true"/>

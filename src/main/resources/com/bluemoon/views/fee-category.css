@@ -4,6 +4,13 @@
 .fee-root .section-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f; }
 .fee-root .form-panel { -fx-background-color: white; -fx-border-color: #d5deea; -fx-background-radius: 6; -fx-border-radius: 6; }
 .fee-root .error-text { -fx-text-fill: #c0392b; -fx-font-size: 12px; }
+.fee-root .warning-text { -fx-text-fill: #9a5b00; -fx-background-color: #fff6e0; -fx-border-color: #e6c27a; -fx-border-radius: 4; -fx-background-radius: 4; -fx-padding: 6 8 6 8; -fx-font-size: 12px; }
+.fee-root .muted-label { -fx-text-fill: #5b6b7f; -fx-font-size: 12px; }
+.fee-root .detail-key { -fx-text-fill: #5b6b7f; -fx-font-size: 12px; -fx-font-weight: bold; }
+.fee-root .detail-value { -fx-text-fill: #1f3a5f; -fx-font-size: 13px; }
+.fee-root .detail-highlight { -fx-text-fill: #1f3a5f; -fx-font-size: 14px; -fx-font-weight: bold; }
+.fee-root .table-row-cell:filled:selected { -fx-background-color: #dbeafe; }
+.fee-root .table-row-cell:filled:selected .table-cell { -fx-text-fill: #1f3a5f; -fx-font-weight: bold; }
 .fee-root .state-text { -fx-text-fill: #5b6b7f; }
 .fee-root .primary-button { -fx-background-color: #2f6fb5; -fx-text-fill: white; -fx-font-weight: bold; }
 .fee-root .primary-button:disabled { -fx-opacity: 0.5; }

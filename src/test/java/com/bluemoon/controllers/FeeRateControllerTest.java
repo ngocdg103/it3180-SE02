@@ -261,6 +261,91 @@ class FeeRateControllerTest {
             assertEquals(before, fx(this::message));
         } finally { rates.release.countDown(); fx(() -> { module.close(); return null; }); }
     }
+    @Test void futureSameDayAndPastEffectiveDatesShowNonBlockingWarningAndAccuratePublishFeedback() throws Exception {
+        var fixedClock = java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T05:00:00Z"), java.time.ZoneOffset.UTC);
+        FeeCategorySessionFixture.use(Role.ADMIN);
+        var authorization = new RoleBasedAuthorizationService(null);
+        view = fx(() -> {
+            controller = new FeeRateController(new FeeRateServiceImpl(rates, types, authorization), authorization, fixedClock);
+            Parent root = FeeRateController.load(controller);
+            new javafx.scene.Scene(root, 1050, 660);
+            root.applyCss(); root.layout();
+            return root;
+        });
+        ready();
+        // Default initial date is today (2026-12-23): warning is visible and non-blocking.
+        assertTrue(fx(() -> this.<Label>node("dateWarningLabel").isVisible()));
+        assertEquals(FeeRateController.SAME_DAY_OR_PAST_WARNING, fx(() -> this.<Label>node("dateWarningLabel").getText()));
+        assertFalse(fx(() -> this.<Button>node("saveButton").isDisabled()));
+
+        // Future date clears warning and publishes announcement feedback without warning.
+        fx(() -> {
+            this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2027, 1, 1));
+            this.<TextField>node("priceField").setText("8000");
+            return null;
+        });
+        assertFalse(fx(() -> this.<Label>node("dateWarningLabel").isVisible()));
+        fx(() -> { this.<Button>node("saveButton").fire(); return null; });
+        until(() -> message().contains("thành công") && this.<TableView<FeeRate>>node("historyTable").getItems().size() == 2);
+        assertTrue(fx(this::message).contains(FeeRateController.ANNOUNCEMENT_PUBLISHED_SUFFIX.trim()));
+        assertFalse(fx(this::message).contains(FeeRateController.SAME_DAY_OR_PAST_WARNING));
+
+        // Same-day date warns non-blockingly and still saves.
+        fx(() -> {
+            this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2026, 12, 23));
+            this.<TextField>node("priceField").setText("8500");
+            return null;
+        });
+        assertTrue(fx(() -> this.<Label>node("dateWarningLabel").isVisible()));
+        fx(() -> { this.<Button>node("saveButton").fire(); return null; });
+        until(() -> message().contains("8500") || (message().contains("thành công") && this.<TableView<FeeRate>>node("historyTable").getItems().size() == 3));
+        assertTrue(fx(this::message).contains(FeeRateController.ANNOUNCEMENT_PUBLISHED_SUFFIX.trim()));
+        assertTrue(fx(this::message).contains(FeeRateController.SAME_DAY_OR_PAST_WARNING));
+
+        // Past/retrospective date warns non-blockingly and still saves.
+        fx(() -> {
+            this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2026, 12, 1));
+            this.<TextField>node("priceField").setText("8200");
+            return null;
+        });
+        assertTrue(fx(() -> this.<Label>node("dateWarningLabel").isVisible()));
+        fx(() -> { this.<Button>node("saveButton").fire(); return null; });
+        until(() -> message().contains("thành công") && this.<TableView<FeeRate>>node("historyTable").getItems().size() == 4);
+        assertTrue(fx(this::message).contains(FeeRateController.ANNOUNCEMENT_PUBLISHED_SUFFIX.trim()));
+        assertTrue(fx(this::message).contains(FeeRateController.SAME_DAY_OR_PAST_WARNING));
+    }
+    @Test void failedSaveNeverClaimsAnnouncementPublished() throws Exception {
+        var fixedClock = java.time.Clock.fixed(java.time.Instant.parse("2026-12-23T05:00:00Z"), java.time.ZoneOffset.UTC);
+        FeeCategorySessionFixture.use(Role.ADMIN);
+        var authorization = new RoleBasedAuthorizationService(null);
+        view = fx(() -> {
+            controller = new FeeRateController(new FeeRateServiceImpl(rates, types, authorization), authorization, fixedClock);
+            Parent root = FeeRateController.load(controller);
+            new javafx.scene.Scene(root, 1050, 660);
+            root.applyCss(); root.layout();
+            return root;
+        });
+        ready();
+        // Validation error
+        fx(() -> {
+            this.<TextField>node("priceField").setText("-10");
+            this.<Button>node("saveButton").fire();
+            return null;
+        });
+        until(() -> !this.<Label>node("priceError").getText().isEmpty());
+        assertFalse(fx(this::message).contains("phát hành thông báo"));
+
+        // Backend SQL error
+        rates.failure = new SQLException("boom", "08006", 0);
+        fx(() -> {
+            this.<DatePicker>node("effectiveDate").setValue(LocalDate.of(2027, 2, 1));
+            this.<TextField>node("priceField").setText("9000");
+            this.<Button>node("saveButton").fire();
+            return null;
+        });
+        until(() -> message().contains("Lỗi hệ thống"));
+        assertFalse(fx(this::message).contains("phát hành thông báo"));
+    }
     private static final class Repository implements FeeRateRepository {
         final List<FeeRate> rows = new CopyOnWriteArrayList<>(List.of(new FeeRate(1L, "PHI_QL", new BigDecimal("7000.00"), LocalDate.of(2026, 1, 1), "Giá cũ")));
         final CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
