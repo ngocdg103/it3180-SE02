@@ -3,6 +3,8 @@ package com.bluemoon.dao;
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.models.*;
 import java.sql.*;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.*;
 
 /** Prepared JDBC operations. Mutations and their returned snapshot share one transaction. */
@@ -11,16 +13,22 @@ public final class FeeTypeDAO implements FeeTypeRepository {
     private static final String SELECT = "SELECT ma_loai_thu, ten_loai_thu, loai_thu, phuong_thuc_tinh, so_tien_mac_dinh, trang_thai FROM fee_types";
     private final Connections connections;
     private final AuditTrail audit;
+    private final Clock clock;
 
-    public FeeTypeDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    public FeeTypeDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE, Clock.systemUTC()); }
     /** US-019: every mutation writes its audit row inside the same transaction. */
     public FeeTypeDAO(DatabaseConnection connections, AuditTrail audit) {
-        this(Objects.requireNonNull(connections)::getConnection, audit);
+        this(connections, audit, Clock.systemUTC());
     }
-    FeeTypeDAO(Connections connections) { this(connections, AuditTrail.NONE); }
-    FeeTypeDAO(Connections connections, AuditTrail audit) {
+    public FeeTypeDAO(DatabaseConnection connections, AuditTrail audit, Clock clock) {
+        this(Objects.requireNonNull(connections)::getConnection, audit, clock);
+    }
+    FeeTypeDAO(Connections connections) { this(connections, AuditTrail.NONE, Clock.systemUTC()); }
+    FeeTypeDAO(Connections connections, AuditTrail audit) { this(connections, audit, Clock.systemUTC()); }
+    FeeTypeDAO(Connections connections, AuditTrail audit, Clock clock) {
         this.connections = Objects.requireNonNull(connections);
         this.audit = Objects.requireNonNull(audit);
+        this.clock = Objects.requireNonNull(clock);
     }
 
     @Override public List<FeeType> findAll(FeeStatus filter) throws SQLException {
@@ -51,24 +59,47 @@ public final class FeeTypeDAO implements FeeTypeRepository {
     }
 
     @Override public void insert(FeeType fee, java.time.LocalDate initialDate) throws SQLException {
+        insert(fee, initialDate, null);
+    }
+
+    @Override public void insert(FeeType fee, java.time.LocalDate initialDate, Account actor) throws SQLException {
         if (fee.soTienMacDinh().signum() <= 0) {
             if (initialDate != null) { throw new IllegalArgumentException("Unpriced category cannot have an initial rate date"); }
-            insert(fee);
+            transaction(c -> {
+                try (var s = c.prepareStatement("INSERT INTO fee_types (ten_loai_thu, loai_thu, phuong_thuc_tinh, so_tien_mac_dinh, trang_thai, ma_loai_thu) VALUES (?, ?, ?, ?, ?, ?)")) {
+                    bind(s, fee);
+                    s.executeUpdate();
+                }
+                recordAudit(c, actor, AuditAction.FEE_TYPE_CREATE, fee.maKhoanThu(), null, auditFields(fee));
+                return Optional.empty();
+            });
             return;
         }
-        // Validate before any write. The same US-006 row-lock/eligibility rules still apply.
+        // Keep "INITIAL" in fee_rates.ghi_chu for US-005/006 IT compatibility while passing null
+        // as the public announcement reason so residents never see the raw internal marker.
         var initial = new FeeRate(null, fee.maKhoanThu(), fee.soTienMacDinh(), initialDate, "INITIAL");
+        Long createdBy = actor == null ? null : actor.userId();
+        Instant publishedAt = clock.instant();
         transaction(c -> {
             try (var s = c.prepareStatement("INSERT INTO fee_types (ten_loai_thu, loai_thu, phuong_thuc_tinh, so_tien_mac_dinh, trang_thai, ma_loai_thu) VALUES (?, ?, ?, ?, ?, ?)")) {
                 bind(s, fee);
                 if (s.executeUpdate() != 1) { throw new SQLException("Expected one inserted fee type"); }
             }
-            FeeRateDAO.insert(c, initial);
+            FeeRateDAO.insert(c, initial, createdBy, publishedAt, null);
             var after = auditFields(fee);
             after.put("ngay_ap_dung", initialDate);
-            audit.record(c, AuditAction.FEE_TYPE_CREATE, fee.maKhoanThu(), null, after);
+            recordAudit(c, actor, AuditAction.FEE_TYPE_CREATE, fee.maKhoanThu(), null, after);
             return Optional.empty();
         });
+    }
+
+    private void recordAudit(Connection c, Account actor, AuditAction action, String objectId,
+                             Map<String, ?> before, Map<String, ?> after) throws SQLException {
+        if (actor != null && audit instanceof ActorAuditTrail bound) {
+            bound.recordForActor(c, actor, action, objectId, before, after);
+        } else {
+            audit.record(c, action, objectId, before, after);
+        }
     }
 
     @Override public Optional<FeeType> update(FeeType fee) throws SQLException {

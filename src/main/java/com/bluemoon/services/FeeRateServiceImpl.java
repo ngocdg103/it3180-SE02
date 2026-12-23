@@ -46,6 +46,12 @@ public final class FeeRateServiceImpl implements FeeRateService {
         catch (SQLException failure) { return readFailure(failure); }
     }
     @Override public FeeRateResult<FeeRate> createRate(FeeRateForm form) {
+        Account actor;
+        long sessionId;
+        synchronized (SessionContext.class) {
+            actor = SessionContext.getCurrentUser().orElse(null);
+            sessionId = actor == null ? -1L : SessionContext.sessionIdFor(actor);
+        }
         authorization.requirePermission(Permission.FEE_RATE_CREATE);
         var input = form == null ? new FeeRateForm(null, null, null, null) : form;
         var errors = new LinkedHashMap<String, String>();
@@ -63,8 +69,15 @@ public final class FeeRateServiceImpl implements FeeRateService {
             errors.put("ghi_chu", "Ghi chú tối đa 255 ký tự!");
         }
         if (!errors.isEmpty()) { return invalid(errors); }
+        // O(1) session admission check immediately before JDBC I/O without holding the session lock.
+        if (sessionId > 0L) {
+            Account live = SessionContext.currentAccountForSession(sessionId).orElse(null);
+            if (live == null || live.userId() != actor.userId() || live.role() != actor.role()) {
+                throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
+            }
+        }
         var rate = new FeeRate(null, input.maKhoanThu(), price, input.ngayApDung(), input.ghiChu());
-        try { return FeeRateResult.success("Lưu đơn giá thành công.", rates.insert(rate)); }
+        try { return FeeRateResult.success("Lưu đơn giá thành công.", rates.insert(rate, actor)); }
         catch (SQLException failure) { return writeFailure(failure); }
     }
     private static boolean validCode(String code) { return code != null && code.matches("[A-Z0-9_]{1,20}"); }
@@ -82,7 +95,7 @@ public final class FeeRateServiceImpl implements FeeRateService {
             String message = "Khoản thu đã có đơn giá tại ngày áp dụng này!";
             return FeeRateResult.failure(DUPLICATE, message, Map.of("ngay_ap_dung", message));
         }
-        if (failure.getErrorCode() == 1213 || failure.getErrorCode() == 1205) {
+        if (FeeRateAnnouncementServiceImpl.isBusy(failure)) {
             return FeeRateResult.failure(BUSY, "Dữ liệu đang được xử lý. Vui lòng thử lại.", Map.of());
         }
         return systemError(); // includes uncertain commit outcome: no automatic retry
@@ -91,7 +104,7 @@ public final class FeeRateServiceImpl implements FeeRateService {
         return FeeRateResult.failure(VALIDATION_ERROR, "Dữ liệu không hợp lệ.", errors);
     }
     private static <T> FeeRateResult<T> readFailure(SQLException failure) {
-        if (failure.getErrorCode() == 1213 || failure.getErrorCode() == 1205) {
+        if (FeeRateAnnouncementServiceImpl.isBusy(failure)) {
             return FeeRateResult.failure(BUSY, "Dữ liệu đang được xử lý. Vui lòng thử lại.", Map.of());
         }
         return systemError();

@@ -68,5 +68,18 @@ class FeeRateAnnouncementMySqlIT {
             ps.setLong(1, all.get(0).announcementId());
             assertThrows(SQLException.class, ps::executeUpdate);
         }
+
+        // Out-of-order retrospective insertion must leave previously published announcements immutable.
+        FeeRate r0 = rateDao.insert(new FeeRate(null, code, new BigDecimal("90000.00"), LocalDate.of(2025, 6, 1), "Backfill"));
+        List<FeeRateAnnouncementView> afterOutOfOrder = annDao.listAll().stream()
+                .filter(v -> code.equals(v.feeTypeCode()))
+                .toList();
+        assertEquals(3, afterOutOfOrder.size());
+        assertEquals(r2.id(), afterOutOfOrder.get(0).feeRateId());
+        assertEquals(new BigDecimal("100000.00"), afterOutOfOrder.get(0).oldRate());
+        assertEquals(r1.id(), afterOutOfOrder.get(1).feeRateId());
+        assertNull(afterOutOfOrder.get(1).oldRate());
+        assertEquals(r0.id(), afterOutOfOrder.get(2).feeRateId());
+        assertNull(afterOutOfOrder.get(2).oldRate());
     }
 }

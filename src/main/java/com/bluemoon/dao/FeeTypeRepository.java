@@ -17,6 +17,10 @@ public interface FeeTypeRepository {
         }
         insert(fee);
     }
+    /** Atomically creates the category and initial rate using the immutable actor captured at the service boundary. */
+    default void insert(FeeType fee, java.time.LocalDate initialDate, Account actor) throws SQLException {
+        insert(fee, initialDate);
+    }
     Optional<FeeType> update(FeeType fee) throws SQLException;
     Optional<FeeType> deactivate(String code) throws SQLException;
 }

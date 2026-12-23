@@ -10,10 +10,16 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -126,6 +132,69 @@ class FeeRateAnnouncementServiceTest {
 
         assertEquals(FeeRateAnnouncementResult.Status.SYSTEM_ERROR, service.listAnnouncements().status());
         assertEquals(FeeRateAnnouncementResult.Status.SYSTEM_ERROR, service.getAnnouncement(1L).status());
+    }
+
+    @Test
+    void busyErrorMappingPreservesMysql1205And1213DirectAndWrapped() {
+        SessionContext.setCurrentUser(new Account(1L, "res", "Res", Role.RESIDENT));
+        var auth = new RoleBasedAuthorizationService(null);
+
+        for (SQLException ex : List.of(
+                new SQLException("Lock wait timeout", "41000", 1205),
+                new SQLException("Deadlock found", "40001", 1213),
+                new SQLException("Wrapped timeout", "HY000", 0, new SQLException("inner", "41000", 1205))
+        )) {
+            FeeRateAnnouncementRepository busyRepo = new FeeRateAnnouncementRepository() {
+                @Override public List<FeeRateAnnouncementView> listAll() throws SQLException { throw ex; }
+                @Override public Optional<FeeRateAnnouncementView> findById(long id) throws SQLException { throw ex; }
+            };
+            var service = new FeeRateAnnouncementServiceImpl(busyRepo, auth);
+            var listRes = service.listAnnouncements();
+            var detailRes = service.getAnnouncement(1L);
+            assertEquals(FeeRateAnnouncementResult.Status.BUSY, listRes.status());
+            assertEquals(FeeRateAnnouncementResult.Status.BUSY, detailRes.status());
+            assertTrue(listRes.message().contains("bận"));
+        }
+    }
+
+    @Test
+    void sameAccountReplacementDuringReadFailsClosedWithoutHoldingSessionLock() throws Exception {
+        Account original = new Account(10L, "res1", "Resident", Role.RESIDENT);
+        SessionContext.setCurrentUser(original);
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch proceed = new CountDownLatch(1);
+
+        FeeRateAnnouncementRepository blockingRepo = new FeeRateAnnouncementRepository() {
+            @Override public List<FeeRateAnnouncementView> listAll() {
+                entered.countDown();
+                try {
+                    assertTrue(proceed.await(5, TimeUnit.SECONDS));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return List.of(SAMPLE_INITIAL);
+            }
+            @Override public Optional<FeeRateAnnouncementView> findById(long id) {
+                return Optional.of(SAMPLE_INITIAL);
+            }
+        };
+        var service = new FeeRateAnnouncementServiceImpl(blockingRepo, new RoleBasedAuthorizationService(null));
+
+        ExecutorService exec = Executors.newSingleThreadExecutor();
+        try {
+            Future<FeeRateAnnouncementResult<List<FeeRateAnnouncementView>>> future =
+                    exec.submit(service::listAnnouncements);
+            assertTrue(entered.await(5, TimeUnit.SECONDS));
+            // Must succeed immediately (proves SessionContext lock is NOT held during repository I/O).
+            SessionContext.setCurrentUser(new Account(10L, "res1", "Resident", Role.RESIDENT));
+            proceed.countDown();
+
+            var result = future.get(5, TimeUnit.SECONDS);
+            assertEquals(FeeRateAnnouncementResult.Status.DENIED, result.status());
+            assertTrue(result.message().contains("Phiên đăng nhập"));
+        } finally {
+            exec.shutdownNow();
+        }
     }
 
     private static final class StubRepo implements FeeRateAnnouncementRepository {

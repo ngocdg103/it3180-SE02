@@ -47,6 +47,12 @@ public final class FeeTypeServiceImpl implements FeeTypeService {
     }
 
     private FeeTypeResult<FeeType> save(String code, FeeTypeForm input) {
+        Account actor;
+        long sessionId;
+        synchronized (SessionContext.class) {
+            actor = SessionContext.getCurrentUser().orElse(null);
+            sessionId = actor == null ? -1L : SessionContext.sessionIdFor(actor);
+        }
         var form = input == null ? new FeeTypeForm(null, null, null, null, null, null) : input;
         var errors = new LinkedHashMap<String, String>();
         if (!validCode(form.maKhoanThu())) { errors.put("ma_khoan_thu", CODE_ERROR); }
@@ -87,7 +93,13 @@ public final class FeeTypeServiceImpl implements FeeTypeService {
         try {
             if (code != null) { return found(repository.update(fee)); }
             if (amount.signum() > 0) { authorization.requirePermission(Permission.FEE_RATE_CREATE); }
-            repository.insert(fee, form.ngayApDungBanDau());
+            if (sessionId > 0L) {
+                Account live = SessionContext.currentAccountForSession(sessionId).orElse(null);
+                if (live == null || live.userId() != actor.userId() || live.role() != actor.role()) {
+                    throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
+                }
+            }
+            repository.insert(fee, form.ngayApDungBanDau(), actor);
             return FeeTypeResult.success("Tạo khoản thu " + fee.maKhoanThu() + " thành công", fee);
         } catch (SQLException failure) {
             if (code == null && failure.getErrorCode() == 1062) {

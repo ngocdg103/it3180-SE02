@@ -14,7 +14,6 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,7 +32,6 @@ public final class FeeRateAnnouncementDAO implements FeeRateAnnouncementReposito
         Connection open() throws SQLException;
     }
 
-    private static final String TABLE_NAME = "fee_rate_announcements";
     private final Connections connections;
 
     public FeeRateAnnouncementDAO(DatabaseConnection connections) {
@@ -62,7 +60,7 @@ public final class FeeRateAnnouncementDAO implements FeeRateAnnouncementReposito
             + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     @Override
-    public List<FeeRateAnnouncementView> listAll() {
+    public List<FeeRateAnnouncementView> listAll() throws SQLException {
         List<FeeRateAnnouncementView> out = new ArrayList<>();
         try (Connection c = connections.open();
              PreparedStatement ps = c.prepareStatement(SQL_LIST_ALL);
@@ -70,14 +68,12 @@ public final class FeeRateAnnouncementDAO implements FeeRateAnnouncementReposito
             while (rs.next()) {
                 out.add(mapRow(rs));
             }
-            return out;
-        } catch (SQLException e) {
-            throw new IllegalStateException("Khong the tai danh sach thong bao thay doi don gia", e);
+            return List.copyOf(out);
         }
     }
 
     @Override
-    public Optional<FeeRateAnnouncementView> findById(long announcementId) {
+    public Optional<FeeRateAnnouncementView> findById(long announcementId) throws SQLException {
         if (announcementId <= 0) {
             return Optional.empty();
         }
@@ -87,16 +83,14 @@ public final class FeeRateAnnouncementDAO implements FeeRateAnnouncementReposito
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
             }
-        } catch (SQLException e) {
-            throw new IllegalStateException("Khong the tai chi tiet thong bao thay doi don gia", e);
         }
     }
 
     /**
      * Inserts an immutable announcement on the caller's active transaction connection.
      *
-     * <p>Skips silently only when {@code fee_rate_announcements} has not been migrated
-     * into the current catalog, preserving backwards compatibility with pre-US-024 test schemas.
+     * <p>Fails closed if the {@code fee_rate_announcements} table is missing or the insert fails,
+     * allowing the caller to roll back the entire fee-rate transaction atomically.
      */
     static void insertForRate(
             Connection c,
@@ -111,9 +105,10 @@ public final class FeeRateAnnouncementDAO implements FeeRateAnnouncementReposito
             Long createdBy,
             Instant publishedAt
     ) throws SQLException {
-        if (!tableExists(c)) {
-            return;
-        }
+        Objects.requireNonNull(c, "connection");
+        Objects.requireNonNull(newRate, "newRate");
+        Objects.requireNonNull(effectiveDate, "effectiveDate");
+        Objects.requireNonNull(publishedAt, "publishedAt");
         try (PreparedStatement ps = c.prepareStatement(SQL_INSERT)) {
             ps.setLong(1, feeRateId);
             ps.setString(2, feeTypeCode);
@@ -136,34 +131,41 @@ public final class FeeRateAnnouncementDAO implements FeeRateAnnouncementReposito
             } else {
                 ps.setLong(9, createdBy);
             }
-            Instant ts = publishedAt != null ? publishedAt : Instant.now();
-            ps.setTimestamp(10, Timestamp.from(ts));
-            ps.executeUpdate();
-        }
-    }
-
-    private static boolean tableExists(Connection c) throws SQLException {
-        try (ResultSet rs = c.getMetaData().getTables(c.getCatalog(), null, TABLE_NAME, new String[]{"TABLE"})) {
-            return rs.next();
+            ps.setTimestamp(10, Timestamp.from(publishedAt));
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("Expected one inserted fee rate announcement");
+            }
         }
     }
 
     private static FeeRateAnnouncementView mapRow(ResultSet rs) throws SQLException {
         Timestamp ts = rs.getTimestamp("published_at");
-        Instant publishedAt = ts != null ? ts.toInstant() : Instant.EPOCH;
+        if (ts == null) {
+            throw new SQLException("Null published_at in fee_rate_announcements");
+        }
         Date eff = rs.getDate("ngay_ap_dung");
-        LocalDate effectiveDate = eff != null ? eff.toLocalDate() : LocalDate.ofInstant(Instant.EPOCH, ZoneOffset.UTC);
-        return new FeeRateAnnouncementView(
-                rs.getLong("announcement_id"),
-                rs.getLong("fee_rate_id"),
-                rs.getString("ma_loai_thu"),
-                rs.getString("ten_loai_thu"),
-                ChargeMethod.valueOf(rs.getString("phuong_thuc_tinh")),
-                rs.getBigDecimal("don_gia_cu"),
-                rs.getBigDecimal("don_gia_moi"),
-                effectiveDate,
-                rs.getString("ly_do"),
-                publishedAt
-        );
+        if (eff == null) {
+            throw new SQLException("Null ngay_ap_dung in fee_rate_announcements");
+        }
+        String method = rs.getString("phuong_thuc_tinh");
+        if (method == null) {
+            throw new SQLException("Null phuong_thuc_tinh in fee_rate_announcements");
+        }
+        try {
+            return new FeeRateAnnouncementView(
+                    rs.getLong("announcement_id"),
+                    rs.getLong("fee_rate_id"),
+                    rs.getString("ma_loai_thu"),
+                    rs.getString("ten_loai_thu"),
+                    ChargeMethod.valueOf(method),
+                    rs.getBigDecimal("don_gia_cu"),
+                    rs.getBigDecimal("don_gia_moi"),
+                    eff.toLocalDate(),
+                    rs.getString("ly_do"),
+                    ts.toInstant()
+            );
+        } catch (IllegalArgumentException | NullPointerException invalid) {
+            throw new SQLException("Invalid stored fee rate announcement", invalid);
+        }
     }
 }

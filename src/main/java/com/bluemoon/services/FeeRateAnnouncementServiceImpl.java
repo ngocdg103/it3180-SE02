@@ -3,6 +3,7 @@ package com.bluemoon.services;
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.dao.FeeRateAnnouncementDAO;
 import com.bluemoon.dao.FeeRateAnnouncementRepository;
+import com.bluemoon.models.Account;
 import com.bluemoon.models.FeeRateAnnouncementView;
 import com.bluemoon.models.Permission;
 
@@ -14,10 +15,13 @@ import java.util.Optional;
 /**
  * Default RBAC- and session-enforced implementation of {@link FeeRateAnnouncementService}.
  *
- * <p>Returns {@link FeeRateAnnouncementResult.Status#DENIED} when unauthenticated or lacking
- * {@link Permission#RATE_ANNOUNCEMENT_VIEW}, and re-verifies session validity after repository I/O.
+ * <p>Captures immutable actor and session generation in O(1) at the service boundary without
+ * holding session locks during JDBC I/O, maps MySQL 1205/1213 to {@link FeeRateAnnouncementResult.Status#BUSY},
+ * and re-verifies session identity after repository I/O.
  */
 public final class FeeRateAnnouncementServiceImpl implements FeeRateAnnouncementService {
+
+    private record CapturedSession(Account actor, long sessionId) { }
 
     private final FeeRateAnnouncementRepository repository;
     private final AuthorizationService authorization;
@@ -36,66 +40,132 @@ public final class FeeRateAnnouncementServiceImpl implements FeeRateAnnouncement
 
     @Override
     public FeeRateAnnouncementResult<List<FeeRateAnnouncementView>> listAnnouncements() {
-        if (!hasViewPermission()) {
+        CapturedSession session = captureAuthorizedView();
+        if (session == null) {
             return FeeRateAnnouncementResult.failure(
                     FeeRateAnnouncementResult.Status.DENIED,
-                    "Khong co quyen xem thong bao thay doi don gia.");
+                    "Không có quyền xem thông báo thay đổi đơn giá.");
         }
         try {
             List<FeeRateAnnouncementView> items = repository.listAll();
-            if (!hasViewPermission()) {
+            if (!isSessionStillAuthorized(session)) {
                 return FeeRateAnnouncementResult.failure(
                         FeeRateAnnouncementResult.Status.DENIED,
-                        "Phien dang nhap khong con hieu luc.");
+                        "Phiên đăng nhập không còn hiệu lực.");
             }
             return FeeRateAnnouncementResult.success(items == null ? List.of() : List.copyOf(items));
-        } catch (SQLException | RuntimeException e) {
+        } catch (SQLException e) {
+            return sqlFailure(e, "Lỗi hệ thống khi tải danh sách thông báo đơn giá.");
+        } catch (RuntimeException e) {
             return FeeRateAnnouncementResult.failure(
                     FeeRateAnnouncementResult.Status.SYSTEM_ERROR,
-                    "Loi he thong khi tai danh sach thong bao don gia.");
+                    "Lỗi hệ thống khi tải danh sách thông báo đơn giá.");
         }
     }
 
     @Override
     public FeeRateAnnouncementResult<FeeRateAnnouncementView> getAnnouncement(long announcementId) {
-        if (!hasViewPermission()) {
+        CapturedSession session = captureAuthorizedView();
+        if (session == null) {
             return FeeRateAnnouncementResult.failure(
                     FeeRateAnnouncementResult.Status.DENIED,
-                    "Khong co quyen xem thong bao thay doi don gia.");
+                    "Không có quyền xem thông báo thay đổi đơn giá.");
         }
         if (announcementId <= 0) {
             return FeeRateAnnouncementResult.failure(
                     FeeRateAnnouncementResult.Status.VALIDATION_ERROR,
-                    "Ma thong bao khong hop le.");
+                    "Mã thông báo không hợp lệ.");
         }
         try {
             Optional<FeeRateAnnouncementView> found = repository.findById(announcementId);
-            if (!hasViewPermission()) {
+            if (!isSessionStillAuthorized(session)) {
                 return FeeRateAnnouncementResult.failure(
                         FeeRateAnnouncementResult.Status.DENIED,
-                        "Phien dang nhap khong con hieu luc.");
+                        "Phiên đăng nhập không còn hiệu lực.");
             }
             return found
                     .map(FeeRateAnnouncementResult::success)
                     .orElseGet(() -> FeeRateAnnouncementResult.failure(
                             FeeRateAnnouncementResult.Status.NOT_FOUND,
-                            "Khong tim thay thong bao don gia."));
-        } catch (SQLException | RuntimeException e) {
+                            "Không tìm thấy thông báo đơn giá."));
+        } catch (SQLException e) {
+            return sqlFailure(e, "Lỗi hệ thống khi tải chi tiết thông báo đơn giá.");
+        } catch (RuntimeException e) {
             return FeeRateAnnouncementResult.failure(
                     FeeRateAnnouncementResult.Status.SYSTEM_ERROR,
-                    "Loi he thong khi tai chi tiet thong bao don gia.");
+                    "Lỗi hệ thống khi tải chi tiết thông báo đơn giá.");
         }
     }
 
-    private boolean hasViewPermission() {
-        if (SessionContext.getCurrentUser().isEmpty()) {
+    private CapturedSession captureAuthorizedView() {
+        Account actor;
+        long sessionId;
+        synchronized (SessionContext.class) {
+            actor = SessionContext.getCurrentUser().orElse(null);
+            if (actor == null) {
+                return null;
+            }
+            sessionId = SessionContext.sessionIdFor(actor);
+            if (sessionId <= 0L) {
+                return null;
+            }
+        }
+        try {
+            authorization.requirePermission(Permission.RATE_ANNOUNCEMENT_VIEW);
+        } catch (AccessDeniedException e) {
+            return null;
+        }
+        CapturedSession captured = new CapturedSession(actor, sessionId);
+        return isSameActiveSession(captured) ? captured : null;
+    }
+
+    private boolean isSessionStillAuthorized(CapturedSession expected) {
+        if (!isSameActiveSession(expected)) {
             return false;
         }
         try {
             authorization.requirePermission(Permission.RATE_ANNOUNCEMENT_VIEW);
-            return true;
         } catch (AccessDeniedException e) {
             return false;
         }
+        return isSameActiveSession(expected);
+    }
+
+    private static boolean isSameActiveSession(CapturedSession expected) {
+        Account live = SessionContext.currentAccountForSession(expected.sessionId()).orElse(null);
+        return live != null
+                && live.userId() == expected.actor().userId()
+                && live.role() == expected.actor().role()
+                && Objects.equals(live.username(), expected.actor().username());
+    }
+
+    private static <T> FeeRateAnnouncementResult<T> sqlFailure(SQLException failure, String fallbackMessage) {
+        if (isBusy(failure)) {
+            return FeeRateAnnouncementResult.failure(
+                    FeeRateAnnouncementResult.Status.BUSY,
+                    "Hệ thống đang bận xử lý dữ liệu. Vui lòng thử lại sau.");
+        }
+        return FeeRateAnnouncementResult.failure(FeeRateAnnouncementResult.Status.SYSTEM_ERROR, fallbackMessage);
+    }
+
+    static boolean isBusy(Throwable failure) {
+        Throwable cursor = failure;
+        while (cursor != null) {
+            if (cursor instanceof SQLException sql) {
+                int code = sql.getErrorCode();
+                if (code == 1205 || code == 1213) {
+                    return true;
+                }
+                SQLException next = sql.getNextException();
+                if (next != null && next != cursor) {
+                    int nextCode = next.getErrorCode();
+                    if (nextCode == 1205 || nextCode == 1213) {
+                        return true;
+                    }
+                }
+            }
+            cursor = cursor.getCause();
+        }
+        return false;
     }
 }

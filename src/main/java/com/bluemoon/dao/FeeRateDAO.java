@@ -3,9 +3,9 @@ package com.bluemoon.dao;
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.models.Account;
 import com.bluemoon.models.FeeRate;
-import com.bluemoon.services.SessionContext;
 import java.math.BigDecimal;
 import java.sql.*;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
@@ -16,26 +16,38 @@ public final class FeeRateDAO implements FeeRateRepository {
     private static final String SELECT = "SELECT id, ma_loai_thu, don_gia, ngay_ap_dung, ghi_chu FROM fee_rates";
     private final Connections connections;
     private final AuditTrail audit;
+    private final Clock clock;
 
-    public FeeRateDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE); }
+    public FeeRateDAO(DatabaseConnection connections) { this(connections, AuditTrail.NONE, Clock.systemUTC()); }
     /** US-019: insert(rate) writes its audit row inside the same transaction. */
     public FeeRateDAO(DatabaseConnection connections, AuditTrail audit) {
-        this(Objects.requireNonNull(connections)::getConnection, audit);
+        this(connections, audit, Clock.systemUTC());
     }
-    FeeRateDAO(Connections connections) { this(connections, AuditTrail.NONE); }
-    FeeRateDAO(Connections connections, AuditTrail audit) {
+    public FeeRateDAO(DatabaseConnection connections, AuditTrail audit, Clock clock) {
+        this(Objects.requireNonNull(connections)::getConnection, audit, clock);
+    }
+    FeeRateDAO(Connections connections) { this(connections, AuditTrail.NONE, Clock.systemUTC()); }
+    FeeRateDAO(Connections connections, AuditTrail audit) { this(connections, audit, Clock.systemUTC()); }
+    FeeRateDAO(Connections connections, AuditTrail audit, Clock clock) {
         this.connections = Objects.requireNonNull(connections);
         this.audit = Objects.requireNonNull(audit);
+        this.clock = Objects.requireNonNull(clock);
     }
 
     @Override public FeeRate insert(FeeRate rate) throws SQLException {
+        return insert(rate, null);
+    }
+
+    @Override public FeeRate insert(FeeRate rate, Account actor) throws SQLException {
         Objects.requireNonNull(rate, "newRate");
         if (rate.id() != null) { throw new IllegalArgumentException("New rate must have null id"); }
+        Long createdBy = actor == null ? null : actor.userId();
+        Instant publishedAt = clock.instant();
         try (var c = connections.open()) {
             c.setAutoCommit(false);
             try {
-                FeeRate stored = insert(c, rate);
-                audit.record(c, com.bluemoon.models.AuditAction.FEE_RATE_CREATE, stored.maLoaiThu(), null,
+                FeeRate stored = insert(c, rate, createdBy, publishedAt, rate.ghiChu());
+                recordAudit(c, actor, com.bluemoon.models.AuditAction.FEE_RATE_CREATE, stored.maLoaiThu(), null,
                         Map.of("ma_loai_thu", stored.maLoaiThu(), "don_gia", stored.donGia(),
                                 "ngay_ap_dung", stored.ngayApDung()));
                 c.commit();
@@ -47,8 +59,19 @@ public final class FeeRateDAO implements FeeRateRepository {
         }
     }
 
+    private void recordAudit(Connection c, Account actor, com.bluemoon.models.AuditAction action,
+                             String objectId, Map<String, ?> before, Map<String, ?> after) throws SQLException {
+        if (actor != null && audit instanceof ActorAuditTrail bound) {
+            bound.recordForActor(c, actor, action, objectId, before, after);
+        } else {
+            audit.record(c, action, objectId, before, after);
+        }
+    }
+
     /** Uses the caller's transaction; does not open, commit or close its connection. */
-    static FeeRate insert(Connection c, FeeRate rate) throws SQLException {
+    static FeeRate insert(Connection c, FeeRate rate, Long createdBy, Instant publishedAt,
+                          String announcementReason) throws SQLException {
+        Objects.requireNonNull(publishedAt, "publishedAt");
         String feeTypeName;
         String calculationMethod;
         // US-005 update/deactivate acquire this same PK row lock first.
@@ -70,7 +93,7 @@ public final class FeeRateDAO implements FeeRateRepository {
         BigDecimal oldRate = null;
         try (var s = c.prepareStatement(
                 "SELECT don_gia FROM fee_rates WHERE ma_loai_thu = ? AND ngay_ap_dung < ? "
-                + "ORDER BY ngay_ap_dung DESC LIMIT 1")) {
+                + "ORDER BY ngay_ap_dung DESC, id DESC LIMIT 1")) {
             s.setString(1, rate.maLoaiThu());
             s.setDate(2, java.sql.Date.valueOf(rate.ngayApDung()));
             try (var rows = s.executeQuery()) {
@@ -95,7 +118,7 @@ public final class FeeRateDAO implements FeeRateRepository {
             }
         }
         // CR-024 / US-024: atomically persist immutable building-wide announcement on the same connection.
-        Long createdBy = SessionContext.getCurrentUser().map(Account::userId).orElse(null);
+        // Actor and timestamp are immutable values captured at the service/DAO boundary (no SessionContext read).
         FeeRateAnnouncementDAO.insertForRate(
                 c,
                 stored.id(),
@@ -105,9 +128,9 @@ public final class FeeRateDAO implements FeeRateRepository {
                 oldRate,
                 stored.donGia(),
                 stored.ngayApDung(),
-                stored.ghiChu(),
+                announcementReason,
                 createdBy,
-                Instant.now()
+                publishedAt
         );
         return stored;
     }
