@@ -3,12 +3,14 @@ package com.bluemoon.dao;
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.models.Account;
 import com.bluemoon.models.FeeRate;
+import com.bluemoon.services.AccessDeniedException;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 /** Parent-first row locking serializes eligibility checks with FeeTypeDAO mutations. */
 public final class FeeRateDAO implements FeeRateRepository {
@@ -35,10 +37,21 @@ public final class FeeRateDAO implements FeeRateRepository {
     }
 
     @Override public FeeRate insert(FeeRate rate) throws SQLException {
-        return insert(rate, null);
+        return insertInternal(rate, null, () -> true);
     }
 
     @Override public FeeRate insert(FeeRate rate, Account actor) throws SQLException {
+        Objects.requireNonNull(actor, "actor");
+        return insertInternal(rate, actor, () -> true);
+    }
+
+    @Override public FeeRate insert(FeeRate rate, Account actor, BooleanSupplier commitAdmission) throws SQLException {
+        Objects.requireNonNull(actor, "actor");
+        Objects.requireNonNull(commitAdmission, "commitAdmission");
+        return insertInternal(rate, actor, commitAdmission);
+    }
+
+    private FeeRate insertInternal(FeeRate rate, Account actor, BooleanSupplier commitAdmission) throws SQLException {
         Objects.requireNonNull(rate, "newRate");
         if (rate.id() != null) { throw new IllegalArgumentException("New rate must have null id"); }
         Long createdBy = actor == null ? null : actor.userId();
@@ -50,6 +63,10 @@ public final class FeeRateDAO implements FeeRateRepository {
                 recordAudit(c, actor, com.bluemoon.models.AuditAction.FEE_RATE_CREATE, stored.maLoaiThu(), null,
                         Map.of("ma_loai_thu", stored.maLoaiThu(), "don_gia", stored.donGia(),
                                 "ngay_ap_dung", stored.ngayApDung()));
+                // Explicit O(1) commit-admission boundary after required writes/audit, before physical commit.
+                if (!commitAdmission.getAsBoolean()) {
+                    throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
+                }
                 c.commit();
                 return stored;
             } catch (SQLException | RuntimeException failure) {

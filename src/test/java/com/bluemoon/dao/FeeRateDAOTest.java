@@ -166,6 +166,21 @@ class FeeRateDAOTest {
         assertSame(capturedActor, auditedActor.get());
         assertEquals(Timestamp.from(FIXED_INSTANT), announcementBinds.get(10));
     }
+    @Test void commitAdmissionDenialRollsBackWithoutCommit() {
+        Account capturedActor = new Account(42L, "kt01", "Kế toán", Role.ACCOUNTANT);
+        var actorDao = new FeeRateDAO(this::connection, AuditTrail.NONE, FIXED_CLOCK);
+        assertThrows(com.bluemoon.services.AccessDeniedException.class,
+                () -> actorDao.insert(rate(), capturedActor, () -> false));
+        assertTrue(events.contains("connection.rollback"));
+        assertFalse(events.contains("connection.commit"));
+        assertEquals("connection.close", events.get(events.size() - 1));
+    }
+    @Test void actorOverloadRejectsNullActorOrAdmission() {
+        var actorDao = new FeeRateDAO(this::connection, AuditTrail.NONE, FIXED_CLOCK);
+        assertThrows(NullPointerException.class, () -> actorDao.insert(rate(), null));
+        assertThrows(NullPointerException.class, () -> actorDao.insert(rate(), new Account(1L, "u", "U", Role.ADMIN), null));
+        assertTrue(events.isEmpty());
+    }
     @Test void initialFeeTypeInsertPreservesInitialRateNoteAndNullPublicAnnouncementReason() throws Exception {
         Account actor = new Account(7L, "admin", "Quản trị", Role.ADMIN);
         var fee = new FeeType("PHI_MOI", "Phí mới", FeeKind.BAT_BUOC,

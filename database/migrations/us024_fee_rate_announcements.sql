@@ -1,7 +1,10 @@
 -- CR-024 / US-024: Fee Rate Change Announcements for Residents.
 -- Additive migration; MySQL 8.0.46 and 8.4.0 compatible.
 -- Does not fabricate historical announcements for pre-existing fee_rates.
--- Rollback: DROP TRIGGER IF EXISTS trg_fra_immutable_update;
+-- Non-destructive QA/ops rollback: disable feature navigation and revoke write privileges
+-- while preserving fee_rates and fee_rate_announcements history.
+-- Schema teardown (disposable TEST databases only):
+--           DROP TRIGGER IF EXISTS trg_fra_immutable_update;
 --           DROP TRIGGER IF EXISTS trg_fra_no_delete;
 --           DROP TABLE IF EXISTS fee_rate_announcements;
 CREATE TABLE IF NOT EXISTS fee_rate_announcements (
@@ -9,7 +12,7 @@ CREATE TABLE IF NOT EXISTS fee_rate_announcements (
     fee_rate_id BIGINT NOT NULL,
     ma_loai_thu VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     ten_loai_thu VARCHAR(100) NOT NULL,
-    phuong_thuc_tinh ENUM('THEO_DIEN_TICH', 'THEO_NHAN_KHAU', 'THEO_CAN_HO', 'TU_NGUYEN') NOT NULL,
+    phuong_thuc_tinh ENUM('THEO_DIEN_TICH', 'THEO_NHAN_KHAU', 'THEO_CAN_HO', 'TU_NGUYEN', 'THEO_XE_MAY', 'THEO_O_TO') NOT NULL,
     don_gia_cu DECIMAL(19,2) NULL,
     don_gia_moi DECIMAL(19,2) NOT NULL,
     ngay_ap_dung DATE NOT NULL,

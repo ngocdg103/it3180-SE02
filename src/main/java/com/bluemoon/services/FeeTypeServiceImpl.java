@@ -36,23 +36,35 @@ public final class FeeTypeServiceImpl implements FeeTypeService {
     }
 
     @Override public FeeTypeResult<FeeType> createFeeType(FeeTypeForm form) {
-        authorization.requirePermission(Permission.FEE_CATEGORY_CREATE);
-        return save(null, form);
-    }
-
-    @Override public FeeTypeResult<FeeType> updateFeeType(String code, FeeTypeForm form) {
-        authorization.requirePermission(Permission.FEE_CATEGORY_UPDATE);
-        if (!validCode(code)) { return invalid(Map.of("ma_khoan_thu", CODE_ERROR)); }
-        return save(code, form);
-    }
-
-    private FeeTypeResult<FeeType> save(String code, FeeTypeForm input) {
-        Account actor;
-        long sessionId;
+        final Account actor;
+        final long sessionId;
         synchronized (SessionContext.class) {
             actor = SessionContext.getCurrentUser().orElse(null);
             sessionId = actor == null ? -1L : SessionContext.sessionIdFor(actor);
         }
+        if (actor == null || sessionId <= 0L) {
+            throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
+        }
+        authorization.requirePermission(Permission.FEE_CATEGORY_CREATE);
+        if (!isSameActiveSession(actor, sessionId)) {
+            throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
+        }
+        return save(null, form, actor, sessionId);
+    }
+
+    @Override public FeeTypeResult<FeeType> updateFeeType(String code, FeeTypeForm form) {
+        final Account actor;
+        final long sessionId;
+        synchronized (SessionContext.class) {
+            actor = SessionContext.getCurrentUser().orElse(null);
+            sessionId = actor == null ? -1L : SessionContext.sessionIdFor(actor);
+        }
+        authorization.requirePermission(Permission.FEE_CATEGORY_UPDATE);
+        if (!validCode(code)) { return invalid(Map.of("ma_khoan_thu", CODE_ERROR)); }
+        return save(code, form, actor, sessionId);
+    }
+
+    private FeeTypeResult<FeeType> save(String code, FeeTypeForm input, Account actor, long sessionId) {
         var form = input == null ? new FeeTypeForm(null, null, null, null, null, null) : input;
         var errors = new LinkedHashMap<String, String>();
         if (!validCode(form.maKhoanThu())) { errors.put("ma_khoan_thu", CODE_ERROR); }
@@ -92,14 +104,14 @@ public final class FeeTypeServiceImpl implements FeeTypeService {
         var fee = new FeeType(form.maKhoanThu(), name, form.loai(), form.hinhThuc(), amount, form.trangThai());
         try {
             if (code != null) { return found(repository.update(fee)); }
-            if (amount.signum() > 0) { authorization.requirePermission(Permission.FEE_RATE_CREATE); }
-            if (sessionId > 0L) {
-                Account live = SessionContext.currentAccountForSession(sessionId).orElse(null);
-                if (live == null || live.userId() != actor.userId() || live.role() != actor.role()) {
-                    throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
-                }
+            if (code == null && (actor == null || sessionId <= 0L || !isSameActiveSession(actor, sessionId))) {
+                throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
             }
-            repository.insert(fee, form.ngayApDungBanDau(), actor);
+            if (amount.signum() > 0) { authorization.requirePermission(Permission.FEE_RATE_CREATE); }
+            if (code == null && !isSameActiveSession(actor, sessionId)) {
+                throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
+            }
+            repository.insert(fee, form.ngayApDungBanDau(), actor, () -> isSameActiveSession(actor, sessionId));
             return FeeTypeResult.success("Tạo khoản thu " + fee.maKhoanThu() + " thành công", fee);
         } catch (SQLException failure) {
             if (code == null && failure.getErrorCode() == 1062) {
@@ -107,6 +119,14 @@ public final class FeeTypeServiceImpl implements FeeTypeService {
             }
             return systemError();
         }
+    }
+
+    private static boolean isSameActiveSession(Account expected, long expectedSessionId) {
+        Account live = SessionContext.currentAccountForSession(expectedSessionId).orElse(null);
+        return live != null
+                && live.userId() == expected.userId()
+                && live.role() == expected.role()
+                && Objects.equals(live.username(), expected.username());
     }
 
     @Override public FeeTypeResult<FeeType> deactivateFeeType(String code) {

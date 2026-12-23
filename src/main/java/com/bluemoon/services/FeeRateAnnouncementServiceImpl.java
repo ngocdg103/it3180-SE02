@@ -8,9 +8,13 @@ import com.bluemoon.models.FeeRateAnnouncementView;
 import com.bluemoon.models.Permission;
 
 import java.sql.SQLException;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Default RBAC- and session-enforced implementation of {@link FeeRateAnnouncementService}.
@@ -149,22 +153,34 @@ public final class FeeRateAnnouncementServiceImpl implements FeeRateAnnouncement
     }
 
     static boolean isBusy(Throwable failure) {
-        Throwable cursor = failure;
-        while (cursor != null) {
+        if (failure == null) {
+            return false;
+        }
+        Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        ArrayDeque<Throwable> queue = new ArrayDeque<>();
+        queue.add(failure);
+        visited.add(failure);
+        while (!queue.isEmpty()) {
+            Throwable cursor = queue.removeFirst();
             if (cursor instanceof SQLException sql) {
                 int code = sql.getErrorCode();
                 if (code == 1205 || code == 1213) {
                     return true;
                 }
                 SQLException next = sql.getNextException();
-                if (next != null && next != cursor) {
-                    int nextCode = next.getErrorCode();
-                    if (nextCode == 1205 || nextCode == 1213) {
-                        return true;
-                    }
+                if (next != null && visited.add(next)) {
+                    queue.add(next);
                 }
             }
-            cursor = cursor.getCause();
+            Throwable cause = cursor.getCause();
+            if (cause != null && visited.add(cause)) {
+                queue.add(cause);
+            }
+            for (Throwable suppressed : cursor.getSuppressed()) {
+                if (suppressed != null && visited.add(suppressed)) {
+                    queue.add(suppressed);
+                }
+            }
         }
         return false;
     }

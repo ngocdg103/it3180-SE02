@@ -2,10 +2,12 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.DatabaseConnection;
 import com.bluemoon.models.*;
+import com.bluemoon.services.AccessDeniedException;
 import java.sql.*;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 /** Prepared JDBC operations. Mutations and their returned snapshot share one transaction. */
 public final class FeeTypeDAO implements FeeTypeRepository {
@@ -59,10 +61,23 @@ public final class FeeTypeDAO implements FeeTypeRepository {
     }
 
     @Override public void insert(FeeType fee, java.time.LocalDate initialDate) throws SQLException {
-        insert(fee, initialDate, null);
+        insertInternal(fee, initialDate, null, () -> true);
     }
 
     @Override public void insert(FeeType fee, java.time.LocalDate initialDate, Account actor) throws SQLException {
+        Objects.requireNonNull(actor, "actor");
+        insertInternal(fee, initialDate, actor, () -> true);
+    }
+
+    @Override public void insert(FeeType fee, java.time.LocalDate initialDate, Account actor,
+                                 BooleanSupplier commitAdmission) throws SQLException {
+        Objects.requireNonNull(actor, "actor");
+        Objects.requireNonNull(commitAdmission, "commitAdmission");
+        insertInternal(fee, initialDate, actor, commitAdmission);
+    }
+
+    private void insertInternal(FeeType fee, java.time.LocalDate initialDate, Account actor,
+                                BooleanSupplier commitAdmission) throws SQLException {
         if (fee.soTienMacDinh().signum() <= 0) {
             if (initialDate != null) { throw new IllegalArgumentException("Unpriced category cannot have an initial rate date"); }
             transaction(c -> {
@@ -72,7 +87,7 @@ public final class FeeTypeDAO implements FeeTypeRepository {
                 }
                 recordAudit(c, actor, AuditAction.FEE_TYPE_CREATE, fee.maKhoanThu(), null, auditFields(fee));
                 return Optional.empty();
-            });
+            }, commitAdmission);
             return;
         }
         // Keep "INITIAL" in fee_rates.ghi_chu for US-005/006 IT compatibility while passing null
@@ -90,7 +105,7 @@ public final class FeeTypeDAO implements FeeTypeRepository {
             after.put("ngay_ap_dung", initialDate);
             recordAudit(c, actor, AuditAction.FEE_TYPE_CREATE, fee.maKhoanThu(), null, after);
             return Optional.empty();
-        });
+        }, commitAdmission);
     }
 
     private void recordAudit(Connection c, Account actor, AuditAction action, String objectId,
@@ -175,10 +190,17 @@ public final class FeeTypeDAO implements FeeTypeRepository {
 
     @FunctionalInterface private interface Mutation { Optional<FeeType> run(Connection c) throws SQLException; }
     private Optional<FeeType> transaction(Mutation mutation) throws SQLException {
+        return transaction(mutation, () -> true);
+    }
+    private Optional<FeeType> transaction(Mutation mutation, BooleanSupplier commitAdmission) throws SQLException {
         try (var c = connections.open()) {
             c.setAutoCommit(false);
             try {
                 var result = mutation.run(c);
+                // Explicit O(1) commit-admission boundary after required writes/audit, before physical commit.
+                if (!commitAdmission.getAsBoolean()) {
+                    throw new AccessDeniedException("Phiên đăng nhập không còn hiệu lực.");
+                }
                 c.commit();
                 return result;
             } catch (SQLException | RuntimeException failure) {

@@ -155,6 +155,33 @@ class FeeRateAnnouncementServiceTest {
             assertEquals(FeeRateAnnouncementResult.Status.BUSY, detailRes.status());
             assertTrue(listRes.message().contains("bận"));
         }
+
+        // Deep nextException chain (depth 2+) and cycle protection must remain BUSY.
+        for (int vendor : new int[]{1205, 1213}) {
+            SQLException root = new SQLException("outer", "HY000", 0);
+            SQLException middle = new SQLException("middle", "HY000", 0);
+            SQLException leaf = new SQLException("lock conflict", "40001", vendor);
+            middle.setNextException(leaf);
+            root.setNextException(middle);
+            FeeRateAnnouncementRepository deepBusyRepo = new FeeRateAnnouncementRepository() {
+                @Override public List<FeeRateAnnouncementView> listAll() throws SQLException { throw root; }
+                @Override public Optional<FeeRateAnnouncementView> findById(long id) throws SQLException { throw root; }
+            };
+            var service = new FeeRateAnnouncementServiceImpl(deepBusyRepo, auth);
+            assertEquals(FeeRateAnnouncementResult.Status.BUSY, service.listAnnouncements().status());
+            assertEquals(FeeRateAnnouncementResult.Status.BUSY, service.getAnnouncement(1L).status());
+        }
+
+        // Unrelated SQL errors must remain SYSTEM_ERROR even when deeply chained.
+        SQLException nonBusyRoot = new SQLException("outer", "HY000", 0);
+        SQLException nonBusyLeaf = new SQLException("duplicate", "23000", 1062);
+        nonBusyRoot.setNextException(nonBusyLeaf);
+        assertFalse(FeeRateAnnouncementServiceImpl.isBusy(nonBusyRoot));
+        // Self-referential cause/suppressed must terminate cleanly.
+        RuntimeException cyclicA = new RuntimeException("a");
+        RuntimeException cyclicB = new RuntimeException("b", cyclicA);
+        cyclicA.addSuppressed(cyclicB);
+        assertFalse(FeeRateAnnouncementServiceImpl.isBusy(cyclicA));
     }
 
     @Test
