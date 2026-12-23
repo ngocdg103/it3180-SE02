@@ -1,6 +1,6 @@
 # BlueMoon — project closure report draft
 
-**Status: preparation only.** Story counts are fixed to the latest formal PO decisions, not a production-release verdict. [PR #129](https://github.com/ngocdg103/it3180-SE02/pull/129) holds the synchronized WBS/RTM/ledger update at `eb096b584b720c6229f485037fdfe94ad2139019`; Lead technical APPROVE is recorded there, while final integration remains a separate action. This draft does not edit that candidate.
+**Status: preparation only.** Story counts are fixed to the latest formal PO decisions, not a production-release verdict. [PR #129](https://github.com/ngocdg103/it3180-SE02/pull/129) merged as `53d712c209726732c0a7f2582eb3f7fb139f1e5b`; its synchronized WBS/RTM/ledger candidate was `eb096b584b720c6229f485037fdfe94ad2139019`. This draft does not edit that candidate.
 
 ## Baseline and scope
 
@@ -32,6 +32,6 @@ The [Sprint 2 inventory](https://github.com/ngocdg103/it3180-SE02/blob/96b141251
 | Story | Current PO verdict | Exact accepted main SHA / tree | Independent QA and AC-case matrix | Final decision/date |
 |---|---|---|---|---|
 | US-022 | **PENDING; NOT DONE** | Pending authorized merge | Pending exact-candidate QA and PO review; V01–V20 | Pending |
-| US-023 | **PENDING; NOT DONE** | Pending authorized merge | Pending integrated QA and PO review; U01–U20 | Pending |
+| US-023 | **QA CONDITIONAL PASS; PO PENDING; NOT DONE** | Pending authorized merge | QA-reported candidate `0a8437b` / tree `7b5536c`: Java 52/52; Python 10 PASS, 5 opt-in SKIP; restricted dual-engine Service Oracle 13/13 per engine and Rev 5 oracles PASS. Supplementary Dev-3 real UI E2E 5/5 used MySQL 8.4.13, root and disposable TEST. Full U01–U20/AC matrix and independent technical review pending; US-022 dependency precedes merge. See [checklist](us022-us023-final-acceptance-checklists.md). | Pending |
 
 When a story legitimately closes, update this table, WBS, RTM, Decision Log, risk register and dashboard using the actual timestamp and source links. Do not turn developer checks into independent QA or promote a Could story into the committed denominator without a separate Owner scope decision.
