@@ -49,19 +49,32 @@ public final class UtilityDAO implements UtilityRepository {
             + "FROM utility_obligations o "
             + "LEFT JOIN utility_full_confirmations c ON c.obligation_id = o.obligation_id";
 
+    private static final String SELECT_OBLIGATION =
+            "SELECT obligation_id, provider_code, external_invoice_key, ma_ho, entry_apartment_code, "
+            + "period, amount, status, version, created_by, created_at FROM utility_obligations";
+    private static final String SELECT_CONFIRMATION_SHARE =
+            "SELECT confirmation_id, obligation_id, confirmed_amount, confirmed_by, confirmed_at "
+            + "FROM utility_full_confirmations WHERE obligation_id = ? FOR SHARE";
+
     @FunctionalInterface
     public interface Connections {
         Connection open() throws SQLException;
     }
 
     private final Connections connections;
+    private final UtilityTxHooks hooks;
 
     public UtilityDAO(DatabaseConnection connections) {
-        this(Objects.requireNonNull(connections, "connections")::getConnection);
+        this(Objects.requireNonNull(connections, "connections")::getConnection, UtilityTxHooks.NOOP);
     }
 
     public UtilityDAO(Connections connections) {
+        this(connections, UtilityTxHooks.NOOP);
+    }
+
+    public UtilityDAO(Connections connections, UtilityTxHooks hooks) {
         this.connections = Objects.requireNonNull(connections, "connections");
+        this.hooks = Objects.requireNonNull(hooks, "hooks");
     }
 
     @Override
@@ -71,17 +84,19 @@ public final class UtilityDAO implements UtilityRepository {
         try (Connection conn = connections.open()) {
             conn.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
             conn.setAutoCommit(false);
-            var tx = new Tx(conn);
+            var tx = new Tx(conn, hooks);
             try {
                 T result = work.execute(tx);
                 if (tx.rollbackOnly) {
                     rollbackOrUncertain(conn, "US023_ROLLBACK_ONLY_FAILED", null);
                     return result;
                 }
+                hooks.beforeAdmitCommit();
                 if (!admitCommit.getAsBoolean()) {
                     rollbackOrUncertain(conn, "US023_ADMIT_DENIED_ROLLBACK_FAILED", null);
                     throw new AccessDeniedException("Phiên làm việc đã hết hiệu lực trước khi xác nhận giao dịch.");
                 }
+                hooks.afterAdmitCommitBeforeCommit();
                 try {
                     conn.commit();
                 } catch (SQLException commitFailure) {
@@ -179,9 +194,10 @@ public final class UtilityDAO implements UtilityRepository {
 
     private static final class Tx implements UtilityTx {
         private final Connection c;
+        private final UtilityTxHooks hooks;
         private boolean rollbackOnly;
 
-        Tx(Connection c) { this.c = c; }
+        Tx(Connection c, UtilityTxHooks hooks) { this.c = c; this.hooks = hooks; }
 
         @Override
         public Optional<UtilityMutationReceipt> claimOrLoadRequest(
@@ -198,6 +214,7 @@ public final class UtilityDAO implements UtilityRepository {
                 ins.setString(5, payloadSha256);
                 ins.setObject(6, utc(Instant.now()));
                 ins.executeUpdate();
+                hooks.afterPendingClaim();
                 return Optional.empty();
             } catch (SQLException ex) {
                 if (ex.getErrorCode() != DUPLICATE_KEY) { throw ex; }
@@ -260,26 +277,62 @@ public final class UtilityDAO implements UtilityRepository {
         @Override
         public Optional<UtilityObligationView> findByBusinessKeyForUpdate(UtilityProvider provider, String externalInvoiceKey)
                 throws SQLException {
+            // QA-US023-BLK-01: lock ONLY utility_obligations (FOR UPDATE), then current-read confirmation (FOR SHARE, SELECT-only).
             try (PreparedStatement s = c.prepareStatement(
-                    SELECT_VIEW + " WHERE o.provider_code = ? AND o.external_invoice_key = ? FOR UPDATE")) {
+                    SELECT_OBLIGATION + " WHERE provider_code = ? AND external_invoice_key = ? FOR UPDATE")) {
                 s.setQueryTimeout(TIMEOUT_SECONDS);
                 s.setString(1, provider.name());
                 s.setString(2, externalInvoiceKey);
                 try (ResultSet rs = s.executeQuery()) {
-                    return rs.next() ? Optional.of(mapView(rs)) : Optional.empty();
+                    if (!rs.next()) { return Optional.empty(); }
+                    return Optional.of(mapObligationWithConfirmationShare(c, rs));
                 }
             }
         }
 
         @Override
         public Optional<UtilityObligationView> findByIdForUpdate(long obligationId) throws SQLException {
-            try (PreparedStatement s = c.prepareStatement(SELECT_VIEW + " WHERE o.obligation_id = ? FOR UPDATE")) {
+            try (PreparedStatement s = c.prepareStatement(SELECT_OBLIGATION + " WHERE obligation_id = ? FOR UPDATE")) {
                 s.setQueryTimeout(TIMEOUT_SECONDS);
                 s.setLong(1, obligationId);
                 try (ResultSet rs = s.executeQuery()) {
-                    return rs.next() ? Optional.of(mapView(rs)) : Optional.empty();
+                    if (!rs.next()) { return Optional.empty(); }
+                    return Optional.of(mapObligationWithConfirmationShare(c, rs));
                 }
             }
+        }
+
+        private static UtilityObligationView mapObligationWithConfirmationShare(Connection c, ResultSet rs)
+                throws SQLException {
+            long oblId = rs.getLong("obligation_id");
+            Optional<UtilityFullConfirmation> conf = Optional.empty();
+            try (PreparedStatement cs = c.prepareStatement(SELECT_CONFIRMATION_SHARE)) {
+                cs.setQueryTimeout(TIMEOUT_SECONDS);
+                cs.setLong(1, oblId);
+                try (ResultSet crs = cs.executeQuery()) {
+                    if (crs.next()) {
+                        conf = Optional.of(new UtilityFullConfirmation(
+                                crs.getLong("confirmation_id"),
+                                crs.getLong("obligation_id"),
+                                crs.getBigDecimal("confirmed_amount"),
+                                crs.getLong("confirmed_by"),
+                                crs.getObject("confirmed_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)));
+                    }
+                }
+            }
+            return new UtilityObligationView(
+                    oblId,
+                    UtilityProvider.valueOf(rs.getString("provider_code")),
+                    rs.getString("external_invoice_key"),
+                    rs.getString("ma_ho"),
+                    rs.getString("entry_apartment_code"),
+                    rs.getString("period"),
+                    rs.getBigDecimal("amount"),
+                    UtilityStatus.valueOf(rs.getString("status")),
+                    rs.getLong("version"),
+                    rs.getLong("created_by"),
+                    rs.getObject("created_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                    conf);
         }
 
         @Override

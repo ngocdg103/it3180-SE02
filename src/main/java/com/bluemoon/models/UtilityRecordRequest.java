@@ -54,6 +54,10 @@ public record UtilityRecordRequest(
         if (codePoints < 1 || codePoints > MAX_INVOICE_CODE_POINTS) {
             throw new IllegalArgumentException("VALIDATION_ERROR");
         }
+        // QA-US023-BLK-02: reject internal ISO control characters (NUL, tab, newline, DEL, C1 controls).
+        if (trimmed.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("VALIDATION_ERROR");
+        }
         return trimmed;
     }
 }

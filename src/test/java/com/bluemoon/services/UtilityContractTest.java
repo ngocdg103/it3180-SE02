@@ -29,6 +29,14 @@ class UtilityContractTest {
         assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey(""));
         assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("   "));
         assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("\uD83D\uDE00".repeat(51)));
+        // QA-US023-BLK-02: reject internal ISO control characters (NUL, tab, newline, DEL, C1).
+        assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("A\u0000B"));
+        assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("A\tB"));
+        assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("A\nB"));
+        assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("A\rB"));
+        assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("A\u007FB"));
+        assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("A\u0085B"));
+        assertThrows(IllegalArgumentException.class, () -> UtilityRecordRequest.normalizeInvoiceKey("A\u009FB"));
     }
 
     @Test

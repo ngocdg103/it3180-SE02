@@ -11,6 +11,44 @@ import re
 import secrets
 import pymysql
 
+def split_sql_statements(script):
+    """Delimiter-aware SQL statement splitter supporting DELIMITER $$ and ;."""
+    cleaned = re.sub(r'(?m)^\s*--.*$', '', script)
+    delim = ';'
+    buf = []
+    out = []
+    for line in cleaned.splitlines():
+        dm = re.match(r'^\s*DELIMITER\s+(\S+)\s*$', line, re.I)
+        if dm:
+            if buf:
+                s = '\n'.join(buf).strip()
+                if s: out.append(s)
+                buf = []
+            delim = dm.group(1)
+            continue
+        buf.append(line)
+        joined = '\n'.join(buf)
+        while delim in joined:
+            part, joined = joined.split(delim, 1)
+            if part.strip(): out.append(part.strip())
+        buf = [joined] if joined.strip() else []
+    if buf:
+        s = '\n'.join(buf).strip()
+        if s: out.append(s)
+    return out
+
+
+def extract_triggers(script):
+    """Delimiter-aware extraction of complete trigger bodies matching information_schema.triggers.ACTION_STATEMENT."""
+    normalize = lambda value: ' '.join(value.split()).lower()
+    triggers = {}
+    for stmt in split_sql_statements(script):
+        m = re.search(r'CREATE\s+TRIGGER\s+(\w+).*?FOR\s+EACH\s+ROW\s+(.*)', stmt, re.I | re.S)
+        if m:
+            triggers[m.group(1)] = normalize(m.group(2))
+    return triggers
+
+
 def desktop_manifest(q,source,repo):
     manifest=json.loads((repo/'database/managed-export/desktop-grants.json').read_text())
     for table in manifest['source_tables']:
@@ -24,15 +62,20 @@ def desktop_manifest(q,source,repo):
     if not routine or routine[1:]!=('DEFINER','MODIFIES SQL DATA') or normalize(routine[0])!=normalize(expected):
         raise ValueError('Missing or unreviewed desktop audit capability; no EXECUTE grant issued')
     expected_triggers={}
-    for filename in ['us003_resident_version.sql','us019_audit_log.sql']:
+    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us023_utilities.sql']:
         script=(repo/'database/migrations'/filename).read_text(encoding='utf-8')
-        for name,body in re.findall(r'CREATE TRIGGER (\w+).*?FOR EACH ROW\s+(.*?);',script,re.S):
-            expected_triggers[name]=normalize(body)
+        expected_triggers.update(extract_triggers(script))
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
     q.execute('SELECT TRIGGER_NAME,EVENT_OBJECT_TABLE,ACTION_STATEMENT FROM information_schema.triggers WHERE trigger_schema=%s',(source,))
+    actual_triggers={}
     for name,table,body in q.fetchall():
-        if table in writable and expected_triggers.get(name)!=normalize(body):
-            raise ValueError('Unreviewed writable DEFINER trigger; no desktop grant issued: '+name)
+        if table in writable:
+            if expected_triggers.get(name)!=normalize(body):
+                raise ValueError('Unreviewed writable DEFINER trigger; no desktop grant issued: '+name)
+            actual_triggers[name]=normalize(body)
+    for required_name in expected_triggers:
+        if required_name not in actual_triggers:
+            raise ValueError('Missing required protective trigger; no desktop grant issued: '+required_name)
     return manifest
 
 
@@ -41,7 +84,7 @@ def grant_desktop(q,source,user,manifest):
         if not re.fullmatch('[a-z_]+',table) or table in ['users','core_sessions']:raise ValueError('Protected desktop table')
         for privilege,columns in permissions.items():
             if privilege not in ['SELECT','INSERT','UPDATE'] or (table=='audit_logs' and privilege!='SELECT'):raise ValueError('Forbidden desktop privilege')
-            if columns is not True and (not isinstance(columns,list) or not columns or any(not re.fullmatch('[a-z_]+',c) for c in columns)):
+            if columns is not True and (not isinstance(columns,list) or not columns or any(not re.fullmatch('[a-z][a-z0-9_]*',c) for c in columns)):
                 raise ValueError('Explicit safe columns required')
             grant=privilege if columns is True else privilege+'('+','.join(columns)+')'
             q.execute(f"GRANT {grant} ON {source}.{table} TO %s@'127.0.0.1'",(user,))
@@ -87,9 +130,9 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
             if not source.endswith('_test') or not managed.endswith('_test'):raise ValueError('TEST suffix required')
             q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
             q.execute('USE '+source)
-            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql']:
-                for statement in re.sub(r'(?m)^\s*--.*$','',(repo/path).read_text(encoding='utf-8')).split(';'):
-                    if statement.strip():q.execute(statement)
+            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us023_utilities.sql']:
+                for statement in split_sql_statements((repo/path).read_text(encoding='utf-8')):
+                    q.execute(statement)
         q.execute('CREATE DATABASE '+managed+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
         q.execute('USE '+managed)
         # DDL/triggers require migration/admin privileges; runtime never receives them.

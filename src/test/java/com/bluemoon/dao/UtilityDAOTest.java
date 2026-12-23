@@ -76,6 +76,21 @@ class UtilityDAOTest {
         assertFalse(empty.hasNext());
     }
 
+    @Test
+    void hooksFireInOrderBeforeAndAfterAdmitCommit() throws Exception {
+        var events = new java.util.ArrayList<String>();
+        var committed = new AtomicBoolean(false);
+        var rolledBack = new AtomicBoolean(false);
+        var hooks = new UtilityTxHooks() {
+            @Override public void beforeAdmitCommit() { events.add("beforeAdmit"); }
+            @Override public void afterAdmitCommitBeforeCommit() { events.add("afterAdmitBeforeCommit"); }
+        };
+        var dao = new UtilityDAO(() -> fakeConnection(committed, rolledBack, false, false, 0), hooks);
+        dao.inTransaction(tx -> { events.add("work"); return "ok"; }, () -> { events.add("admit"); return true; });
+        assertEquals(java.util.List.of("work", "beforeAdmit", "admit", "afterAdmitBeforeCommit"), events);
+        assertTrue(committed.get());
+    }
+
     private static Connection fakeConnection(AtomicBoolean committed, AtomicBoolean rolledBack,
                                              boolean failCommit, boolean failRollback, long countResult) {
         return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(), new Class<?>[] { Connection.class },
