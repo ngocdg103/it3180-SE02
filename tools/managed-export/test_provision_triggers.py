@@ -96,6 +96,29 @@ DELIMITER ;
             PROVISION.desktop_manifest(FakeCursor(missing_vpk), "bluemoon_test", REPO)
         self.assertIn("trg_vpk_immutable_update", str(ctx.exception))
 
+    def test_fixture_attestation_verifies_valid_and_fails_closed_on_tamper_or_mismatch(self):
+        triggers = {}
+        for fn in ["us003_resident_version.sql", "us019_audit_log.sql", "us022_vehicles.sql"]:
+            triggers.update(PROVISION.extract_triggers((REPO / "database/migrations" / fn).read_text(encoding="utf-8")))
+        att = PROVISION.build_fixture_attestation("us022_dev2_84_test", "8.4.0", "u22_desktop", triggers, REPO)
+        self.assertTrue(PROVISION.verify_fixture_attestation(att, "us022_dev2_84_test", "u22_desktop", REPO))
+
+        # Wrong schema / wrong user fails closed
+        with self.assertRaises(ValueError):
+            PROVISION.verify_fixture_attestation(att, "other_schema_test", "u22_desktop", REPO)
+        with self.assertRaises(ValueError):
+            PROVISION.verify_fixture_attestation(att, "us022_dev2_84_test", "other_desktop", REPO)
+
+        # Missing required trigger fails closed
+        missing = dict(att, triggers={k: v for k, v in triggers.items() if k != "trg_vpk_immutable_update"})
+        with self.assertRaises(ValueError):
+            PROVISION.verify_fixture_attestation(missing, "us022_dev2_84_test", "u22_desktop", REPO)
+
+        # Tampered digest fails closed
+        tampered = dict(att, attestation_sha256="0" * 64)
+        with self.assertRaises(ValueError):
+            PROVISION.verify_fixture_attestation(tampered, "us022_dev2_84_test", "u22_desktop", REPO)
+
 
 if __name__ == "__main__":
     unittest.main()
