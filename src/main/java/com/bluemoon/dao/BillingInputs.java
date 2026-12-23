@@ -33,11 +33,18 @@ public record BillingInputs(List<FeeInput> fees, List<HouseholdInput> households
      * soNhanKhau counts residents with ngay_chuyen_den on or before the last day of the period.
      */
     public record HouseholdInput(String maHo, String soCanHo, BigDecimal dienTich, ApartmentStatus trangThai,
-                                 int soNhanKhau) {
+                                 int soNhanKhau, VehicleBillingSource vehicleSource) {
         public HouseholdInput {
             Objects.requireNonNull(maHo);
             Objects.requireNonNull(soCanHo);
             Objects.requireNonNull(trangThai);
+            Objects.requireNonNull(vehicleSource);
+        }
+
+        /** Backwards-compatible constructor for pre-US-022 callers (explicit Inactive, never guessed zero). */
+        public HouseholdInput(String maHo, String soCanHo, BigDecimal dienTich, ApartmentStatus trangThai,
+                              int soNhanKhau) {
+            this(maHo, soCanHo, dienTich, trangThai, soNhanKhau, new VehicleBillingSource.Inactive());
         }
     }
 }

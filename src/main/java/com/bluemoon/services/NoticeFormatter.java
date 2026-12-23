@@ -56,6 +56,8 @@ public final class NoticeFormatter {
             case THEO_DIEN_TICH -> plain(line.soLuong()) + " m² x ";
             case THEO_NHAN_KHAU -> plain(line.soLuong()) + " người x ";
             case THEO_CAN_HO -> "1 căn hộ x ";
+            case THEO_XE_MAY -> plain(line.soLuong()) + " xe máy x ";
+            case THEO_O_TO -> plain(line.soLuong()) + " ô tô x ";
             case TU_NGUYEN -> "";
         };
         return line.tenKhoanThu() + ": " + unit + money(line.donGia()) + " = " + money(line.thanhTien()) + " VNĐ";

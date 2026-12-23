@@ -14,6 +14,14 @@ import java.util.List;
  * through FeeRateLookup, which opens its own connection.
  */
 public interface BillingTx {
+    /** US-022 C22-03: acquires billing_vehicle_fence BEFORE first consistent REPEATABLE_READ snapshot. */
+    default void acquireFence() throws SQLException { }
+
+    /** US-022 QA-CFG-01: loads transaction-consistent vehicle billing config after fence acquisition. */
+    default java.util.Optional<VehicleBillingConfig> loadVehicleBillingConfig() throws SQLException {
+        return java.util.Optional.empty();
+    }
+
     /** Takes the unique ky_thu lock first. Throws BillingPeriodExistsException on MySQL 1062. */
     void insertPeriod(BillingPeriod period, long createdBy) throws SQLException, BillingPeriodExistsException;
 

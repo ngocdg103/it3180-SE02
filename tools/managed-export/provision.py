@@ -4,6 +4,7 @@ New private schema and NEW identities only; does not revoke/rewrite existing gra
 Secrets written only to --secrets outside repository; never printed. Inspect all existing desktop roles separately.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ import re
 import secrets
 import pymysql
 
+<<<<<<< HEAD
 def split_sql_statements(script):
     """Delimiter-aware SQL statement splitter supporting DELIMITER $$ and ;."""
     cleaned = re.sub(r'(?m)^\s*--.*$', '', script)
@@ -46,6 +48,76 @@ def extract_triggers(script):
         m = re.search(r'CREATE\s+TRIGGER\s+(\w+).*?FOR\s+EACH\s+ROW\s+(.*)', stmt, re.I | re.S)
         if m:
             triggers[m.group(1)] = normalize(m.group(2))
+=======
+
+def build_fixture_attestation(source, mysql_version, desktop_user, triggers, repo):
+    """Phase A: privileged fixture attestation binding schema, user, manifest & 11 verified triggers."""
+    manifest_bytes = (repo / 'database/managed-export/desktop-grants.json').read_bytes()
+    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+    canonical_triggers = {k: triggers[k] for k in sorted(triggers)}
+    payload = {
+        'schema': source,
+        'mysql_version': mysql_version,
+        'desktop_user': desktop_user,
+        'manifest_sha256': manifest_sha,
+        'triggers': canonical_triggers,
+    }
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+    payload['attestation_sha256'] = digest
+    return payload
+
+
+def verify_fixture_attestation(attestation, expected_schema, expected_user, repo):
+    """Fail-closed verifier for restricted runtime tests without granting TRIGGER privilege."""
+    if not isinstance(attestation, dict):
+        raise ValueError('Missing fixture attestation')
+    if attestation.get('schema') != expected_schema or attestation.get('desktop_user') != expected_user:
+        raise ValueError('Fixture attestation identity mismatch')
+    manifest_sha = hashlib.sha256((repo / 'database/managed-export/desktop-grants.json').read_bytes()).hexdigest()
+    if attestation.get('manifest_sha256') != manifest_sha:
+        raise ValueError('Fixture attestation manifest digest mismatch')
+    expected_triggers = {}
+    for filename in ['us003_resident_version.sql', 'us019_audit_log.sql', 'us022_vehicles.sql']:
+        expected_triggers.update(extract_triggers((repo / 'database/migrations' / filename).read_text(encoding='utf-8')))
+    actual_triggers = attestation.get('triggers')
+    if not isinstance(actual_triggers, dict):
+        raise ValueError('Missing trigger inventory in attestation')
+    for name, body in expected_triggers.items():
+        if actual_triggers.get(name) != body:
+            raise ValueError('Missing or tampered required trigger in attestation: ' + name)
+    unsigned = {k: v for k, v in attestation.items() if k != 'attestation_sha256'}
+    expected_digest = hashlib.sha256(json.dumps(unsigned, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+    if attestation.get('attestation_sha256') != expected_digest:
+        raise ValueError('Tampered fixture attestation digest')
+    return True
+
+def extract_triggers(script):
+    """Delimiter-aware extraction of complete trigger bodies matching information_schema.triggers.ACTION_STATEMENT."""
+    normalize=lambda value:' '.join(value.split()).lower()
+    triggers={}
+    delim=';'
+    buf=[]
+    def flush(chunk):
+        text=chunk.strip()
+        m=re.search(r'CREATE\s+TRIGGER\s+(\w+).*?FOR\s+EACH\s+ROW\s+(.*)',text,re.I|re.S)
+        if m:
+            triggers[m.group(1)]=normalize(m.group(2))
+    for line in script.splitlines():
+        dm=re.match(r'^\s*DELIMITER\s+(\S+)\s*$',line,re.I)
+        if dm:
+            if buf:
+                flush('\n'.join(buf));buf=[]
+            delim=dm.group(1)
+            continue
+        buf.append(line)
+        joined='\n'.join(buf)
+        while delim in joined:
+            part,joined=joined.split(delim,1)
+            flush(part)
+        buf=[joined] if joined.strip() else []
+    if buf:
+        flush('\n'.join(buf))
+>>>>>>> origin/feature/us022-api-service
     return triggers
 
 
@@ -62,7 +134,11 @@ def desktop_manifest(q,source,repo):
     if not routine or routine[1:]!=('DEFINER','MODIFIES SQL DATA') or normalize(routine[0])!=normalize(expected):
         raise ValueError('Missing or unreviewed desktop audit capability; no EXECUTE grant issued')
     expected_triggers={}
+<<<<<<< HEAD
     for filename in ['us003_resident_version.sql','us019_audit_log.sql','us023_utilities.sql']:
+=======
+    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us022_vehicles.sql']:
+>>>>>>> origin/feature/us022-api-service
         script=(repo/'database/migrations'/filename).read_text(encoding='utf-8')
         expected_triggers.update(extract_triggers(script))
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
