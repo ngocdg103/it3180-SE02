@@ -201,7 +201,12 @@ class FeeCategoryControllerTest {
     @Test void mandatoryKindOffersOnlyTheThreeCalculationMethods() throws Exception {
         open();
         fx(() -> { combo("kindBox").setValue(FeeKind.BAT_BUOC); return null; });
-        assertEquals(List.of(ChargeMethod.THEO_DIEN_TICH, ChargeMethod.THEO_NHAN_KHAU, ChargeMethod.THEO_CAN_HO),
+        assertEquals(List.of(
+                        ChargeMethod.THEO_DIEN_TICH,
+                        ChargeMethod.THEO_NHAN_KHAU,
+                        ChargeMethod.THEO_CAN_HO,
+                        ChargeMethod.THEO_XE_MAY,
+                        ChargeMethod.THEO_O_TO),
                 get(() -> List.copyOf(combo("methodBox").getItems())));
         assertFalse(get(() -> combo("methodBox").isDisabled()));
         assertNull(get(() -> combo("methodBox").getValue()), "must choose a method explicitly");
