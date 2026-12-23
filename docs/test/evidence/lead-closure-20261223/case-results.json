@@ -1,0 +1,509 @@
+{
+  "us022-live80": [
+    {
+      "suite": "com.bluemoon.dao.LeadBillingWiringMySqlIT",
+      "counts": {
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+        "activeBillingMustLoadVerifiedVehicleSources",
+        "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+        "retirementCannotAlsoChangeImmutableHouseholdCase",
+        "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+        "retirementCannotAlsoChangeImmutableRawPlateCase",
+        "actualRestrictedBillingTransactionMustWaitForPublicationFence",
+        "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+        "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+        "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+        "activeGeneratePeriodMustPersistVehicleSourcesAndReplaceLegacy",
+        "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+        "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+        "deniedAdmissionAndAuditFailureRollbackAllWrites",
+        "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+        "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+        "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+        "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+        "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+        "publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback",
+        "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+        "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+        "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+        "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+        "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+        "missingConfigurationMustNotSilentlyLoadInactiveSources",
+        "preactivationMustKeepLegacyAndAvoidVehicleFees",
+        "disabledConfigurationMustKeepLegacyBilling",
+        "reuseClosesTypeAndMembershipAtExactBoundary",
+        "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+        "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+        "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+        "restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections",
+        "completedReceiptReplaysExactOriginalAfterDisplayCorrection"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.dao.VehicleMySqlIT",
+      "counts": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+        "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+        "retirementCannotAlsoChangeImmutableHouseholdCase",
+        "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+        "retirementCannotAlsoChangeImmutableRawPlateCase",
+        "actualRestrictedBillingTransactionMustWaitForPublicationFence",
+        "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+        "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+        "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+        "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+        "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+        "deniedAdmissionAndAuditFailureRollbackAllWrites",
+        "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+        "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+        "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+        "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+        "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+        "publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback",
+        "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+        "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+        "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+        "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+        "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+        "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+        "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+        "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+        "restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections",
+        "completedReceiptReplaysExactOriginalAfterDisplayCorrection"
+      ]
+    }
+  ],
+  "us022-live84": [
+    {
+      "suite": "com.bluemoon.dao.LeadBillingWiringMySqlIT",
+      "counts": {
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+        "activeBillingMustLoadVerifiedVehicleSources",
+        "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+        "retirementCannotAlsoChangeImmutableHouseholdCase",
+        "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+        "retirementCannotAlsoChangeImmutableRawPlateCase",
+        "actualRestrictedBillingTransactionMustWaitForPublicationFence",
+        "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+        "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+        "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+        "activeGeneratePeriodMustPersistVehicleSourcesAndReplaceLegacy",
+        "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+        "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+        "deniedAdmissionAndAuditFailureRollbackAllWrites",
+        "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+        "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+        "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+        "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+        "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+        "publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback",
+        "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+        "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+        "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+        "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+        "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+        "missingConfigurationMustNotSilentlyLoadInactiveSources",
+        "preactivationMustKeepLegacyAndAvoidVehicleFees",
+        "disabledConfigurationMustKeepLegacyBilling",
+        "reuseClosesTypeAndMembershipAtExactBoundary",
+        "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+        "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+        "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+        "restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections",
+        "completedReceiptReplaysExactOriginalAfterDisplayCorrection"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.dao.VehicleMySqlIT",
+      "counts": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+        "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+        "retirementCannotAlsoChangeImmutableHouseholdCase",
+        "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+        "retirementCannotAlsoChangeImmutableRawPlateCase",
+        "actualRestrictedBillingTransactionMustWaitForPublicationFence",
+        "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+        "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+        "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+        "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+        "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+        "deniedAdmissionAndAuditFailureRollbackAllWrites",
+        "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+        "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+        "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+        "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+        "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+        "publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback",
+        "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+        "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+        "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+        "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+        "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+        "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+        "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+        "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+        "restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections",
+        "completedReceiptReplaysExactOriginalAfterDisplayCorrection"
+      ]
+    }
+  ],
+  "us022-live80-corrective": [
+    {
+      "suite": "com.bluemoon.dao.LeadBillingWiringMySqlIT",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "overlappingTypesAndMembershipsCannotDoubleCount",
+        "activeFeeMappingMustMatchCategoryAndCannotSuppressLegacyWhenIncomplete",
+        "missingIdentityFailsClosedInsteadOfOmittingVehicle",
+        "activeCutoffIsInclusiveAndDuplicateDoesNotRewriteIssuedSources",
+        "missingEffectiveTypeFailsClosedInsteadOfOmittingVehicle"
+      ]
+    }
+  ],
+  "us022-live84-corrective": [
+    {
+      "suite": "com.bluemoon.dao.LeadBillingWiringMySqlIT",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "overlappingTypesAndMembershipsCannotDoubleCount",
+        "activeFeeMappingMustMatchCategoryAndCannotSuppressLegacyWhenIncomplete",
+        "missingIdentityFailsClosedInsteadOfOmittingVehicle",
+        "activeCutoffIsInclusiveAndDuplicateDoesNotRewriteIssuedSources",
+        "missingEffectiveTypeFailsClosedInsteadOfOmittingVehicle"
+      ]
+    }
+  ],
+  "us022-unit": [
+    {
+      "suite": "com.bluemoon.services.AuthServiceTest",
+      "counts": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "databaseFailureClearsEarlierSessionAndDoesNotExposeSqlOrSecrets",
+        "missingAndMalformedInputsNeverQueryDatabase",
+        "everyDefinedRoleCanAuthenticateWithoutChangingRole",
+        "srsLocksOnSixthConsecutiveFailureAndExpiresAtExactlyFiveMinutes",
+        "commitFailureDoesNotPublishAnAuthenticatedSession",
+        "invalidStoredHashIsSystemErrorAndCredentialToStringIsRedacted",
+        "administrativeLockWithoutDeadlineDoesNotAutoUnlock",
+        "wrongPasswordAfterLockExpiresStartsNewStreak",
+        "wrongPasswordAndUnknownAccountHaveSameErrorAndNoIdentity",
+        "passwordIsNotTrimmed",
+        "successfulLoginBreaksConsecutiveFailureStreak",
+        "validLoginPublishesSafeGlobalSessionAndLogoutClearsIt"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.services.BillingCalculatorTest",
+      "counts": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "snapshotCarriesRateEffectiveDateAndInputs",
+        "ac01P1204",
+        "extremeAreaAndPeopleStayExact",
+        "vacantWithoutResidentsHasNoWarning",
+        "emptyHouseholdPaysManagementAndServiceButNoSanitation",
+        "noHouseholdsMeansNoChargesAndNoMissing",
+        "missingOrInvalidAreaSkipsOnlyThatHousehold",
+        "pricesComeFromInputsNotFromConstants",
+        "fixedFeeUsesQuantityOne",
+        "householdsAreIndependentAndKeepInputOrder",
+        "voluntaryFeeNeverBecomesALine",
+        "vacantApartmentWithResidentsWarnsButStillCountsResidents",
+        "zeroTotalHouseholdIsSkippedNotBilled",
+        "resultListsAreImmutable",
+        "roundsEachLineHalfUp",
+        "halfUpBoundaryJustBelowAndAtHalf",
+        "missingRateAbortsWholePeriodAndListsCodes",
+        "invoiceIdAndDueDateFollowThePeriod"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.services.BillingServiceTest",
+      "counts": {
+        "tests": 47,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "readsOfOlderPeriodsAreAllowedEvenThoughGenerateIsCurrentMonthOnly",
+        "otherSqlFailuresAreGenericSystemError",
+        "deadlockWhenPeriodNowExistsMapsToDuplicate",
+        "zeroTotalHouseholdsAreCountedAsSkipped",
+        "generateAc01StoresSnapshotAndCreator",
+        "readFailuresAreGenericSystemError",
+        "adminAndAccountantAreAllowedEverywhere",
+        "clockZoneOfTheInjectedClockDoesNotMatter",
+        "malformedPeriodIsRejected(String)[1]",
+        "malformedPeriodIsRejected(String)[2]",
+        "malformedPeriodIsRejected(String)[3]",
+        "malformedPeriodIsRejected(String)[4]",
+        "malformedPeriodIsRejected(String)[5]",
+        "malformedPeriodIsRejected(String)[6]",
+        "malformedPeriodIsRejected(String)[7]",
+        "malformedPeriodIsRejected(String)[8]",
+        "malformedPeriodIsRejected(String)[9]",
+        "malformedPeriodIsRejected(String)[10]",
+        "generateDoesNotNeedAnyFeeRateLookup",
+        "justBeforeMidnightStillCurrentMonth",
+        "lockWaitTimeoutIsBusy",
+        "failureWhileWritingInvoicesRollsBackEverything",
+        "duplicateKeyFromDatabaseMapsToDuplicate",
+        "listPeriodsReturnsEmptyListAsSuccess",
+        "previewDoesNotWrite",
+        "residentAndNoSessionAreDeniedBeforeAnyStorageAccess",
+        "apartmentHistoryReturnsStoredHeadersOnly",
+        "previewCarriesWarningsAndSkipped",
+        "previewOfExistingPeriodReturnsStoredSnapshotNotRecomputation",
+        "monthBoundaryUsesVietnamTimeNotUtc",
+        "permissionIsCheckedBeforeValidation",
+        "unexpectedRuntimeFailureIsSystemError",
+        "currentMonthPassesValidation",
+        "pastAndFuturePeriodsAreRejectedForBothOperations(String)[1]",
+        "pastAndFuturePeriodsAreRejectedForBothOperations(String)[2]",
+        "pastAndFuturePeriodsAreRejectedForBothOperations(String)[3]",
+        "pastAndFuturePeriodsAreRejectedForBothOperations(String)[4]",
+        "pastAndFuturePeriodsAreRejectedForBothOperations(String)[5]",
+        "deadlockWithoutPeriodRetriesOnceAndSucceeds",
+        "previewReportsMissingRateAndNothingToBill",
+        "repeatedDeadlockWithoutPeriodIsBusyNotDuplicate",
+        "nothingToBillWhenNoActiveFeeOrNoHouseholdOrAllSkipped",
+        "getPeriodAndInvoiceLifecycle",
+        "missingRateRollsBackWholePeriod",
+        "secondGenerateIsDuplicateAndWritesNothingMore",
+        "nullPeriodIsRejected",
+        "yearBoundary"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.services.SessionCommitAdmissionTest",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "inFlightLoginCannotResurrectSessionAfterConcurrentLogout",
+        "admitCommitSucceedsForLiveGenerationAndFailsAfterLogoutOrReloginOrRoleChange",
+        "authServiceLogoutCompletesImmediatelyWhileAuthLockIsHeld",
+        "clearAndGettersRemainNonblockingWhileJdbcCommitIsDelayedOutsideSessionLock"
+      ]
+    }
+  ],
+  "us023-integrated": [
+    {
+      "suite": "com.bluemoon.controllers.ProductionNavigationTest",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "residentCannotOpenEitherModuleEvenThroughDirectControllerCall",
+        "registrationsUseRequiredPermissionsAndUniqueIds",
+        "accountantCanOpenActualModulesAndRecoverFromUnavailableDatabase",
+        "adminCanOpenActualModulesAndRecoverFromUnavailableDatabase"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.controllers.UtilityUiTest",
+      "counts": {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "uiU06bFirstAttemptDefinitiveSystemAndAuditErrorClearPending",
+        "uiU07AmbiguousFirstAttemptAndStrictRetryRetainExactUuidAndDto",
+        "uiU02SeparateFullConfirmationRefreshesRowToPaid",
+        "uiU06FirstAttemptDefinitiveRejectionKeepsPendingEmptyAndClearsSelection",
+        "uiU08RbacEnforcesAdminReadOnlyAndUnauthorizedZeroServiceCalls",
+        "uiU07bFirstAttemptUnexpectedExceptionAndUnrelatedSuccessEnterPendingAndReconcile",
+        "uiU05WholeVndMoneyBoundsEnforcedWithoutRounding",
+        "uiU03DuplicateEqualPayloadReconcilesCurrentStateAndMismatchConflicts",
+        "uiU10DisplaysImmutableEntryApartmentSnapshot",
+        "uiU11DistinguishesVerifiedEmptyOutOfRangeAndIncompleteData",
+        "uiU12ModuleCloseCancelsInFlightReadAndDisablesRoot",
+        "uiU09SessionInvalidationClearsUiAndSuppressesStaleCallback",
+        "uiU04ClientValidationPreservesCaseAndRejectsInvalidInvoiceOrPeriod",
+        "rev5OutcomeMatrixTruthTableMatchesFrozenContract",
+        "uiU01AccountantRecordsObligationOffFxWithTrimmedInvoice"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.dao.UtilityDAOTest",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "inTransactionRollsBackWhenAdmitCommitReturnsFalse",
+        "inTransactionRollsBackWhenRollbackOnlyCalledAndThrowsUncertainIfRollbackFails",
+        "inTransactionThrowsUncertainCommitOnAmbiguousCommitOrFailureRollbackError",
+        "searchPreservesActualTotalCountOnOutOfRangeEmptyPageAndVerifiedEmpty",
+        "inTransactionThrowsUncertainCommitWhenRollbackFailsAfterAdmitDenied",
+        "hooksFireInOrderBeforeAndAfterAdmitCommit"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.services.SessionAuditTrailTest",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "noSessionFailsSoTheBusinessTransactionRollsBack",
+        "ac06SecretsDroppedCccdMaskedNameAndBirthShortened",
+        "jsonEscapesQuotesBackslashAndControlCharacters",
+        "ac01ActorAndTimeComeFromSessionAndClockNotFromCaller"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.services.UtilityContractTest",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "invoiceKeyNormalizesOuterUnicodeWhitespaceAndEnforces1To50CodePoints",
+        "filterBoundsResultInvariantsAndRbacMatrix",
+        "recordRequestAndObligationViewEnforceWholeVndAndConfirmationInvariants"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.services.UtilityServiceTest",
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "u12NoResidentialBillingPortOrAuditExpansion",
+        "u07AuthorizationDeniesAllProtectedCallsAndAdminIsReadOnly",
+        "u06OriginalUuidReceiptRemainsUnpaidAfterConfirmationAndRelogin",
+        "u20SessionLossAfterAdmissionSuppressesSuccessButAllowsAuthorizedDurableRecovery",
+        "u13MoneyBoundariesHaveNoRoundingOrOverflow",
+        "u15UuidMismatchAndCrossActorNeverLoadReceiptOrDisclosePayload",
+        "u11VerifiedEmptyIsDistinctFromMissingSourceAndStaleReadIsSuppressed",
+        "u04SameBusinessKeyDifferentPayloadRollsBackClaim",
+        "u09AdmissionDeniedRollsBackAndPublishesNoStaleSuccess",
+        "u18StaleVersionAndAlreadyConfirmedDoNotCommitClaims",
+        "u08AuditFailureSuccessfulRollbackIsDefinitiveAndAtomic",
+        "u14NullRequestsAndBadIdsAvoidRepository",
+        "u10ConcurrentConfirmationSerializesToOneSuccessAndOneConflict",
+        "u03BusinessKeyEqualReturnsCurrentPaidWithoutDuplicateAuditOrSnapshotRead",
+        "u17RollbackFailureAndAmbiguousCommitAreUnknown",
+        "u19LaterDefinitiveRetryRejectionDoesNotFabricateOriginalSuccess",
+        "u05InvoiceNormalizationPreservesCaseZerosAndUnicodeCodePoints",
+        "u16BusinessKeyDuplicateRaceUsesCurrentLockingWinner",
+        "u02ConfirmationUsesFullAmountAndExactlyOneAudit",
+        "u01RecordHasExactAmountAndImmutableApartment"
+      ]
+    }
+  ],
+  "us023-live80": [
+    {
+      "suite": "com.bluemoon.dao.UtilityMySqlIT",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "utf8mb4_0900_binPreservesCaseAndLeadingZerosAndImmutableReplayReconstructsOriginalUnpaid"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.dao.UtilityServiceMySqlIT",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "restrictedServicePersistsAtomicAuditAndImmutableReceipts"
+      ]
+    }
+  ],
+  "us023-live84": [
+    {
+      "suite": "com.bluemoon.dao.UtilityMySqlIT",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "utf8mb4_0900_binPreservesCaseAndLeadingZerosAndImmutableReplayReconstructsOriginalUnpaid"
+      ]
+    },
+    {
+      "suite": "com.bluemoon.dao.UtilityServiceMySqlIT",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "restrictedServicePersistsAtomicAuditAndImmutableReceipts"
+      ]
+    }
+  ]
+}
