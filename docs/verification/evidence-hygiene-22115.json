@@ -1,0 +1,254 @@
+{
+  "candidate": "ed974843f3f7843980bcce357daea794e2c351b9",
+  "original_evidence_file_count": 17,
+  "tracked_evidence_file_count": 27,
+  "known_private_value_scan": "PASS",
+  "committed_checksums": "PASS",
+  "unnecessary_generated_files": [],
+  "files": [
+    {
+      "file": ".gitattributes",
+      "original_17": false,
+      "kind": "byte-preservation policy",
+      "bytes": 43,
+      "sha256": "aba0cf0b3b63effc5d62a64ddc5f74987176bafeb9bb0a3880f5ead8a8148fd1",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "LeadBillingWiringMySqlIT.java",
+      "original_17": true,
+      "kind": "archived reviewer probe",
+      "bytes": 47016,
+      "sha256": "d57d973f5c1bdd0c4d406249f79b528d52d63274c103665ab1c108be919ed1de",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "LeadLateLoginProbeTest.java",
+      "original_17": true,
+      "kind": "archived reviewer probe",
+      "bytes": 2405,
+      "sha256": "46799a375fe38eafcb7e5ccd48cd807ab5107d66b32b5e1989708e77c57665a3",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "LeadStatisticsCaptureRaceTest.java",
+      "original_17": true,
+      "kind": "archived reviewer probe",
+      "bytes": 1918,
+      "sha256": "1d816568b0b69f82f64d12e4912d7cfc03cd75378a2cd26ceb5f84f4d0b33f2e",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "LeadVehicleMismatchProbeTest.java",
+      "original_17": true,
+      "kind": "archived reviewer probe",
+      "bytes": 38924,
+      "sha256": "bc5a6a3c4d626f747f31bf5dd1608708783ce1c3cbb3b00177b1e5853466ae09",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "billing-incremental.md",
+      "original_17": true,
+      "kind": "review / finding record",
+      "bytes": 3687,
+      "sha256": "35965ca26ac8631cbf9d7c77508af5c68b9800631a46c10e82ffe68dd87e4914",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "corrective-79a5-tests.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 6896,
+      "sha256": "dd8759133e9708511580e3291accdcf8c102d54ead072399a25c3abc00d4304f",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "corrective-7c02-tests.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 6072,
+      "sha256": "ca3acfb0d86f85b422d7577fab005cf6ed0886b07e8ed995158d79c37841bc4f",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "corrective119.md",
+      "original_17": true,
+      "kind": "review / finding record",
+      "bytes": 2719,
+      "sha256": "f5b49413d7ca43e2fa4f35bdad1e19cb5c6be6e9e1ffeb2be1ea4eab508964f4",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "corrective122.md",
+      "original_17": true,
+      "kind": "review / finding record",
+      "bytes": 2277,
+      "sha256": "f6d971961e953037dbdc1f3e01b7e5c2845ec320772ff57c49897a150347edcd",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "dao80-official.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 3986,
+      "sha256": "8928e02174a174d46557573c8f350f07d71f5b7726bb6adbb77b916fddea201b",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "dao84-official.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 3986,
+      "sha256": "0026333c81ef0a9a55da306ef29f0e388416c82858985432c2cb7073eb89619d",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "effective-grants-exact.json",
+      "original_17": true,
+      "kind": "manifest / result summary",
+      "bytes": 482,
+      "sha256": "aba5bc67f28648adcf527eb80d2299fa57e12e3386e89939a8ea212e9633b8d7",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "final-wiring80.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 18872,
+      "sha256": "7ef438af18992749ca4d998604b866dba75082345727f5ec32f3f23706e44c41",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "final-wiring84.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 19742,
+      "sha256": "e1e1c0c99eb4f1e3bac14f258cc267b354b89e899fd056e3e6158b129672b467",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "late-login-df1c.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 10380,
+      "sha256": "77de40f6b3699e4ce8cbd316d1fa05378e51bb59026deea247df4af2010b3580",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "mismatch-79a5-tests.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 12880,
+      "sha256": "3ca88092f45613e2384c21f5887ebc7bf33a0149541479f4d8b5108125889029",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "official-provisioning.json",
+      "original_17": true,
+      "kind": "manifest / result summary",
+      "bytes": 13660,
+      "sha256": "76b16c8c4a70d4bfd67f77953d5db40eb57bb1fb4e0bb34f956144b3a7d4faa4",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "prepare-billing-probe.py",
+      "original_17": true,
+      "kind": "verification helper",
+      "bytes": 6066,
+      "sha256": "0a2c26cbca1797f8d6147149732bafedcecb27d4fbdda1551a9705a8cedc88a8",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "prepare-ui-probe.py",
+      "original_17": true,
+      "kind": "verification helper",
+      "bytes": 985,
+      "sha256": "9457036c063ac280d15745a22e9b4817a449bc5fd1bb18c528c1d01c102b7eea",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "provision-resume.py",
+      "original_17": true,
+      "kind": "verification helper",
+      "bytes": 5141,
+      "sha256": "14416f79e5f2b0881e91fc64d5ebea96eed80465e7824708528db5015875c95b",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "review115.md",
+      "original_17": true,
+      "kind": "review / finding record",
+      "bytes": 3430,
+      "sha256": "c6ab83798936b0bab6fcc6296a21d871c9a0aa98b25f1551cfed5335295e1dd0",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "rolling-targeted.log",
+      "original_17": false,
+      "kind": "raw execution log",
+      "bytes": 7256,
+      "sha256": "bac60086c2bca8a675585bbb2bedf4a2a455bacb16b99d5f4a08a7a9c2107a13",
+      "environment_paths": true,
+      "scan_flags": []
+    },
+    {
+      "file": "sha256.json",
+      "original_17": true,
+      "kind": "manifest / result summary",
+      "bytes": 2504,
+      "sha256": "11105b3e3b5971147e66de035290d5b127feae85f8621d0283248c83f6531517",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "shared-incremental.md",
+      "original_17": true,
+      "kind": "review / finding record",
+      "bytes": 2539,
+      "sha256": "997b2ba499c77d7bd96284fab99019bfc3f91e5caa1be87c951d8c7596784381",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "summary.json",
+      "original_17": true,
+      "kind": "manifest / result summary",
+      "bytes": 9239,
+      "sha256": "fed359e24c1dcdd59ec8ad847b194b6ca06edb63c2fd1d21156adf7681e06b18",
+      "environment_paths": false,
+      "scan_flags": []
+    },
+    {
+      "file": "verify-grants.py",
+      "original_17": true,
+      "kind": "verification helper",
+      "bytes": 2159,
+      "sha256": "9c5db2f04b6110686f4afec696970766b1fe1ecd9c92723b85ca7d87303d7186",
+      "environment_paths": true,
+      "scan_flags": []
+    }
+  ],
+  "flags": []
+}

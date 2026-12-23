@@ -1,0 +1,119 @@
+{
+  "mysql_version": "8.4.0",
+  "dependency": "23b9b2428c327536415cbc6c7b54074f7281fbdb",
+  "fresh_execution": true,
+  "suites": [
+    {
+      "name": "com.bluemoon.dao.VehicleDAOTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        {
+          "name": "failedSetupStillClosesConnection",
+          "status": "PASS"
+        },
+        {
+          "name": "unfencedReadFailsAndRuntimeFailureRollsBack",
+          "status": "PASS"
+        },
+        {
+          "name": "rollbackOnlyDoesNotEnterCommitAdmission",
+          "status": "PASS"
+        },
+        {
+          "name": "lostCommitReplyIsPropagatedAndAbortedNeverClaimedRolledBack",
+          "status": "PASS"
+        },
+        {
+          "name": "deniedAdmissionRollsBackWithoutCommittingAndReleasesConnection",
+          "status": "PASS"
+        },
+        {
+          "name": "hooksBracketActualAdmissionAndCommitAndTxCannotEscape",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "com.bluemoon.dao.VehicleMySqlIT",
+      "tests": "17",
+      "failures": "2",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        {
+          "name": "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+          "status": "PASS"
+        },
+        {
+          "name": "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+          "status": "PASS"
+        },
+        {
+          "name": "retirementCannotAlsoChangeImmutableHouseholdCase",
+          "status": "FAIL",
+          "message": "QA-DDL-01: stored membership payload must remain byte-identical during retirement ==> Expected java.sql.SQLException to be thrown, but nothing was thrown."
+        },
+        {
+          "name": "retirementCannotAlsoChangeImmutableRawPlateCase",
+          "status": "FAIL",
+          "message": "QA-DDL-01: case-insensitive comparison must not admit payload changes during retirement ==> Expected java.sql.SQLException to be thrown, but nothing was thrown."
+        },
+        {
+          "name": "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+          "status": "PASS"
+        },
+        {
+          "name": "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+          "status": "PASS"
+        },
+        {
+          "name": "deniedAdmissionAndAuditFailureRollbackAllWrites",
+          "status": "PASS"
+        },
+        {
+          "name": "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+          "status": "PASS"
+        },
+        {
+          "name": "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+          "status": "PASS"
+        },
+        {
+          "name": "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+          "status": "PASS"
+        },
+        {
+          "name": "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+          "status": "PASS"
+        },
+        {
+          "name": "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+          "status": "PASS"
+        },
+        {
+          "name": "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+          "status": "PASS"
+        },
+        {
+          "name": "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+          "status": "PASS"
+        },
+        {
+          "name": "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+          "status": "PASS"
+        },
+        {
+          "name": "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+          "status": "PASS"
+        },
+        {
+          "name": "completedReceiptReplaysExactOriginalAfterDisplayCorrection",
+          "status": "PASS"
+        }
+      ]
+    }
+  ]
+}

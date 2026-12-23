@@ -1,0 +1,154 @@
+{
+  "dependency": "8b44ff7ee23e5f24316ec8ae75b706a15be77331",
+  "mysql": "8.4.0",
+  "credential_scope": "operator fixture except explicitly named restricted tests; restricted identities have exact manifest grants issued manually because official provisioning fails",
+  "counts": {
+    "tests": "28",
+    "failures": "2",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "test_source_sha256": "4936ef853db7a62c62f92c9b18093bf0964c609994b68d809a9671c62442bbef",
+  "cases": [
+    {
+      "name": "pendingClaimCannotCommitAndCapabilityStateIsReadUnderFence",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "officialInvoiceSourceCompositeFksRejectEachForeignVehicleRevision",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "retirementCannotAlsoChangeImmutableHouseholdCase",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sameHouseholdTransferHasAdjacentMembershipsAndExactReplay",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "retirementCannotAlsoChangeImmutableRawPlateCase",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "actualRestrictedBillingTransactionMustWaitForPublicationFence",
+      "status": "FAIL",
+      "message": "Actual BillingDAO returned from acquireFence while restricted holder still owns fence"
+    },
+    {
+      "name": "ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "realAuditInsertThenFailureRollsBackDomainLedgerAndAudit",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "deniedAdmissionAfterRealAuditRollsBackAllEffects",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "duplicateUuidNeverOverwritesOriginalActorActionOrPayload",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "deniedAdmissionAndAuditFailureRollbackAllWrites",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "failedConcurrentClaimantRollsBackAndWaitingOriginalUuidCanExecute",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "realHeldFenceTimesOutWithoutLeakingRequestOrConnection",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sourceRefsUseCallerSnapshotAndRejectAmbiguousOrMissingType",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "existingPlateKeyCanBeLockedWithoutNoopUpdate",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "publishedRestrictedDesktopExecutesServiceAuditAndAtomicRollback",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "officialTriggersRejectSelfReferenceAndPayloadMutationAndRepeatedRetirement",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "v13FiniteRegistrationReuseKeepsIdentityHistoryAndOriginalReplay",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sameCanonicalCorrectionPersistsSevenAuditKeysAndReplaysOriginalResponses",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "rrOldSnapshotStillLoadsFreshWinnerAndItsImmutableResult",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "sameVehicleCompositeFksRejectForeignRevisionsAndBranching",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "v13EndOpenRegistrationThenReuseKeepsIdentityHistoryAndOriginalReplay",
+      "status": "FAIL",
+      "message": "expected: <SUCCESS> but was: <UNKNOWN>"
+    },
+    {
+      "name": "restrictedUuidConcurrencyAndLostCommitUseFreshScopedConnections",
+      "status": "PASS",
+      "message": null
+    },
+    {
+      "name": "completedReceiptReplaysExactOriginalAfterDisplayCorrection",
+      "status": "PASS",
+      "message": null
+    }
+  ]
+}

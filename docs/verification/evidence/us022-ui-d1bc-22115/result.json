@@ -1,0 +1,48 @@
+{
+  "head": "d1bcfe207fbf1e66c49a2e390facf2a921dfd47c",
+  "tree": "f578a35453ab8e41ff15b8016e55f43532957dac",
+  "review": "https://github.com/ngocdg103/it3180-SE02/pull/119#pullrequestreview-6464795836",
+  "scope": "Affected delta only; no unchanged20/31-case or MySQL suite rerun",
+  "original_probe": "../us022-resume-20261222/LeadVehicleMismatchProbeTest.java",
+  "original_probe_sha256": "bc5a6a3c4d626f747f31bf5dd1608708783ce1c3cbb3b00177b1e5853466ae09",
+  "original_probe_unchanged": "PASS",
+  "independent_extension": "Run add-status-probe.py --worktree <isolated d1bcfe2 checkout>; invokes no DB/provisioning; generates local test source outside this archive",
+  "suites": [
+    {
+      "name": "com.bluemoon.controllers.LeadVehicleMismatchProbeTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        "uiV06UnknownRetainsExactImmutableDtoAndUuidForRetryAndHandlesMismatch"
+      ]
+    },
+    {
+      "name": "com.bluemoon.controllers.LeadVehicleStatusProbeTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        "uiV06UnknownRetainsExactImmutableDtoAndUuidForRetryAndHandlesMismatch",
+        "everyPendingStatusAndConflictSubreasonRetainsOriginalUntilSuccess"
+      ]
+    },
+    {
+      "name": "com.bluemoon.controllers.VehicleUiTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        "uiV06UnknownRetainsExactImmutableDtoAndUuidForRetryAndHandlesMismatch"
+      ]
+    }
+  ],
+  "artifacts": {
+    ".gitattributes": "d4864d2595286f1848f9361697eb2f29ff1c1d06d2a15ad103e1b03085052acb",
+    "add-status-probe.py": "655c9f7c00cd429a71ee06bae90e17542605dc849033fe1f162eeb94bcefb97a",
+    "ui-d1bc.log": "7ca05fc7f0600ae92555d5628425bd42cb370d44bd8a46efbd18e52b59e5a03f"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "dependency": "8b44ff7ee23e5f24316ec8ae75b706a15be77331",
+  "tree": "25c45657f8bab2192e85b4af1cbfd269794d46a5",
+  "hash_scope": "working file bytes; whole28-case runs preceded subsequent invoice-method assertion extension, whose source hash is recorded in each run JSON",
+  "sha256": {
+    "database/migrations/us022_vehicles.sql": "679a72f8963a3bab42a18979862428e3d84a93c9f90cf005fe18551d45ce5d39",
+    "database/migrations/us019_desktop_audit.sql": "6d09b07964feb1339eefd4b557f9f041e5d8d6dd46a0ba990e0f134ed9595b11",
+    "database/managed-export/desktop-grants.json": "fda3587be2bdd795fed556b0389224eb9396d5b7fff91bf426ba67626badcd50",
+    "tools/managed-export/provision.py": "846e02b99c23f22ca3d018f552aa4275db35ee77f665e1f3eb7d5914b214906c",
+    "src/main/java/com/bluemoon/dao/VehicleDAO.java": "02fbc52cf77b52c429853867d826fc8be05ecd90ca68a0beef51060d1ed6f6d0",
+    "src/main/java/com/bluemoon/services/VehicleServiceImpl.java": "c487478d5b0a69092e2a0c5180773a292303a6312148229896255a8969a30294",
+    "src/main/java/com/bluemoon/services/SessionAuditTrail.java": "212049f74798c77968bc4b2cd92486731f130d1e42fcac0eb655d6d8bc4672ff",
+    "src/test/java/com/bluemoon/dao/VehicleMySqlIT.java": "8f6053fb023555d52854ccc8adbfbc42382c7b5b7b062a3f5cda175de2f0fbed"
+  },
+  "fixture_tls": "isolated loopback CA+hostname verified; no installed/production qualification",
+  "credentials": "manual manifest-exact test accounts; no secrets in evidence",
+  "history": "mysql80/mysql84 and a982-* retained unchanged"
+}

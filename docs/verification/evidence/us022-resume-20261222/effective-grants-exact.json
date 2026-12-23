@@ -1,0 +1,18 @@
+[
+  {
+    "engine": "8.4.0",
+    "manifest_table_privileges": 25,
+    "manifest_column_privileges": 154,
+    "exact_manifest": "PASS",
+    "schema_global_grant_option": "NONE",
+    "routine": "append_desktop_audit EXECUTE only"
+  },
+  {
+    "engine": "8.0.46",
+    "manifest_table_privileges": 25,
+    "manifest_column_privileges": 154,
+    "exact_manifest": "PASS",
+    "schema_global_grant_option": "NONE",
+    "routine": "append_desktop_audit EXECUTE only"
+  }
+]

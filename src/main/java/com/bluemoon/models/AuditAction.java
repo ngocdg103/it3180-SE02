@@ -17,7 +17,9 @@ public enum AuditAction {
     NOTICE_EXPORT("NOTICE"),
     /** US-017 metadata only; STARTED then terminal audit before internal visibility. */
     AGENCY_REPORT_GENERATE("AGENCY_REPORT"),
-    ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT");
+    ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT"),
+    /** US-022 vehicle registry mutations (QA-AUD-01: 7 fixed safe metadata keys only). */
+    VEHICLE_REGISTER("VEHICLE"), VEHICLE_END("VEHICLE"), VEHICLE_TRANSFER("VEHICLE"), VEHICLE_CORRECT("VEHICLE");
 
     private final String objectType;
 

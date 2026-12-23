@@ -126,6 +126,8 @@ public final class BillingServiceImpl implements BillingService {
         String kyThu = period.toString();
         Instant now = clock.instant();
         var hanNop = BillingCalculator.hanNop(period);
+        // 0. US-022 C22-03: acquire billing_vehicle_fence BEFORE first consistent REPEATABLE_READ snapshot.
+        tx.acquireFence();
         // 1. Take the unique ky_thu key first: serializes concurrent requests for the same period.
         tx.insertPeriod(new BillingPeriod(kyThu, hanNop, 0, 0, java.math.BigDecimal.ZERO, now), createdBy);
         // 2. Read everything on this same connection (one snapshot), then compute purely.

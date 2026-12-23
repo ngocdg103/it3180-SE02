@@ -1,0 +1,10 @@
+[INFO] Running com.bluemoon.dao.VehicleDAOTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.380 s -- in com.bluemoon.dao.VehicleDAOTest
+[INFO] Running com.bluemoon.dao.VehicleMySqlIT
+[ERROR] Tests run: 17, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 11.89 s <<< FAILURE! -- in com.bluemoon.dao.VehicleMySqlIT
+[ERROR]   VehicleMySqlIT.retirementCannotAlsoChangeImmutableHouseholdCase:203 QA-DDL-01: stored membership payload must remain byte-identical during retirement ==> Expected java.sql.SQLException to be thrown, but nothing was thrown.
+[ERROR]   VehicleMySqlIT.retirementCannotAlsoChangeImmutableRawPlateCase:198 QA-DDL-01: case-insensitive comparison must not admit payload changes during retirement ==> Expected java.sql.SQLException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 23, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  44.689 s
+[INFO] Finished at: 2026-12-22T22:11:01+07:00
