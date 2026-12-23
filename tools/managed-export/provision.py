@@ -13,73 +13,41 @@ import secrets
 import pymysql
 
 
-def build_fixture_attestation(source, mysql_version, desktop_user, triggers, repo):
-    """Phase A: privileged fixture attestation binding schema, user, manifest & 11 verified triggers."""
-    manifest_bytes = (repo / 'database/managed-export/desktop-grants.json').read_bytes()
-    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
-    canonical_triggers = {k: triggers[k] for k in sorted(triggers)}
-    payload = {
-        'schema': source,
-        'mysql_version': mysql_version,
-        'desktop_user': desktop_user,
-        'manifest_sha256': manifest_sha,
-        'triggers': canonical_triggers,
-    }
-    digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
-    payload['attestation_sha256'] = digest
-    return payload
+def split_sql_statements(script):
+    """Delimiter-aware SQL statement splitter supporting DELIMITER $$ and ;."""
+    cleaned = re.sub(r'(?m)^\s*--.*$', '', script)
+    delim = ';'
+    buf = []
+    out = []
+    for line in cleaned.splitlines():
+        dm = re.match(r'^\s*DELIMITER\s+(\S+)\s*$', line, re.I)
+        if dm:
+            if buf:
+                s = '\n'.join(buf).strip()
+                if s: out.append(s)
+                buf = []
+            delim = dm.group(1)
+            continue
+        buf.append(line)
+        joined = '\n'.join(buf)
+        while delim in joined:
+            part, joined = joined.split(delim, 1)
+            if part.strip(): out.append(part.strip())
+        buf = [joined] if joined.strip() else []
+    if buf:
+        s = '\n'.join(buf).strip()
+        if s: out.append(s)
+    return out
 
-
-def verify_fixture_attestation(attestation, expected_schema, expected_user, repo):
-    """Fail-closed verifier for restricted runtime tests without granting TRIGGER privilege."""
-    if not isinstance(attestation, dict):
-        raise ValueError('Missing fixture attestation')
-    if attestation.get('schema') != expected_schema or attestation.get('desktop_user') != expected_user:
-        raise ValueError('Fixture attestation identity mismatch')
-    manifest_sha = hashlib.sha256((repo / 'database/managed-export/desktop-grants.json').read_bytes()).hexdigest()
-    if attestation.get('manifest_sha256') != manifest_sha:
-        raise ValueError('Fixture attestation manifest digest mismatch')
-    expected_triggers = {}
-    for filename in ['us003_resident_version.sql', 'us019_audit_log.sql', 'us022_vehicles.sql']:
-        expected_triggers.update(extract_triggers((repo / 'database/migrations' / filename).read_text(encoding='utf-8')))
-    actual_triggers = attestation.get('triggers')
-    if not isinstance(actual_triggers, dict):
-        raise ValueError('Missing trigger inventory in attestation')
-    for name, body in expected_triggers.items():
-        if actual_triggers.get(name) != body:
-            raise ValueError('Missing or tampered required trigger in attestation: ' + name)
-    unsigned = {k: v for k, v in attestation.items() if k != 'attestation_sha256'}
-    expected_digest = hashlib.sha256(json.dumps(unsigned, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
-    if attestation.get('attestation_sha256') != expected_digest:
-        raise ValueError('Tampered fixture attestation digest')
-    return True
 
 def extract_triggers(script):
     """Delimiter-aware extraction of complete trigger bodies matching information_schema.triggers.ACTION_STATEMENT."""
-    normalize=lambda value:' '.join(value.split()).lower()
-    triggers={}
-    delim=';'
-    buf=[]
-    def flush(chunk):
-        text=chunk.strip()
-        m=re.search(r'CREATE\s+TRIGGER\s+(\w+).*?FOR\s+EACH\s+ROW\s+(.*)',text,re.I|re.S)
+    normalize = lambda value: ' '.join(value.split()).lower()
+    triggers = {}
+    for stmt in split_sql_statements(script):
+        m = re.search(r'CREATE\s+TRIGGER\s+(\w+).*?FOR\s+EACH\s+ROW\s+(.*)', stmt, re.I | re.S)
         if m:
-            triggers[m.group(1)]=normalize(m.group(2))
-    for line in script.splitlines():
-        dm=re.match(r'^\s*DELIMITER\s+(\S+)\s*$',line,re.I)
-        if dm:
-            if buf:
-                flush('\n'.join(buf));buf=[]
-            delim=dm.group(1)
-            continue
-        buf.append(line)
-        joined='\n'.join(buf)
-        while delim in joined:
-            part,joined=joined.split(delim,1)
-            flush(part)
-        buf=[joined] if joined.strip() else []
-    if buf:
-        flush('\n'.join(buf))
+            triggers[m.group(1)] = normalize(m.group(2))
     return triggers
 
 
@@ -125,6 +93,16 @@ def grant_desktop(q,source,user,manifest):
     q.execute(f"GRANT EXECUTE ON PROCEDURE {source}.append_desktop_audit TO %s@'127.0.0.1'",(user,))
 
 
+def create_test_source(q, source, repo):
+    if not re.fullmatch('[a-z][a-z0-9_]{1,48}_test', source):
+        raise ValueError('Explicit new TEST source required')
+    q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
+    q.execute('USE '+source)
+    for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us022_vehicles.sql']:
+        for statement in split_sql_statements((repo/path).read_text(encoding='utf-8')):
+            if statement.strip():q.execute(statement)
+
+
 def provision_desktop(host,port,source,managed,prefix,test_fixture=False,ca=None):
     for name in [source,managed,prefix]:
         if not re.fullmatch('[a-z][a-z0-9_]{1,48}',name):raise ValueError('Explicit safe names required')
@@ -135,6 +113,8 @@ def provision_desktop(host,port,source,managed,prefix,test_fixture=False,ca=None
             q.execute('SELECT VERSION()');result['mysql']=q.fetchone()[0]
             q.execute('SELECT @@mandatory_roles')
             if q.fetchone()[0]:raise ValueError('Mandatory roles require reviewed removal')
+            if test_fixture:
+                create_test_source(q, source, Path(__file__).resolve().parents[2])
             manifest=desktop_manifest(q,source,Path(__file__).resolve().parents[2])
             user=prefix+'_desktop';password=secrets.token_urlsafe(32)
             q.execute('SELECT COUNT(*) FROM mysql.user WHERE user=%s',(user,))
@@ -162,11 +142,7 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
         if q.fetchone()[0]: raise ValueError('Mandatory roles require reviewed removal before provisioning desktop principals')
         if test_fixture:
             if not source.endswith('_test') or not managed.endswith('_test'):raise ValueError('TEST suffix required')
-            q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
-            q.execute('USE '+source)
-            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql']:
-                for statement in re.sub(r'(?m)^\s*--.*$','',(repo/path).read_text(encoding='utf-8')).split(';'):
-                    if statement.strip():q.execute(statement)
+            create_test_source(q, source, repo)
         q.execute('CREATE DATABASE '+managed+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
         q.execute('USE '+managed)
         # DDL/triggers require migration/admin privileges; runtime never receives them.

@@ -34,14 +34,7 @@ class VehicleMySqlIT {
         try(Connection c=open()) {
             assertTrue(c.getCatalog().matches("us022_dev2_[a-zA-Z0-9_]+_test"));
             assertEquals(System.getProperty("us022.mysql.version"),c.getMetaData().getDatabaseProductVersion());
-            Set<String> expected=Set.of("trg_vir_no_self_insert","trg_vir_immutable_update","trg_vtr_no_self_insert",
-                    "trg_vtr_immutable_update","trg_vmr_no_self_insert","trg_vmr_immutable_update",
-                    "trg_bvf_no_id_change","trg_vpk_immutable_update");
-            Set<String> actual=new HashSet<>();
-            try(Statement s=c.createStatement();ResultSet r=s.executeQuery("SELECT TRIGGER_NAME FROM information_schema.triggers WHERE trigger_schema=DATABASE()")) {
-                while(r.next()) { if(expected.contains(r.getString(1)))actual.add(r.getString(1)); }
-            }
-            assertEquals(expected,actual,"Official US022 revision and privilege-protection inventory required");
+            try(Connection runtime=openRestricted()) { TrustedFixtureGuard.verify(runtime); }
         }
     }
     @BeforeEach void reset() throws Exception {
@@ -55,7 +48,7 @@ class VehicleMySqlIT {
             s.executeUpdate("INSERT IGNORE INTO apartments VALUES ('P0001',1,60,'DANG_O'),('P0002',1,60,'DANG_O')");
             s.executeUpdate("INSERT IGNORE INTO households VALUES ('H1','P0001','2020-01-01'),('H2','P0002','2020-01-01')");
         }
-        dao=new VehicleDAO(VehicleMySqlIT::open,VehicleTxHooks.NOOP);
+        dao=new VehicleDAO(VehicleMySqlIT::restrictedConnection,VehicleTxHooks.NOOP);
     }
     private static long number(Connection c,String sql) throws SQLException {try(Statement s=c.createStatement();ResultSet r=s.executeQuery(sql)){r.next();return r.getLong(1);}}
     private long count(String table) throws SQLException {try(Connection c=open()){return number(c,"SELECT COUNT(*) FROM "+table);}}
@@ -104,7 +97,7 @@ class VehicleMySqlIT {
     @Test void duplicateUuidAfterHeldFenceSeesWinnerAndOnlyOneEffect() throws Exception {
         UUID id=UUID.randomUUID();CountDownLatch held=new CountDownLatch(1),release=new CountDownLatch(1),started=new CountDownLatch(1);
         ExecutorService pool=Executors.newFixedThreadPool(2);
-        VehicleDAO first=new VehicleDAO(VehicleMySqlIT::open,new VehicleTxHooks(){public void afterPendingClaim(){held.countDown();await(release);}});
+        VehicleDAO first=new VehicleDAO(VehicleMySqlIT::restrictedConnection,new VehicleTxHooks(){public void afterPendingClaim(){held.countDown();await(release);}});
         try {
             Future<VehicleViewRow> a=pool.submit(()->first.inTransaction(tx->create(tx,id,"AB12"),()->true));assertTrue(held.await(5,TimeUnit.SECONDS));
             Future<VehicleViewRow> b=pool.submit(()->{started.countDown();return replay(dao,id);});assertTrue(started.await(5,TimeUnit.SECONDS));
@@ -128,7 +121,7 @@ class VehicleMySqlIT {
     @Test void lostCommitReplyReconcilesUsingFreshConnectionWithoutSecondWrite() throws Exception {
         UUID id=UUID.randomUUID();AtomicInteger opens=new AtomicInteger();
         VehicleDAO lost=new VehicleDAO(()->{
-            Connection real=open();opens.incrementAndGet();
+            Connection real=restrictedConnection();opens.incrementAndGet();
             return (Connection)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->{
                 try {Object result=m.invoke(real,a);if(m.getName().equals("commit"))throw new SQLException("lost acknowledgement","08007");return result;}
                 catch(InvocationTargetException e){throw e.getCause();}
@@ -141,7 +134,7 @@ class VehicleMySqlIT {
     @Test void ambiguousPreCommitDisconnectCanReexecuteOriginalUuidOnFreshConnection() throws Exception {
         UUID id=UUID.randomUUID();
         VehicleDAO disconnected=new VehicleDAO(()->{
-            Connection real=open();return (Connection)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->{
+            Connection real=restrictedConnection();return (Connection)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->{
                 if(m.getName().equals("commit"))throw new SQLException("connection lost before send","08007");
                 try{return m.invoke(real,a);}catch(InvocationTargetException e){throw e.getCause();}
             });
@@ -163,7 +156,7 @@ class VehicleMySqlIT {
     }
     @Test void boundedConnectionAndDeterministicAfterAdmissionHookDoNotHoldSessionMonitor() throws Exception {
         CountDownLatch admitted=new CountDownLatch(1),release=new CountDownLatch(1);ExecutorService pool=Executors.newFixedThreadPool(2);
-        VehicleDAO held=new VehicleDAO(VehicleMySqlIT::open,new VehicleTxHooks(){public void afterAdmitCommitBeforeCommit(){admitted.countDown();await(release);}});
+        VehicleDAO held=new VehicleDAO(VehicleMySqlIT::restrictedConnection,new VehicleTxHooks(){public void afterAdmitCommitBeforeCommit(){admitted.countDown();await(release);}});
         try {
             Future<?> writer=pool.submit(()->held.inTransaction(tx->{tx.acquirePublicationFence();assertEquals(5000,tx.connection().getNetworkTimeout());return null;},()->true));
             assertTrue(admitted.await(5,TimeUnit.SECONDS));
@@ -351,7 +344,7 @@ class VehicleMySqlIT {
     }
     @Test void serviceUnknownAfterRealCommitReconcilesWithoutDuplicateAuditOrDomain() throws Exception {
         FeeCategorySessionFixture.use(Role.ADMIN);AtomicBoolean lose=new AtomicBoolean(true);
-        var lost=new VehicleDAO(()->{Connection real=open();return (Connection)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->{
+        var lost=new VehicleDAO(()->{Connection real=restrictedConnection();return (Connection)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->{
             try{Object result=m.invoke(real,a);if(m.getName().equals("commit")&&lose.getAndSet(false))throw new SQLException("LOST_COMMIT_REPLY","08007");return result;}
             catch(InvocationTargetException e){throw e.getCause();}
         });},VehicleTxHooks.NOOP);
