@@ -11,6 +11,48 @@ import re
 import secrets
 import pymysql
 
+def _split_sql_statements(script):
+    """Delimiter-aware SQL splitter supporting DELIMITER $$ blocks."""
+    delimiter = ';'
+    buf = []
+    statements = []
+    for raw_line in script.splitlines():
+        stripped = raw_line.strip()
+        if stripped.startswith('--') or not stripped:
+            continue
+        m = re.match(r'^DELIMITER\s+(\S+)\s*$', stripped, re.IGNORECASE)
+        if m:
+            if buf:
+                stmt = '\n'.join(buf).strip()
+                if stmt:
+                    statements.append(stmt)
+                buf = []
+            delimiter = m.group(1)
+            continue
+        buf.append(raw_line)
+        joined = '\n'.join(buf)
+        if joined.rstrip().endswith(delimiter):
+            stmt = joined.rstrip()[:-len(delimiter)].strip()
+            if stmt:
+                statements.append(stmt)
+            buf = []
+    if buf:
+        stmt = '\n'.join(buf).strip()
+        if stmt:
+            statements.append(stmt)
+    return statements
+
+
+def _extract_triggers(script, normalize):
+    """Extract CREATE TRIGGER name -> normalized ACTION_STATEMENT using delimiter-aware splitting."""
+    out = {}
+    for stmt in _split_sql_statements(script):
+        m = re.search(r'CREATE\s+TRIGGER\s+(\w+).*?FOR\s+EACH\s+ROW\s+(.*)', stmt, re.S | re.IGNORECASE)
+        if m:
+            out[m.group(1)] = normalize(m.group(2).strip().rstrip(';'))
+    return out
+
+
 def desktop_manifest(q,source,repo):
     manifest=json.loads((repo/'database/managed-export/desktop-grants.json').read_text())
     for table in manifest['source_tables']:
@@ -24,15 +66,19 @@ def desktop_manifest(q,source,repo):
     if not routine or routine[1:]!=('DEFINER','MODIFIES SQL DATA') or normalize(routine[0])!=normalize(expected):
         raise ValueError('Missing or unreviewed desktop audit capability; no EXECUTE grant issued')
     expected_triggers={}
-    for filename in ['us003_resident_version.sql','us019_audit_log.sql']:
+    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us024_fee_rate_announcements.sql']:
         script=(repo/'database/migrations'/filename).read_text(encoding='utf-8')
-        for name,body in re.findall(r'CREATE TRIGGER (\w+).*?FOR EACH ROW\s+(.*?);',script,re.S):
-            expected_triggers[name]=normalize(body)
+        expected_triggers.update(_extract_triggers(script,normalize))
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
     q.execute('SELECT TRIGGER_NAME,EVENT_OBJECT_TABLE,ACTION_STATEMENT FROM information_schema.triggers WHERE trigger_schema=%s',(source,))
+    observed={}
     for name,table,body in q.fetchall():
+        observed[name]=(table,normalize(body))
         if table in writable and expected_triggers.get(name)!=normalize(body):
             raise ValueError('Unreviewed writable DEFINER trigger; no desktop grant issued: '+name)
+    for req_trigger in ('trg_fra_immutable_update','trg_fra_no_delete'):
+        if req_trigger not in observed or observed[req_trigger][1]!=expected_triggers.get(req_trigger):
+            raise ValueError('Missing or altered required US-024 protective trigger: '+req_trigger)
     return manifest
 
 
@@ -87,8 +133,8 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
             if not source.endswith('_test') or not managed.endswith('_test'):raise ValueError('TEST suffix required')
             q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
             q.execute('USE '+source)
-            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql']:
-                for statement in re.sub(r'(?m)^\s*--.*$','',(repo/path).read_text(encoding='utf-8')).split(';'):
+            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us024_fee_rate_announcements.sql']:
+                for statement in _split_sql_statements((repo/path).read_text(encoding='utf-8')):
                     if statement.strip():q.execute(statement)
         q.execute('CREATE DATABASE '+managed+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
         q.execute('USE '+managed)

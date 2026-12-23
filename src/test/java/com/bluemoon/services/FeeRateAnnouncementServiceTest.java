@@ -3,7 +3,6 @@ package com.bluemoon.services;
 import com.bluemoon.dao.FeeRateAnnouncementRepository;
 import com.bluemoon.models.Account;
 import com.bluemoon.models.ChargeMethod;
-import com.bluemoon.models.FeeRateAnnouncementResult;
 import com.bluemoon.models.FeeRateAnnouncementView;
 import com.bluemoon.models.Permission;
 import com.bluemoon.models.Role;
@@ -49,14 +48,14 @@ class FeeRateAnnouncementServiceTest {
 
             var listRes = service.listAnnouncements();
             assertEquals(FeeRateAnnouncementResult.Status.SUCCESS, listRes.status(), "list failed for " + role);
-            assertEquals(2, listRes.payload().size());
-            assertEquals(2L, listRes.payload().get(0).announcementId());
-            assertNull(listRes.payload().get(1).oldRate());
+            assertEquals(2, listRes.data().orElseThrow().size());
+            assertEquals(2L, listRes.data().orElseThrow().get(0).announcementId());
+            assertNull(listRes.data().orElseThrow().get(1).oldRate());
 
             var detailRes = service.getAnnouncement(2L);
             assertEquals(FeeRateAnnouncementResult.Status.SUCCESS, detailRes.status(), "detail failed for " + role);
-            assertEquals(new BigDecimal("7000.00"), detailRes.payload().oldRate());
-            assertEquals(new BigDecimal("8500.00"), detailRes.payload().newRate());
+            assertEquals(new BigDecimal("7000.00"), detailRes.data().orElseThrow().oldRate());
+            assertEquals(new BigDecimal("8500.00"), detailRes.data().orElseThrow().newRate());
         }
     }
 
@@ -66,9 +65,23 @@ class FeeRateAnnouncementServiceTest {
         var service = new FeeRateAnnouncementServiceImpl(repo, new RoleBasedAuthorizationService(null));
 
         SessionContext.clear();
-        assertThrows(AccessDeniedException.class, service::listAnnouncements);
-        assertThrows(AccessDeniedException.class, () -> service.getAnnouncement(1L));
+        assertEquals(FeeRateAnnouncementResult.Status.DENIED, service.listAnnouncements().status());
+        assertEquals(FeeRateAnnouncementResult.Status.DENIED, service.getAnnouncement(1L).status());
         assertEquals(0, repo.calls.get());
+    }
+
+    @Test
+    void sessionInvalidationDuringReadFailsClosed() {
+        SessionContext.setCurrentUser(new Account(10L, "res1", "Resident", Role.RESIDENT));
+        FeeRateAnnouncementRepository logoutDuringRead = new FeeRateAnnouncementRepository() {
+            @Override public List<FeeRateAnnouncementView> listAll() { SessionContext.clear(); return List.of(SAMPLE_INITIAL); }
+            @Override public Optional<FeeRateAnnouncementView> findById(long id) { SessionContext.clear(); return Optional.of(SAMPLE_INITIAL); }
+        };
+        var service = new FeeRateAnnouncementServiceImpl(logoutDuringRead, new RoleBasedAuthorizationService(null));
+
+        assertEquals(FeeRateAnnouncementResult.Status.DENIED, service.listAnnouncements().status());
+        SessionContext.setCurrentUser(new Account(10L, "res1", "Resident", Role.RESIDENT));
+        assertEquals(FeeRateAnnouncementResult.Status.DENIED, service.getAnnouncement(1L).status());
     }
 
     @Test
