@@ -1,0 +1,447 @@
+package com.bluemoon.services;
+
+import com.bluemoon.config.DatabaseConfig;
+import com.bluemoon.config.DatabaseConnection;
+import com.bluemoon.dao.AuditLogDAO;
+import com.bluemoon.dao.AuditTrail;
+import com.bluemoon.dao.BillingDAO;
+import com.bluemoon.dao.ResidenceDAO;
+import com.bluemoon.dao.ResidentDAO;
+import com.bluemoon.services.SessionAuditTrail;
+import com.bluemoon.models.Gender;
+import com.bluemoon.models.RelationToHead;
+import com.bluemoon.models.ResidenceBaselineForm;
+import com.bluemoon.models.ResidenceChangeForm;
+import com.bluemoon.models.ResidenceEventType;
+import com.bluemoon.models.ResidenceStatus;
+import com.bluemoon.models.ResidenceVerificationStatus;
+import com.bluemoon.models.Resident;
+import com.bluemoon.services.ResidentResult;
+import com.bluemoon.models.Role;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.sql.Statement;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * RECONSTRUCTED independent US-004 AC12-R1 academic verification suite (R1-T01..T13 minus
+ * T02 in ResidenceSyntheticBoundaryTest and T06/T07 in ResidenceCompletionMySqlIT).
+ *
+ * <p>Provenance notice: Original temporary probe source from the earlier 18/18 run was cleaned
+ * with .qa-tmp/. This file is a fresh reconstruction from docs/verification/final-sprint-acceptance/
+ * us004-ac12-r1-academic.md, executed in an isolated *_test MySQL 8.4.0 catalog.
+ */
+@EnabledIfEnvironmentVariable(named = "BLUEMOON_MYSQL_TEST", matches = "1")
+class QaUs004Ac12R1MySqlIT {
+    private static final String REGISTER_PATH = "docs/verification/final-sprint-acceptance/us004-ac12-r1-register.json";
+    private static final String EXPECTED_REGISTER_SHA256 =
+            "08b9d6495595685d3b58e8806700e31babe08a4b89cde469a2e122039342ae3f";
+    private static final String SYNTHETIC_REF = "SYNTHETIC_TEST_ONLY/US004-AC12-R1/register-v1";
+    private static final String SYNTHETIC_BY = "SYNTHETIC_TEST_ONLY";
+    private static final Instant MIGRATION_INSTANT = Instant.parse("2026-11-15T00:00:00Z");
+    private static final Instant AFTER_MIGRATION = Instant.parse("2026-12-08T05:00:00Z");
+
+    private static DatabaseConnection db;
+    private static byte[] registerBytes;
+    private static String registerSha256;
+
+    private long presentResidentId;
+    private long absentResidentId;
+
+    private static void sql(String q) throws Exception {
+        try (var c = db.getConnection(); Statement s = c.createStatement()) {
+            s.execute(q);
+        }
+    }
+
+    private static long scalar(String q) throws Exception {
+        try (var c = db.getConnection(); Statement s = c.createStatement(); var r = s.executeQuery(q)) {
+            assertTrue(r.next());
+            return r.getLong(1);
+        }
+    }
+
+    private static String scalarString(String q) throws Exception {
+        try (var c = db.getConnection(); Statement s = c.createStatement(); var r = s.executeQuery(q)) {
+            assertTrue(r.next());
+            return r.getString(1);
+        }
+    }
+
+    private static void script(String file) throws Exception {
+        String text = Files.readString(Path.of(file)).replaceAll("(?m)^\\s*--.*$", "");
+        try (var c = db.getConnection(); Statement s = c.createStatement()) {
+            for (String stmt : text.split(";")) {
+                if (!stmt.isBlank()) {
+                    s.execute(stmt);
+                }
+            }
+        }
+    }
+
+    private static void loadDesktopAuditProcedure() throws Exception {
+        // Explicit provisioning for OBS-HARNESS-US004-01: MySQL 8.x uses DROP PROCEDURE IF EXISTS + CREATE PROCEDURE.
+        String raw = Files.readString(Path.of("database/migrations/us019_desktop_audit.sql"))
+                .replaceAll("(?m)^\\s*--.*$", "")
+                .replace("CREATE PROCEDURE IF NOT EXISTS append_desktop_audit", "CREATE PROCEDURE append_desktop_audit")
+                .trim();
+        if (raw.endsWith(";")) {
+            raw = raw.substring(0, raw.length() - 1).trim();
+        }
+        sql("DROP PROCEDURE IF EXISTS append_desktop_audit");
+        sql(raw);
+    }
+
+    private static String sha256Hex(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+
+    private List<String> snapshot(String table) throws Exception {
+        var rows = new ArrayList<String>();
+        try (var c = db.getConnection(); Statement s = c.createStatement();
+             var r = s.executeQuery("SELECT * FROM " + table)) {
+            int cols = r.getMetaData().getColumnCount();
+            while (r.next()) {
+                var row = new ArrayList<String>(cols);
+                for (int i = 1; i <= cols; i++) {
+                    row.add(r.getString(i));
+                }
+                rows.add(row.toString());
+            }
+        }
+        Collections.sort(rows);
+        return rows;
+    }
+
+    private Map<String, List<String>> fullSnapshot() throws Exception {
+        var map = new TreeMap<String, List<String>>();
+        for (String t : List.of(
+                "residents", "residence_changes", "residence_baseline_evidence",
+                "audit_logs", "billing_periods", "invoices", "invoice_lines")) {
+            map.put(t, snapshot(t));
+        }
+        return map;
+    }
+
+    private ResidenceServiceImpl syntheticService(Instant now, byte[] expectedBytes,
+                                                  Map<Long, ResidenceBaselineForm> approved,
+                                                  AuditTrail audit) throws Exception {
+        String expectedDigest = sha256Hex(expectedBytes);
+        BaselineEvidenceVerifier verifier = BaselineEvidenceVerifier.syntheticTestOnly(form -> {
+            ResidenceBaselineForm entry = approved.get(form.residentId());
+            return entry != null
+                    && entry.equals(form)
+                    && expectedDigest.equalsIgnoreCase(form.evidenceSha256());
+        });
+        return new ResidenceServiceImpl(
+                new ResidenceDAO(db, audit),
+                new RoleBasedAuthorizationService(null),
+                Clock.fixed(now, ResidenceDAO.ZONE),
+                verifier);
+    }
+
+    private ResidenceBaselineForm presentForm() {
+        return new ResidenceBaselineForm(
+                presentResidentId,
+                ResidenceStatus.THUONG_TRU,
+                ResidenceStatus.THUONG_TRU,
+                SYNTHETIC_REF,
+                registerSha256,
+                SYNTHETIC_BY,
+                ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY);
+    }
+
+    private ResidenceBaselineForm absentForm() {
+        return new ResidenceBaselineForm(
+                absentResidentId,
+                ResidenceStatus.TAM_VANG,
+                ResidenceStatus.TAM_TRU,
+                SYNTHETIC_REF,
+                registerSha256,
+                SYNTHETIC_BY,
+                ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY);
+    }
+
+    private Map<Long, ResidenceBaselineForm> approvedMap() {
+        return Map.of(
+                presentResidentId, presentForm(),
+                absentResidentId, absentForm());
+    }
+
+    @BeforeAll
+    static void initSchemaAndRegister() throws Exception {
+        registerBytes = Files.readAllBytes(Path.of(REGISTER_PATH));
+        registerSha256 = sha256Hex(registerBytes);
+        assertEquals(EXPECTED_REGISTER_SHA256, registerSha256, "Register SHA-256 must match manifest");
+
+        db = new DatabaseConnection(DatabaseConfig.load());
+        try (var c = db.getConnection()) {
+            assertTrue(c.getCatalog().endsWith("_test"), "Must run in isolated *_test catalog");
+            assertEquals(8, c.getMetaData().getDatabaseMajorVersion());
+        }
+        for (String path : List.of(
+                "database/schema.sql",
+                "database/migrations/us001_household_apartment.sql",
+                "database/migrations/us002_residents.sql",
+                "database/migrations/us003_resident_version.sql",
+                "database/migrations/us004_residence_history.sql",
+                "database/migrations/us004_completion.sql",
+                "database/migrations/us005_fee_types.sql",
+                "database/migrations/us006_fee_rates.sql",
+                "database/migrations/us007_billing.sql",
+                "database/migrations/us019_audit_log.sql")) {
+            script(path);
+        }
+        loadDesktopAuditProcedure();
+    }
+
+    @BeforeEach
+    void resetFixtures() throws Exception {
+        FeeCategorySessionFixture.use(Role.ADMIN);
+        sql("DROP TRIGGER IF EXISTS qa_fail_baseline_event");
+        sql("TRUNCATE audit_logs");
+        sql("DROP TABLE IF EXISTS residence_baseline_evidence");
+        sql("DROP TABLE IF EXISTS residence_registration_requests");
+        sql("TRUNCATE residence_changes");
+        script("database/migrations/us004_completion.sql");
+        for (String t : List.of("invoice_lines", "invoices", "billing_periods", "residents",
+                "households", "apartments", "fee_rates", "fee_types")) {
+            sql("DELETE FROM " + t);
+        }
+        sql("INSERT IGNORE INTO users(id,username,password_hash,ho_ten,role) VALUES(71,'fee-test','synthetic','Test','ADMIN')");
+        script("database/migrations/us001_seed.sql");
+        script("database/migrations/us002_seed.sql");
+
+        var residents = new ResidentDAO(db);
+        presentResidentId = residents.findHead("HK-1002").orElseThrow().maNhanKhau();
+        absentResidentId = residents.findByMaHo("HK-1002").stream()
+                .filter(r -> !r.isHead())
+                .findFirst()
+                .orElseThrow()
+                .maNhanKhau();
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        sql("DROP TRIGGER IF EXISTS qa_fail_baseline_event");
+        FeeCategorySessionFixture.use(null);
+    }
+
+    @Test
+    void r1_t01_exactByteHashBindingAndOneByteTamperRejection() throws Exception {
+        assertEquals(EXPECTED_REGISTER_SHA256, sha256Hex(registerBytes));
+        byte[] tampered = registerBytes.clone();
+        tampered[0] = (byte) (tampered[0] ^ 0x01);
+        String tamperedHash = sha256Hex(tampered);
+        assertNotEquals(EXPECTED_REGISTER_SHA256, tamperedHash);
+
+        var before = fullSnapshot();
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        var tamperedForm = new ResidenceBaselineForm(
+                presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                SYNTHETIC_REF, tamperedHash, SYNTHETIC_BY, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY);
+        var rejected = svc.confirmBaseline(tamperedForm);
+        assertFalse(rejected.isSuccess());
+        assertTrue(rejected.fieldErrors().containsKey("baseline"));
+        assertEquals(before, fullSnapshot());
+
+        var accepted = svc.confirmBaseline(presentForm());
+        assertTrue(accepted.isSuccess(), accepted.message());
+        assertEquals(EXPECTED_REGISTER_SHA256,
+                scalarString("SELECT evidence_sha256 FROM residence_baseline_evidence LIMIT 1"));
+    }
+
+    @Test
+    void r1_t03_malformedAndMismatchedMetadataRejectedWithoutWrites() throws Exception {
+        var before = fullSnapshot();
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        var invalids = List.of(
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        SYNTHETIC_REF, "not-a-sha", SYNTHETIC_BY, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY),
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        "", registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY),
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        SYNTHETIC_REF, registerSha256, " ", ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY),
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        SYNTHETIC_REF, registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.UNVERIFIED),
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.TAM_TRU, ResidenceStatus.TAM_TRU,
+                        SYNTHETIC_REF, registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY)
+        );
+        for (var bad : invalids) {
+            var res = svc.confirmBaseline(bad);
+            assertEquals(ResidentResult.Status.VALIDATION_ERROR, res.status());
+            assertTrue(res.fieldErrors().containsKey("baseline"));
+        }
+        assertEquals(before, fullSnapshot());
+    }
+
+    @Test
+    void r1_t04_priorPresentStatusConsistencyAndReturnFromAbsentRestoresTamTru() throws Exception {
+        var before = fullSnapshot();
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+
+        assertEquals(ResidentResult.Status.VALIDATION_ERROR, svc.confirmBaseline(new ResidenceBaselineForm(
+                presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.TAM_TRU,
+                SYNTHETIC_REF, registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY)).status());
+        assertEquals(ResidentResult.Status.VALIDATION_ERROR, svc.confirmBaseline(new ResidenceBaselineForm(
+                absentResidentId, ResidenceStatus.TAM_VANG, null,
+                SYNTHETIC_REF, registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY)).status());
+        assertEquals(ResidentResult.Status.VALIDATION_ERROR, svc.confirmBaseline(new ResidenceBaselineForm(
+                absentResidentId, ResidenceStatus.TAM_VANG, ResidenceStatus.TAM_VANG,
+                SYNTHETIC_REF, registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY)).status());
+        assertEquals(before, fullSnapshot());
+
+        assertTrue(svc.confirmBaseline(absentForm()).isSuccess());
+        var later = syntheticService(AFTER_MIGRATION, registerBytes, approvedMap(), new SessionAuditTrail());
+        var returned = later.record(new ResidenceChangeForm(
+                absentResidentId, ResidenceEventType.TRO_LAI, "2026-12-01", null, null, null, null, "QA return"));
+        assertTrue(returned.isSuccess(), returned.message());
+        assertEquals(ResidenceStatus.TAM_TRU,
+                later.history(absentResidentId).data().orElseThrow().trangThaiHienTai());
+    }
+
+    @Test
+    void r1_t05_uniquenessSingleBaselineAndEvidenceRetryRejected() throws Exception {
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        assertTrue(svc.confirmBaseline(presentForm()).isSuccess());
+        var afterFirst = fullSnapshot();
+
+        assertEquals(1, scalar("SELECT COUNT(*) FROM residence_changes WHERE ma_nhan_khau=" + presentResidentId
+                + " AND loai_su_kien='BASELINE'"));
+        assertEquals(1, scalar("SELECT COUNT(*) FROM residence_baseline_evidence"));
+        assertEquals(SYNTHETIC_BY, scalarString("SELECT verified_by FROM residence_baseline_evidence LIMIT 1"));
+
+        var retry = svc.confirmBaseline(presentForm());
+        assertFalse(retry.isSuccess());
+        assertEquals(afterFirst, fullSnapshot());
+    }
+
+    @Test
+    void r1_t08_eventInsertFailureRollsBackTransactionAtomically() throws Exception {
+        var before = fullSnapshot();
+        sql("CREATE TRIGGER qa_fail_baseline_event BEFORE INSERT ON residence_changes FOR EACH ROW "
+                + "BEGIN IF NEW.loai_su_kien = 'BASELINE' THEN "
+                + "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'qa forced baseline insert fail'; "
+                + "END IF; END");
+
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        var res = svc.confirmBaseline(presentForm());
+        assertEquals(ResidentResult.Status.SYSTEM_ERROR, res.status());
+        assertEquals(before, fullSnapshot());
+    }
+
+    @Test
+    void r1_t09_relabelingSyntheticAsVerifiedBqtRejected() throws Exception {
+        var before = fullSnapshot();
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        var relabels = List.of(
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        SYNTHETIC_REF, registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.VERIFIED_BQT),
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        SYNTHETIC_REF, registerSha256, "BQT-FAKE", ResidenceVerificationStatus.VERIFIED_BQT),
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        "BQT-FAKE/register-v1", registerSha256, SYNTHETIC_BY, ResidenceVerificationStatus.VERIFIED_BQT),
+                new ResidenceBaselineForm(presentResidentId, ResidenceStatus.THUONG_TRU, ResidenceStatus.THUONG_TRU,
+                        "BQT-FAKE/register-v1", registerSha256, "BQT-FAKE", ResidenceVerificationStatus.VERIFIED_BQT)
+        );
+        for (var relabel : relabels) {
+            var res = svc.confirmBaseline(relabel);
+            assertEquals(ResidentResult.Status.VALIDATION_ERROR, res.status());
+            assertTrue(res.fieldErrors().containsKey("baseline"));
+        }
+        assertEquals(before, fullSnapshot());
+    }
+
+    @Test
+    void r1_t10_exactMigrationInstantAndNoFabricatedPriorHistory() throws Exception {
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        assertTrue(svc.confirmBaseline(presentForm()).isSuccess());
+        assertTrue(svc.confirmBaseline(absentForm()).isSuccess());
+
+        for (long id : List.of(presentResidentId, absentResidentId)) {
+            assertEquals(1, scalar("SELECT COUNT(*) FROM residence_changes WHERE ma_nhan_khau=" + id));
+            assertEquals("2026-11-15",
+                    scalarString("SELECT ngay_hieu_luc FROM residence_changes WHERE ma_nhan_khau=" + id));
+            assertEquals("2026-11-15 00:00:00",
+                    scalarString("SELECT DATE_FORMAT(effective_at,'%Y-%m-%d %H:%i:%s') FROM residence_changes WHERE ma_nhan_khau=" + id));
+            assertEquals(0, scalar("SELECT COUNT(*) FROM residence_changes WHERE ma_nhan_khau=" + id
+                    + " AND ngay_hieu_luc < '2026-11-15'"));
+            assertEquals(ResidenceVerificationStatus.SYNTHETIC_TEST_ONLY,
+                    svc.verification(id).data().orElseThrow().status());
+        }
+    }
+
+    @Test
+    void r1_t11_issuedInvoicesAndLinesRemainByteIdenticalAcrossMigration() throws Exception {
+        sql("INSERT INTO billing_periods(ky_thu,han_nop,created_by,created_at) VALUES('2026-11','2026-12-15',71,NOW())");
+        sql("INSERT INTO invoices(ma_hoa_don,ky_thu,ma_ho,so_can_ho,dien_tich,so_nhan_khau,tong_tien,han_nop,created_at) "
+                + "SELECT 'QA-R1-ISSUED','2026-11',ma_ho,so_can_ho,80,2,50000,'2026-12-15',NOW() "
+                + "FROM households WHERE ma_ho='HK-1002'");
+        sql("INSERT INTO fee_types(ma_loai_thu,ten_loai_thu,loai_thu,phuong_thuc_tinh,so_tien_mac_dinh,trang_thai) "
+                + "VALUES('QA_PHI','Phi QA','BAT_BUOC','THEO_CAN_HO',50000,'DANG_AP_DUNG')");
+        sql("INSERT INTO invoice_lines(ma_hoa_don,ma_loai_thu,ten_loai_thu,phuong_thuc_tinh,so_luong,don_gia,ngay_ap_dung_gia,thanh_tien) "
+                + "VALUES('QA-R1-ISSUED','QA_PHI','Phi QA','THEO_CAN_HO',1,50000,'2026-01-01',50000)");
+
+        var invoicesBefore = snapshot("invoices");
+        var linesBefore = snapshot("invoice_lines");
+
+        var svc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        assertTrue(svc.confirmBaseline(presentForm()).isSuccess());
+        assertTrue(svc.confirmBaseline(absentForm()).isSuccess());
+
+        assertEquals(invoicesBefore, snapshot("invoices"));
+        assertEquals(linesBefore, snapshot("invoice_lines"));
+    }
+
+    @Test
+    void r1_t12_preBaselineBillingFailsClosedWithoutInvoicesOrPeriods() throws Exception {
+        var billing = new BillingServiceImpl(
+                new BillingDAO(db),
+                new RoleBasedAuthorizationService(null),
+                Clock.fixed(AFTER_MIGRATION, ResidenceDAO.ZONE));
+        var result = billing.generatePeriod("2026-12");
+        assertEquals(BillingResult.Status.VALIDATION_ERROR, result.status());
+        assertTrue(result.fieldErrors().containsKey("baseline"));
+        assertEquals(0, scalar("SELECT COUNT(*) FROM billing_periods"));
+        assertEquals(0, scalar("SELECT COUNT(*) FROM invoices"));
+        assertEquals(0, scalar("SELECT COUNT(*) FROM invoice_lines"));
+    }
+
+    @Test
+    void r1_t13_defaultVerifierUnavailableAndUnauthorizedRolesDenied() throws Exception {
+        var before = fullSnapshot();
+        var defaultSvc = new ResidenceServiceImpl(
+                new ResidenceDAO(db, new SessionAuditTrail()),
+                new RoleBasedAuthorizationService(null),
+                Clock.fixed(MIGRATION_INSTANT, ResidenceDAO.ZONE));
+        var rejected = defaultSvc.confirmBaseline(presentForm());
+        assertEquals(ResidentResult.Status.VALIDATION_ERROR, rejected.status());
+        assertTrue(rejected.fieldErrors().containsKey("baseline"));
+
+        var syntheticSvc = syntheticService(MIGRATION_INSTANT, registerBytes, approvedMap(), new SessionAuditTrail());
+        for (Role role : Arrays.asList(Role.ACCOUNTANT, Role.RESIDENT, null)) {
+            FeeCategorySessionFixture.use(role);
+            assertThrows(AccessDeniedException.class, () -> syntheticSvc.confirmBaseline(presentForm()));
+        }
+        assertEquals(before, fullSnapshot());
+    }
+}
