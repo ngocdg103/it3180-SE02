@@ -4,14 +4,12 @@ New private schema and NEW identities only; does not revoke/rewrite existing gra
 Secrets written only to --secrets outside repository; never printed. Inspect all existing desktop roles separately.
 """
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import secrets
 import pymysql
-
 
 def split_sql_statements(script):
     """Delimiter-aware SQL statement splitter supporting DELIMITER $$ and ;."""
@@ -40,6 +38,7 @@ def split_sql_statements(script):
     return out
 
 
+
 def extract_triggers(script):
     """Delimiter-aware extraction of complete trigger bodies matching information_schema.triggers.ACTION_STATEMENT."""
     normalize = lambda value: ' '.join(value.split()).lower()
@@ -64,7 +63,7 @@ def desktop_manifest(q,source,repo):
     if not routine or routine[1:]!=('DEFINER','MODIFIES SQL DATA') or normalize(routine[0])!=normalize(expected):
         raise ValueError('Missing or unreviewed desktop audit capability; no EXECUTE grant issued')
     expected_triggers={}
-    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us022_vehicles.sql']:
+    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us022_vehicles.sql','us023_utilities.sql']:
         script=(repo/'database/migrations'/filename).read_text(encoding='utf-8')
         expected_triggers.update(extract_triggers(script))
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
@@ -98,7 +97,7 @@ def create_test_source(q, source, repo):
         raise ValueError('Explicit new TEST source required')
     q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
     q.execute('USE '+source)
-    for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us022_vehicles.sql']:
+    for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us022_vehicles.sql','database/migrations/us023_utilities.sql']:
         for statement in split_sql_statements((repo/path).read_text(encoding='utf-8')):
             if statement.strip():q.execute(statement)
 
@@ -142,7 +141,9 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
         if q.fetchone()[0]: raise ValueError('Mandatory roles require reviewed removal before provisioning desktop principals')
         if test_fixture:
             if not source.endswith('_test') or not managed.endswith('_test'):raise ValueError('TEST suffix required')
+
             create_test_source(q, source, repo)
+
         q.execute('CREATE DATABASE '+managed+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
         q.execute('USE '+managed)
         # DDL/triggers require migration/admin privileges; runtime never receives them.

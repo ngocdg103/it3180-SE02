@@ -67,7 +67,7 @@ def snapshot(config):
             if version not in ('8.0.46', '8.4.0'):
                 raise ValueError('Unsupported disposable engine')
             expected = {}
-            for filename in ['us003_resident_version.sql', 'us019_audit_log.sql', 'us022_vehicles.sql']:
+            for filename in ['us003_resident_version.sql', 'us019_audit_log.sql', 'us022_vehicles.sql', 'us023_utilities.sql']:
                 expected.update(PROVISION.extract_triggers((REPO/'database/migrations'/filename).read_text(encoding='utf-8')))
             q.execute('SELECT TRIGGER_NAME,ACTION_STATEMENT FROM information_schema.triggers WHERE trigger_schema=%s', (schema,))
             actual = {name: ' '.join(body.split()).lower() for name, body in q.fetchall() if name in expected}

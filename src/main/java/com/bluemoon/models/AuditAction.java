@@ -18,6 +18,8 @@ public enum AuditAction {
     /** US-017 metadata only; STARTED then terminal audit before internal visibility. */
     AGENCY_REPORT_GENERATE("AGENCY_REPORT"),
     ACCOUNT_PROFILE_UPDATE("ACCOUNT"), ACCOUNT_PASSWORD_CHANGE("ACCOUNT"),
+    /** US-023 synthetic utility obligation & full receipt confirmation (C07 allowlist preserved). */
+    UTILITY_OBLIGATION_CREATE("UTILITY_OBLIGATION"), UTILITY_FULL_CONFIRM("UTILITY_OBLIGATION"),
     /** US-022 vehicle registry mutations (QA-AUD-01: 7 fixed safe metadata keys only). */
     VEHICLE_REGISTER("VEHICLE"), VEHICLE_END("VEHICLE"), VEHICLE_TRANSFER("VEHICLE"), VEHICLE_CORRECT("VEHICLE");
 
