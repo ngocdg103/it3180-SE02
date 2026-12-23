@@ -40,3 +40,10 @@ Per local QA workspace policy (disk-space hygiene on host OS), disposable `.qa-t
 ```bash
 sha256sum -c docs/verification/evidence/qa-22183-final-20261223/SHA256SUMS.txt
 ```
+
+## Addendum (Priority B/C — US-023 Rev 5 Normative Matrix Correction)
+
+- Original Priority A commit (preserved unchanged): `89a57b5f43e9daf0d19c9ca9382ebef2d21b0d33`
+- Normative Rev 5 addendum (addresses Lead PR `#134` `#issuecomment-7980174508`): `docs/test/qa-us023-rev5-normative-matrix-addendum.md`
+- New targeted harness: `harnesses/QaUs023U19U20IT.java`
+- Sanitized U19/U20 logs: `logs/u19_mysql80_sanitized.log`, `logs/u19_mysql84_sanitized.log`, `logs/u20_mysql80_sanitized.log`, `logs/u20_mysql84_sanitized.log`

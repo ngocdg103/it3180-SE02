@@ -1,0 +1,8 @@
+# QaUs023U19U20IT U20 upgrade/utility/rollback drill on MySQL 8.0.46 (PASS)
+# Candidate: 0a8437b780a890420890b938f79fc8772e7d8f58
+
+QA_U19U20_RESTRICTED_ID=qa19_80_desktop@127.0.0.1|8.0.46|us023_u19_80_test
+U20_PASS=schema:us023_u20_80_upgrade_test,before:[inv=2,rcpt=2,total=1750000.00,paid=1600000.00,debt=150000.00,bp=1,il=0,ft=1],afterUpgrade:MATCH,afterUtility:MATCH,afterRollbackDrill:MATCH,utilRows:1,confRows:1,reqRows:2,auditRows:2
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.549 s -- in com.bluemoon.dao.QaUs023U19U20IT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
