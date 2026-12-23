@@ -179,7 +179,6 @@
     "residence_baseline_evidence": {
       "SELECT": true
     },
-<<<<<<< HEAD
     "utility_obligations": {
       "SELECT": true,
       "INSERT": [
@@ -209,7 +208,25 @@
       ]
     },
     "utility_mutation_requests": {
-=======
+      "SELECT": true,
+      "INSERT": [
+        "request_id",
+        "action_kind",
+        "actor_user_id",
+        "payload_version",
+        "payload_sha256",
+        "state",
+        "created_at"
+      ],
+      "UPDATE": [
+        "state",
+        "obligation_id",
+        "confirmation_id",
+        "result_status",
+        "result_version",
+        "completed_at"
+      ]
+    },
     "billing_vehicle_fence": {
       "SELECT": true,
       "UPDATE": [
@@ -288,7 +305,6 @@
       ]
     },
     "vehicle_mutation_requests": {
->>>>>>> origin/feature/us022-api-service
       "SELECT": true,
       "INSERT": [
         "request_id",
@@ -297,22 +313,11 @@
         "payload_version",
         "payload_sha256",
         "state",
-<<<<<<< HEAD
-=======
         "vehicle_id",
->>>>>>> origin/feature/us022-api-service
         "created_at"
       ],
       "UPDATE": [
         "state",
-<<<<<<< HEAD
-        "obligation_id",
-        "confirmation_id",
-        "result_status",
-        "result_version",
-        "completed_at"
-      ]
-=======
         "vehicle_id",
         "result_identity_revision_id",
         "result_type_revision_id",
@@ -341,7 +346,6 @@
         "type_revision_id",
         "membership_revision_id"
       ]
->>>>>>> origin/feature/us022-api-service
     }
   },
   "users": [],
