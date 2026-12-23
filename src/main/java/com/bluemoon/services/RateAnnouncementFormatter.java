@@ -90,6 +90,8 @@ public final class RateAnnouncementFormatter {
             case THEO_DIEN_TICH -> "/m²/tháng";
             case THEO_NHAN_KHAU -> "/người/tháng";
             case THEO_CAN_HO -> "/căn hộ/tháng";
+            case THEO_XE_MAY -> "/xe máy/tháng";
+            case THEO_O_TO -> "/ô tô/tháng";
             case TU_NGUYEN -> "";
         };
     }
@@ -104,6 +106,8 @@ public final class RateAnnouncementFormatter {
             case THEO_DIEN_TICH -> "Theo diện tích";
             case THEO_NHAN_KHAU -> "Theo nhân khẩu";
             case THEO_CAN_HO -> "Theo căn hộ";
+            case THEO_XE_MAY -> "Theo xe máy";
+            case THEO_O_TO -> "Theo ô tô";
             case TU_NGUYEN -> "Tự nguyện";
         };
     }

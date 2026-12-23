@@ -53,6 +53,16 @@ class RoleBasedAuthorizationServiceTest {
             {CONTRIBUTION_CAMPAIGN_CREATE, false, true, false},
             {CONTRIBUTION_RECORD, false, true, false},
             {AGENCY_REPORT_GENERATE, true, false, false},
+            // US-023: ACCOUNTANT read/write, ADMIN read-only.
+            {UTILITY_VIEW, true, true, false},
+            {UTILITY_OBLIGATION_CREATE, false, true, false},
+            {UTILITY_FULL_CONFIRM, false, true, false},
+            // US-022: ADMIN mutations, ADMIN/ACCOUNTANT read.
+            {VEHICLE_VIEW, true, true, false},
+            {VEHICLE_REGISTER, true, false, false},
+            {VEHICLE_END, true, false, false},
+            {VEHICLE_TRANSFER, true, false, false},
+            {VEHICLE_CORRECT, true, false, false},
             // CR-024 / US-024: building-wide fee rate announcements
             {RATE_ANNOUNCEMENT_VIEW, true, true, true},
             {RATE_ANNOUNCEMENT_EXPORT, true, true, false}
@@ -68,7 +78,7 @@ class RoleBasedAuthorizationServiceTest {
     }
 
     @Test void expectedMatrixCoversExactlyAllPermissions() {
-        assertEquals(31, Permission.values().length);
+        assertEquals(39, Permission.values().length);
         assertEquals(Permission.values().length, MATRIX.length);
         assertEquals(Permission.values().length, Arrays.stream(MATRIX).map(row -> row[0]).distinct().count());
     }
