@@ -1,0 +1,16 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.BillingControllerTest" time="1.659" tests="14" errors="0" skipped="0" failures="0">
+  <testcase name="duplicateFromAnotherUserIsReportedAndTheExistingPeriodIsShown" classname="com.bluemoon.controllers.BillingControllerTest" time="0.46" />
+  <testcase name="closeIsIdempotentDropsLateCallbacksButAnInFlightPublishStillCommits" classname="com.bluemoon.controllers.BillingControllerTest" time="0.067" />
+  <testcase name="nothingToBillIsExplained" classname="com.bluemoon.controllers.BillingControllerTest" time="0.099" />
+  <testcase name="moduleOwnsNoSceneAndRejectsOffFxLifecycle" classname="com.bluemoon.controllers.BillingControllerTest" time="0.048" />
+  <testcase name="missingRateBlocksPublishingAndNamesTheFee" classname="com.bluemoon.controllers.BillingControllerTest" time="0.079" />
+  <testcase name="doubleSubmitCreatesOneWriteAndLocksTheControlsWhileRunning" classname="com.bluemoon.controllers.BillingControllerTest" time="0.087" />
+  <testcase name="zeroTotalAndWarningsAreListedAndSkippedHouseholdsAreNotBilled" classname="com.bluemoon.controllers.BillingControllerTest" time="0.082" />
+  <testcase name="databaseFailureShowsGenericMessageWithoutDetails" classname="com.bluemoon.controllers.BillingControllerTest" time="0.091" />
+  <testcase name="previewOfAnExistingPeriodShowsItIsClosed" classname="com.bluemoon.controllers.BillingControllerTest" time="0.102" />
+  <testcase name="previewShowsServiceNumbersLinesAndWritesNothing" classname="com.bluemoon.controllers.BillingControllerTest" time="0.095" />
+  <testcase name="busyDatabaseKeepsThePreviewSoTheUserCanRetry" classname="com.bluemoon.controllers.BillingControllerTest" time="0.085" />
+  <testcase name="opensWithCurrentPeriodAndNoDataAndLoadsExistingPeriods" classname="com.bluemoon.controllers.BillingControllerTest" time="0.065" />
+  <testcase name="residentAndNoSessionCannotSeeActionsOrReachTheRepository" classname="com.bluemoon.controllers.BillingControllerTest" time="0.068" />
+  <testcase name="generateNeedsPreviewAndConfirmationThenShowsTheStoredSnapshot" classname="com.bluemoon.controllers.BillingControllerTest" time="0.2" />
+</testsuite>

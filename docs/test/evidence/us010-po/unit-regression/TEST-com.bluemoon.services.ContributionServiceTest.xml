@@ -1,0 +1,12 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ContributionServiceTest" time="0.283" tests="10" errors="0" skipped="0" failures="0">
+  <testcase name="auditOrDatabaseFailureRollsBackWithoutLeakingDetails" classname="com.bluemoon.services.ContributionServiceTest" time="0.017" />
+  <testcase name="sameUuidReplayIsSuccessWithReplayedFlag" classname="com.bluemoon.services.ContributionServiceTest" time="0.001" />
+  <testcase name="failedCommitIsReconciledByOriginalUuid" classname="com.bluemoon.services.ContributionServiceTest" time="0.034" />
+  <testcase name="roleMatrixIsEnforcedBeforeAnyConnectionOrDaoAccess" classname="com.bluemoon.services.ContributionServiceTest" time="0.002" />
+  <testcase name="sessionClearedOrReplacedBeforeCommitIsRolledBackAndDenied" classname="com.bluemoon.services.ContributionServiceTest" time="0.001" />
+  <testcase name="inputValidationAndEmptyLists" classname="com.bluemoon.services.ContributionServiceTest" time="0.001" />
+  <testcase name="writeOwnsOneReadCommittedTransactionAndCommitsOnce" classname="com.bluemoon.services.ContributionServiceTest" time="0.003" />
+  <testcase name="logoutWaitsForAnInFlightWriteSoAuditActorCannotChange" classname="com.bluemoon.services.ContributionServiceTest" time="0.215" />
+  <testcase name="businessRulesMapToSafeStatusesAndRollBack" classname="com.bluemoon.services.ContributionServiceTest" time="0.003" />
+  <testcase name="deniedResultsAreDefinitiveNoWrite" classname="com.bluemoon.services.ContributionServiceTest" time="0.0" />
+</testsuite>

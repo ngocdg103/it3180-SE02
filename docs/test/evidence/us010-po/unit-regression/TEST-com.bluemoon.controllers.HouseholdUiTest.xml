@@ -1,0 +1,17 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.HouseholdUiTest" time="6.807" tests="15" errors="0" skipped="0" failures="0">
+  <testcase name="emptyLoadingErrorAndRetry" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.342" />
+  <testcase name="createAc01RefreshesListWithExactMessage" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.61" />
+  <testcase name="detailLoadsAndEditAc03KeepsIdentifiersReadOnly" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.867" />
+  <testcase name="unexpectedFailureIsSanitizedAndRestoresControls" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.202" />
+  <testcase name="accessDeniedClearsPreviouslyVisibleDataAndForm" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.614" />
+  <testcase name="areaConfirmationCancelDoesNotSubmitAgain" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.414" />
+  <testcase name="areaConfirmationReusesExactPayloadOnApproval" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.598" />
+  <testcase name="validationKeepsRawInputAndDisplaysAllBackendFieldErrors" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.308" />
+  <testcase name="realServiceInMemoryIntegrationCoversCreateUpdateAndRead" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.952" />
+  <testcase name="detachedResultCannotOverwriteNewView" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.308" />
+  <testcase name="notFoundAndSystemErrorDoNotExposeDetail" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.203" />
+  <testcase name="listLoadsSixColumnsAndFiltersWithService" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.262" />
+  <testcase name="guiSnapshotsAndPrimaryControlsFit" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.536" />
+  <testcase name="duplicateAc02ShowsWarningAndDoesNotNavigateOrAddData" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.281" />
+  <testcase name="doubleSubmissionIsBlockedAndFxThreadRemainsResponsive" classname="com.bluemoon.controllers.HouseholdUiTest" time="0.272" />
+</testsuite>

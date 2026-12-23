@@ -1,0 +1,7 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.FeeCategoryModuleTest" time="0.174" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="lifecycleRejectsCallsOffFxThread" classname="com.bluemoon.controllers.FeeCategoryModuleTest" time="0.034" />
+  <testcase name="closingDuringWriteAllowsCompletionButDropsCallbackAndRefresh" classname="com.bluemoon.controllers.FeeCategoryModuleTest" time="0.032" />
+  <testcase name="realDatabaseFailureDisplaysGenericErrorAndRetainsInput" classname="com.bluemoon.controllers.FeeCategoryModuleTest" time="0.019" />
+  <testcase name="noSessionAndResidentAreDeniedByActualService" classname="com.bluemoon.controllers.FeeCategoryModuleTest" time="0.053" />
+  <testcase name="realServiceSuccessDuplicateAndPrecisionValidationReachUi" classname="com.bluemoon.controllers.FeeCategoryModuleTest" time="0.024" />
+</testsuite>

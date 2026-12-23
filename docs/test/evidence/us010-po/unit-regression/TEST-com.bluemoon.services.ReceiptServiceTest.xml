@@ -1,0 +1,30 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.ReceiptServiceTest" time="0.065" tests="28" errors="0" skipped="0" failures="0">
+  <testcase name="businessRefusalsAreNotSystemErrors(Reason, Status)[1]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.016" />
+  <testcase name="businessRefusalsAreNotSystemErrors(Reason, Status)[2]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="businessRefusalsAreNotSystemErrors(Reason, Status)[3]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="businessRefusalsAreNotSystemErrors(Reason, Status)[4]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.002" />
+  <testcase name="readsRejectInvalidRequestsAndDatabaseFailureIsNotEmptySuccess" classname="com.bluemoon.services.ReceiptServiceTest" time="0.0" />
+  <testcase name="exactReplayIsDuplicateNotSecondSuccessAndErrorsAreImmutable" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="logoutIsNotCachedAndDeniesBeforeValidation" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="invalidFieldsAndUnicodeAreValidatedTogether" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="paymentDateUsesVietnamDateRatherThanClockZone" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="sqlMappingNeverRetriesOrLeaks(int, Status)[1]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="sqlMappingNeverRetriesOrLeaks(int, Status)[2]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.0" />
+  <testcase name="sqlMappingNeverRetriesOrLeaks(int, Status)[3]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="sqlMappingNeverRetriesOrLeaks(int, Status)[4]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="sqlMappingNeverRetriesOrLeaks(int, Status)[5]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.002" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[1]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.003" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[2]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.002" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[3]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[4]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[5]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.0" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[6]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.002" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[7]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[8]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[9]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.0" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[10]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="invalidAmountNeverCallsRepository(String)[11]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.0" />
+  <testcase name="onlyAccountantMayRecordButStaffCanRead(Role)[1]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+  <testcase name="onlyAccountantMayRecordButStaffCanRead(Role)[2]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.0" />
+  <testcase name="onlyAccountantMayRecordButStaffCanRead(Role)[3]" classname="com.bluemoon.services.ReceiptServiceTest" time="0.001" />
+</testsuite>

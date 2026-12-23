@@ -1,0 +1,123 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.163" tests="121" errors="0" skipped="0" failures="0">
+  <testcase name="nullPermissionAndNullOrBlankApartmentAlwaysDeny" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.003" />
+  <testcase name="productionConstructorReadsRealSessionAfterEveryRoleChangeAndLogout" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.003" />
+  <testcase name="ownershipGuardStopsFakeDaoReadOnForeignApartmentOrResolverFailure" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.003" />
+  <testcase name="expectedMatrixCoversExactlyAllPermissions" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="roleGuardStopsFakeDaoOperationEvenIfUiAllowsButton" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[1]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[2]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[3]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[4]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[5]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[6]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.003" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[7]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[8]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[9]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[10]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[11]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[12]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[13]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[14]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[15]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.004" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[16]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[17]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[18]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[19]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[20]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[21]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[22]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[23]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[24]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[25]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[26]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[27]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[28]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[29]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[30]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[31]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[32]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[33]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[34]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[35]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[36]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[37]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[38]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[39]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[40]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[41]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[42]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[43]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[44]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[45]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[46]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[47]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[48]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[49]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[50]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[51]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[52]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[53]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[54]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[55]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[56]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[57]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[58]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[59]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[60]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[61]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[62]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[63]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[64]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[65]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[66]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[67]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[68]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[69]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[70]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[71]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[72]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[73]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[74]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[75]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[76]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[77]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[78]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[79]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[80]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[81]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[82]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[83]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="allPermissionsAcrossAllRoles(Permission, Role, boolean)[84]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="roleOnlyPermissionsNeverConsultOwnership" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="absentResolverAndMissingLinkDenyWithMatchingGuard" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[1]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[2]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[3]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[4]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[5]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[6]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[7]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[8]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[9]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[10]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[11]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[12]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.004" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[13]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[14]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.002" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[15]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[16]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[17]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[18]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[19]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[20]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[21]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[22]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[23]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[24]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[25]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[26]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[27]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="missingSessionDeniesEveryPermissionWithoutCallingResolver(Permission)[28]" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.0" />
+  <testcase name="residentScopeUsesTrustedUserIdAndExactApartmentAndCannotBypassOwnership" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+  <testcase name="resolverFailureDeniesAndDoesNotLeakSensitiveDetailsOrCause" classname="com.bluemoon.services.RoleBasedAuthorizationServiceTest" time="0.001" />
+</testsuite>

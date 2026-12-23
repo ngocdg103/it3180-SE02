@@ -1,0 +1,8 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ResidentPanelUiTest" time="2.162" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="headReplacementRequiresConfirmationAndDemotesOldHead" classname="com.bluemoon.controllers.ResidentPanelUiTest" time="0.487" />
+  <testcase name="createRefreshesListAndDuplicateClickDoesNotInsertTwice" classname="com.bluemoon.controllers.ResidentPanelUiTest" time="0.371" />
+  <testcase name="accountantCannotCreateAndClosedPanelClearsData" classname="com.bluemoon.controllers.ResidentPanelUiTest" time="0.196" />
+  <testcase name="adultWithoutCccdRetainsInputAndDisplaysFieldError" classname="com.bluemoon.controllers.ResidentPanelUiTest" time="0.351" />
+  <testcase name="vacantApartmentRefusalComesFromBackend" classname="com.bluemoon.controllers.ResidentPanelUiTest" time="0.364" />
+  <testcase name="duplicateCccdIsRejectedByExistingService" classname="com.bluemoon.controllers.ResidentPanelUiTest" time="0.378" />
+</testsuite>

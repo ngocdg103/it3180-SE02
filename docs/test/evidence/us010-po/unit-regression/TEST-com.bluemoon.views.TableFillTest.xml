@@ -1,0 +1,5 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.views.TableFillTest" time="0.079" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="narrowTableShowsEveryColumnWithoutHorizontalScroll" classname="com.bluemoon.views.TableFillTest" time="0.043" />
+  <testcase name="wideTableFillsItsWidth" classname="com.bluemoon.views.TableFillTest" time="0.015" />
+  <testcase name="codesAreNeverCutAndCellTextIsKept" classname="com.bluemoon.views.TableFillTest" time="0.019" />
+</testsuite>

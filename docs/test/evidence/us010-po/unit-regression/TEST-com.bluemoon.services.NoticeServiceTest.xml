@@ -1,0 +1,10 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.NoticeServiceTest" time="0.014" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="residentAndNoSessionAreDeniedBeforeAnyRead" classname="com.bluemoon.services.NoticeServiceTest" time="0.006" />
+  <testcase name="failuresAreGenericAndNeverPartial" classname="com.bluemoon.services.NoticeServiceTest" time="0.001" />
+  <testcase name="issueDateUsesVietnamTime" classname="com.bluemoon.services.NoticeServiceTest" time="0.002" />
+  <testcase name="validationAndMissingApartment" classname="com.bluemoon.services.NoticeServiceTest" time="0.0" />
+  <testcase name="wholePeriodReturnsEveryHouseholdInOrder" classname="com.bluemoon.services.NoticeServiceTest" time="0.0" />
+  <testcase name="periodNotGeneratedIsRefusedWithTheSrsMessage" classname="com.bluemoon.services.NoticeServiceTest" time="0.0" />
+  <testcase name="ac01NoticeMatchesTheStoredInvoiceExactly" classname="com.bluemoon.services.NoticeServiceTest" time="0.001" />
+  <testcase name="missingHeadIsNotAnError" classname="com.bluemoon.services.NoticeServiceTest" time="0.001" />
+</testsuite>

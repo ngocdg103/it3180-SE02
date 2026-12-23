@@ -1,0 +1,8 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.controllers.ReceiptControllerTest" time="0.606" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="successRefreshesReceiptsAndCreatesNewIntentWithoutFxJdbc" classname="com.bluemoon.controllers.ReceiptControllerTest" time="0.134" />
+  <testcase name="adminCannotRecordAndResidentCannotLoad" classname="com.bluemoon.controllers.ReceiptControllerTest" time="0.149" />
+  <testcase name="logoutBeforeCallbackDoesNotPublishReceiptData" classname="com.bluemoon.controllers.ReceiptControllerTest" time="0.088" />
+  <testcase name="unknownCommitFreezesSaveAndReconcilesWithoutRetry" classname="com.bluemoon.controllers.ReceiptControllerTest" time="0.104" />
+  <testcase name="validationKeepsIntentAndInputWithoutWrite" classname="com.bluemoon.controllers.ReceiptControllerTest" time="0.071" />
+  <testcase name="slowWriteKeepsFxResponsiveBlocksDoubleSubmitAndCloseDropsCallbacks" classname="com.bluemoon.controllers.ReceiptControllerTest" time="0.053" />
+</testsuite>

@@ -1,0 +1,8 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.AuthMySqlIT" time="1.909" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="jdbcLoginLockPersistsAcrossServicesAndExpiresAtDeadline" classname="com.bluemoon.services.AuthMySqlIT" time="0.582" />
+  <testcase name="schemaAndSeedCanBeReappliedAndStoredAdminCanLogin" classname="com.bluemoon.services.AuthMySqlIT" time="0.37" />
+  <testcase name="databaseRowLockPreventsLostUpdatesAcrossConnections" classname="com.bluemoon.services.AuthMySqlIT" time="0.053" />
+  <testcase name="preparedLookupTreatsInjectionAsLiteralUsername" classname="com.bluemoon.services.AuthMySqlIT" time="0.027" />
+  <testcase name="srsAdminDisplayNameFixtureIsPreservedBySeedAndLogin" classname="com.bluemoon.services.AuthMySqlIT" time="0.343" />
+  <testcase name="transactionalFailureRollsBackFailureCounter" classname="com.bluemoon.services.AuthMySqlIT" time="0.037" />
+</testsuite>

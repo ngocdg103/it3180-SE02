@@ -1,0 +1,13 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.ReceiptMySqlIT" time="8.359" tests="11" errors="0" skipped="0" failures="0">
+  <testcase name="overpaymentPersistsCreditAtomically" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.433" />
+  <testcase name="commitReplyLostIsNotRetriedAndIntentCanBeReconciled" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.237" />
+  <testcase name="partialThenFullAc01Ac02AndSnapshotNeverChanges" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.298" />
+  <testcase name="eightSameIntentRequestsProduceOneReceipt" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.209" />
+  <testcase name="migrationCanRepeatAndDatabaseRejectsFractionalMoneyAndMissingInvoice" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.182" />
+  <testcase name="concurrentFullSettlementRefusesSecondPaymentAndRbacStillApplies" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.148" />
+  <testcase name="eightDistinctPaymentsDoNotLoseUpdates" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.196" />
+  <testcase name="rollbackAfterRealSurplusWriteLeavesNoCreditOrReceipt" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.172" />
+  <testcase name="productionLockWaitReturnsBusyAndNeverLeavesPartialPayment" classname="com.bluemoon.dao.ReceiptMySqlIT" time="5.223" />
+  <testcase name="duplicateAndPayloadConflictCreateNoExtraReceipt" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.119" />
+  <testcase name="rollbackAfterRealInvoiceUpdateLeavesNoReceiptOrPaidAmount" classname="com.bluemoon.dao.ReceiptMySqlIT" time="0.109" />
+</testsuite>

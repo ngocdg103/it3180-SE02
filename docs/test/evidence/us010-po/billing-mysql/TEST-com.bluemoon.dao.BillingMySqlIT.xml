@@ -1,0 +1,33 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.dao.BillingMySqlIT" time="29.021" tests="31" errors="0" skipped="0" failures="0">
+  <testcase name="br02RealLookupAsksForConfirmationOnlyAfterBilling" classname="com.bluemoon.dao.BillingMySqlIT" time="1.034" />
+  <testcase name="differentPeriodsDoNotBlockOrDeadlockEachOtherAtRepositoryLevel" classname="com.bluemoon.dao.BillingMySqlIT" time="0.762" />
+  <testcase name="closedPeriodNeverChangesWhenInputsChangeLater" classname="com.bluemoon.dao.BillingMySqlIT" time="1.136" />
+  <testcase name="rateStartingExactlyOnFirstDayApplies" classname="com.bluemoon.dao.BillingMySqlIT" time="1.512" />
+  <testcase name="knownGapSnapshotImmutabilityIsApplicationLevelOnly" classname="com.bluemoon.dao.BillingMySqlIT" time="1.051" />
+  <testcase name="missingRateRollsBackEverythingAndReleasesTheKey" classname="com.bluemoon.dao.BillingMySqlIT" time="1.298" />
+  <testcase name="waiterBecomesDuplicateWhenTheHolderCommits" classname="com.bluemoon.dao.BillingMySqlIT" time="1.444" />
+  <testcase name="nothingToBillWritesNothing" classname="com.bluemoon.dao.BillingMySqlIT" time="0.872" />
+  <testcase name="ac01EndToEndOnRealMySql" classname="com.bluemoon.dao.BillingMySqlIT" time="0.828" />
+  <testcase name="zeroTotalHouseholdIsSkippedAndCountedOnTheMySqlPeriod" classname="com.bluemoon.dao.BillingMySqlIT" time="0.782" />
+  <testcase name="unknownCreatorFailsClosedWithoutPartialData" classname="com.bluemoon.dao.BillingMySqlIT" time="0.676" />
+  <testcase name="apartmentHistoryReadsOnlyTheStoredSnapshot" classname="com.bluemoon.dao.BillingMySqlIT" time="0.833" />
+  <testcase name="ratesCreatedThroughTheRealUs006DaoAreBilled" classname="com.bluemoon.dao.BillingMySqlIT" time="0.747" />
+  <testcase name="lockWaitTimeoutIsBusyAndTheRequestSucceedsOnceTheLockIsReleased" classname="com.bluemoon.dao.BillingMySqlIT" time="1.888" />
+  <testcase name="inputsChangingWhileGeneratingNeverProduceAnInternallyInconsistentInvoice" classname="com.bluemoon.dao.BillingMySqlIT" time="1.325" />
+  <testcase name="initialCategoryRateIsUsedByPreviewAndIssuedSnapshotSurvivesRateChanges" classname="com.bluemoon.dao.BillingMySqlIT" time="0.908" />
+  <testcase name="householdsAndResidentsAfterPeriodEndAreExcluded" classname="com.bluemoon.dao.BillingMySqlIT" time="0.782" />
+  <testcase name="previewWritesNothingAndExistingPreviewIsTheStoredSnapshot" classname="com.bluemoon.dao.BillingMySqlIT" time="1.055" />
+  <testcase name="conThieuIsGeneratedFromPayments" classname="com.bluemoon.dao.BillingMySqlIT" time="0.623" />
+  <testcase name="billingInputsAgreeWithTheUs006EffectiveRateQuery" classname="com.bluemoon.dao.BillingMySqlIT" time="0.673" />
+  <testcase name="inactiveAndVoluntaryFeesAreNotBilled" classname="com.bluemoon.dao.BillingMySqlIT" time="0.603" />
+  <testcase name="apartmentHistoryShowsCommittedPaymentStateAndKeepsTheSnapshot" classname="com.bluemoon.dao.BillingMySqlIT" time="0.633" />
+  <testcase name="databaseRejectsInvalidRows" classname="com.bluemoon.dao.BillingMySqlIT" time="0.561" />
+  <testcase name="rateInForceAtFirstDayOfPeriodIsUsed" classname="com.bluemoon.dao.BillingMySqlIT" time="0.599" />
+  <testcase name="vacantApartmentIsStillChargedManagementAndService" classname="com.bluemoon.dao.BillingMySqlIT" time="0.585" />
+  <testcase name="readEndpointsListAndGet" classname="com.bluemoon.dao.BillingMySqlIT" time="0.647" />
+  <testcase name="migrationIsIdempotentAndCreatesTheThreeTables" classname="com.bluemoon.dao.BillingMySqlIT" time="0.767" />
+  <testcase name="failureWhileWritingLinesRollsBackPeriodAndInvoices" classname="com.bluemoon.dao.BillingMySqlIT" time="0.812" />
+  <testcase name="manyThreadsGeneratingTheSamePeriodProduceExactlyOne" classname="com.bluemoon.dao.BillingMySqlIT" time="1.11" />
+  <testcase name="restrictForeignKeysProtectBilledData" classname="com.bluemoon.dao.BillingMySqlIT" time="0.773" />
+  <testcase name="secondGenerateIsDuplicateAndAddsNothing" classname="com.bluemoon.dao.BillingMySqlIT" time="0.765" />
+</testsuite>

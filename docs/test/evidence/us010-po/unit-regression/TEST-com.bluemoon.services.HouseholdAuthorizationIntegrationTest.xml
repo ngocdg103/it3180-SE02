@@ -1,0 +1,31 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.06" tests="29" errors="0" skipped="0" failures="0">
+  <testcase name="missingAuthorizationDependencyCannotConstructService" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="residentOwnershipNeverGrantsHouseholdProfileAccess" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="guardPrecedesValidationEvenWithNullInput(Operation)[1]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.013" />
+  <testcase name="guardPrecedesValidationEvenWithNullInput(Operation)[2]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="guardPrecedesValidationEvenWithNullInput(Operation)[3]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="guardPrecedesValidationEvenWithNullInput(Operation)[4]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="guardPrecedesValidationEvenWithNullInput(Operation)[5]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.0" />
+  <testcase name="defaultConstructorUsesCurrentSessionWithoutCachingOrStaleUiPermission" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="deniedUpdateDoesNotAlterExistingData" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.0" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[1]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.002" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[2]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[3]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[4]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[5]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[6]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[7]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[8]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.0" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[9]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.0" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[10]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[11]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.004" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[12]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[13]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.002" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[14]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.0" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[15]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[16]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[17]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[18]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[19]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+  <testcase name="everyEntryPointUsesApprovedPermissionAndStopsDaoWhenDenied(Operation, String, boolean)[20]" classname="com.bluemoon.services.HouseholdAuthorizationIntegrationTest" time="0.001" />
+</testsuite>

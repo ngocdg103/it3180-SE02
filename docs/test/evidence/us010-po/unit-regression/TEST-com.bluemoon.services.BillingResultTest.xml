@@ -1,0 +1,16 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.bluemoon.services.BillingResultTest" time="0.026" tests="14" errors="0" skipped="0" failures="0">
+  <testcase name="statusSetMatchesContract" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+  <testcase name="successRejectsNullData" classname="com.bluemoon.services.BillingResultTest" time="0.002" />
+  <testcase name="billingServiceSignaturesMatchContract" classname="com.bluemoon.services.BillingResultTest" time="0.002" />
+  <testcase name="successCarriesDataAndNoFieldErrors" classname="com.bluemoon.services.BillingResultTest" time="0.0" />
+  <testcase name="failureCannotUseSuccessStatus" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+  <testcase name="failureRejectsNullStatusAndMessage" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+  <testcase name="failureHasNoDataAndKeepsFieldErrors(Status)[1]" classname="com.bluemoon.services.BillingResultTest" time="0.002" />
+  <testcase name="failureHasNoDataAndKeepsFieldErrors(Status)[2]" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+  <testcase name="failureHasNoDataAndKeepsFieldErrors(Status)[3]" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+  <testcase name="failureHasNoDataAndKeepsFieldErrors(Status)[4]" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+  <testcase name="failureHasNoDataAndKeepsFieldErrors(Status)[5]" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+  <testcase name="failureHasNoDataAndKeepsFieldErrors(Status)[6]" classname="com.bluemoon.services.BillingResultTest" time="0.0" />
+  <testcase name="failureHasNoDataAndKeepsFieldErrors(Status)[7]" classname="com.bluemoon.services.BillingResultTest" time="0.0" />
+  <testcase name="fieldErrorsAreCopiedAndUnmodifiable" classname="com.bluemoon.services.BillingResultTest" time="0.001" />
+</testsuite>
