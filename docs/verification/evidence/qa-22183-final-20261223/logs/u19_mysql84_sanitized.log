@@ -1,0 +1,26 @@
+# QaUs023U19U20IT U19a/U19b/U19c on MySQL 8.4.0 restricted TLS (u20 failed in this run solely on seed column name ma_loai_phi; fixed & passed in u20_mysql84_sanitized.log)
+# Candidate: 0a8437b780a890420890b938f79fc8772e7d8f58
+
+QA_U19U20_RESTRICTED_ID=qa19_84_desktop@127.0.0.1|8.4.0|us023_u19_84_test
+U19B_PASS=firstApt:P0013,replayApt:P0013,newApt:P0014,relocWaitMs:639
+U19C_PASS=blankApt:INCOMPLETE_DATA,missingHh:NOT_FOUND,dbFkNotNull:ENFORCED,desktopUpdate:DENIED_1142_1143
+U19A_PASS=apt:P0012,waitMs:932,obligationId:6
+[ERROR] Tests run: 4, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 6.531 s <<< FAILURE! -- in com.bluemoon.dao.QaUs023U19U20IT
+[ERROR] com.bluemoon.dao.QaUs023U19U20IT.u20_upgradeOldFinanceFixtureUtilityActionsAndRollbackCompatibilityDrill -- Time elapsed: 1.091 s <<< ERROR!
+java.sql.SQLSyntaxErrorException: Unknown column 'ma_loai_phi' in 'field list'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:112)
+[ERROR] Errors:
+[ERROR]   QaUs023U19U20IT.u20_upgradeOldFinanceFixtureUtilityActionsAndRollbackCompatibilityDrill:481->seedOldFinanceFixture:194 ï¿½ SQLSyntaxError Unknown column 'ma_loai_phi' in 'field list'
+[ERROR] Tests run: 4, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project bluemoon:
+[ERROR]
+[ERROR] See <workspace>\.worktrees\us023-qa\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
