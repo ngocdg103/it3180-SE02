@@ -1,6 +1,46 @@
-﻿# US-024 rolling integration preparation and QA freeze protocol
+# US-024 rolling integration preparation and QA freeze protocol
 
 Preparation checkpoint: 2026-12-23 (+07:00). This is not a frozen QA candidate.
+
+## Authorized documentation closure checkpoint - 2026-12-23
+
+Owner now authorizes conditional documentation merges in order #137 then #138.
+This authorization does not extend to US-024 implementation merges.
+
+- QA was directly requested to publish corrective #137 commit `391194fc7f92dcc0fb86c9b56ddd10dc387cce8e`:
+  [publication request](https://github.com/ngocdg103/it3180-SE02/pull/137#issuecomment-7986786016).
+  Its remote HEAD still remains `cf285a7`; no correction or 19/19 verification
+  of the unpublished commit is asserted. Preserve the existing REQUEST CHANGES
+  until its exact source and three corrections have been inspected.
+- #138 received a fresh formal non-author APPROVED review as authenticated
+  `NHGVinh` (author `ngocdg103`), including a repeated six-cell/package audit:
+  [review](https://github.com/ngocdg103/it3180-SE02/pull/138#pullrequestreview-6476362453).
+  No #138 merge until corrected #137 is approved/merged and final combined-tree
+  compatibility is verified. The previous author-account COMMENT is not used as
+  approval. No separate human inspection is claimed.
+- Corrected UI milestone #136 is now published at
+  `24c967d337481d99b2825ad078087a204e188c9f`, tree
+  `6c165d72cccaf8c33e9c44274cc514fc2ea77c92` (`e859c6a` + `24c967d`).
+  Preliminary Lead component verification: JDK 17 / Maven 3.9.9, `mvn -B test
+  -Dtest=RateAnnouncementUiTest,RateAnnouncementExportAndFormatterTest,FeeRateControllerTest,FeeCategoryControllerTest,RoleBasedAuthorizationServiceTest`
+  passed 204 tests, zero failures/errors/skips. This selector excludes the demo
+  harness; developer-reported 205 uses a different selector and is not this run.
+  All 5 historical E2E manifest checksums match committed blobs. ProductionModules,
+  AuditAction, SessionAuditTrail and SessionContext are unchanged against branch base `9e06d49` (not all against current main). Preserve main's newer vehicle/utility audit actions, safe metadata and session lifecycle/commit-admission additions during integration; never copy old component files over them.
+  This is component verification only, not integrated restricted dual-engine QA.
+- The UI now uses explicit actor-bound export admission: pre-admission invalidation
+  prevents publication; admitted work may complete after logout with original-actor
+  audit attribution. Confirm this boundary in the applicable independent review
+  and final QA; do not impose the superseded blanket post-logout denial semantics.
+- Backend #135 remains `a475ef6` with mandatory B-01/B-02 corrections unpublished.
+  No component implementation is integrated, no final QA HEAD/tree is frozen,
+  and no rolling candidate PR is published at this checkpoint.
+
+After documentation merges, merge latest origin/main into this rolling branch
+while preserving this protocol, then integrate only the reviewed corrected
+milestones. The older preparation sections below remain history and the detailed
+merge/freeze protocol; the current checkpoint above supersedes stale availability
+or documentation-authorization statements below.
 
 ## Source identities and gates
 
