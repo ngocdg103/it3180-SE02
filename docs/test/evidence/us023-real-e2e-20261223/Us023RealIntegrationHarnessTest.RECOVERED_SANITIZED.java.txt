@@ -1,0 +1,672 @@
+// PROVENANCE: RECOVERED_AND_SANITIZED
+// The original temporary Us023RealIntegrationHarnessTest.java was deleted immediately after execution.
+// This copy was recovered from the local session tool-call log (pre-sanitization LF SHA-256:
+//   b482f89f8759fefb87962b08ac9f682387a0a41651035d6a45736adef024fdef)
+// and sanitized to remove local credentials and workstation paths. It is NOT the unmodified on-disk executed file.
+// Set BLUEMOON_US023_E2E_JDBC_URL, BLUEMOON_US023_E2E_USER, BLUEMOON_US023_E2E_PASSWORD,
+// and BLUEMOON_US023_E2E_SCREENSHOT_DIR to reproduce on a disposable *_test MySQL 8 schema.
+
+package com.bluemoon.controllers;
+
+import com.bluemoon.controllers.UtilityController.DialogPrompter;
+import com.bluemoon.dao.UtilityDAO;
+import com.bluemoon.dao.UtilityTxHooks;
+import com.bluemoon.models.Account;
+import com.bluemoon.models.Role;
+import com.bluemoon.models.UtilityConfirmFullRequest;
+import com.bluemoon.models.UtilityObligationView;
+import com.bluemoon.models.UtilityProvider;
+import com.bluemoon.models.UtilityRecordRequest;
+import com.bluemoon.models.UtilityResult;
+import com.bluemoon.models.UtilityStatus;
+import com.bluemoon.services.FeeCategorySessionFixture;
+import com.bluemoon.services.RoleBasedAuthorizationService;
+import com.bluemoon.services.SessionContext;
+import com.bluemoon.services.UtilityService;
+import com.bluemoon.services.UtilityServiceImpl;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
+import javafx.stage.Stage;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * TEMPORARY isolated TEST-only real UtilityController -> UtilityServiceImpl -> UtilityDAO -> MySQL 8.4.13 harness.
+ * Not committed; never modifies ProductionModules.
+ */
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class Us023RealIntegrationHarnessTest {
+    private static final String JDBC_URL = System.getenv().getOrDefault("BLUEMOON_US023_E2E_JDBC_URL", "<REDACTED_LOCAL_TEST_JDBC_URL>");
+    private static final String DB_USER = System.getenv().getOrDefault("BLUEMOON_US023_E2E_USER", "<REDACTED_TEST_DB_USER>");
+    private static final String DB_PASS = System.getenv().getOrDefault("BLUEMOON_US023_E2E_PASSWORD", "<REDACTED_TEST_DB_PASSWORD>");
+    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2027-01-15T02:30:00Z"), ZoneOffset.UTC);
+    private static final File SCREENSHOT_DIR = new File(System.getenv().getOrDefault("BLUEMOON_US023_E2E_SCREENSHOT_DIR", "target/us023-ui-screenshots"));
+
+    private static UUID createdObligationUuid;
+    private static long createdObligationId;
+
+    private UtilityController ui;
+    private Stage stage;
+
+    @BeforeAll
+    static void init() throws Exception {
+        assertTrue(SCREENSHOT_DIR.mkdirs() || SCREENSHOT_DIR.isDirectory());
+        try (Connection c = DriverManager.getConnection(JDBC_URL, DB_USER, DB_PASS)) {
+            assertTrue(c.getCatalog().endsWith("_test"), "Must run against disposable *_test DB");
+            assertEquals(8, c.getMetaData().getDatabaseMajorVersion(), "MySQL 8.x required");
+            System.out.println("HARNESS_MYSQL_VERSION=" + c.getMetaData().getDatabaseProductVersion()
+                    + " CATALOG=" + c.getCatalog());
+        }
+        var done = new CompletableFuture<Void>();
+        try {
+            Platform.startup(() -> {
+                Platform.setImplicitExit(false);
+                done.complete(null);
+            });
+        } catch (IllegalStateException alreadyRunning) {
+            done.complete(null);
+        }
+        done.get(10, TimeUnit.SECONDS);
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        fx(() -> {
+            if (ui != null) {
+                ui.close();
+                ui = null;
+            }
+            if (stage != null) {
+                stage.close();
+                stage = null;
+            }
+        });
+        FeeCategorySessionFixture.use(null);
+    }
+
+    private static Connection openRawConnection() throws SQLException {
+        return DriverManager.getConnection(JDBC_URL, DB_USER, DB_PASS);
+    }
+
+    private static void setSessionAccount(Account account) throws Exception {
+        Method m = SessionContext.class.getDeclaredMethod("setCurrentUser", Account.class);
+        m.setAccessible(true);
+        m.invoke(null, account);
+    }
+
+    @Test
+    @Order(1)
+    void flow1ListRegisterAndFilterRealServiceDaoMySql() throws Exception {
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        UtilityDAO dao = new UtilityDAO(Us023RealIntegrationHarnessTest::openRawConnection);
+        UtilityService realSvc = new UtilityServiceImpl(dao, new RoleBasedAuthorizationService(null), FIXED_CLOCK);
+
+        createdObligationUuid = UUID.randomUUID();
+        UtilityRecordRequest req = UtilityDialogs.buildRecordRequest(
+                createdObligationUuid, UtilityProvider.PWR_DEMO, " \u00A0000Ab-01 ", "H-DEMO", "2027-01", "250000");
+        assertEquals("000Ab-01", req.externalInvoiceNumber());
+
+        openWithStage(() -> realSvc, registerPrompter(Optional.of(req)));
+
+        // Verified empty before any insert
+        fireButton("#utilityRefreshButton");
+        awaitIdle();
+        assertTrue(labelText("#utilityMessage").contains("0 bản ghi"));
+        assertEquals(0, table().getItems().size());
+
+        // Register via real Service -> DAO -> MySQL; wait for post-mutation refresh to populate row
+        fireButton("#utilityRegisterButton");
+        awaitRowCount(1);
+        awaitIdle();
+
+        UtilityObligationView row = table().getItems().get(0);
+        createdObligationId = row.obligationId();
+        assertEquals("000Ab-01", row.externalInvoiceNumber());
+        assertEquals(UtilityStatus.UNPAID, row.status());
+        assertEquals(0L, row.version());
+        assertEquals("P0001", row.entryApartmentCode());
+        assertEquals(new BigDecimal("250000.00"), row.amount());
+
+        fx(() -> table().getSelectionModel().select(0));
+        awaitFx();
+        assertTrue(labelText("#utilityDetailConfirmation").contains("Chưa có xác nhận thu"));
+        captureScreenshot("01-accountant-registered-unpaid.png");
+
+        // Verify MySQL state & redacted audit
+        assertEquals(1, count("SELECT COUNT(*) FROM utility_obligations"));
+        assertEquals(0, count("SELECT COUNT(*) FROM utility_full_confirmations"));
+        assertEquals(1, count("SELECT COUNT(*) FROM audit_logs WHERE action = 'UTILITY_OBLIGATION_CREATE'"));
+        String afterData = queryString("SELECT after_data FROM audit_logs WHERE action = 'UTILITY_OBLIGATION_CREATE' LIMIT 1");
+        assertTrue(afterData.contains(createdObligationUuid.toString()));
+        assertFalse(afterData.contains("000Ab-01"));
+        assertFalse(afterData.contains("PWR_DEMO"));
+
+        // Filter tests: matching UNPAID -> 1; PAID -> 0; clear -> 1
+        fx(() -> {
+            combo("#utilityProviderFilter").setValue(UtilityController.ProviderFilter.PWR_DEMO);
+            textField("#utilityPeriodFilter").setText("2027-01");
+            textField("#utilityHouseholdFilter").setText("H-DEMO");
+            combo("#utilityStatusFilter").setValue(UtilityController.StatusFilter.UNPAID);
+        });
+        fireButton("#utilityRefreshButton");
+        awaitIdle();
+        assertEquals(1, table().getItems().size());
+
+        fx(() -> combo("#utilityStatusFilter").setValue(UtilityController.StatusFilter.PAID));
+        fireButton("#utilityRefreshButton");
+        awaitIdle();
+        assertEquals(0, table().getItems().size());
+        assertTrue(labelText("#utilityMessage").contains("0 bản ghi"));
+
+        fireButton("#utilityClearFilterButton");
+        awaitIdle();
+        assertEquals(1, table().getItems().size());
+        System.out.println("FLOW1_PASS obligationId=" + createdObligationId);
+    }
+
+    @Test
+    @Order(2)
+    void flow2ConfirmFullRefreshToPaidRelocationSnapshotAdminAndCrossActor() throws Exception {
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        UtilityDAO dao = new UtilityDAO(Us023RealIntegrationHarnessTest::openRawConnection);
+        UtilityService realSvc = new UtilityServiceImpl(dao, new RoleBasedAuthorizationService(null), FIXED_CLOCK);
+
+        UUID confirmUuid = UUID.randomUUID();
+        UtilityConfirmFullRequest confirmReq = new UtilityConfirmFullRequest(confirmUuid, createdObligationId, 0L);
+
+        openWithStage(() -> realSvc, confirmPrompter(Optional.of(confirmReq)));
+        fireButton("#utilityRefreshButton");
+        awaitIdle();
+        fx(() -> table().getSelectionModel().select(0));
+        awaitFx();
+
+        // Confirm full receipt -> post-mutation refresh to PAID
+        fireButton("#utilityConfirmFullButton");
+        awaitStatus(createdObligationId, UtilityStatus.PAID);
+        awaitIdle();
+
+        UtilityObligationView paid = table().getItems().get(0);
+        assertEquals(UtilityStatus.PAID, paid.status());
+        assertEquals(1L, paid.version());
+        assertTrue(paid.fullConfirmation().isPresent());
+
+        fx(() -> table().getSelectionModel().select(0));
+        awaitFx();
+        String confDetail = labelText("#utilityDetailConfirmation");
+        assertTrue(confDetail.contains("250000.00"));
+        assertTrue(confDetail.contains("không phải chứng từ thanh toán ngân hàng"));
+        captureScreenshot("02-accountant-confirmed-paid.png");
+
+        assertEquals(1, count("SELECT COUNT(*) FROM utility_full_confirmations"));
+        assertEquals(2, count("SELECT COUNT(*) FROM audit_logs WHERE action IN ('UTILITY_OBLIGATION_CREATE','UTILITY_FULL_CONFIRM')"));
+
+        // Verify original UUID A still replays UNPAID/v0 immutably after PAID/v1
+        UtilityRecordRequest replayOrig = UtilityDialogs.buildRecordRequest(
+                createdObligationUuid, UtilityProvider.PWR_DEMO, "000Ab-01", "H-DEMO", "2027-01", "250000");
+        var replayedA = realSvc.recordObligation(replayOrig);
+        assertEquals(UtilityResult.Status.SUCCESS, replayedA.status());
+        assertEquals(UtilityStatus.UNPAID, replayedA.payload().status());
+        assertEquals(0L, replayedA.payload().version());
+
+        // Cross-actor disclosure prevention: ACCOUNTANT #72 replaying #71's UUID -> IDEMPOTENCY_PAYLOAD_MISMATCH, null payload
+        setSessionAccount(new Account(72, "acc2_us023_test", "Accountant 2 Test", Role.ACCOUNTANT));
+        var crossActor = realSvc.recordObligation(replayOrig);
+        assertEquals(UtilityResult.Status.CONFLICT, crossActor.status());
+        assertEquals(UtilityResult.ConflictReason.IDEMPOTENCY_PAYLOAD_MISMATCH, crossActor.conflictReason());
+        assertNull(crossActor.payload());
+
+        // Relocate H-DEMO P0001 -> P0002 in DB and register new obligation 000Ab-02
+        exec("UPDATE households SET so_can_ho = 'P0002' WHERE ma_ho = 'H-DEMO'");
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        UtilityRecordRequest req2 = UtilityDialogs.buildRecordRequest(
+                UUID.randomUUID(), UtilityProvider.WATER_DEMO, "000Ab-02", "H-DEMO", "2027-02", "180000");
+        fx(() -> {
+            ui.close();
+            stage.close();
+        });
+        openWithStage(() -> realSvc, registerPrompter(Optional.of(req2)));
+        fireButton("#utilityRegisterButton");
+        awaitRowCount(2);
+        awaitIdle();
+
+        // Check ADMIN read-only + immutable entry-apartment snapshots
+        fx(() -> {
+            ui.close();
+            stage.close();
+        });
+        setSessionAccount(new Account(70, "admin_us023_test", "Admin Test", Role.ADMIN));
+        openWithStage(() -> realSvc, emptyPrompter());
+        assertFalse(button("#utilityRegisterButton").isVisible());
+        assertFalse(button("#utilityRegisterButton").isManaged());
+        assertFalse(button("#utilityConfirmFullButton").isVisible());
+        assertFalse(button("#utilityConfirmFullButton").isManaged());
+
+        fireButton("#utilityRefreshButton");
+        awaitRowCount(2);
+        awaitIdle();
+
+        boolean sawOldP0001 = false;
+        boolean sawNewP0002 = false;
+        int paidIndex = 0;
+        for (int i = 0; i < table().getItems().size(); i++) {
+            UtilityObligationView r = table().getItems().get(i);
+            if (r.externalInvoiceNumber().equals("000Ab-01")) {
+                assertEquals("P0001", r.entryApartmentCode());
+                assertEquals(UtilityStatus.PAID, r.status());
+                sawOldP0001 = true;
+                paidIndex = i;
+            }
+            if (r.externalInvoiceNumber().equals("000Ab-02")) {
+                assertEquals("P0002", r.entryApartmentCode());
+                assertEquals(UtilityStatus.UNPAID, r.status());
+                sawNewP0002 = true;
+            }
+        }
+        assertTrue(sawOldP0001 && sawNewP0002);
+        int selIdx = paidIndex;
+        fx(() -> table().getSelectionModel().select(selIdx));
+        awaitFx();
+        captureScreenshot("04-admin-readonly-relocation-snapshot.png");
+
+        // Verify RESIDENT disabled at construction with 0 service calls
+        fx(() -> {
+            ui.close();
+            stage.close();
+        });
+        FeeCategorySessionFixture.use(Role.RESIDENT);
+        var factoryCalls = new AtomicInteger();
+        openWithStage(() -> {
+            factoryCalls.incrementAndGet();
+            return realSvc;
+        }, emptyPrompter());
+        assertTrue(ui.view().isDisable());
+        assertEquals(0, factoryCalls.get());
+        System.out.println("FLOW2_PASS paid+relocation+admin+crossActor+resident");
+    }
+
+    @Test
+    @Order(3)
+    void flow3ReplayAfterUncertainCompletionCommitReplyLost() throws Exception {
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        var loseCommitAfterRealCommit = new AtomicBoolean(true);
+        var failNextOpen = new AtomicBoolean(false);
+        var daoCalls = new AtomicInteger();
+
+        UtilityDAO.Connections faultyConnections = () -> {
+            daoCalls.incrementAndGet();
+            if (failNextOpen.getAndSet(false)) {
+                throw new SQLException("simulated temporary DB outage");
+            }
+            Connection real = openRawConnection();
+            return (Connection) Proxy.newProxyInstance(
+                    Connection.class.getClassLoader(),
+                    new Class<?>[] { Connection.class },
+                    (proxy, method, args) -> {
+                        if ("commit".equals(method.getName()) && loseCommitAfterRealCommit.getAndSet(false)) {
+                            real.commit(); // Actually committed in MySQL!
+                            throw new SQLException("simulated commit reply lost");
+                        }
+                        try {
+                            return method.invoke(real, args);
+                        } catch (InvocationTargetException ex) {
+                            throw ex.getTargetException();
+                        }
+                    });
+        };
+
+        UtilityDAO dao = new UtilityDAO(faultyConnections);
+        UtilityService realSvc = new UtilityServiceImpl(dao, new RoleBasedAuthorizationService(null), FIXED_CLOCK);
+
+        UUID uncertainUuid = UUID.randomUUID();
+        UtilityRecordRequest req = UtilityDialogs.buildRecordRequest(
+                uncertainUuid, UtilityProvider.NET_DEMO, "000Ab-03", "H-DEMO", "2027-03", "320000");
+
+        openWithStage(() -> realSvc, registerPrompter(Optional.of(req)));
+
+        // First attempt: real commit happens, reply lost -> UncertainCommitException -> UNKNOWN -> UNKNOWN_PENDING
+        fireButton("#utilityRegisterButton");
+        awaitIdle();
+        assertNull(lookup("#utilityDiscardPendingButton"));
+        assertTrue(button("#utilityRetryPendingButton").isVisible());
+        assertTrue(button("#utilityRegisterButton").isDisable());
+        assertTrue(textField("#utilityHouseholdFilter").isDisable());
+        assertTrue(labelText("#utilityMessage").contains("UNKNOWN"));
+        captureScreenshot("03-accountant-unknown-pending-retry.png");
+
+        // Retry 1: DB outage -> definitive SYSTEM_ERROR -> MUST RETAIN pending!
+        failNextOpen.set(true);
+        fireButton("#utilityRetryPendingButton");
+        awaitIdle();
+        assertTrue(button("#utilityRetryPendingButton").isVisible());
+        assertTrue(button("#utilityRegisterButton").isDisable());
+        assertTrue(labelText("#utilityMessage").contains("SYSTEM_ERROR"));
+
+        // Retry 2: DB back -> durable COMPLETED receipt replay -> clears pending & refreshes table
+        fireButton("#utilityRetryPendingButton");
+        awaitRowCount(3);
+        awaitIdle();
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertFalse(button("#utilityRegisterButton").isDisable());
+        assertEquals(1, count("SELECT COUNT(*) FROM utility_obligations WHERE external_invoice_key = '000Ab-03'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM utility_mutation_requests WHERE request_id = '" + uncertainUuid + "'"));
+        System.out.println("FLOW3_PASS unknown->sysErrRetain->durableReplay daoCalls=" + daoCalls.get());
+    }
+
+    @Test
+    @Order(4)
+    void flow4FirstAttemptDefinitiveAuditErrorClearsPending() throws Exception {
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        UtilityDAO dao = new UtilityDAO(Us023RealIntegrationHarnessTest::openRawConnection);
+        UtilityService failingAuditSvc = new UtilityServiceImpl(
+                dao, new RoleBasedAuthorizationService(null), FIXED_CLOCK,
+                (tx, entry) -> { throw new SQLException("forced audit insert failure"); });
+
+        UtilityRecordRequest req = UtilityDialogs.buildRecordRequest(
+                UUID.randomUUID(), UtilityProvider.PWR_DEMO, "000Ab-AUDITFAIL", "H-DEMO", "2027-04", "150000");
+        openWithStage(() -> failingAuditSvc, registerPrompter(Optional.of(req)));
+
+        fireButton("#utilityRegisterButton");
+        awaitIdle();
+        assertTrue(labelText("#utilityMessage").contains("AUDIT_ERROR"));
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertFalse(button("#utilityRegisterButton").isDisable());
+        assertEquals(0, count("SELECT COUNT(*) FROM utility_obligations WHERE external_invoice_key = '000Ab-AUDITFAIL'"));
+        System.out.println("FLOW4_PASS auditErrorRollbackClearsPending");
+    }
+
+    @Test
+    @Order(5)
+    void flow5SessionInvalidationDuringMutationRollsBackAndSuppressesUi() throws Exception {
+        // Subcase A: Logout during mutation
+        runSessionLossSubcase("000Ab-LOGOUT", () -> FeeCategorySessionFixture.use(null));
+        // Subcase B: Same-user relogin advancing session generation (g -> g+1)
+        runSessionLossSubcase("000Ab-RELOGIN", () -> {
+            FeeCategorySessionFixture.use(null);
+            FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        });
+        System.out.println("FLOW5_PASS logout+sameUserReloginRollback");
+    }
+
+    private void runSessionLossSubcase(String invoiceKey, Runnable invalidateSession) throws Exception {
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        var beforeAdmitHit = new CountDownLatch(1);
+        var proceedAdmit = new CountDownLatch(1);
+        UtilityTxHooks hooks = new UtilityTxHooks() {
+            @Override
+            public void beforeAdmitCommit() {
+                beforeAdmitHit.countDown();
+                try {
+                    assertTrue(proceedAdmit.await(5, TimeUnit.SECONDS));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException(e);
+                }
+            }
+        };
+        UtilityDAO dao = new UtilityDAO(Us023RealIntegrationHarnessTest::openRawConnection, hooks);
+        UtilityService realSvc = new UtilityServiceImpl(dao, new RoleBasedAuthorizationService(null), FIXED_CLOCK);
+
+        UtilityRecordRequest req = UtilityDialogs.buildRecordRequest(
+                UUID.randomUUID(), UtilityProvider.PWR_DEMO, invoiceKey, "H-DEMO", "2027-05", "99000");
+        openWithStage(() -> realSvc, registerPrompter(Optional.of(req)));
+
+        fireButton("#utilityRegisterButton");
+        assertTrue(beforeAdmitHit.await(5, TimeUnit.SECONDS), "Timed out waiting for beforeAdmitCommit");
+        invalidateSession.run();
+        awaitFx();
+        proceedAdmit.countDown();
+        awaitIdle();
+
+        assertTrue(ui.view().isDisable());
+        assertTrue(table().getItems().isEmpty());
+        assertEquals(0, count("SELECT COUNT(*) FROM utility_obligations WHERE external_invoice_key = '" + invoiceKey + "'"));
+        fx(() -> {
+            ui.close();
+            stage.close();
+            ui = null;
+            stage = null;
+        });
+    }
+
+    // ---- helpers ----
+
+    private void openWithStage(Supplier<UtilityService> factory, DialogPrompter prompter) throws Exception {
+        fx(() -> {
+            ui = new UtilityController(factory, prompter);
+            Parent view = ui.view();
+            Scene scene = new Scene(view, 1120, 680);
+            stage = new Stage();
+            stage.setTitle("US-023 Real Integration Harness (TEST ONLY)");
+            stage.setScene(scene);
+            try {
+                stage.setX(-2000);
+                stage.setY(-2000);
+                stage.show();
+            } catch (Throwable ignored) {
+                view.applyCss();
+                view.layout();
+            }
+        });
+        awaitFx();
+    }
+
+    private void captureScreenshot(String filename) throws Exception {
+        File out = new File(SCREENSHOT_DIR, filename);
+        fx(() -> {
+            try {
+                Parent view = ui.view();
+                view.applyCss();
+                view.layout();
+                WritableImage fxImg = view.getScene().snapshot(null);
+                int w = (int) Math.round(fxImg.getWidth());
+                int h = (int) Math.round(fxImg.getHeight());
+                BufferedImage bi = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+                PixelReader pr = fxImg.getPixelReader();
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) {
+                        bi.setRGB(x, y, pr.getArgb(x, y));
+                    }
+                }
+                assertTrue(ImageIO.write(bi, "png", out), "Failed writing PNG " + out);
+                System.out.println("SCREENSHOT_SAVED=" + out.getName() + " SIZE=" + w + "x" + h + " BYTES=" + out.length());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    private void awaitRowCount(int expected) throws Exception {
+        long deadline = System.currentTimeMillis() + 5000;
+        while (System.currentTimeMillis() < deadline) {
+            var countRef = new AtomicInteger();
+            fx(() -> countRef.set(table().getItems().size()));
+            if (countRef.get() == expected) {
+                return;
+            }
+            Thread.sleep(25);
+        }
+        var actual = new AtomicInteger();
+        fx(() -> actual.set(table().getItems().size()));
+        assertEquals(expected, actual.get(), "Timed out waiting for table row count");
+    }
+
+    private void awaitStatus(long obligationId, UtilityStatus expected) throws Exception {
+        long deadline = System.currentTimeMillis() + 5000;
+        while (System.currentTimeMillis() < deadline) {
+            var match = new AtomicBoolean(false);
+            fx(() -> {
+                for (UtilityObligationView r : table().getItems()) {
+                    if (r.obligationId() == obligationId && r.status() == expected) {
+                        match.set(true);
+                    }
+                }
+            });
+            if (match.get()) {
+                return;
+            }
+            Thread.sleep(25);
+        }
+        fail("Timed out waiting for obligation #" + obligationId + " status " + expected);
+    }
+
+    private void fireButton(String selector) throws Exception {
+        fx(() -> button(selector).fire());
+    }
+
+    private Button button(String selector) {
+        return (Button) lookup(selector);
+    }
+
+    private TextField textField(String selector) {
+        return (TextField) lookup(selector);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> ComboBox<T> combo(String selector) {
+        return (ComboBox<T>) lookup(selector);
+    }
+
+    @SuppressWarnings("unchecked")
+    private TableView<UtilityObligationView> table() {
+        return (TableView<UtilityObligationView>) lookup("#utilityTable");
+    }
+
+    private String labelText(String selector) throws Exception {
+        var ref = new AtomicReference<String>();
+        fx(() -> ref.set(((Label) lookup(selector)).getText()));
+        return ref.get();
+    }
+
+    private Node lookup(String selector) {
+        return ui.view().lookup(selector);
+    }
+
+    private void awaitIdle() throws Exception {
+        var done = new CountDownLatch(1);
+        fx(() -> {
+            if (!ui.busyProperty().get()) {
+                done.countDown();
+                return;
+            }
+            ChangeListener<Boolean> listener = new ChangeListener<>() {
+                @Override
+                public void changed(ObservableValue<? extends Boolean> obs, Boolean oldV, Boolean newV) {
+                    if (!newV) {
+                        obs.removeListener(this);
+                        done.countDown();
+                    }
+                }
+            };
+            ui.busyProperty().addListener(listener);
+        });
+        assertTrue(done.await(8, TimeUnit.SECONDS), "Timed out waiting for UI idle");
+        awaitFx();
+    }
+
+    private static void awaitFx() throws Exception {
+        fx(() -> { });
+    }
+
+    private static void fx(Runnable action) throws Exception {
+        if (Platform.isFxApplicationThread()) {
+            action.run();
+            return;
+        }
+        var done = new CompletableFuture<Void>();
+        Platform.runLater(() -> {
+            try {
+                action.run();
+                done.complete(null);
+            } catch (Throwable t) {
+                done.completeExceptionally(t);
+            }
+        });
+        done.get(10, TimeUnit.SECONDS);
+    }
+
+    private static int count(String sql) throws SQLException {
+        try (Connection c = openRawConnection();
+             PreparedStatement s = c.prepareStatement(sql);
+             ResultSet rs = s.executeQuery()) {
+            assertTrue(rs.next());
+            return rs.getInt(1);
+        }
+    }
+
+    private static String queryString(String sql) throws SQLException {
+        try (Connection c = openRawConnection();
+             PreparedStatement s = c.prepareStatement(sql);
+             ResultSet rs = s.executeQuery()) {
+            assertTrue(rs.next());
+            return rs.getString(1);
+        }
+    }
+
+    private static void exec(String sql) throws SQLException {
+        try (Connection c = openRawConnection(); PreparedStatement s = c.prepareStatement(sql)) {
+            s.executeUpdate();
+        }
+    }
+
+    private static DialogPrompter emptyPrompter() {
+        return new DialogPrompter() {
+            @Override public Optional<UtilityRecordRequest> promptRegister() { return Optional.empty(); }
+            @Override public Optional<UtilityConfirmFullRequest> promptConfirmFull(UtilityObligationView row) { return Optional.empty(); }
+        };
+    }
+
+    private static DialogPrompter registerPrompter(Optional<UtilityRecordRequest> req) {
+        return new DialogPrompter() {
+            @Override public Optional<UtilityRecordRequest> promptRegister() { return req; }
+            @Override public Optional<UtilityConfirmFullRequest> promptConfirmFull(UtilityObligationView row) { return Optional.empty(); }
+        };
+    }
+
+    private static DialogPrompter confirmPrompter(Optional<UtilityConfirmFullRequest> req) {
+        return new DialogPrompter() {
+            @Override public Optional<UtilityRecordRequest> promptRegister() { return Optional.empty(); }
+            @Override public Optional<UtilityConfirmFullRequest> promptConfirmFull(UtilityObligationView row) { return req; }
+        };
+    }
+}

@@ -1,0 +1,58 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.bluemoon:bluemoon >------------------------
+[INFO] Building bluemoon 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24810 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (require-java-17) @ bluemoon ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ bluemoon ---
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ bluemoon ---
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ bluemoon ---
+[INFO] skip non existing resourceDirectory <LOCAL_WORKSPACE>\wt-review-us023-rolling\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ bluemoon ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 160 source files with javac [debug release 17] to target\test-classes
+[INFO] <LOCAL_WORKSPACE>/wt-review-us023-rolling/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Some input files use unchecked or unsafe operations.
+[INFO] <LOCAL_WORKSPACE>/wt-review-us023-rolling/src/test/java/com/bluemoon/controllers/AuditLogControllerTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ bluemoon ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.bluemoon.controllers.Us023RealIntegrationHarnessTest
+HARNESS_MYSQL_VERSION=8.4.13 CATALOG=bluemoon_us023_ui_e2e_test
+Dec 23, 2026 11:14:04 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4b53f538'
+SCREENSHOT_SAVED=01-accountant-registered-unpaid.png SIZE=1120x680 BYTES=35754
+FLOW1_PASS obligationId=1
+SCREENSHOT_SAVED=02-accountant-confirmed-paid.png SIZE=1120x680 BYTES=38533
+SCREENSHOT_SAVED=04-admin-readonly-relocation-snapshot.png SIZE=1120x680 BYTES=39311
+FLOW2_PASS paid+relocation+admin+crossActor+resident
+SCREENSHOT_SAVED=03-accountant-unknown-pending-retry.png SIZE=1120x680 BYTES=30224
+FLOW3_PASS unknown->sysErrRetain->durableReplay daoCalls=4
+FLOW4_PASS auditErrorRollbackClearsPending
+FLOW5_PASS logout+sameUserReloginRollback
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.643 s -- in com.bluemoon.controllers.Us023RealIntegrationHarnessTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.761 s
+[INFO] Finished at: 2026-12-23T11:14:08+07:00
+[INFO] ------------------------------------------------------------------------
