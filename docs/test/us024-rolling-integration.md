@@ -16,8 +16,9 @@ This authorization does not extend to US-024 implementation merges.
   `NHGVinh` (author `ngocdg103`), including a repeated six-cell/package audit:
   [review](https://github.com/ngocdg103/it3180-SE02/pull/138#pullrequestreview-6476362453).
   No #138 merge until corrected #137 is approved/merged and final combined-tree
-  compatibility is verified. The previous author-account COMMENT is not used as
-  approval. No separate human inspection is claimed.
+  compatibility is verified. The previous COMMENT is not used as approval. Live GitHub API records that
+  COMMENT under NHGVinh too; the earlier author-account explanation was
+  inaccurate. No separate human inspection is claimed.
 - Corrected UI milestone #136 is now published at
   `24c967d337481d99b2825ad078087a204e188c9f`, tree
   `6c165d72cccaf8c33e9c44274cc514fc2ea77c92` (`e859c6a` + `24c967d`).
