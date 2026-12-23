@@ -27,8 +27,8 @@
 
 Per local QA workspace policy (disk-space hygiene on host OS), disposable `.qa-tmp/` raw Maven/console logs produced during the `2026-12-23` test runs were cleaned after each report was finalized. **No raw logs were fabricated or regenerated.** Original committed raw test logs available on GitHub (`origin/main`) are preserved verbatim in:
 
-- **PR `#130` (merged `2b25a3e`):** `docs/verification/evidence/lead-closure-20261223/` (`case-results.json`, `us022-unit.log`, `us022-live80.log`, `us022-live80-corrective.log`, `us022-live84.log`, `us022-live84-corrective.log`, `us023-integrated.log`, `us023-live80.log`, `us023-live84.log`, `SHA256SUMS.txt` — manifest independently verified `9/9 EXACT MATCH`).
-- **PR `#132` (merged `9e06d49`):** `docs/verification/evidence/us023-real-e2e-20261223/` (`us023-rolling-0a8437b-focused.sanitized.log`, `us023-rolling-real-e2e.sanitized.log`, 4 TEST-only screenshots, recovered harness, `SHA256SUMS.txt`).
+- **PR `#130` (merged `2b25a3e`):** `docs/test/evidence/lead-closure-20261223/` (`case-results.json`, `us022-unit.log`, `us022-live80.log`, `us022-live80-corrective.log`, `us022-live84.log`, `us022-live84-corrective.log`, `us023-integrated.log`, `us023-live80.log`, `us023-live84.log`, `SHA256SUMS.txt` — manifest independently verified `9/9 EXACT MATCH`).
+- **PR `#132` (merged `9e06d49`):** `docs/test/evidence/us023-real-e2e-20261223/` (`us023-rolling-0a8437b-focused.sanitized.log`, `us023-rolling-real-e2e.sanitized.log`, 4 TEST-only screenshots, recovered harness, `SHA256SUMS.txt`).
 
 ## Sanitization Notes
 
@@ -44,6 +44,11 @@ sha256sum -c docs/verification/evidence/qa-22183-final-20261223/SHA256SUMS.txt
 ## Addendum (Priority B/C — US-023 Rev 5 Normative Matrix Correction)
 
 - Original Priority A commit (preserved unchanged): `89a57b5f43e9daf0d19c9ca9382ebef2d21b0d33`
-- Normative Rev 5 addendum (addresses Lead PR `#134` `#issuecomment-7980174508`): `docs/test/qa-us023-rev5-normative-matrix-addendum.md`
+- Previous addendum commit (preserved in Git history): `cf285a730cd5b90c102abcf0cf11e6b226bfb7a9`
+- Normative Rev 5 addendum (addresses Lead PR `#134` `#issuecomment-7980174508` and PR `#137` `#issuecomment-7981215954`): `docs/test/qa-us023-rev5-normative-matrix-addendum.md`
 - New targeted harness: `harnesses/QaUs023U19U20IT.java`
 - Sanitized U19/U20 logs: `logs/u19_mysql80_sanitized.log`, `logs/u19_mysql84_sanitized.log`, `logs/u20_mysql80_sanitized.log`, `logs/u20_mysql84_sanitized.log`
+- **Targeted precision notes (PR `#137` review `#issuecomment-7981215954`):**
+  - `u19c`: blank/missing-apartment `INCOMPLETE_DATA` check injects `lockHouseholdApartmentSnapshot -> Optional.of("")` via a wrapper inside a real restricted TLS transaction; missing household `NOT_FOUND` (restricted), schema `NOT NULL`/FK rejections (admin), and household `UPDATE` denial (`1143`, restricted) are live.
+  - `u20`: executes DDL, seeding, additive migration, **utility create/confirm actions**, and read-back via `openAdmin` (NOT a restricted desktop runtime), and simulates disabled writes using the read-only `ADMIN` role (does NOT execute an older application binary). It is a bounded compatibility drill when composed with prior restricted runtime (`gap01..03`, `ORA-01..06`, `u19a..c`) and `ProductionNavigationTest` (`4/4` nav disabled).
+  - Historical `u19_mysql{80,84}_sanitized.log` retain the original `u20` `Unknown column 'ma_loai_phi'` seed-column error; corrected `u20` `PASS` runs are in `u20_mysql{80,84}_sanitized.log`.

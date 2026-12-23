@@ -1,8 +1,8 @@
 b9da956c34b86a035a613d7dc51dcedf84c19a8d483c58ede8b7581aeb5beada  docs/test/qa-22183-acceptance-matrices.md
 184c6b18e51df7c9bb10e2f4cf919bc46572c0616019269dac9e4a1efeaef581  docs/test/qa-22183-us022-us023-final-report.md
-a61680b7c6c565d0543f1136be55302b3295da4a42a9d1191aae1a14804cdb56  docs/test/qa-us023-rev5-normative-matrix-addendum.md
+ba70c7be62bf9aa2e0b3e72cce4989ce3a206374648509c95662d0b9db2f5228  docs/test/qa-us023-rev5-normative-matrix-addendum.md
 6417649ba37fd26837dca3418c6a4f60d225cc3f1a80aa4fc15010198946f1e9  docs/verification/evidence/qa-22183-final-20261223/.gitattributes
-a9b8eb029c560e86620f6ff2457bf6b87d27513f176f72e1f75b54d3b1b1dda9  docs/verification/evidence/qa-22183-final-20261223/README.md
+ed9addafa09f94bba0412074b2e08d45853699c8ed0f9d685fc578cc33c87867  docs/verification/evidence/qa-22183-final-20261223/README.md
 fb5d835fb25e257a34f2de6fa0e62b3c0e03b4823c8bef1177d690c9979882d6  docs/verification/evidence/qa-22183-final-20261223/harnesses/QaUs023DaoMySqlIT.java
 10beb8a99c4654fa5a6186b2c0ceb1a1130bfa1129fc2f386f8ed7f2ed7158ee  docs/verification/evidence/qa-22183-final-20261223/harnesses/QaUs023FullOracleIT.java
 3c723258d97a67f89725dab5d3655bef45bbcf638619b62b34ca86d37744bdeb  docs/verification/evidence/qa-22183-final-20261223/harnesses/QaUs023GapClosureIT.java
