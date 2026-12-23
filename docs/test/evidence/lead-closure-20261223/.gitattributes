@@ -1,3 +1,3 @@
-*.log -text
+*.log -text -diff
 case-results.json -text
 SHA256SUMS.txt -text
