@@ -420,4 +420,68 @@ class FeeCategoryControllerTest {
         assertEquals(lists, service.listCalls.get());
         fx(() -> { controller.dispose(); return null; }); // idempotent
     }
+
+    @Test void initialRateNoticeDisclosesPublicPublicationOnlyForPositiveInitialRateCreate() throws Exception {
+        open();
+        loaded();
+        assertTrue(get(() -> label("initialDateLabel").getText().contains("công bố tới cư dân")));
+        assertFalse(get(() -> label("initialRateNoticeLabel").isVisible()));
+
+        // Entering positive initial amount reveals the public disclosure banner.
+        fx(() -> {
+            combo("kindBox").setValue(FeeKind.BAT_BUOC);
+            field("amountField").setText("7000");
+            return null;
+        });
+        assertTrue(get(() -> label("initialRateNoticeLabel").isVisible()));
+        assertTrue(get(() -> label("initialRateNoticeLabel").getText().contains("toàn bộ cư dân")));
+        assertTrue(get(() -> label("initialRateNoticeLabel").getText().contains("không nhập thông tin nội bộ")));
+
+        // Zero amount with no date hides it again.
+        fx(() -> { field("amountField").setText("0"); return null; });
+        assertFalse(get(() -> label("initialRateNoticeLabel").isVisible()));
+
+        // Selecting an initial effective date reveals it.
+        fx(() -> { this.<javafx.scene.control.DatePicker>node("initialRateDate").setValue(java.time.LocalDate.of(2027, 1, 1)); return null; });
+        assertTrue(get(() -> label("initialRateNoticeLabel").isVisible()));
+
+        // Switching to DONG_GOP hides it.
+        fx(() -> { combo("kindBox").setValue(FeeKind.DONG_GOP); return null; });
+        assertFalse(get(() -> label("initialRateNoticeLabel").isVisible()));
+
+        // Edit mode hides it even when the selected fee has a positive amount.
+        fx(() -> {
+            table().getSelectionModel().select(0);
+            button("editFeeButton").fire();
+            field("amountField").setText("9000");
+            return null;
+        });
+        assertFalse(get(() -> label("initialRateNoticeLabel").isVisible()));
+    }
+
+    @Test void creatingMandatoryFeeWithInitialRateReportsAnnouncementPublicationWhileUnpricedAndFailedDoNot() throws Exception {
+        open();
+        loaded();
+        // Unpriced create keeps original message without announcement publication suffix.
+        fill("PHI_ZERO", "Phí chưa có giá", FeeKind.BAT_BUOC, ChargeMethod.THEO_CAN_HO, "");
+        save();
+        waitUntil(() -> label("messageLabel").getText().contains("PHI_ZERO"));
+        assertFalse(get(() -> label("messageLabel").getText().contains("phát hành thông báo")));
+
+        // Failed initial-rate create never claims announcement publication.
+        service.createScript = form -> FeeTypeResult.failure(FeeTypeResult.Status.VALIDATION_ERROR, "Dữ liệu không hợp lệ",
+                Map.of("ngay_ap_dung", "Ngày không hợp lệ"));
+        fill("PHI_FAIL", "Phí lỗi tạo giá", FeeKind.BAT_BUOC, ChargeMethod.THEO_CAN_HO, "10000");
+        fx(() -> { this.<javafx.scene.control.DatePicker>node("initialRateDate").setValue(java.time.LocalDate.of(2027, 1, 1)); return null; });
+        save();
+        waitUntil(() -> !label("initialDateError").getText().isEmpty());
+        assertFalse(get(() -> label("messageLabel").getText().contains("phát hành thông báo")));
+
+        // Successful initial-rate create explicitly confirms resident announcement publication.
+        service.createScript = null;
+        save();
+        waitUntil(() -> label("messageLabel").getText().contains("PHI_FAIL"));
+        assertTrue(get(() -> label("messageLabel").getText().contains(
+                FeeCategoryController.INITIAL_ANNOUNCEMENT_PUBLISHED_SUFFIX.trim())));
+    }
 }

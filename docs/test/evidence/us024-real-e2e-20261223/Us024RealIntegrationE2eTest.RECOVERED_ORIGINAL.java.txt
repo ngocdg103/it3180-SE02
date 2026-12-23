@@ -1,0 +1,293 @@
+package com.bluemoon.controllers;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.bluemoon.config.DatabaseConfig;
+import com.bluemoon.config.DatabaseConnection;
+import com.bluemoon.dao.AuditLogDAO;
+import com.bluemoon.dao.FeeRateAnnouncementDAO;
+import com.bluemoon.dao.FeeRateDAO;
+import com.bluemoon.dao.FeeTypeDAO;
+import com.bluemoon.models.AuditAction;
+import com.bluemoon.models.FeeRate;
+import com.bluemoon.models.FeeRateAnnouncementView;
+import com.bluemoon.models.Role;
+import com.bluemoon.services.AccessDeniedException;
+import com.bluemoon.services.FeeCategorySessionFixture;
+import com.bluemoon.services.FeeRateAnnouncementResult;
+import com.bluemoon.services.FeeRateAnnouncementServiceImpl;
+import com.bluemoon.services.FeeRateServiceImpl;
+import com.bluemoon.services.RateAnnouncementExportService;
+import com.bluemoon.services.RoleBasedAuthorizationService;
+import com.bluemoon.services.SessionAuditTrail;
+import com.bluemoon.services.SessionContext;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import javafx.application.Platform;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * DISPOSABLE real integration E2E harness (never committed):
+ * JavaFX Controllers -> Real Services -> Real DAOs -> MySQL 8.4.x using RESTRICTED desktop principal.
+ * Admin connection is used strictly for pre/post invoice digest verification and trigger negative probes.
+ */
+class Us024RealIntegrationE2eTest {
+    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-12-23T05:00:00Z"), ZoneOffset.UTC);
+
+    private static DatabaseConnection runtimeDb;
+    private static DatabaseConnection adminDb;
+
+    @BeforeAll
+    static void setup() throws Exception {
+        Assumptions.assumeTrue("1".equals(System.getenv("BLUEMOON_MYSQL_TEST")));
+        Assumptions.assumeTrue("1".equals(System.getenv("BLUEMOON_US024_E2E_LIVE")));
+        DatabaseConfig runtimeCfg = DatabaseConfig.load();
+        runtimeDb = new DatabaseConnection(runtimeCfg);
+        String adminUser = System.getenv("BLUEMOON_ADMIN_DB_USER");
+        String adminPass = System.getenv("BLUEMOON_ADMIN_DB_PASSWORD");
+        adminDb = new DatabaseConnection(runtimeCfg.withAccount(adminUser, adminPass));
+
+        var ready = new CompletableFuture<Void>();
+        try {
+            Platform.startup(() -> {
+                Platform.setImplicitExit(false);
+                ready.complete(null);
+            });
+        } catch (IllegalStateException started) {
+            ready.complete(null);
+        }
+        ready.get(10, TimeUnit.SECONDS);
+    }
+
+    @AfterEach
+    void clearSession() {
+        FeeCategorySessionFixture.use(null);
+    }
+
+    private static <T> T fx(Callable<T> action) throws Exception {
+        var done = new CompletableFuture<T>();
+        Platform.runLater(() -> {
+            try {
+                done.complete(action.call());
+            } catch (Throwable failure) {
+                done.completeExceptionally(failure);
+            }
+        });
+        return done.get(10, TimeUnit.SECONDS);
+    }
+
+    private static void until(BooleanSupplier condition) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            if (fx(condition::getAsBoolean)) {
+                return;
+            }
+            Thread.sleep(15);
+        }
+        fail("Timed out waiting for live UI condition");
+    }
+
+    @Test
+    void fullRealIntegrationFlowUnderRestrictedDesktopPrincipal(@TempDir Path dir) throws Exception {
+        // Capture pre-test US-007 issued invoice snapshot digest
+        String invoiceBefore = invoiceDigest();
+        int announcementsBefore = count(adminDb, "SELECT COUNT(*) FROM fee_rate_announcements");
+        int billing2027Before = count(adminDb, "SELECT COUNT(*) FROM billing_periods WHERE ky_thu = '2027-01'");
+        assertEquals(0, billing2027Before, "Future period 2027-01 must NOT exist");
+
+        // Verify restricted desktop principal cannot UPDATE or DELETE fee_rate_announcements
+        try (Connection c = runtimeDb.getConnection()) {
+            assertThrows(SQLException.class, () -> {
+                try (PreparedStatement ps = c.prepareStatement(
+                        "UPDATE fee_rate_announcements SET don_gia_moi = 999999 WHERE announcement_id = 1")) {
+                    ps.executeUpdate();
+                }
+            });
+            assertThrows(SQLException.class, () -> {
+                try (PreparedStatement ps = c.prepareStatement(
+                        "DELETE FROM fee_rate_announcements WHERE announcement_id = 1")) {
+                    ps.executeUpdate();
+                }
+            });
+        }
+
+        // 1. Staff (ADMIN id=1) creates a future-effective fee rate through REAL FeeRateController -> FeeRateServiceImpl -> FeeRateDAO
+        useSeededUser(1L, "admin", "Ban Quan Tri", Role.ADMIN);
+        var auth = new RoleBasedAuthorizationService(null);
+        var auditTrail = new SessionAuditTrail();
+        var rateService = new FeeRateServiceImpl(new FeeRateDAO(runtimeDb, auditTrail), new FeeTypeDAO(runtimeDb, auditTrail), auth);
+        var feeRateController = fx(() -> new FeeRateController(rateService, auth, FIXED_CLOCK));
+        Parent feeRoot = fx(() -> {
+            Parent root = FeeRateController.load(feeRateController);
+            new Scene(root, 1050, 660);
+            root.applyCss();
+            root.layout();
+            return root;
+        });
+        until(() -> !feeRateController.busyProperty().get()
+                && !((TableView<?>) feeRoot.lookup("#historyTable")).getItems().isEmpty());
+
+        fx(() -> {
+            ((TextField) feeRoot.lookup("#priceField")).setText("8000.00");
+            ((DatePicker) feeRoot.lookup("#effectiveDate")).setValue(LocalDate.of(2027, 1, 1));
+            ((TextArea) feeRoot.lookup("#noteField")).setText("Dieu chinh theo nghi quyet 2026");
+            ((Button) feeRoot.lookup("#saveButton")).fire();
+            return null;
+        });
+        until(() -> ((Label) feeRoot.lookup("#messageLabel")).getText().contains("thành công")
+                && !feeRateController.busyProperty().get());
+        String successMsg = fx(() -> ((Label) feeRoot.lookup("#messageLabel")).getText());
+        assertTrue(successMsg.contains(FeeRateController.ANNOUNCEMENT_PUBLISHED_SUFFIX.trim()),
+                "Success message must confirm announcement publication: " + successMsg);
+
+        // 2. Atomic DB verification: +1 fee_rate and +1 fee_rate_announcements linked with oldRate=7000.00
+        assertEquals(announcementsBefore + 1, count(adminDb, "SELECT COUNT(*) FROM fee_rate_announcements"));
+        assertEquals(1, count(adminDb, "SELECT COUNT(*) FROM fee_rate_announcements WHERE ma_loai_thu='PHI_QL' AND don_gia_cu=7000.00 AND don_gia_moi=8000.00 AND ngay_ap_dung='2027-01-01' AND created_by=1"));
+        assertEquals(1, count(adminDb, "SELECT COUNT(*) FROM audit_logs WHERE action='FEE_RATE_CREATE' AND actor_user_id=1 AND outcome='SUCCESS'"));
+
+        // 3. Failed rate creation (duplicate effective date 2027-01-01) must NOT publish an announcement
+        int afterCreate = count(adminDb, "SELECT COUNT(*) FROM fee_rate_announcements");
+        fx(() -> {
+            ((TextField) feeRoot.lookup("#priceField")).setText("9500.00");
+            ((DatePicker) feeRoot.lookup("#effectiveDate")).setValue(LocalDate.of(2027, 1, 1));
+            ((TextArea) feeRoot.lookup("#noteField")).setText("Duplicate should fail");
+            ((Button) feeRoot.lookup("#saveButton")).fire();
+            return null;
+        });
+        until(() -> !((Label) feeRoot.lookup("#dateError")).getText().isEmpty() && !feeRateController.busyProperty().get());
+        String failMsg = fx(() -> ((Label) feeRoot.lookup("#messageLabel")).getText());
+        assertFalse(failMsg.contains("phát hành thông báo"), "Failed save must never claim publication");
+        assertEquals(afterCreate, count(adminDb, "SELECT COUNT(*) FROM fee_rate_announcements"));
+        fx(() -> {
+            feeRateController.dispose();
+            return null;
+        });
+
+        // 4. Resident (id=3) logs in and immediately sees the future-effective announcement WITHOUT billing period 2027-01
+        useSeededUser(3L, "resident", "Cu Dan", Role.RESIDENT);
+        var annService = new FeeRateAnnouncementServiceImpl(new FeeRateAnnouncementDAO(runtimeDb), auth);
+        var exporter = new RateAnnouncementExportService(auth, new AuditLogDAO(runtimeDb)::append, auditTrail, FIXED_CLOCK);
+        var resController = fx(() -> new RateAnnouncementController(
+                annService, exporter, auth, FIXED_CLOCK,
+                java.util.concurrent.Executors.newSingleThreadExecutor(j -> {
+                    var t = new Thread(j, "e2e-resident-worker");
+                    t.setDaemon(true);
+                    return t;
+                }),
+                true, name -> Optional.empty()));
+        Parent resRoot = fx(() -> {
+            Parent root = RateAnnouncementController.load(resController);
+            new Scene(root, 1200, 720);
+            root.applyCss();
+            root.layout();
+            return root;
+        });
+        until(() -> !resController.busyProperty().get()
+                && !((TableView<?>) resRoot.lookup("#announcementTable")).getItems().isEmpty());
+
+        @SuppressWarnings("unchecked")
+        TableView<FeeRateAnnouncementView> resTable = (TableView<FeeRateAnnouncementView>) resRoot.lookup("#announcementTable");
+        assertEquals(1, fx(() -> resTable.getItems().size()));
+        FeeRateAnnouncementView row = fx(() -> resTable.getItems().get(0));
+        assertEquals(new BigDecimal("7000.00"), row.oldRate());
+        assertEquals(new BigDecimal("8000.00"), row.newRate());
+        assertEquals(LocalDate.of(2027, 1, 1), row.effectiveDate());
+        assertFalse(fx(() -> ((Button) resRoot.lookup("#exportHtmlButton")).isVisible()));
+        assertFalse(fx(() -> ((Button) resRoot.lookup("#previewHtmlButton")).isVisible()));
+
+        // Resident cannot export directly at service boundary
+        Path forbiddenHtml = dir.resolve("resident-forbidden.html");
+        assertThrows(AccessDeniedException.class, () -> exporter.export(row, forbiddenHtml));
+        assertFalse(Files.exists(forbiddenHtml));
+
+        // Resident cannot access fee administration
+        assertThrows(AccessDeniedException.class, () -> rateService.listFeeTypes());
+        assertThrows(AccessDeniedException.class, () -> rateService.createRate(
+                new com.bluemoon.models.FeeRateForm("PHI_QL", "9000", LocalDate.of(2027, 2, 1), "hack")));
+
+        // 5. Logout invalidates resident controller cleanly and suppresses stale callbacks
+        FeeCategorySessionFixture.use(null);
+        until(() -> ((TableView<?>) resRoot.lookup("#announcementTable")).getItems().isEmpty());
+        assertEquals(RateAnnouncementController.SESSION_INVALIDATED, fx(() -> ((Label) resRoot.lookup("#messageLabel")).getText()));
+        fx(() -> {
+            resController.dispose();
+            return null;
+        });
+
+        // 6. Staff (ACCOUNTANT id=2) exports printable HTML and verifies real append_desktop_audit STARTED+SUCCESS rows
+        useSeededUser(2L, "accountant", "Ke Toan", Role.ACCOUNTANT);
+        Path exportedHtml = dir.resolve("staff-e2e-export.html");
+        FeeRateAnnouncementResult<Path> expRes = exporter.export(row, exportedHtml);
+        assertTrue(expRes.isSuccess(), "Staff export should succeed under restricted principal: " + expRes.message());
+        assertTrue(Files.exists(exportedHtml));
+        String html = Files.readString(exportedHtml, StandardCharsets.UTF_8);
+        assertTrue(html.contains("THÔNG BÁO THAY ĐỔI ĐƠN GIÁ"));
+        assertTrue(html.contains("7.000 VNĐ/m²/tháng"));
+        assertTrue(html.contains("8.000 VNĐ/m²/tháng"));
+        assertTrue(html.contains("01/01/2027 (Sắp áp dụng)"));
+        assertEquals(1, count(adminDb, "SELECT COUNT(*) FROM audit_logs WHERE action='NOTICE_EXPORT' AND outcome='STARTED' AND actor_user_id=2 AND JSON_EXTRACT(after_data,'$.pham_vi')='RATE_ANNOUNCEMENT'"));
+        assertEquals(1, count(adminDb, "SELECT COUNT(*) FROM audit_logs WHERE action='NOTICE_EXPORT' AND outcome='SUCCESS' AND actor_user_id=2 AND JSON_EXTRACT(after_data,'$.pham_vi')='RATE_ANNOUNCEMENT'"));
+
+        // 7. Existing issued US-007 invoice remains byte-identical
+        assertEquals(invoiceBefore, invoiceDigest(), "Issued US-007 invoice must remain unchanged");
+        assertEquals(0, count(adminDb, "SELECT COUNT(*) FROM billing_periods WHERE ky_thu = '2027-01'"));
+    }
+
+    private static void useSeededUser(long id, String username, String name, Role role) throws Exception {
+        // Use reflection on package-private SessionContext.setCurrentUser via FeeCategorySessionFixture? Better: call via reflection cleanly.
+        var m = SessionContext.class.getDeclaredMethod("setCurrentUser", com.bluemoon.models.Account.class);
+        m.setAccessible(true);
+        m.invoke(null, new com.bluemoon.models.Account(id, username, name, role));
+    }
+
+    private static String invoiceDigest() throws SQLException {
+        try (Connection c = adminDb.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "SELECT CONCAT(i.ma_hoa_don,'|',i.tong_tien,'|',i.da_thanh_toan,'|',i.trang_thai,'|',l.don_gia,'|',l.thanh_tien) "
+                             + "FROM invoices i JOIN invoice_lines l ON i.ma_hoa_don = l.ma_hoa_don ORDER BY i.ma_hoa_don, l.ma_loai_thu");
+             ResultSet rs = ps.executeQuery()) {
+            var sb = new StringBuilder();
+            while (rs.next()) {
+                sb.append(rs.getString(1)).append('\n');
+            }
+            return sb.toString();
+        }
+    }
+
+    private static int count(DatabaseConnection db, String sql) throws SQLException {
+        try (Connection c = db.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            assertTrue(rs.next());
+            return rs.getInt(1);
+        }
+    }
+}

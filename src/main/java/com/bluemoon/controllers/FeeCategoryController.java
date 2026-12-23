@@ -56,6 +56,8 @@ public final class FeeCategoryController {
     static final String MSG_LOAD_ERROR = "Không tải được danh mục khoản thu.";
     static final String MSG_EMPTY = "Chưa có khoản thu nào.";
     static final String MSG_LOADING = "Đang tải...";
+    static final String INITIAL_ANNOUNCEMENT_PUBLISHED_SUFFIX =
+            " Hệ thống đã phát hành thông báo biểu phí ban đầu cho cư dân.";
 
     private static final Pattern CODE = Pattern.compile("[A-Z0-9_]{1,20}");
     private static final String ERROR_STYLE = "error-text";
@@ -107,7 +109,7 @@ public final class FeeCategoryController {
     @FXML private ComboBox<ChargeMethod> methodBox;
     @FXML private TextField amountField;
     @FXML private javafx.scene.control.DatePicker initialRateDate;
-    @FXML private Label initialDateLabel, initialDateError;
+    @FXML private Label initialDateLabel, initialDateError, initialRateNoticeLabel;
     @FXML private ComboBox<FeeStatus> statusBox;
     @FXML private Label codeError;
     @FXML private Label nameError;
@@ -187,6 +189,8 @@ public final class FeeCategoryController {
         kindBox.setItems(FXCollections.observableArrayList(FeeKind.values()));
         statusBox.setItems(FXCollections.observableArrayList(FeeStatus.values()));
         kindBox.valueProperty().addListener((obs, old, now) -> onKindChanged(old, now));
+        amountField.textProperty().addListener((obs, old, now) -> updateInitialRateNotice());
+        initialRateDate.valueProperty().addListener((obs, old, now) -> updateInitialRateNotice());
         // UI convenience: codes are upper case. The Service still validates on its own.
         codeField.setTextFormatter(new TextFormatter<String>(change -> {
             change.setText(change.getText().toUpperCase());
@@ -256,6 +260,22 @@ public final class FeeCategoryController {
         methodBox.setDisable(contribution || denied);
         amountField.setDisable(contribution || denied);
         initialRateDate.setDisable(contribution || denied || editingCode != null);
+        updateInitialRateNotice();
+    }
+
+    private void updateInitialRateNotice() {
+        if (initialRateNoticeLabel == null) { return; }
+        boolean show = editingCode == null
+                && kindBox.getValue() != FeeKind.DONG_GOP
+                && (isPositiveNumber(text(amountField)) || initialRateDate.getValue() != null);
+        initialRateNoticeLabel.setVisible(show);
+        initialRateNoticeLabel.setManaged(show);
+    }
+
+    private static boolean isPositiveNumber(String value) {
+        if (value == null || value.isEmpty()) { return false; }
+        try { return new BigDecimal(value).signum() > 0; }
+        catch (NumberFormatException notANumber) { return false; }
     }
 
     private void resetForm() {
@@ -276,6 +296,7 @@ public final class FeeCategoryController {
         amountField.setDisable(denied);
         clearErrors();
         showMessage("", false);
+        updateInitialRateNotice();
         updateActions();
     }
     private boolean canUpdate() { return authorization.canAccess(com.bluemoon.models.Permission.FEE_CATEGORY_UPDATE); }
@@ -292,6 +313,7 @@ public final class FeeCategoryController {
         initialRateDate.setDisable(true); initialRateDate.setVisible(false); initialRateDate.setManaged(false);
         initialDateLabel.setVisible(false); initialDateLabel.setManaged(false);
         initialDateError.setVisible(false); initialDateError.setManaged(false);
+        updateInitialRateNotice();
         codeField.setText(editingCode); codeField.setEditable(false); nameField.setText(selected.tenKhoanThu());
         kindBox.setValue(selected.loai()); methodBox.setValue(selected.hinhThuc()); amountField.setText(selected.soTienMacDinh().toPlainString()); statusBox.setValue(selected.trangThai());
         formTitle.setText("Sửa khoản thu "+editingCode); saveButton.setText("Lưu thay đổi");
@@ -301,7 +323,7 @@ public final class FeeCategoryController {
         var selected=feeTable.getSelectionModel().getSelectedItem();
         if(selected==null || selected.trangThai()==FeeStatus.NGUNG_AP_DUNG)return;
         confirm("Ngừng áp dụng khoản thu "+selected.maKhoanThu()+"?",() -> {
-            setSaving(true); run(() -> service.deactivateFeeType(selected.maKhoanThu()),this::onSaved,this::onSaveFailed);
+            setSaving(true); run(() -> service.deactivateFeeType(selected.maKhoanThu()),r -> onSaved(r, false),this::onSaveFailed);
         });
     }
     private void confirm(String message,Runnable approved) {
@@ -328,7 +350,8 @@ public final class FeeCategoryController {
         Map<String, String> errors = validate(form);
         if (!errors.isEmpty()) { showFieldErrors(errors); return; }
         String code=editingCode;
-        Runnable submit=() -> { setSaving(true); run(() -> code==null ? service.createFeeType(form) : service.updateFeeType(code,form),this::onSaved,this::onSaveFailed); };
+        boolean createsInitialRate = (code == null && form.ngayApDungBanDau() != null);
+        Runnable submit=() -> { setSaving(true); run(() -> code==null ? service.createFeeType(form) : service.updateFeeType(code,form),r -> onSaved(r, createsInitialRate),this::onSaveFailed); };
         if(code!=null && form.trangThai()!=editingStatus)confirm("Đổi trạng thái khoản thu "+code+" sang "+form.trangThai().label()+"?",submit);
         else submit.run();
     }
@@ -362,13 +385,14 @@ public final class FeeCategoryController {
         catch (NumberFormatException notANumber) { return false; }
     }
 
-    private void onSaved(FeeTypeResult<FeeType> result) {
+    private void onSaved(FeeTypeResult<FeeType> result, boolean createsInitialRate) {
         setSaving(false);
         if (result.isSuccess()) {
             resetForm();
-            showMessage("OK".equals(result.message())
+            String baseMessage = "OK".equals(result.message())
                 ? "Cập nhật khoản thu " + result.data().orElseThrow().maKhoanThu() + " thành công"
-                : result.message(), false);
+                : result.message();
+            showMessage(createsInitialRate ? baseMessage + INITIAL_ANNOUNCEMENT_PUBLISHED_SUFFIX : baseMessage, false);
             reload();
             return;
         }
