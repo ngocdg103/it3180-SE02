@@ -241,18 +241,33 @@ class UtilityUiTest {
     // UI-U04: Invoice case/leading-zero preservation, 1..50 code points, control chars, period validation
     @Test
     void uiU04ClientValidationPreservesCaseAndRejectsInvalidInvoiceOrPeriod() throws Exception {
-        assertEquals("000Ab-01", UtilityDialogs.trimUnicodeWhitespace(" \u00A0000Ab-01\t"));
+        assertEquals("000Ab-01", UtilityDialogs.trimUnicodeWhitespace(" \u00A0000Ab-01\t\n\u3000"));
         assertNotEquals("000Ab-01", UtilityDialogs.trimUnicodeWhitespace("000ab-01"));
         assertTrue(UtilityDialogs.validateRegisterInputs(
                 UtilityProvider.PWR_DEMO, "000Ab-01", "H-DEMO", "2027-01", "250000").isEmpty());
+        String fiftySupplementary = "\uD83D\uDE00".repeat(50);
+        assertEquals(100, fiftySupplementary.length());
+        assertTrue(UtilityDialogs.validateRegisterInputs(
+                UtilityProvider.PWR_DEMO, fiftySupplementary, "H-DEMO", "2027-01", "250000").isEmpty());
+        assertEquals(fiftySupplementary, UtilityDialogs.buildRecordRequest(
+                UUID.randomUUID(), UtilityProvider.PWR_DEMO, " \u00A0" + fiftySupplementary + "\t\n ",
+                "H-DEMO", "2027-01", "250000").externalInvoiceNumber());
+        assertTrue(UtilityDialogs.validateRegisterInputs(
+                UtilityProvider.PWR_DEMO, "\uD83D\uDE00".repeat(51), "H-DEMO", "2027-01", "250000").isPresent());
         assertTrue(UtilityDialogs.validateRegisterInputs(
                 null, "000Ab-01", "H-DEMO", "2027-01", "250000").isPresent());
         assertTrue(UtilityDialogs.validateRegisterInputs(
                 UtilityProvider.PWR_DEMO, "   ", "H-DEMO", "2027-01", "250000").isPresent());
         assertTrue(UtilityDialogs.validateRegisterInputs(
                 UtilityProvider.PWR_DEMO, "A".repeat(51), "H-DEMO", "2027-01", "250000").isPresent());
-        assertTrue(UtilityDialogs.validateRegisterInputs(
-                UtilityProvider.PWR_DEMO, "00\u0007Ab", "H-DEMO", "2027-01", "250000").isPresent());
+        for (String badControl : List.of("00\tAb", "00\nAb", "00\u0007Ab", "00\u007FAb", "00\u0085Ab", "\u0007Ab")) {
+            assertTrue(UtilityDialogs.validateRegisterInputs(
+                    UtilityProvider.PWR_DEMO, badControl, "H-DEMO", "2027-01", "250000").isPresent(),
+                    "Expected validateRegisterInputs rejection for control char");
+            assertThrows(IllegalArgumentException.class, () -> UtilityDialogs.buildRecordRequest(
+                    UUID.randomUUID(), UtilityProvider.PWR_DEMO, badControl, "H-DEMO", "2027-01", "250000"),
+                    "Expected buildRecordRequest rejection for control char");
+        }
         assertTrue(UtilityDialogs.validateRegisterInputs(
                 UtilityProvider.PWR_DEMO, "000Ab-01", "H-DEMO", "2027-13", "250000").isPresent());
 
@@ -320,7 +335,85 @@ class UtilityUiTest {
         assertFalse(button("#utilityRegisterButton").isDisable());
     }
 
-    // UI-U07: First-attempt ambiguous SYSTEM_ERROR/AUDIT_ERROR + strict retry retention until authoritative SUCCESS
+    // UI-U06b: First-attempt contractually definitive SYSTEM_ERROR/AUDIT_ERROR clear pending (PR #124 Rev 5 Row 8)
+    @Test
+    void uiU06bFirstAttemptDefinitiveSystemAndAuditErrorClearPending() throws Exception {
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        UtilityObligationView initial = unpaidRow(12L, UtilityProvider.PWR_DEMO, "000Ab-01",
+                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 0L);
+        UtilityRecordRequest recReq = UtilityDialogs.buildRecordRequest(
+                UUID.randomUUID(), UtilityProvider.PWR_DEMO, "000Ab-02", "H-DEMO", "2027-01", "250000");
+        UtilityConfirmFullRequest confReq = new UtilityConfirmFullRequest(UUID.randomUUID(), 12L, 0L);
+        var recStep = new AtomicInteger();
+        var confStep = new AtomicInteger();
+
+        UtilityService svc = new StubUtilityService() {
+            @Override
+            public UtilityResult<UtilityPage<UtilityObligationView>> listByProviderPeriodHousehold(UtilityFilter filter) {
+                return okPage(List.of(initial), 0, filter.pageSize(), 1L, false);
+            }
+
+            @Override
+            public UtilityResult<UtilityObligationView> recordObligation(UtilityRecordRequest req) {
+                return recStep.getAndIncrement() == 0
+                        ? fail(Status.SYSTEM_ERROR, ConflictReason.NONE, UtilityField.NONE)
+                        : fail(Status.AUDIT_ERROR, ConflictReason.NONE, UtilityField.AUDIT);
+            }
+
+            @Override
+            public UtilityResult<UtilityObligationView> confirmFullReceipt(UtilityConfirmFullRequest req) {
+                return confStep.getAndIncrement() == 0
+                        ? fail(Status.AUDIT_ERROR, ConflictReason.NONE, UtilityField.AUDIT)
+                        : fail(Status.SYSTEM_ERROR, ConflictReason.NONE, UtilityField.NONE);
+            }
+        };
+
+        open(() -> svc, new DialogPrompter() {
+            @Override
+            public Optional<UtilityRecordRequest> promptRegister() {
+                return Optional.of(recReq);
+            }
+
+            @Override
+            public Optional<UtilityConfirmFullRequest> promptConfirmFull(UtilityObligationView row) {
+                return Optional.of(confReq);
+            }
+        });
+
+        // recordObligation first-attempt SYSTEM_ERROR -> definitive non-commit, pending cleared
+        fireButton("#utilityRegisterButton");
+        awaitIdle();
+        assertTrue(labelText("#utilityMessage").contains("SYSTEM_ERROR"));
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertFalse(button("#utilityRegisterButton").isDisable());
+        assertFalse(textField("#utilityHouseholdFilter").isDisable());
+
+        // recordObligation first-attempt AUDIT_ERROR -> definitive non-commit, pending cleared
+        fireButton("#utilityRegisterButton");
+        awaitIdle();
+        assertTrue(labelText("#utilityMessage").contains("AUDIT_ERROR"));
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertFalse(button("#utilityRegisterButton").isDisable());
+
+        // confirmFullReceipt first-attempt AUDIT_ERROR then SYSTEM_ERROR -> pending cleared
+        fireButton("#utilityRefreshButton");
+        awaitIdle();
+        fx(() -> table().getSelectionModel().select(0));
+        fireButton("#utilityConfirmFullButton");
+        awaitIdle();
+        assertTrue(labelText("#utilityMessage").contains("AUDIT_ERROR"));
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertFalse(button("#utilityRegisterButton").isDisable());
+        assertFalse(button("#utilityConfirmFullButton").isDisable());
+
+        fireButton("#utilityConfirmFullButton");
+        awaitIdle();
+        assertTrue(labelText("#utilityMessage").contains("SYSTEM_ERROR"));
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertFalse(button("#utilityRegisterButton").isDisable());
+    }
+
+    // UI-U07: First-attempt UNKNOWN + strict retry retention across definitive rejections until authoritative SUCCESS
     @Test
     void uiU07AmbiguousFirstAttemptAndStrictRetryRetainExactUuidAndDto() throws Exception {
         FeeCategorySessionFixture.use(Role.ACCOUNTANT);
@@ -348,54 +441,217 @@ class UtilityUiTest {
             public UtilityResult<UtilityObligationView> recordObligation(UtilityRecordRequest req) {
                 seenReqs.add(req);
                 return switch (step.getAndIncrement()) {
-                    case 0 -> fail(Status.SYSTEM_ERROR, ConflictReason.NONE, UtilityField.NONE);
-                    case 1 -> fail(Status.AUDIT_ERROR, ConflictReason.NONE, UtilityField.AUDIT);
-                    case 2 -> fail(Status.CONFLICT, ConflictReason.IDEMPOTENCY_PAYLOAD_MISMATCH, UtilityField.REQUEST_ID);
-                    case 3 -> ok(unrelated);
-                    case 4 -> null;
+                    case 0 -> fail(Status.UNKNOWN, ConflictReason.NONE, UtilityField.REQUEST_ID);
+                    case 1 -> fail(Status.SYSTEM_ERROR, ConflictReason.NONE, UtilityField.NONE);
+                    case 2 -> fail(Status.AUDIT_ERROR, ConflictReason.NONE, UtilityField.AUDIT);
+                    case 3 -> fail(Status.CONFLICT, ConflictReason.IDEMPOTENCY_PAYLOAD_MISMATCH, UtilityField.REQUEST_ID);
+                    case 4 -> fail(Status.VALIDATION_ERROR, ConflictReason.NONE, UtilityField.INVOICE_NUMBER);
+                    case 5 -> ok(unrelated);
+                    case 6 -> null;
                     default -> ok(matching);
                 };
             }
         };
 
         open(() -> svc, registerPrompter(Optional.of(original)));
-        fireButton("#utilityRegisterButton"); // first-attempt SYSTEM_ERROR -> UNKNOWN_PENDING
+        fireButton("#utilityRegisterButton"); // first-attempt UNKNOWN (Rev 5 Row 7) -> UNKNOWN_PENDING
         awaitIdle();
         assertNull(lookup("#utilityDiscardPendingButton"));
         assertTrue(button("#utilityRetryPendingButton").isVisible());
         assertTrue(button("#utilityRegisterButton").isDisable());
         assertTrue(textField("#utilityHouseholdFilter").isDisable());
 
-        // Retry 1: AUDIT_ERROR -> still pending
+        // Retry 1: definitive SYSTEM_ERROR -> MUST still retain pending
         fireButton("#utilityRetryPendingButton");
         awaitIdle();
         assertTrue(button("#utilityRetryPendingButton").isVisible());
 
-        // Retry 2: IDEMPOTENCY_PAYLOAD_MISMATCH -> still pending
+        // Retry 2: definitive AUDIT_ERROR -> MUST still retain pending
         fireButton("#utilityRetryPendingButton");
         awaitIdle();
         assertTrue(button("#utilityRetryPendingButton").isVisible());
 
-        // Retry 3: unrelated SUCCESS -> rejected, still pending
+        // Retry 3: IDEMPOTENCY_PAYLOAD_MISMATCH -> MUST still retain pending
         fireButton("#utilityRetryPendingButton");
         awaitIdle();
         assertTrue(button("#utilityRetryPendingButton").isVisible());
 
-        // Retry 4: malformed SUCCESS (payload == null) -> rejected, still pending
+        // Retry 4: VALIDATION_ERROR -> MUST still retain pending
         fireButton("#utilityRetryPendingButton");
         awaitIdle();
         assertTrue(button("#utilityRetryPendingButton").isVisible());
 
-        // Retry 5: authoritative matching SUCCESS -> clears pending & refreshes
+        // Retry 5: unrelated SUCCESS -> rejected, MUST still retain pending
+        fireButton("#utilityRetryPendingButton");
+        awaitIdle();
+        assertTrue(button("#utilityRetryPendingButton").isVisible());
+
+        // Retry 6: null result -> MUST still retain pending
+        fireButton("#utilityRetryPendingButton");
+        awaitIdle();
+        assertTrue(button("#utilityRetryPendingButton").isVisible());
+
+        // Retry 7: authoritative matching SUCCESS -> clears pending & refreshes
         fireButton("#utilityRetryPendingButton");
         assertTrue(refreshed.await(5, TimeUnit.SECONDS));
         awaitIdle();
         assertFalse(button("#utilityRetryPendingButton").isVisible());
         assertFalse(button("#utilityRegisterButton").isDisable());
-        assertEquals(6, seenReqs.size());
+        assertEquals(8, seenReqs.size());
         for (UtilityRecordRequest seen : seenReqs) {
             assertSame(original, seen);
             assertEquals(original.requestId(), seen.requestId());
+        }
+    }
+
+    // UI-U07b: First-attempt unexpected exception and unrelated SUCCESS enter UNKNOWN_PENDING and reconcile
+    @Test
+    void uiU07bFirstAttemptUnexpectedExceptionAndUnrelatedSuccessEnterPendingAndReconcile() throws Exception {
+        // Subcase (a): confirmFullReceipt throws RuntimeException on first attempt
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        var seenConfirms = new ArrayList<UtilityConfirmFullRequest>();
+        var confStep = new AtomicInteger();
+        var confListCalls = new AtomicInteger();
+        var confRefreshed = new CountDownLatch(1);
+        UtilityObligationView initial = unpaidRow(21L, UtilityProvider.PWR_DEMO, "000Ab-01",
+                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 0L);
+        UtilityObligationView paid = paidRow(21L, UtilityProvider.PWR_DEMO, "000Ab-01",
+                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 1L, 77L);
+        UtilityConfirmFullRequest confOrig = new UtilityConfirmFullRequest(UUID.randomUUID(), 21L, 0L);
+
+        UtilityService confSvc = new StubUtilityService() {
+            @Override
+            public UtilityResult<UtilityPage<UtilityObligationView>> listByProviderPeriodHousehold(UtilityFilter filter) {
+                int n = confListCalls.incrementAndGet();
+                UtilityObligationView row = n >= 2 ? paid : initial;
+                if (n >= 2) {
+                    confRefreshed.countDown();
+                }
+                return okPage(List.of(row), 0, filter.pageSize(), 1L, false);
+            }
+
+            @Override
+            public UtilityResult<UtilityObligationView> confirmFullReceipt(UtilityConfirmFullRequest req) {
+                seenConfirms.add(req);
+                return switch (confStep.getAndIncrement()) {
+                    case 0 -> throw new RuntimeException("commit timeout");
+                    case 1 -> fail(Status.SYSTEM_ERROR, ConflictReason.NONE, UtilityField.NONE);
+                    default -> ok(paid);
+                };
+            }
+        };
+
+        open(() -> confSvc, confirmPrompter(Optional.of(confOrig)));
+        fireButton("#utilityRefreshButton");
+        awaitIdle();
+        fx(() -> table().getSelectionModel().select(0));
+        fireButton("#utilityConfirmFullButton");
+        awaitIdle();
+        assertTrue(button("#utilityRetryPendingButton").isVisible());
+        assertTrue(button("#utilityRegisterButton").isDisable());
+
+        // Retry 1: definitive SYSTEM_ERROR must NOT clear earlier uncertain request
+        fireButton("#utilityRetryPendingButton");
+        awaitIdle();
+        assertTrue(button("#utilityRetryPendingButton").isVisible());
+
+        // Retry 2: authoritative matching PAID SUCCESS clears pending & refreshes
+        fireButton("#utilityRetryPendingButton");
+        assertTrue(confRefreshed.await(5, TimeUnit.SECONDS));
+        awaitIdle();
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertEquals(UtilityStatus.PAID, table().getItems().get(0).status());
+        assertEquals(3, seenConfirms.size());
+        for (UtilityConfirmFullRequest seen : seenConfirms) {
+            assertSame(confOrig, seen);
+            assertEquals(confOrig.requestId(), seen.requestId());
+        }
+        fx(ui::close);
+        ui = null;
+
+        // Subcase (b): recordObligation returns unrelated SUCCESS on first attempt
+        FeeCategorySessionFixture.use(Role.ACCOUNTANT);
+        var seenRecords = new ArrayList<UtilityRecordRequest>();
+        var recStep = new AtomicInteger();
+        var recRefreshed = new CountDownLatch(1);
+        UtilityRecordRequest recOrig = UtilityDialogs.buildRecordRequest(
+                UUID.randomUUID(), UtilityProvider.PWR_DEMO, "000Ab-03", "H-DEMO", "2027-01", "250000");
+        UtilityObligationView unrelated = unpaidRow(98L, UtilityProvider.NET_DEMO, "OTHER-98",
+                "H-OTHER", "A-OTHER", "2027-01", AMT_250K, 0L);
+        UtilityObligationView matching = unpaidRow(22L, UtilityProvider.PWR_DEMO, "000Ab-03",
+                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 0L);
+
+        UtilityService recSvc = new StubUtilityService() {
+            @Override
+            public UtilityResult<UtilityPage<UtilityObligationView>> listByProviderPeriodHousehold(UtilityFilter filter) {
+                try {
+                    return okPage(List.of(matching), 0, filter.pageSize(), 1L, false);
+                } finally {
+                    recRefreshed.countDown();
+                }
+            }
+
+            @Override
+            public UtilityResult<UtilityObligationView> recordObligation(UtilityRecordRequest req) {
+                seenRecords.add(req);
+                return recStep.getAndIncrement() == 0 ? ok(unrelated) : ok(matching);
+            }
+        };
+
+        open(() -> recSvc, registerPrompter(Optional.of(recOrig)));
+        fireButton("#utilityRegisterButton");
+        awaitIdle();
+        assertTrue(button("#utilityRetryPendingButton").isVisible());
+        assertTrue(button("#utilityRegisterButton").isDisable());
+
+        fireButton("#utilityRetryPendingButton");
+        assertTrue(recRefreshed.await(5, TimeUnit.SECONDS));
+        awaitIdle();
+        assertFalse(button("#utilityRetryPendingButton").isVisible());
+        assertEquals(2, seenRecords.size());
+        for (UtilityRecordRequest seen : seenRecords) {
+            assertSame(recOrig, seen);
+            assertEquals(recOrig.requestId(), seen.requestId());
+        }
+    }
+
+    // Exhaustive truth table for UtilityController.shouldRetainPending (PR #124 Rev 5 Rows 7–8)
+    @Test
+    void rev5OutcomeMatrixTruthTableMatchesFrozenContract() {
+        UtilityRecordRequest recReq = UtilityDialogs.buildRecordRequest(
+                UUID.randomUUID(), UtilityProvider.PWR_DEMO, "000Ab-01", "H-DEMO", "2027-01", "250000");
+        UtilityConfirmFullRequest confReq = new UtilityConfirmFullRequest(UUID.randomUUID(), 20L, 0L);
+        UtilityObligationView matchingRec = unpaidRow(20L, UtilityProvider.PWR_DEMO, "000Ab-01",
+                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 0L);
+        UtilityObligationView matchingConf = paidRow(20L, UtilityProvider.PWR_DEMO, "000Ab-01",
+                "H-DEMO", "A-DEMO-01", "2027-01", AMT_250K, 1L, 70L);
+        UtilityObligationView unrelated = unpaidRow(99L, UtilityProvider.NET_DEMO, "OTHER-99",
+                "H-OTHER", "A-OTHER", "2027-01", AMT_250K, 0L);
+
+        for (Object req : List.of(recReq, confReq)) {
+            UtilityObligationView match = req == recReq ? matchingRec : matchingConf;
+            // Authoritative matching SUCCESS clears in both states
+            assertFalse(UtilityController.shouldRetainPending(false, req, ok(match)));
+            assertFalse(UtilityController.shouldRetainPending(true, req, ok(match)));
+            // Null and unrelated SUCCESS always retain
+            assertTrue(UtilityController.shouldRetainPending(false, req, null));
+            assertTrue(UtilityController.shouldRetainPending(true, req, null));
+            assertTrue(UtilityController.shouldRetainPending(false, req, ok(unrelated)));
+            assertTrue(UtilityController.shouldRetainPending(true, req, ok(unrelated)));
+
+            for (Status st : Status.values()) {
+                if (st == Status.SUCCESS) {
+                    continue;
+                }
+                for (ConflictReason cr : ConflictReason.values()) {
+                    UtilityResult<UtilityObligationView> res = fail(st, cr, UtilityField.NONE);
+                    boolean expectedFirst = (st == Status.UNKNOWN);
+                    assertEquals(expectedFirst, UtilityController.shouldRetainPending(false, req, res),
+                            "First attempt mismatch for " + req.getClass().getSimpleName() + " " + st + "/" + cr);
+                    assertTrue(UtilityController.shouldRetainPending(true, req, res),
+                            "Retry must retain for " + req.getClass().getSimpleName() + " " + st + "/" + cr);
+                }
+            }
         }
     }
 

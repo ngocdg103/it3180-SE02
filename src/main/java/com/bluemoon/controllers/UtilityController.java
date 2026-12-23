@@ -59,11 +59,14 @@ import javafx.scene.layout.VBox;
  *   <li>Off-FX execution via {@link Task} with safe {@code activeReadTask} busy accounting.</li>
  *   <li>Original-session binding via {@link SessionContext#sessionIdFor(Account)} and immediate
  *       invalidation/stale-callback suppression on logout, role switch, or same-user relogin.</li>
- *   <li>Strict Rev 5 mutation outcome state machine: allocates one {@link UUID} before the first
- *       invocation, defaults uncertain outcomes (including first-attempt {@code SYSTEM_ERROR}/
- *       {@code AUDIT_ERROR} unless proven non-commit) to {@code UNKNOWN_PENDING}, never allows
- *       Discard or new-mutation/household-change bypasses, rejects malformed/unrelated
- *       {@code SUCCESS}, and reconciles strictly on authoritative matching {@code SUCCESS}.</li>
+ *   <li>Strict Rev 5 mutation outcome state machine (PR #124 Rev 5 Rows 7–8): allocates one
+ *       {@link UUID} before the first invocation; treats contractually definitive first-attempt
+ *       non-commit rejections (including {@code SYSTEM_ERROR}/{@code AUDIT_ERROR} with completed
+ *       rollback) as clearing pending; enters {@code UNKNOWN_PENDING} on {@code UNKNOWN},
+ *       {@code null}, malformed/unrelated {@code SUCCESS}, or unexpected non-
+ *       {@code AccessDeniedException}; never allows Discard or new-mutation/household-change
+ *       bypasses; retains unresolved pending identity across any definitive retry rejection; and
+ *       reconciles strictly on authoritative matching {@code SUCCESS}.</li>
  * </ul>
  */
 public final class UtilityController implements AutoCloseable {
@@ -662,25 +665,28 @@ public final class UtilityController implements AutoCloseable {
     }
 
     /**
-     * Explicit Rev 5 reconciliation decision policy (PR #115 {@code 51545d9} & PR #124 {@code d09045b}).
+     * Explicit Rev 5 reconciliation decision policy (PR #124 {@code d09045b} Rows 7–8).
      *
      * <p>For a first attempt ({@code wasPending == false}):
      * <ul>
      *   <li>Authoritative matching {@code SUCCESS} succeeds without creating pending state.</li>
-     *   <li>Malformed/missing/unrelated {@code SUCCESS}, {@code UNKNOWN}, {@code null}, and
-     *       {@code SYSTEM_ERROR}/{@code AUDIT_ERROR} without proven rollback default to
-     *       {@code UNKNOWN_PENDING} and retain the exact {@code (UUID, DTO)}.</li>
-     *   <li>Pre-admission definitive rejections ({@code VALIDATION_ERROR}, {@code NOT_FOUND},
-     *       {@code CONFLICT}, {@code INCOMPLETE_DATA}) keep pending empty.</li>
+     *   <li>Contractually definitive non-commit rejections ({@code VALIDATION_ERROR},
+     *       {@code NOT_FOUND}, {@code CONFLICT}, {@code INCOMPLETE_DATA}, and
+     *       {@code SYSTEM_ERROR}/{@code AUDIT_ERROR} with completed rollback) keep pending empty.</li>
+     *   <li>{@code UNKNOWN}, {@code null}, malformed/missing/unrelated {@code SUCCESS}, and
+     *       unexpected non-{@code AccessDeniedException} (handled in {@code setOnFailed}) represent
+     *       uncertain completion, enter {@code UNKNOWN_PENDING}, and retain the exact
+     *       {@code (UUID, immutable DTO)}.</li>
      * </ul>
      *
      * <p>For a retry of a previously unresolved ambiguous request ({@code wasPending == true}):
      * <ul>
      *   <li><b>Only</b> an authoritative, well-formed, request-matching {@code SUCCESS} clears
-     *       {@code PendingUtilityMutation}. Any other status (including {@code SYSTEM_ERROR},
-     *       {@code AUDIT_ERROR}, {@code CONFLICT/IDEMPOTENCY_PAYLOAD_MISMATCH}, non-authoritative
-     *       conflicts, or malformed/unrelated {@code SUCCESS}) retains the exact original
-     *       {@code (UUID, DTO)}.</li>
+     *       {@code PendingUtilityMutation}. Any other status (including definitive retry rejections
+     *       such as {@code SYSTEM_ERROR}, {@code AUDIT_ERROR}, {@code VALIDATION_ERROR},
+     *       {@code NOT_FOUND}, {@code CONFLICT} / {@code IDEMPOTENCY_PAYLOAD_MISMATCH},
+     *       {@code INCOMPLETE_DATA}, {@code UNKNOWN}, {@code null}, or malformed/unrelated
+     *       {@code SUCCESS}) retains the exact original {@code (UUID, immutable DTO)}.</li>
      * </ul>
      */
     static boolean shouldRetainPending(
@@ -696,9 +702,7 @@ public final class UtilityController implements AutoCloseable {
         if (wasPending) {
             return true;
         }
-        return result.status() == Status.UNKNOWN
-                || result.status() == Status.SYSTEM_ERROR
-                || result.status() == Status.AUDIT_ERROR;
+        return result.status() == Status.UNKNOWN;
     }
 
     static boolean isAuthoritativeSuccess(Object request, UtilityResult<UtilityObligationView> result) {
@@ -930,9 +934,9 @@ public final class UtilityController implements AutoCloseable {
                 case NONE -> "Xung đột dữ liệu thu hộ [" + code + "].";
             };
             case INCOMPLETE_DATA -> "Nguồn dữ liệu thu hộ chưa đầy đủ hoặc không nhất quán [" + code + "].";
-            case AUDIT_ERROR -> "Lỗi ghi nhật ký kiểm toán; chưa xác định chắc chắn kết quả nếu không có bảo đảm hoàn tác [" + code + "].";
+            case AUDIT_ERROR -> "Lỗi ghi nhật ký kiểm toán (lần gọi hiện tại không ghi dữ liệu) [" + code + "].";
             case UNKNOWN -> "Không xác định được kết quả lưu. Vui lòng thử lại với cùng mã yêu cầu [" + code + "].";
-            case SYSTEM_ERROR -> "Lỗi hệ thống nội bộ; chưa tự động coi là đã hoàn tác [" + code + "].";
+            case SYSTEM_ERROR -> "Lỗi hệ thống nội bộ (lần gọi hiện tại không ghi dữ liệu) [" + code + "].";
             case SUCCESS -> "Thành công.";
         };
     }

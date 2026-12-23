@@ -184,6 +184,9 @@ final class UtilityDialogs {
         Objects.requireNonNull(requestId, "requestId");
         Objects.requireNonNull(provider, "provider");
         String invoice = trimUnicodeWhitespace(rawInvoice);
+        if (containsControlChar(invoice)) {
+            throw new IllegalArgumentException("Invalid invoice control character");
+        }
         String maHo = rawMaHo == null ? "" : rawMaHo.trim();
         String period = rawPeriod == null ? "" : rawPeriod.trim();
         BigDecimal amount = parsePositiveWholeVnd(rawAmount)
