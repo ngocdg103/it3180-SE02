@@ -38,6 +38,7 @@ def split_sql_statements(script):
     return out
 
 
+
 def extract_triggers(script):
     """Delimiter-aware extraction of complete trigger bodies matching information_schema.triggers.ACTION_STATEMENT."""
     normalize = lambda value: ' '.join(value.split()).lower()
@@ -91,6 +92,16 @@ def grant_desktop(q,source,user,manifest):
     q.execute(f"GRANT EXECUTE ON PROCEDURE {source}.append_desktop_audit TO %s@'127.0.0.1'",(user,))
 
 
+def create_test_source(q, source, repo):
+    if not re.fullmatch('[a-z][a-z0-9_]{1,48}_test', source):
+        raise ValueError('Explicit new TEST source required')
+    q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
+    q.execute('USE '+source)
+    for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us022_vehicles.sql','database/migrations/us023_utilities.sql']:
+        for statement in split_sql_statements((repo/path).read_text(encoding='utf-8')):
+            if statement.strip():q.execute(statement)
+
+
 def provision_desktop(host,port,source,managed,prefix,test_fixture=False,ca=None):
     for name in [source,managed,prefix]:
         if not re.fullmatch('[a-z][a-z0-9_]{1,48}',name):raise ValueError('Explicit safe names required')
@@ -101,6 +112,8 @@ def provision_desktop(host,port,source,managed,prefix,test_fixture=False,ca=None
             q.execute('SELECT VERSION()');result['mysql']=q.fetchone()[0]
             q.execute('SELECT @@mandatory_roles')
             if q.fetchone()[0]:raise ValueError('Mandatory roles require reviewed removal')
+            if test_fixture:
+                create_test_source(q, source, Path(__file__).resolve().parents[2])
             manifest=desktop_manifest(q,source,Path(__file__).resolve().parents[2])
             user=prefix+'_desktop';password=secrets.token_urlsafe(32)
             q.execute('SELECT COUNT(*) FROM mysql.user WHERE user=%s',(user,))
@@ -128,11 +141,9 @@ def provision(host,port,source,managed,prefix,test_fixture=False,ca=None):
         if q.fetchone()[0]: raise ValueError('Mandatory roles require reviewed removal before provisioning desktop principals')
         if test_fixture:
             if not source.endswith('_test') or not managed.endswith('_test'):raise ValueError('TEST suffix required')
-            q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
-            q.execute('USE '+source)
-            for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us022_vehicles.sql','database/migrations/us023_utilities.sql']:
-                for statement in split_sql_statements((repo/path).read_text(encoding='utf-8')):
-                    q.execute(statement)
+
+            create_test_source(q, source, repo)
+
         q.execute('CREATE DATABASE '+managed+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
         q.execute('USE '+managed)
         # DDL/triggers require migration/admin privileges; runtime never receives them.
