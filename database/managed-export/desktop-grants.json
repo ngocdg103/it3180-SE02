@@ -74,6 +74,21 @@
         "ghi_chu"
       ]
     },
+    "fee_rate_announcements": {
+      "SELECT": true,
+      "INSERT": [
+        "fee_rate_id",
+        "ma_loai_thu",
+        "ten_loai_thu",
+        "phuong_thuc_tinh",
+        "don_gia_cu",
+        "don_gia_moi",
+        "ngay_ap_dung",
+        "ly_do",
+        "created_by",
+        "published_at"
+      ]
+    },
     "billing_periods": {
       "SELECT": true,
       "INSERT": [

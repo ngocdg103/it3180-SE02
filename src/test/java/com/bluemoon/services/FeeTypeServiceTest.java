@@ -4,6 +4,7 @@ import com.bluemoon.dao.FeeTypeRepository;
 import com.bluemoon.models.*;
 import java.sql.SQLException;
 import java.util.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -13,7 +14,13 @@ import static com.bluemoon.services.FeeTypeResult.Status.*;
 
 class FeeTypeServiceTest {
     private final Memory repository = new Memory();
+    @AfterEach void clearSession() { SessionContext.clear(); }
     private FeeTypeServiceImpl service(Role role) {
+        if (role == null) {
+            SessionContext.clear();
+        } else {
+            SessionContext.setCurrentUser(new Account(1, "staff", "Staff", role));
+        }
         var auth = new RoleBasedAuthorizationService(() -> role == null ? Optional.empty()
                 : Optional.of(new Account(1, "staff", "Staff", role)), null);
         return new FeeTypeServiceImpl(repository, auth);

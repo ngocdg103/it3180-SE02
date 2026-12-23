@@ -63,7 +63,7 @@ def desktop_manifest(q,source,repo):
     if not routine or routine[1:]!=('DEFINER','MODIFIES SQL DATA') or normalize(routine[0])!=normalize(expected):
         raise ValueError('Missing or unreviewed desktop audit capability; no EXECUTE grant issued')
     expected_triggers={}
-    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us022_vehicles.sql','us023_utilities.sql']:
+    for filename in ['us003_resident_version.sql','us019_audit_log.sql','us022_vehicles.sql','us023_utilities.sql','us024_fee_rate_announcements.sql']:
         script=(repo/'database/migrations'/filename).read_text(encoding='utf-8')
         expected_triggers.update(extract_triggers(script))
     writable={table for table,rights in manifest['source_tables'].items() if any(p!='SELECT' for p in rights)}|{'audit_logs'}
@@ -97,7 +97,7 @@ def create_test_source(q, source, repo):
         raise ValueError('Explicit new TEST source required')
     q.execute('CREATE DATABASE '+source+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
     q.execute('USE '+source)
-    for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us022_vehicles.sql','database/migrations/us023_utilities.sql']:
+    for path in ['database/schema.sql','database/migrations/us001_household_apartment.sql','database/migrations/us002_residents.sql','database/migrations/us003_resident_version.sql','database/migrations/us004_residence_history.sql','database/migrations/us004_completion.sql','database/migrations/us005_fee_types.sql','database/migrations/us006_fee_rates.sql','database/migrations/us007_billing.sql','database/migrations/us008_receipts.sql','database/migrations/us010_contributions.sql','database/migrations/us013_account_version.sql','database/migrations/us019_audit_log.sql','database/migrations/us019_desktop_audit.sql','database/migrations/us013_core_sessions.sql','database/migrations/us022_vehicles.sql','database/migrations/us023_utilities.sql','database/migrations/us024_fee_rate_announcements.sql']:
         for statement in split_sql_statements((repo/path).read_text(encoding='utf-8')):
             if statement.strip():q.execute(statement)
 

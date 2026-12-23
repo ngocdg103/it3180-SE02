@@ -1,5 +1,6 @@
 package com.bluemoon.services;
 
+import com.bluemoon.dao.ActorAuditTrail;
 import com.bluemoon.dao.AuditLogDAO;
 import com.bluemoon.dao.AuditTrail;
 import com.bluemoon.models.Account;
@@ -22,7 +23,7 @@ import java.util.function.Supplier;
  * before/after go through {@link #redact}: an allowlist, so an unknown key (password, hash, token, note...)
  * is dropped rather than stored (AC06).
  */
-public final class SessionAuditTrail implements AuditTrail {
+public final class SessionAuditTrail implements ActorAuditTrail {
     /** Stored verbatim. Business codes, amounts, dates and statuses only; no free text. */
     static final Set<String> PLAIN = Set.of(
             "ma_ho", "so_can_ho", "tang", "dien_tich", "trang_thai", "ngay_nhan_nha",
@@ -53,6 +54,16 @@ public final class SessionAuditTrail implements AuditTrail {
     public void record(Connection connection, AuditAction action, String objectId,
                        Map<String, ?> before, Map<String, ?> after) throws SQLException {
         AuditLogDAO.insert(connection, entry(action, objectId, AuditOutcome.SUCCESS, before, after));
+    }
+
+    @Override
+    public void recordForActor(Connection connection, Account actor, AuditAction action, String objectId,
+                               Map<String, ?> before, Map<String, ?> after) throws SQLException {
+        if (actor == null) {
+            throw new SQLException("Audit requires an authenticated session");
+        }
+        AuditLogDAO.insert(connection, new AuditEntry(0, clock.instant(), actor.userId(), actor.username(),
+                actor.role(), action, objectId, AuditOutcome.SUCCESS, json(redact(before)), json(redact(after))));
     }
 
     /** Builds a redacted row for the session actor; used directly for backup/restore STARTED/FAILED rows. */
