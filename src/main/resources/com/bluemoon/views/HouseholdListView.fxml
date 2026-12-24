@@ -8,6 +8,7 @@
   <Button fx:id="reloadButton" text="Tải lại" onAction="#reload"/>
   <Button fx:id="residentSearchButton" text="Tra cứu cư dân"/>
   <Pane HBox.hgrow="ALWAYS"/>
+  <Button fx:id="importButton" text="Nhập Excel" onAction="#importExcel" visible="false" managed="false"/>
   <Button fx:id="createButton" text="Tạo mới" onAction="#create"/>
   <Button fx:id="detailButton" text="Xem chi tiết" onAction="#details" disable="true"/>
  </HBox>
