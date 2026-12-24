@@ -6,3 +6,8 @@
 .field-error { -fx-text-fill: #a22332; }
 .form-fields { -fx-padding: 16; -fx-background-color: white; }
 .table-view { -fx-background-color: white; }
+.import-summary { -fx-background-color: white; -fx-padding: 12 16; -fx-background-radius: 6; -fx-border-color: #dce4ef; -fx-border-radius: 6; }
+.summary-caption { -fx-font-size: 12px; -fx-text-fill: #54657a; }
+.summary-value { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #174b85; }
+.summary-success { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1f7a4d; }
+.summary-error { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #a22332; }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controllers.HouseholdImportController"
+      spacing="14"
+      prefWidth="760"
+      prefHeight="540"
+      stylesheets="@household.css"
+      styleClass="household-page">
+ <Label fx:id="title" text="Nhập dữ liệu hộ gia đình từ Excel (.xlsx)" styleClass="heading"/>
+ <Label text="Chỉ quản trị viên (ADMIN). Tải tệp mẫu, chọn tệp .xlsx và xác nhận trước khi xử lý trên nền." wrapText="true"/>
+ <HBox spacing="10" alignment="CENTER_LEFT">
+  <Button fx:id="templateButton" text="Tải tệp mẫu (.xlsx)" onAction="#downloadTemplate"/>
+  <Button fx:id="chooseFileButton" text="Chọn tệp Excel…" onAction="#chooseFile"/>
+  <Pane HBox.hgrow="ALWAYS"/>
+  <Button fx:id="closeButton" text="Đóng" onAction="#close"/>
+ </HBox>
+ <HBox spacing="10" alignment="CENTER_LEFT">
+  <Label text="Tệp đã chọn:"/>
+  <Label fx:id="selectedFileLabel" text="Chưa chọn tệp" wrapText="true" HBox.hgrow="ALWAYS"/>
+ </HBox>
+ <HBox spacing="10" alignment="CENTER_LEFT">
+  <ProgressIndicator fx:id="progress" visible="false" managed="false" prefWidth="24" prefHeight="24"/>
+  <Label fx:id="message" wrapText="true"/>
+ </HBox>
+ <HBox fx:id="summaryBox" spacing="16" styleClass="import-summary">
+  <VBox spacing="2">
+   <Label text="Tổng số dòng" styleClass="summary-caption"/>
+   <Label fx:id="totalRowsLabel" text="0" styleClass="summary-value"/>
+  </VBox>
+  <VBox spacing="2">
+   <Label text="Thành công" styleClass="summary-caption"/>
+   <Label fx:id="importedCountLabel" text="0" styleClass="summary-success"/>
+  </VBox>
+  <VBox spacing="2">
+   <Label text="Lỗi / Bỏ qua" styleClass="summary-caption"/>
+   <Label fx:id="failedCountLabel" text="0" styleClass="summary-error"/>
+  </VBox>
+ </HBox>
+ <Label text="Chi tiết lỗi theo dòng" styleClass="summary-caption"/>
+ <TableView fx:id="errorsTable" VBox.vgrow="ALWAYS">
+  <columnResizePolicy>
+   <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+  </columnResizePolicy>
+  <columns>
+   <TableColumn fx:id="rowColumn" text="Dòng" minWidth="55" prefWidth="65" maxWidth="80"/>
+   <TableColumn fx:id="columnColumn" text="Cột / Trường" minWidth="110" prefWidth="140" maxWidth="165"/>
+   <TableColumn fx:id="valueColumn" text="Giá trị" minWidth="100" prefWidth="130" maxWidth="160"/>
+   <TableColumn fx:id="errorColumn" text="Nội dung lỗi" minWidth="280" prefWidth="365"/>
+  </columns>
+ </TableView>
+</VBox>
