@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /** JDBC implementation on Dev-1's DatabaseConnection. Prepared statements only. */
-public final class HouseholdDAO implements HouseholdRepository {
+public final class HouseholdDAO implements HouseholdRepository, HouseholdBulkRepository {
     private static final int DUPLICATE_ENTRY = 1062;
     private static final String SELECT = "SELECT a.so_can_ho, a.tang, a.dien_tich, a.trang_thai, "
             + "h.ma_ho, h.ngay_nhan_nha FROM apartments a JOIN households h ON h.so_can_ho = a.so_can_ho ";
@@ -41,25 +41,37 @@ public final class HouseholdDAO implements HouseholdRepository {
 
     @Override
     public void insert(HouseholdProfile profile) throws SQLException, DuplicateRecordException {
+        insertAll(List.of(Objects.requireNonNull(profile, "profile")));
+    }
+
+    @Override
+    public void insertAll(List<HouseholdProfile> profiles) throws SQLException, DuplicateRecordException {
+        Objects.requireNonNull(profiles, "profiles");
+        if (profiles.isEmpty()) {
+            return;
+        }
         try (var connection = connections.open()) {
             connection.setAutoCommit(false);
             try {
-                try (var statement = connection.prepareStatement(
-                        "INSERT INTO apartments (so_can_ho, tang, dien_tich, trang_thai) VALUES (?, ?, ?, ?)")) {
-                    statement.setString(1, profile.soCanHo());
-                    statement.setInt(2, profile.tang());
-                    statement.setBigDecimal(3, profile.dienTich());
-                    statement.setString(4, profile.trangThai().name());
-                    statement.executeUpdate();
-                }
-                try (var statement = connection.prepareStatement(
+                try (var aptStmt = connection.prepareStatement(
+                        "INSERT INTO apartments (so_can_ho, tang, dien_tich, trang_thai) VALUES (?, ?, ?, ?)");
+                     var hhStmt = connection.prepareStatement(
                         "INSERT INTO households (ma_ho, so_can_ho, ngay_nhan_nha) VALUES (?, ?, ?)")) {
-                    statement.setString(1, profile.maHo());
-                    statement.setString(2, profile.soCanHo());
-                    statement.setObject(3, profile.ngayNhanNha());
-                    statement.executeUpdate();
+                    for (HouseholdProfile profile : profiles) {
+                        aptStmt.setString(1, profile.soCanHo());
+                        aptStmt.setInt(2, profile.tang());
+                        aptStmt.setBigDecimal(3, profile.dienTich());
+                        aptStmt.setString(4, profile.trangThai().name());
+                        aptStmt.executeUpdate();
+
+                        hhStmt.setString(1, profile.maHo());
+                        hhStmt.setString(2, profile.soCanHo());
+                        hhStmt.setObject(3, profile.ngayNhanNha());
+                        hhStmt.executeUpdate();
+
+                        audit.record(connection, AuditAction.HOUSEHOLD_CREATE, profile.maHo(), null, auditFields(profile));
+                    }
                 }
-                audit.record(connection, AuditAction.HOUSEHOLD_CREATE, profile.maHo(), null, auditFields(profile));
                 connection.commit();
             } catch (SQLException | RuntimeException failure) {
                 rollback(connection, failure);
