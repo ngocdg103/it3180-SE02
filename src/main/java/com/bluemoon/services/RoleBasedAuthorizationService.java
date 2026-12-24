@@ -109,6 +109,9 @@ public final class RoleBasedAuthorizationService implements AuthorizationService
         matrix.put(VEHICLE_END, admin);
         matrix.put(VEHICLE_TRANSFER, admin);
         matrix.put(VEHICLE_CORRECT, admin);
+        // CR-024 / US-024: building-wide fee rate announcements.
+        matrix.put(RATE_ANNOUNCEMENT_VIEW, Set.of(ADMIN, ACCOUNTANT, RESIDENT));
+        matrix.put(RATE_ANNOUNCEMENT_EXPORT, staff);
         // OWN is deliberately absent: it can never pass a role-only check.
         return Map.copyOf(matrix);
     }

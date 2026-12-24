@@ -1,0 +1,109 @@
+import importlib.util
+import json
+import os
+import re
+import sys
+from pathlib import Path
+import pymysql
+
+REPO = Path(os.environ.get("US024_REPO_PATH", "."))
+SCHEMA = "bluemoon_us024_e2e_test"
+DESKTOP_USER = "us024_desktop_test"
+DESKTOP_PASS = os.environ["US024_DESKTOP_PASS"]
+ROOT_PASS = os.environ["ME_ADMIN_PASSWORD"]
+HOST = "127.0.0.1"
+PORT = 33062
+
+spec = importlib.util.spec_from_file_location("provision", REPO / "tools" / "managed-export" / "provision.py")
+prov = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(prov)
+
+def normalize(s):
+    return re.sub(r"\s+", " ", s.strip().lower())
+
+mode = sys.argv[1] if len(sys.argv) > 1 else "setup"
+conn = pymysql.connect(host=HOST, port=PORT, user="root", password=ROOT_PASS, autocommit=True)
+try:
+    with conn.cursor() as q:
+        if mode == "teardown":
+            q.execute(f"DROP DATABASE IF EXISTS {SCHEMA}")
+            q.execute(f"DROP USER IF EXISTS '{DESKTOP_USER}'@'%'")
+            print(json.dumps({"status": "DROPPED", "schema": SCHEMA, "user": DESKTOP_USER}))
+            sys.exit(0)
+
+        q.execute("SELECT VERSION()")
+        ver = q.fetchone()[0]
+        q.execute(f"DROP DATABASE IF EXISTS {SCHEMA}")
+        q.execute(f"DROP USER IF EXISTS '{DESKTOP_USER}'@'%'")
+        q.execute(f"CREATE DATABASE {SCHEMA} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+        q.execute(f"USE {SCHEMA}")
+
+        migrations = [
+            "database/schema.sql",
+            "database/migrations/us001_household_apartment.sql",
+            "database/migrations/us002_residents.sql",
+            "database/migrations/us003_resident_version.sql",
+            "database/migrations/us004_residence_history.sql",
+            "database/migrations/us004_completion.sql",
+            "database/migrations/us005_fee_types.sql",
+            "database/migrations/us006_fee_rates.sql",
+            "database/migrations/us007_billing.sql",
+            "database/migrations/us008_receipts.sql",
+            "database/migrations/us010_contributions.sql",
+            "database/migrations/us013_account_version.sql",
+            "database/migrations/us019_audit_log.sql",
+            "database/migrations/us019_desktop_audit.sql",
+            "database/migrations/us013_core_sessions.sql",
+            "database/migrations/us024_fee_rate_announcements.sql",
+        ]
+        for rel in migrations:
+            sql_text = (REPO / rel).read_text(encoding="utf-8")
+            for stmt in prov._split_sql_statements(sql_text):
+                if stmt.strip():
+                    q.execute(stmt)
+
+        # Verify provision.py desktop_manifest trigger & grants validation
+        manifest = prov.desktop_manifest(q, SCHEMA, REPO)
+
+        # Create restricted desktop principal (matching desktop-grants.json + append_desktop_audit)
+        q.execute("CREATE USER %s@'%%' IDENTIFIED BY %s", (DESKTOP_USER, DESKTOP_PASS))
+        for table, rights in manifest["source_tables"].items():
+            for perm, cols in rights.items():
+                if cols is True:
+                    q.execute(f"GRANT {perm} ON {SCHEMA}.{table} TO %s@'%%'", (DESKTOP_USER,))
+                else:
+                    col_list = ",".join(cols)
+                    q.execute(f"GRANT {perm} ({col_list}) ON {SCHEMA}.{table} TO %s@'%%'", (DESKTOP_USER,))
+        q.execute(f"GRANT EXECUTE ON PROCEDURE {SCHEMA}.append_desktop_audit TO %s@'%%'", (DESKTOP_USER,))
+
+        # Seed users (id 1=admin, 2=accountant, 3=resident), apartment/household, pre-US-024 fee_rate, issued US-007 invoice
+        q.execute("INSERT INTO users (id, username, password_hash, ho_ten, role, trang_thai) VALUES "
+                  "(1, 'admin', '$2a$12$testHashOnlyNotUsedForLogin0000000000000000000000000000', 'Ban Quan Tri', 'ADMIN', 'ACTIVE'),"
+                  "(2, 'accountant', '$2a$12$testHashOnlyNotUsedForLogin0000000000000000000000000000', 'Ke Toan', 'ACCOUNTANT', 'ACTIVE'),"
+                  "(3, 'resident', '$2a$12$testHashOnlyNotUsedForLogin0000000000000000000000000000', 'Cu Dan', 'RESIDENT', 'ACTIVE')")
+        q.execute("INSERT INTO apartments (so_can_ho, tang, dien_tich, trang_thai) VALUES ('P1204', 12, 80.00, 'DANG_O')")
+        q.execute("INSERT INTO households (ma_ho, so_can_ho, ngay_nhan_nha) VALUES ('HK-1204', 'P1204', '2025-01-01')")
+        q.execute("INSERT INTO fee_types (ma_loai_thu, ten_loai_thu, loai_thu, phuong_thuc_tinh, so_tien_mac_dinh, trang_thai) "
+                  "VALUES ('PHI_QL', 'Phí quản lý chung cư', 'BAT_BUOC', 'THEO_DIEN_TICH', 0.00, 'DANG_AP_DUNG')")
+        # Pre-US-024 historical rate (NO announcement row!)
+        q.execute("INSERT INTO fee_rates (ma_loai_thu, don_gia, ngay_ap_dung, ghi_chu) VALUES ('PHI_QL', 7000.00, '2026-01-01', 'Gia cu truoc US-024')")
+        # Already-issued US-007 invoice snapshot (2026-11)
+        q.execute("INSERT INTO billing_periods (ky_thu, han_nop, trang_thai, so_hoa_don, so_ho_bo_qua, tong_tien, created_by, created_at) "
+                  "VALUES ('2026-11', '2026-12-15', 'DA_PHAT_HANH', 1, 0, 560000.00, 2, '2026-11-01 03:00:00.000000')")
+        q.execute("INSERT INTO invoices (ma_hoa_don, ky_thu, ma_ho, so_can_ho, dien_tich, so_nhan_khau, tong_tien, da_thanh_toan, trang_thai, han_nop, created_at) "
+                  "VALUES ('HD-202611-P1204', '2026-11', 'HK-1204', 'P1204', 80.00, 4, 560000.00, 0.00, 'CHUA_DONG', '2026-12-15', '2026-11-01 03:00:00.000000')")
+        q.execute("INSERT INTO invoice_lines (ma_hoa_don, ma_loai_thu, ten_loai_thu, phuong_thuc_tinh, so_luong, don_gia, ngay_ap_dung_gia, thanh_tien) "
+                  "VALUES ('HD-202611-P1204', 'PHI_QL', 'Phí quản lý chung cư', 'THEO_DIEN_TICH', 80.00, 7000.00, '2026-01-01', 560000.00)")
+
+        q.execute("SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE FROM information_schema.triggers WHERE trigger_schema=%s ORDER BY TRIGGER_NAME", (SCHEMA,))
+        triggers = q.fetchall()
+        print(json.dumps({
+            "status": "PROVISIONED",
+            "mysql_version": ver,
+            "schema": SCHEMA,
+            "desktop_user": DESKTOP_USER,
+            "desktop_manifest_verified": True,
+            "triggers": [f"{t[0]}@{t[1]}" for t in triggers],
+        }))
+finally:
+    conn.close()
